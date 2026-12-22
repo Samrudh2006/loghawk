@@ -226,6 +226,36 @@ def chart_alerts_by_capture(data):
     return svg(width, height, body, "Alerts per ATT&CK capture")
 
 
+def chart_windows_benign(results):
+    """Per-rule false positives on the benign Windows corpus, from the measured run."""
+    suite = None
+    for item in results["suites"]:
+        if item.get("rules_in_family"):
+            suite = item
+            break
+    if not suite:
+        return svg(880, 120, text(28, 60, "benign Windows corpus not measured yet", 13, MUTED), "Windows false positives")
+    rows = [item for item in suite["per_rule"] if item["alerts"]]
+    peak = max([item["alerts"] for item in rows] or [1])
+    width = 880
+    height = 150 + len(rows) * 27
+    body = text(28, 34, "False positives on benign Windows activity", 15, TEXT, weight="600")
+    body += text(28, 54, "%s events from %d goodware evtx files; %d alerts, %.2f per 1,000 events; %d of %d Windows rules fired"
+                 % (num(suite["events"]), suite["files"], suite["alerts"], suite["alerts_per_1000_events"],
+                    suite["rules_fired"], suite["rules_in_family"]), 11.5, MUTED)
+    left, top, barw = 250, 84, 430
+    for i, item in enumerate(rows):
+        y = top + i * 27
+        body += text(28, y + 13, item["rule"], 10.5, TEXT2, mono=True)
+        body += text(112, y + 13, item["title"][:29], 10.5, MUTED)
+        body += bar(left, y, barw, 15, PANEL, 3)
+        body += bar(left, y, barw * item["alerts"] / peak, 15, HIGH, 3)
+        body += text(left + barw + 10, y + 13, "%d %s / %s files" % (item["alerts"], "alert" if item["alerts"] == 1 else "alerts", item["files"]),
+                     10.5, TEXT2, mono=True)
+    body += text(28, height - 16, "source: eval/results.json suites[3], Nextron evtx-baseline (Apache-2.0)", 10.5, MUTED)
+    return svg(width, height, body, "False positives on benign Windows activity")
+
+
 def chart_architecture(rules_count):
     width, height = 940, 442
     body = text(28, 34, "How LogHawk is built", 15, TEXT, weight="600")
@@ -339,6 +369,7 @@ def main():
         "attack-coverage.svg": chart_attack_coverage(results),
         "comparison.svg": chart_comparison(comparison),
         "alerts-by-capture.svg": chart_alerts_by_capture(timeline),
+        "windows-benign.svg": chart_windows_benign(results),
         "architecture.svg": chart_architecture(rules),
     }
     for name, content in outputs.items():
