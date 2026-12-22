@@ -1,27 +1,28 @@
 # LogHawk
 
-> Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.
+> Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 48 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.
 
 Part of the SOC analyst suite: https://samrudh2006.github.io/soc-suite/
 
 ## What it does
 
 - Reads log files offline. Five source families through six parsers: sshd, syslog, raw HTTP access logs, Windows Security/Sysmon EVTX and Linux auditd.
-- 46 JSON detection rules (6 auth, 5 Linux, 10 web, 25 Windows), immediate, rolling-window and sequence matches.
+- 48 JSON detection rules (auth, Linux, web and 27 Windows rules), immediate, rolling-window and sequence matches.
 - Alerts carry a MITRE ATT&CK technique, a risk score and the evidence lines; alerts close in time and sharing source IP, account plus host are correlated into one incident.
 - Writes a ticket per incident, and a triage report as JSON, Markdown or HTML.
 
 ## Measured results
 
-- CSIC 2010 web requests: 61,065 labelled requests: 18,747 attack, 36,000 normal, plus a separate 36,000-request benign file. Precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
-- HDFS 100k block baseline: 1,561 held-out test blocks, 69 of them anomalous, 99th-percentile cutoff from normal training blocks. Precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
-- MITRE ATT&CK lab captures: 13 scenarios, 12 evaluable, 25,921 events. 12 of 12 evaluable scenarios detected, 50 alerts, 1.9 alerts per 1,000 events.
-- Windows benign corpus (Nextron evtx-baseline): 1,026,289 events in 682 files of ordinary Windows activity. 29 alerts, 0.03 alerts per 1,000 events; 9 of the 25 Windows rules fired at least once.
+- CSIC 2010 web requests: 61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file. Precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119.
+- HDFS 100k block baseline: 7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous. Precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
+- MITRE ATT&CK captures, internal: 13 scenarios, 12 evaluable, 25,921 events; rules were written against these captures. 12 of 12 evaluable scenarios detected, 51 alerts, 2.0 alerts per 1,000 events. Coverage only, not precision, and circular by construction.
+- Held-out ATT&CK techniques, external: 15 techniques with no rule written for them, 103,153 events, fetched from splunk/attack_data on 2026-12-23. 0 of 15 techniques detected; 42 alerts raised, 0.41 per 1,000 events.
+- Windows benign corpus (Nextron evtx-baseline): 1,026,289 events in 682 files of ordinary Windows activity. 31 alerts, 0.03 alerts per 1,000 events; 10 of the 27 Windows rules fired at least once.
 
 ## What it does not do
 
 - Windows precision is not measured. The ATT&CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.
-- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test.
+- The ATT&CK rules were written while reading those captures, so 12 of 12 is not a blind test. The held-out suite is the counterweight: 0 of 15.
 - Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
 - The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
 - The service-installation ATT&CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.
@@ -45,4 +46,4 @@ Part of the SOC analyst suite: https://samrudh2006.github.io/soc-suite/
 - Write-up: https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d
 - Suite hub: https://samrudh2006.github.io/soc-suite/
 
-Facts last checked 2026-12-23 against commit 10b253c.
+Facts last checked 2026-12-23 against commit 05cfa11.
