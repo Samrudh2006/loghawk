@@ -75,6 +75,10 @@ Read the recall numbers carefully, because they say different things:
 `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold
 sweep.
 
+**Compared against Chainsaw + SigmaHQ** on the same events, with pinned versions
+and the exact commands, including the captures where Chainsaw wins:
+[`docs/COMPARISON.md`](docs/COMPARISON.md).
+
 ---
 
 ## Quick start
