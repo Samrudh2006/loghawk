@@ -221,7 +221,7 @@ def render_markdown(payload: Dict) -> str:
             lines.append("")
             rows = []
             for item in suite["scenarios"]:
-                state = "not evaluable" if not item["evaluable"] else ("detected" if item["detected"] else "missed")
+                state = "not evaluable" if not item.get("evaluable", True) else ("detected" if item["detected"] else "missed")
                 rows.append(
                     [
                         item["technique"],
@@ -256,6 +256,8 @@ def main(args: argparse.Namespace) -> int:
         results.append(suites.suite_hdfs(data_dir))
     if wanted in ("all", "attack"):
         results.append(suites.suite_attack(data_dir, rules))
+    if wanted in ("all", "holdout"):
+        results.append(suites.suite_attack_holdout(data_dir, rules))
     if wanted in ("all", "windows-benign"):
         results.append(suites.suite_windows_benign(data_dir, rules))
 

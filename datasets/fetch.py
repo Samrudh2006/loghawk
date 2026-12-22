@@ -89,6 +89,25 @@ ATTACK_SCENARIOS = [
 ]
 
 
+# Techniques reserved as a held-out benchmark. No rule in this repository may
+# map to one of them: the point is a number measured on captures the rules were
+# never written against, so adding a rule for one of these removes it from the
+# benchmark instead of improving the score. tests/test_holdout.py enforces that.
+HELDOUT_SCENARIOS = [
+    ("T1003.003", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1018", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1027", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1033", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1047", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1082", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1112", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1482", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1547.001", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1562.001", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1569.002", "atomic_red_team/windows-sysmon.log", "windows"),
+]
+
+
 def _url(technique: str, relative: str) -> str:
     return "%sattack_techniques/%s/%s" % (ATTACK_BASE, technique, relative)
 
@@ -126,6 +145,16 @@ def fetch_evtx_baseline(data_dir: str) -> int:
 
 def all_sources():
     entries = list(SOURCES)
+    for technique, relative, fmt in HELDOUT_SCENARIOS:
+        entries.append(
+            (
+                "holdout-%s" % technique,
+                _url(technique, relative),
+                "holdout/%s.log" % technique,
+                fmt,
+                technique,
+            )
+        )
     for scenario in ATTACK_SCENARIOS:
         technique, relative, fmt = scenario[:3]
         stem = scenario[3] if len(scenario) > 3 else technique
