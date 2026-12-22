@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/brand/loghawk-mark.svg" width="72" alt="LogHawk"></p>
+<img src="docs/charts/header.svg" alt="LogHawk, a SOC log triage engine" width="940">
 
 # LogHawk
 
@@ -8,28 +8,32 @@
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
 [![python](https://img.shields.io/badge/python-3.9%2B-f0a726.svg)](pyproject.toml)
 
-No mock data, no generated events, no third-party runtime dependencies. Every number below is produced by `python -m eval.run_eval` from public labelled datasets that `datasets/fetch.py` downloads and verifies by sha256.
+No mock data, no generated events, no third-party runtime dependencies. Every number on this page comes from a file in this repository, and the table below names the file for each one.
 
-**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, loading the same `loghawk/` and `rules/` files from this repository). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close.
-**Static report of the demo run:** <https://samrudh2006.github.io/loghawk/docs/report.html>.
+**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, loading the same `loghawk/` and `rules/` files). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close.
 
-![LogHawk triage queue](docs/dashboard.png)
+<img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 
-Every row opens a ticket: entities, ATT&CK techniques, timeline, raw evidence and the response steps for the techniques involved.
+## Screenshots
 
-![Incident ticket](docs/incident.png)
+All three are captures of the running console at the current commit, not mockups: the queue with the measured panel, a ticket opened from it, and the same page at 390px.
 
----
+![LogHawk console: triage queue, ATT&CK coverage, alert timeline, priority mix and the measured chart](docs/screen-console.png)
+
+![A LogHawk incident ticket: entities, ATT&CK techniques, alerts with rule and risk, timeline, evidence](docs/screen-ticket.png)
+
+<img src="docs/screen-mobile.png" alt="The same console at 390px: stacked incident cards, 44px controls" width="390">
 
 ## Measured results
 
-Three suites, all from public labelled data. "Measured" is what the number is actually a measurement of, because the three do not measure the same thing.
+Three suites, all from public labelled data. "Measured" says what the number is a measurement of, because the three do not measure the same thing. "Source" is the file and field the number is read from.
 
-| Suite | Corpus | Measured | Result |
-| --- | --- | --- | --- |
-| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks; test on 36,000 normal and 25,065 attack requests | precision, recall on labelled requests | precision **1.000**, recall **0.252**, F1 0.403 |
-| LogHub HDFS baseline | 575,061 labelled blocks, 1,609 held out for test | precision, recall on labelled blocks | precision **0.973**, recall **0.554**, F1 **0.706** |
-| MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.5 alerts per 1,000 events** |
+| Suite | Corpus | Measured | Result | Source |
+| --- | --- | --- | --- | --- |
+| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision, recall on labelled requests | precision **1.000**, recall **0.252**, F1 0.403 | `eval/results.json` → `suites[0].precision`, `.recall`, `.f1` |
+| LogHub HDFS baseline | 575,061 labelled blocks, 1,609 held out for test | precision, recall on labelled blocks | precision **0.973**, recall **0.554**, F1 **0.706** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
+| MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.5 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
+| Rule regression suite | 46 rules | rules pinned by a real sample from the public captures | **30 of 46** pinned, 16 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
 ![Measured precision, recall and coverage](docs/charts/precision-recall.svg)
 
@@ -39,11 +43,9 @@ Three suites, all from public labelled data. "Measured" is what the number is ac
 
 ![Alerts per ATT&CK capture, split by priority](docs/charts/alerts-by-capture.svg)
 
-Every figure above is drawn by `docs/build_charts.py` from `eval/results.json` and `docs/data/`, so re-running the evaluation and the script redraws the same images.
-
 Read the recall numbers carefully, because they say different things:
 
-* **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**, and on a second, separate 36,000-request benign capture also **0**. Recall is 25.2% of the whole attack set, and that set includes parameter tampering (a price changed from 85 to 3228, a form field renamed `cantidad` to `cantidadA`) which is indistinguishable from normal traffic without application context. Restricted to attacks that carry a payload, recall is **51.2%**, and every payload family the rules target is caught completely:
+* **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**, and on a second, separate 36,000-request benign capture also **0**. Recall is 25.2% of the whole attack set, and that set includes parameter tampering (a price changed from 85 to 3228, a form field renamed `cantidad` to `cantidadA`) which is indistinguishable from normal traffic without application context. Restricted to attacks that carry a payload, recall is **51.2%**, and every payload family the rules target is caught completely.
 
   | Payload family | Attacks | Recall |
   | --- | --- | --- |
@@ -60,20 +62,19 @@ Read the recall numbers carefully, because they say different things:
 
 `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold sweep. `eval/gate.json` holds the floors CI enforces.
 
----
-
 ## Compared with Chainsaw + SigmaHQ
 
-Same six EVTX captures, 69 events, both tools run on them, pinned versions and exact commands in [`docs/COMPARISON.md`](docs/COMPARISON.md).
+The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 with SigmaHQ `r2026-01-01`, pinned commands in [`docs/COMPARISON.md`](docs/COMPARISON.md).
 
-| Run | LogHawk alerts | LogHawk techniques | Chainsaw detections | Chainsaw techniques |
-| --- | --- | --- | --- | --- |
-| First run, 38 rules | 2 | 2 | 20 | 9 |
-| After closing the measured gap, 46 rules | **10** | **9** | 20 | 9 |
-
-The first run found a real gap: Chainsaw covered DCSync, AD object access, scheduled task creation, masquerading, rundll32 proxy execution, DSRM password change and 8.3 short-name use, and LogHawk had no rule for any of them. Rules `LH-WIN-018` to `LH-WIN-025` close that gap, each with a real fixture in the regression suite, and the second run is the same comparison repeated on the same files. Both numbers are published; the improvement does not overwrite the first result.
+| Run | LogHawk alerts | LogHawk techniques | Chainsaw detections | Chainsaw techniques | Source |
+| --- | --- | --- | --- | --- | --- |
+| First run, 38 rules | 2 | 2 | 20 | 9 | `docs/COMPARISON.md`, first table |
+| Second run, 46 rules | **10** | **9** | 20 | 9 | `docs/data/comparison.json` |
+| Per capture | 10 alerts across 6 files | 9 | 20 detections on 13 documents | 9 | `docs/data/comparison.json`, `captures[]` |
 
 ![LogHawk and Chainsaw on the same captures](docs/charts/comparison.svg)
+
+The first run found a real gap: Chainsaw covered DCSync, AD object access, scheduled task creation, masquerading, rundll32 proxy execution, DSRM password change and 8.3 short-name use, and LogHawk had no rule for any of them. Rules `LH-WIN-018` to `LH-WIN-025` close that gap, each with a real fixture in the regression suite, and the second run repeats the comparison on the same files. Both numbers are published; the improvement does not overwrite the first result.
 
 What the comparison does not say:
 
@@ -82,8 +83,6 @@ What the comparison does not say:
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no environment filters.
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
-
----
 
 ## What it does not do
 
@@ -94,9 +93,7 @@ What the comparison does not say:
 * **30 of 46 rules are pinned by a real fixture.** The other 16 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.
 
----
-
-## Reproduce
+## Quickstart
 
 ```bash
 git clone https://github.com/Samrudh2006/loghawk && cd loghawk
@@ -119,10 +116,6 @@ python -m unittest discover -s tests
 ```
 
 ```bash
-python docs/build_charts.py
-```
-
-```bash
 python -m loghawk.cli triage --input datasets/attack/*.log --out runs/demo && python -m loghawk.cli report --run runs/demo --out docs/report.html
 ```
 
@@ -132,7 +125,11 @@ python -m loghawk.cli triage --input datasets/attack/*.log --out runs/demo && py
 python -m loghawk.cli triage --input /var/log/auth.log /var/log/nginx/access.log --format auto --out runs/today
 ```
 
----
+The console and every image on this page are generated from the repository:
+
+```bash
+python docs/build_charts.py && python docs/build_readme_assets.py
+```
 
 ## Architecture
 
@@ -152,9 +149,7 @@ rules/       46 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)
 tests/       parsers, rules, engine, tickets, report, rule regression fixtures
-docs/        architecture, detection catalogue, comparison, report.html, brand
-             charts/ and icons/ are drawn by docs/build_charts.py from eval/results.json
-             and docs/data/, not edited by hand
+docs/        charts/, icons/, data/ and the scripts that draw them; architecture, detection catalogue, comparison
 index.html   the browser console (runs the engine client-side)
 ```
 
