@@ -13,6 +13,11 @@ coverage and every incident ticket, generated from the run described below.
 
 ![LogHawk triage queue](docs/dashboard.png)
 
+Every row opens a full ticket: entities, ATT&CK techniques, timeline, raw
+evidence and response steps.
+
+![Incident ticket](docs/incident.png)
+
 ---
 
 ## Measured results
@@ -70,11 +75,13 @@ sweep.
 git clone https://github.com/Samrudh2006/loghawk
 cd loghawk
 
-# 1. run the detections over the demo captures (no downloads needed, they are
-#    the ATT&CK captures listed in datasets/manifest.json)
+# 1. download the public captures the demo run uses (~66 MB, verified by sha256)
+python datasets/fetch.py --data datasets --only attack
+
+# 2. run the detections over them
 python -m loghawk.cli triage --input datasets/attack/*.log --out runs/demo
 
-# 2. build the dashboard and open it
+# 3. build the dashboard and open it
 python -m loghawk.cli report --run runs/demo --out docs/index.html
 python -m loghawk.cli serve --run runs/demo --port 8000
 ```
