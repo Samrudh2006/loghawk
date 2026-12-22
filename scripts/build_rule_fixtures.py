@@ -10,6 +10,7 @@ in tests/test_rule_samples.py with a small real sequence.
 from __future__ import annotations
 
 import json
+import tempfile
 import os
 import sys
 
@@ -18,6 +19,8 @@ sys.path.insert(0, ROOT)
 
 from loghawk.parsers import parse_file
 from loghawk.rules import load_rules, matches
+
+import glob
 
 CORPORA = [
     ("sshd", "datasets/raw/openssh/OpenSSH_2k.log", "sshd"),
@@ -28,6 +31,8 @@ CORPORA = [
     ("windows", "datasets/attack/%s.log" % t, "windows")
     for t in ("T1053.005", "T1070.001", "T1098", "T1136.001", "T1110.003",
               "T1078.002", "T1218.005", "T1059.001", "T1105", "T1558.003")
+] + [
+    ("windows", path, "windows") for path in sorted(glob.glob("samples/evtx/*.xml"))
 ]
 
 
@@ -109,6 +114,63 @@ def build_sequences(root: str):
     return out
 
 
+def original_line(path: str, raw: str) -> str:
+    """Return the source line an event came from.
+
+    The parser keeps at most 2,000 characters of an event as evidence, and a
+    Windows event written as a single XML line is longer than that, so the raw
+    text alone can cut the event before the fields a rule reads. The fixtures
+    must hold the whole line, or a re-parse in CI sees a different event.
+    """
+    line = raw.strip()
+    if len(line) < 1900:
+        return line
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        lines = [candidate.strip() for candidate in handle]
+    # Sysmon events share a long identical XML header, so a short prefix
+    # matches the first event in the file rather than the right one. Match on
+    # as much of the kept text as possible, and only shorten when that fails.
+    for width in (1900, 1200, 700, 300):
+        head = line[:width]
+        for candidate in lines:
+            if candidate.startswith(head):
+                return candidate
+    return line
+
+
+def fires(rule, fmt: str, line: str) -> bool:
+    """Parse one line on its own and check the rule still fires on it."""
+    with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False, encoding="utf-8") as handle:
+        handle.write(line + "\n")
+        path = handle.name
+    try:
+        return any(matches(event.flat(), rule.match) for event in parse_file(path, fmt=fmt))
+    finally:
+        os.unlink(path)
+
+
+def verify(rule, fixture: dict, path: str) -> bool:
+    """Make sure the stored line fires the rule when it is parsed by itself.
+
+    A capture can hold several events on one line or split one event across
+    lines, so the text an event was read from is not always text that parses
+    back to the same event. Any fixture that fails here is replaced with a real
+    line from the same capture that does fire, and a rule with no such line is
+    dropped so the coverage test reports it instead of shipping a false sample.
+    """
+    if fires(rule, fixture["format"], fixture["line"]):
+        return True
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        for candidate in handle:
+            line = candidate.strip()
+            if len(line) < 20:
+                continue
+            if fires(rule, fixture["format"], line):
+                fixture["line"] = line
+                return True
+    return False
+
+
 def main() -> int:
     rules = load_rules([os.path.join(ROOT, "rules")])
     fixtures = {}
@@ -132,9 +194,27 @@ def main() -> int:
                         "source": source,
                         "format": fmt,
                         "dataset": path,
-                        "line": event.raw.strip(),
+                        "line": original_line(full, event.raw),
                     }
                     pending.pop(rule_id)
+    by_id = {rule.id: rule for rule in rules}
+    corpus = {}
+    for source, path, fmt in CORPORA:
+        corpus.setdefault(source, []).append(path)
+    for rule_id in sorted(fixtures):
+        fixture = fixtures[rule_id]
+        source = fixture["source"]
+        paths = [fixture["dataset"]] + [
+            path for path in corpus.get(source, []) if path != fixture["dataset"]
+        ]
+        for path in paths:
+            if verify(by_id[rule_id], fixture, os.path.join(ROOT, path)):
+                fixture["dataset"] = path
+                break
+        else:
+            print("no verified sample for %s, leaving it to the exceptions list" % rule_id)
+            del fixtures[rule_id]
+
     sequences = build_sequences(ROOT)
     seq_out = os.path.join(ROOT, "tests", "fixtures", "rule_sequences.json")
     with open(seq_out, "w", encoding="utf-8") as handle:
