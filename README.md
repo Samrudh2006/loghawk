@@ -70,7 +70,7 @@ cd loghawk
 python -m loghawk.cli triage --input datasets/attack/*.log --out runs/demo
 
 # 2. build the dashboard and open it
-python -m loghawk.cli report --run runs/demo --out demo/index.html
+python -m loghawk.cli report --run runs/demo --out docs/index.html
 python -m loghawk.cli serve --run runs/demo --port 8000
 ```
 
@@ -170,7 +170,7 @@ loghawk/
 rules/          38 detection rules as JSON
 eval/           suites (csic, hdfs, attack), runner, results
 datasets/       fetch.py, manifest.json, downloaded data (gitignored)
-demo/           the generated dashboard published on GitHub Pages
+docs/index.html the generated dashboard published on GitHub Pages
 docs/           architecture, detection catalogue, screenshots
 tests/          unit tests for parsers, rules, engine, tickets, report
 ```
