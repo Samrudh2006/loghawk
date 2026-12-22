@@ -143,6 +143,9 @@ logs ──► parse ──► normalise ──► detect ──► score ──
 
 ---
 
+Architecture, scoring maths, correlation rule and extension points:
+[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
 ## Detections
 
 38 rules across five log families. Full table with false-positive notes and
