@@ -29,7 +29,7 @@ Three suites, all from public labelled data. "Measured" is what the number is ac
 | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks; test on 36,000 normal and 25,065 attack requests | precision, recall on labelled requests | precision **1.000**, recall **0.252**, F1 0.403 |
 | LogHub HDFS baseline | 575,061 labelled blocks, 1,609 held out for test | precision, recall on labelled blocks | precision **0.973**, recall **0.554**, F1 **0.706** |
-| MITRE ATT&CK captures | 12 scenarios, 17,961 events, 11 evaluable techniques | technique coverage and alert volume, not precision | coverage **11/11**, **3.2 alerts per 1,000 events** |
+| MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.5 alerts per 1,000 events** |
 
 Read the recall numbers carefully, because they say different things:
 
@@ -46,7 +46,7 @@ Read the recall numbers carefully, because they say different things:
 
 * **HDFS.** Blocks are split by hash into train (60%), validation (20%) and test (20%). The template model is trained on normal training blocks only, the threshold is the 99th percentile of training-normal surprise, and the number is on the untouched test split: 36 of 65 anomalous blocks found with 1 false positive. Validation F1 was 0.639 and test F1 0.706, so the split is not flattering the result.
 
-* **ATT&CK captures.** These captures contain attacks only, so precision cannot be measured on them. What is measured is whether at least one detection maps to the technique a capture exercises (11 of 11 evaluable) and how much noise the engine produces at realistic volume (3.2 alerts per 1,000 events). One scenario (`T1543.003`, service install) ships no 7045 event, so it is reported as **not evaluable** rather than counted as a miss. Read this as an upper bound: the rules were written while looking at these captures, so it is a coverage check, not a blind test.
+* **ATT&CK captures.** These captures contain attacks only, so precision cannot be measured on them. What is measured is whether at least one detection maps to the technique a capture exercises (12 of 12 evaluable) and how much noise the engine produces at realistic volume (2.5 alerts per 1,000 events). One scenario (`T1543.003`, service install) ships no 7045 event, so it is reported as **not evaluable** rather than counted as a miss. Read this as an upper bound: the rules were written while looking at these captures, so it is a coverage check, not a blind test.
 
 `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold sweep. `eval/gate.json` holds the floors CI enforces.
 

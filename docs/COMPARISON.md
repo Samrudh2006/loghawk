@@ -102,6 +102,6 @@ Matched at family level, LogHawk now reports every technique Chainsaw named on t
 
 * It is six files and 69 events. It is a shape check, not a benchmark.
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no filters for this environment. A tuned Chainsaw deployment would do better.
-* These captures are attack-dense, so LogHawk's 10 alerts on 69 events is about 145 per 1,000 events, far above the 3.2 per 1,000 it produces on the broader ATT&CK suite. Do not read that as its normal alert rate.
+* These captures are attack-dense, so LogHawk's 10 alerts on 69 events is about 145 per 1,000 events, far above the 2.5 per 1,000 it produces on the broader ATT&CK suite. Do not read that as its normal alert rate.
 * LogHawk's alert on `kerberos_pwd_spray_4771.evtx` is a T1070.001 log-cleared detection. It fired because that file contains a log-cleared event, which is technically correct and practically unhelpful for the scenario. Count it as noise.
 * The rules that closed the gap were written while looking at these captures, so the second run is a regression check on those rules, not a blind test.
