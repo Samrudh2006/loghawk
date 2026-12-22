@@ -1,7 +1,5 @@
 <img src="docs/charts/header.svg" alt="LogHawk, a SOC log triage engine" width="940">
 
-# LogHawk
-
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
