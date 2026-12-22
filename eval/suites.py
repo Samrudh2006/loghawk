@@ -266,7 +266,12 @@ def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
     rows = []
     totals = Counter()
     for path in sorted(glob.glob(os.path.join(directory, "*.log"))):
-        technique = os.path.basename(path).replace(".log", "")
+        label = os.path.basename(path).replace(".log", "")
+        # A capture directory can carry a suffix (T1003.001-sysmon). The
+        # technique is the leading ID; comparing the whole name against the
+        # detected technique IDs silently scored those captures as misses.
+        match = re.match(r"(T\d{4}(?:\.\d{3})?)", label)
+        technique = match.group(1) if match else label
         fmt = "auditd" if technique.startswith("T1003.008") else "windows"
         engine = Engine(rules)
         event_ids = Counter()
@@ -291,6 +296,7 @@ def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
         rows.append(
             {
                 "technique": technique,
+                "scenario": label,
                 "name": SCENARIO_NAMES.get(technique, ""),
                 "events": events,
                 "alerts": len(engine.result.alerts),
