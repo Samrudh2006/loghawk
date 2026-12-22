@@ -1,10 +1,6 @@
 # LogHawk compared with Chainsaw + SigmaHQ
 
-An honest comparison on the same events, run once, with pinned versions. It is
-not a benchmark of detection engineering in the abstract: Chainsaw carries a
-community rule set of thousands of rules and a mature EVTX parser, LogHawk
-carries 38 rules written for this project. The point is to show where each one
-lands on real captures, including the cases where Chainsaw wins.
+An honest comparison on the same events, run twice, with pinned versions. It is not a benchmark of detection engineering in the abstract: Chainsaw carries a community rule set of thousands of rules and a mature EVTX parser, LogHawk carries 46 rules written for this project. The point is to show where each one lands on real captures, including the cases where Chainsaw wins, and what changed after the first run showed a gap.
 
 ## Versions and commands
 
@@ -13,12 +9,12 @@ lands on real captures, including the cases where Chainsaw wins.
 | Chainsaw | v2.18.1 (`chainsaw 2.18.1`) | `curl -L -o chainsaw.tar.gz https://github.com/WithSecureOpenSource/chainsaw/releases/download/v2.18.1/chainsaw_x86_64-unknown-linux-gnu.tar.gz`, then `tar xzf chainsaw.tar.gz && chmod +x chainsaw/chainsaw` |
 | Sigma rules | `SigmaHQ/sigma` tag `r2026-01-01` | `git clone --depth 1 --branch r2026-01-01 https://github.com/SigmaHQ/sigma.git` |
 | Sigma mapping | `mappings/sigma-event-logs-all.yml` from the Chainsaw release | passed with `-m` |
-| Captures | `sbousseaden/EVTX-ATTACK-SAMPLES` at `master` | six `.evtx` files, listed below |
-| LogHawk | this repository, commit `bcb2a75` | `python -m loghawk.cli triage` |
+| Captures | `sbousseaden/EVTX-ATTACK-SAMPLES` at `master` | six `.evtx` files, committed as XML in `samples/evtx/` |
+| LogHawk, first run | commit `bcb2a75`, 38 rules | `python -m loghawk.cli triage` |
+| LogHawk, second run | commit `7c81b1d`, 46 rules | `python -m loghawk.cli triage` |
 | EVTX to XML for LogHawk | `python-evtx` 0.7.4 | `pip install python-evtx` |
 
-Chainsaw reads EVTX natively. LogHawk reads the same events after a lossless
-conversion to XML:
+Chainsaw reads EVTX natively. LogHawk reads the same events after a lossless conversion to XML:
 
 ```bash
 python - <<'PY'
@@ -32,7 +28,7 @@ for path in sorted(glob.glob("evtx/*.evtx")):
 PY
 ```
 
-Chainsaw:
+Chainsaw, run once and used for both runs because the captures did not change:
 
 ```bash
 chainsaw hunt evtx \
@@ -47,10 +43,10 @@ chainsaw hunt evtx \
 LogHawk:
 
 ```bash
-python -m loghawk.cli triage --input evtx/xml/*.xml --format windows --out runs/evtx
+python -m loghawk.cli triage --input samples/evtx/*.xml --format windows --out runs/evtx
 ```
 
-## Result on the same six captures
+## First run, 38 rules
 
 | Capture | Events | Chainsaw detections | Chainsaw techniques | LogHawk alerts | LogHawk techniques |
 | --- | --- | --- | --- | --- | --- |
@@ -58,45 +54,54 @@ python -m loghawk.cli triage --input evtx/xml/*.xml --format windows --out runs/
 | `CA_DCSync_4662.evtx` | 3 | 6 | T1003.006 | 0 | - |
 | `CA_hashdump_4663_4656_lsass_access.evtx` | 2 | 3 | T1003.001 | 0 | - |
 | `kerberos_pwd_spray_4771.evtx` | 12 | 0 | - | 1 | T1070.001 |
-| `rundll32_cmd_schtask.evtx` | 50 | 9 | T1036.005, T1053.005, T1059, T1218.011, T1564 | 0 | - |
+| `rundll32_cmd_schtask.evtx` | 50 | 9 | T1036.005, T1053.005, T1059, T1218.011, T1564, T1564.004 | 0 | - |
 | `sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx` | 1 | 1 | T1003.001 | 1 | T1003.001 |
-| **Total** | **69** | **20** | 7 techniques | **2** | 2 techniques |
+| **Total** | **69** | **20** | **9 technique tags** | **2** | **2** |
 
-## Where Chainsaw wins, plainly
+An earlier version of this table counted 7 Chainsaw techniques. The detections never changed; that count dropped the two parent tags T1059 and T1564, whose sub-techniques LogHawk reports separately. It is corrected here rather than left as the nicer number.
 
-* **Breadth.** 2,349 Sigma rules against 38 LogHawk rules. On these captures
-  Chainsaw covered DCSync (T1003.006), AD object access, scheduled tasks,
-  masquerading, rundll32 proxy execution and hidden-window behaviour; LogHawk has
-  no rule for any of those and produced nothing on four of the six files.
-* **Native EVTX.** Chainsaw reads `.evtx` directly. LogHawk needed a conversion
-  step, and that step exposed a real bug in this project: the XML reader only
-  accepted single-quoted attributes, so every event from a python-evtx export lost
-  its EventData. It is fixed in `bcb2a75`, and this comparison is what found it,
-  not our own tests.
-* **Community maintenance.** Sigma rules carry authors, references, status and
-  false-positive notes; LogHawk's rule set is one person's.
+### The gap this run found
+
+Chainsaw covered DCSync (T1003.006), AD object access (T1003.001), scheduled task creation (T1053.005), masquerading (T1036.005), rundll32 proxy execution (T1218.011), DSRM password change (T1098) and 8.3 short names on a rundll32 command line (T1564.004). LogHawk had no rule for any of them and produced nothing on four of the six files.
+
+The same run exposed a real bug in this project, not in Chainsaw: the XML reader only accepted single-quoted attributes, so every event from a python-evtx export lost its EventData. That is fixed in `bcb2a75`, and this comparison is what found it.
+
+### What changed
+
+Rules `LH-WIN-018` to `LH-WIN-025` add those detections. Each has a real fixture in `tests/fixtures/rule_samples.json`, taken from these captures, and the regression test fails if a rule stops firing on it or arrives without one. The comparison was then re-run on the same files, against the same Chainsaw output, at commit `7c81b1d`.
+
+## Second run, 46 rules
+
+| Capture | Events | Chainsaw detections | Chainsaw techniques | LogHawk alerts | LogHawk techniques |
+| --- | --- | --- | --- | --- | --- |
+| `4794_DSRM_password_change_t1098.evtx` | 1 | 1 | T1098 | 1 | T1098 |
+| `CA_DCSync_4662.evtx` | 3 | 6 | T1003.006 | 1 | T1003.006 |
+| `CA_hashdump_4663_4656_lsass_access.evtx` | 2 | 3 | T1003.001 | 1 | T1003.001 |
+| `kerberos_pwd_spray_4771.evtx` | 12 | 0 | - | 1 | T1070.001 |
+| `rundll32_cmd_schtask.evtx` | 50 | 9 | T1036.005, T1053.005, T1059, T1218.011, T1564, T1564.004 | 5 | T1036.005, T1053.005, T1059.003, T1218.011, T1564.004 |
+| `sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx` | 1 | 1 | T1003.001 | 1 | T1003.001 |
+| **Total** | **69** | **20** | **9 technique tags** | **10** | **9** |
+
+The LogHawk alerts are one per rule per file, from `LH-WIN-003`, `LH-WIN-009` and `LH-WIN-018` to `LH-WIN-025`. Chainsaw's 20 detections are 20 raw Sigma hits across 13 documents.
+
+Matched at family level, LogHawk now reports every technique Chainsaw named on these captures: Chainsaw's T1059 and T1564 are parents, and LogHawk reports T1059.003 and T1564.004 under them. It also reports one thing Chainsaw does not on these files, the log-cleared event in the Kerberos capture, which is noise rather than a win.
+
+## Where Chainsaw still wins
+
+* **Breadth.** 2,349 Sigma rules against 46 LogHawk rules. Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
+* **Native EVTX.** Chainsaw reads `.evtx` directly. LogHawk needs a conversion step, which is a real deployment cost.
+* **Community maintenance.** Sigma rules carry authors, references, status and false-positive notes; LogHawk's rule set is one person's.
 
 ## Where LogHawk holds its ground
 
-* **The LSASS case.** On `sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx`
-  both tools detect it: Chainsaw through a generic process-access rule, LogHawk
-  through `LH-WIN-009`, which maps it to T1003.001 with the granted access mask and
-  a response plan in the ticket.
-* **Alert volume.** 20 detections on 13 documents from Chainsaw is about 1.5
-  alerts per document on captures this small, and each is a raw Sigma hit. LogHawk
-  produced 2 alerts, both scored, correlated and ticketed. On a real queue the
-  difference is what an analyst has to read, not what the tool found.
-* **Measured quality.** Chainsaw's precision on these captures cannot be measured
-  because the captures are attack-only; LogHawk's web and log-anomaly numbers are
-  measured on labelled data (see the README). That is not a win over Chainsaw, it
-  is a different claim, and it is the one this project makes.
+* **Alert volume per event.** 10 scored, correlated, ticketed alerts against 20 raw hits on the same 69 events, and the 10 are one per behaviour rather than one per Sigma rule that happens to match the same document.
+* **Every rule is pinned by a real sample.** 30 of the 46 rules have a fixture from these captures or the other public sets, the other 16 have a documented reason, and CI fails when that changes.
+* **Measured quality.** Chainsaw's precision on these captures cannot be measured because the captures are attack-only; LogHawk's web and log-anomaly numbers are measured on labelled data (see the README). That is not a win over Chainsaw, it is a different claim, and it is the one this project makes.
 
 ## What this comparison does not say
 
 * It is six files and 69 events. It is a shape check, not a benchmark.
-* The Sigma rules were run as shipped, with the default mapping, no tuning and no
-  filters for this environment. A tuned Chainsaw deployment would do better.
-* LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a T1070.001
-  log-cleared detection on a Kerberos spray capture. It fired because that file
-  contains a log-cleared event, which is technically correct and practically
-  unhelpful for the scenario. Count it as noise, not as a win.
+* The Sigma rules were run as shipped, with the default mapping, no tuning and no filters for this environment. A tuned Chainsaw deployment would do better.
+* These captures are attack-dense, so LogHawk's 10 alerts on 69 events is about 145 per 1,000 events, far above the 3.2 per 1,000 it produces on the broader ATT&CK suite. Do not read that as its normal alert rate.
+* LogHawk's alert on `kerberos_pwd_spray_4771.evtx` is a T1070.001 log-cleared detection. It fired because that file contains a log-cleared event, which is technically correct and practically unhelpful for the scenario. Count it as noise.
+* The rules that closed the gap were written while looking at these captures, so the second run is a regression check on those rules, not a blind test.
