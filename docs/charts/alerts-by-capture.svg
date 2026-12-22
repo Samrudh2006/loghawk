@@ -2,7 +2,7 @@
 <title>Alerts per ATT&amp;CK capture</title>
 <rect width="880" height="471" rx="12" fill="#12100e"/>
 <text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">Alerts per ATT&amp;CK capture</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">13 captures, 25,921 events, 50 alerts, 1.9 per 1,000 events; ordered by first event, bar split by priority</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">13 captures, 25,921 events, 51 alerts, 2.0 per 1,000 events; ordered by first event, bar split by priority</text>
 <rect x="560" y="62" width="9" height="9" rx="2" fill="#e5484d"/>
 <text x="574" y="71" font-size="10" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">P1</text>
 <rect x="616" y="62" width="9" height="9" rx="2" fill="#f2740b"/>
@@ -14,9 +14,9 @@
 <text x="206" y="95" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001-sysmon</text>
 <rect x="220" y="82" width="470" height="15" rx="3" fill="#1a1612"/>
 <rect x="220" y="82" width="78.3" height="15" rx="0" fill="#f2740b"/>
-<rect x="298.3333333333333" y="82" width="52.2" height="15" rx="0" fill="#e0b23c"/>
-<rect x="350.55555555555554" y="82" width="52.2" height="15" rx="0" fill="#a89c88"/>
-<text x="700" y="95" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">7 alerts / 7,960 events</text>
+<rect x="298.3333333333333" y="82" width="78.3" height="15" rx="0" fill="#e0b23c"/>
+<rect x="376.66666666666663" y="82" width="52.2" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="95" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">8 alerts / 7,960 events</text>
 <text x="206" y="122" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.008</text>
 <rect x="220" y="109" width="470" height="15" rx="3" fill="#1a1612"/>
 <rect x="220" y="109" width="26.1" height="15" rx="0" fill="#e0b23c"/>

@@ -33,10 +33,10 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | --- | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision, recall on labelled requests | precision **1.000**, recall **0.252**, F1 0.403 | `eval/results.json` → `suites[0].precision`, `.recall`, `.f1` |
 | LogHub HDFS baseline | 7,940 labelled blocks from the 100k-line sample, 1,561 held out for test | precision, recall on labelled blocks | precision **1.000**, recall **0.493**, F1 **0.660** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
-| MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **1.9 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
-| Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 29 alerts, 9 of 25 Windows rules fired | `eval/results.json` → `suites[3].alerts_per_1000_events`, `.per_rule` |
+| MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.0 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
+| Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 31 alerts, 10 of 26 Windows rules fired | `eval/results.json` → `suites[3].alerts_per_1000_events`, `.per_rule` |
 | Held-out ATT&CK techniques | 15 techniques, 103,153 events from splunk/attack_data, none of them used to write a rule | technique coverage | coverage **0/15** | `eval/results.json` → `suites[3].coverage` |
-| Rule regression suite | 46 rules | rules pinned by a real sample from the public captures | **30 of 46** pinned, 16 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
+| Rule regression suite | 47 rules | rules pinned by a real sample from the public captures | **31 of 47** pinned, 16 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
 ![Measured precision, recall and coverage](docs/charts/precision-recall.svg)
 
@@ -84,7 +84,7 @@ The first run found a real gap: Chainsaw covered DCSync, AD object access, sched
 What the comparison does not say:
 
 * It is six files and 69 events. A shape check, not a benchmark.
-* Chainsaw ships 2,349 Sigma rules against LogHawk's 46. Breadth is Chainsaw's, and a tuned deployment would do better still.
+* Chainsaw ships 2,349 Sigma rules against LogHawk's 47. Breadth is Chainsaw's, and a tuned deployment would do better still.
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no environment filters.
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
@@ -93,12 +93,12 @@ What the comparison does not say:
 
 * **No live collection.** LogHawk reads files. It does not tail, forward or query a SIEM.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
-* **Windows precision is measured on one benign corpus, not on your estate.** 25 of the 46 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **29 alerts, 0.03 per 1,000 events**, and 9 of the 25 rules fired at least once. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
+* **Windows precision is measured on one benign corpus, not on your estate.** 26 of the 47 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **31 alerts, 0.03 per 1,000 events**, and 10 of the 26 rules fired at least once. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
 * **The ATT&CK 12 of 12 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
 
   **The honest number is 0 of 15.** Fifteen techniques from splunk/attack_data have no rule written for them and are held out on purpose: T1003.003, T1018, T1027, T1033, T1047, T1082, T1112, T1204.002, T1218.010, T1220, T1482, T1490, T1547.001, T1562.001, T1569.002. On 103,153 events of real attack telemetry the engine raised 42 alerts and not one of them mapped to the technique the capture exercises, so technique coverage is **0 of 15**. `tests/test_holdout.py` fails if a rule starts targeting one of those techniques, because a rule for the capture would remove it from the benchmark instead of improving the score. What this says is that the library has precision on the families it targets and almost no breadth, which is the next thing to fix.
-* **Rule coverage is a subset.** 46 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
-* **30 of 46 rules are pinned by a real fixture.** The other 16 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
+* **Rule coverage is a subset.** 47 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
+* **31 of 47 rules are pinned by a real fixture.** The other 16 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.
 
 ## Quickstart
@@ -148,7 +148,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 ![LogHawk architecture](docs/charts/architecture.svg)
 
 1. **Parse.** Six parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines.
-2. **Detect.** 46 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
+2. **Detect.** 47 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
 3. **Score.** `severity x confidence + volume bonus + distinct-entity bonus`, multiplied by an asset weight, capped at 100, banded into P1-P4.
 4. **Correlate.** Alerts merge into one incident when they share a source address, or the same account on the same host, inside the window. Account alone is deliberately not enough, or every alert naming `Administrator` becomes one incident.
 5. **Ticket.** Each incident gets a markdown ticket with entities, ATT&CK mapping, alert table, timeline, raw evidence and the response steps for the techniques involved. The queue is written as `queue.md` and as a self-contained HTML dashboard.
@@ -157,7 +157,7 @@ Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](d
 
 ```
 loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs), rules, engine, scoring, tickets, report, baseline, cli, serve
-rules/       46 detection rules as JSON
+rules/       47 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)
 tests/       parsers, rules, engine, tickets, report, rule regression fixtures
@@ -167,7 +167,7 @@ index.html   the browser console (runs the engine client-side)
 
 ## Detections
 
-46 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](docs/DETECTIONS.md).
+47 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](docs/DETECTIONS.md).
 
 | Family | Rules | Examples |
 | --- | --- | --- |
@@ -200,7 +200,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 
 ## Roadmap
 
-* Import SigmaHQ rules into the rule model so the 46 hand-written rules and the community set can be scored on the same captures.
+* Import SigmaHQ rules into the rule model so the 47 hand-written rules and the community set can be scored on the same captures.
 * Read EVTX directly, instead of requiring a conversion step.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.

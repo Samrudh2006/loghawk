@@ -56,6 +56,15 @@
       "sha256": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f"
     },
     {
+      "name": "external-T1055",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1055/trickbot_inf/windows-sysmon.log",
+      "path": "external/T1055.log",
+      "format": "windows",
+      "label": "T1055",
+      "bytes": 29704,
+      "sha256": "2de2f8e7685c98f215c90f137b7a8279ce50b986a5aedc654c88853ec4d17b12"
+    },
+    {
       "name": "holdout-T1003.003",
       "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.003/atomic_red_team/windows-sysmon.log",
       "path": "holdout/T1003.003.log",

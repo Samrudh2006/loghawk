@@ -11,10 +11,10 @@
 <line x1="28" y1="88" x2="852" y2="88" stroke="#2f2820" stroke-width="1"/>
 <text x="28" y="105" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001-sysmon</text>
 <text x="224" y="105" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">7960</text>
-<text x="284" y="105" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">7</text>
+<text x="284" y="105" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">8</text>
 <rect x="304" y="95" width="8" height="8" rx="2" fill="#63c184"/>
 <text x="318" y="105" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="105" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1105</text>
+<text x="400" y="105" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1055, T1059.001, T1059.003</text>
 <line x1="28" y1="114" x2="852" y2="114" stroke="#2f2820" stroke-width="1"/>
 <text x="28" y="131" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.008</text>
 <text x="224" y="131" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">14</text>

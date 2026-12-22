@@ -112,6 +112,21 @@ HELDOUT_SCENARIOS = [
 ]
 
 
+# Captures used to check a single rule against telemetry the internal suites do
+# not carry. They are not part of the ATT&CK coverage suite and not held out;
+# they exist so a rule fixture can point at a real event line.
+EXTERNAL_SOURCES = [
+    (
+        "external-T1055",
+        "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+        "attack_techniques/T1055/trickbot_inf/windows-sysmon.log",
+        "external/T1055.log",
+        "windows",
+        "T1055",
+    ),
+]
+
+
 def _url(technique: str, relative: str) -> str:
     return "%sattack_techniques/%s/%s" % (ATTACK_BASE, technique, relative)
 
@@ -149,6 +164,7 @@ def fetch_evtx_baseline(data_dir: str) -> int:
 
 def all_sources():
     entries = list(SOURCES)
+    entries.extend(EXTERNAL_SOURCES)
     for technique, relative, fmt in HELDOUT_SCENARIOS:
         entries.append(
             (
