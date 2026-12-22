@@ -23,3 +23,6 @@ venv/
 # local artefacts
 *.log
 !datasets/attack/*.log
+
+# local screenshots
+screenshots/
