@@ -116,12 +116,6 @@ kbd { font-family:var(--mono); font-size:10.5px; background:#241f18; border:1px 
   opacity:0; transition:opacity .2s; z-index:60; pointer-events:none; }
 .toast.show { opacity:1; }
 .empty { padding:26px; text-align:center; color:var(--muted); }
-.switcher { display:flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:7px;
-  padding:2px; background:#100e0a; }
-.switcher a, .switcher span.item { font-size:11.5px; padding:4px 10px; border-radius:5px; color:var(--muted); }
-.switcher a:hover { color:var(--text); background:#241f18; }
-.switcher .active { background:rgba(240,167,38,.14); color:var(--accent); font-weight:650; }
-.switcher .soon { opacity:.55; }
 tr.inc { border-left:2px solid transparent; }
 tr.inc[data-pri="P1"] { border-left-color:var(--critical); }
 tr.inc[data-pri="P2"] { border-left-color:var(--high); }
@@ -147,11 +141,6 @@ td { padding:6px 7px; }
   <div class="status">
     <span class="dot" id="engineDot"></span><span id="engineStatus">engine loading</span>
     <button class="ghost" id="btnShortcuts" title="keyboard shortcuts (?)">?</button>
-    <nav class="switcher" aria-label="SOC analyst suite">
-      <span class="item active" title="you are here">LogHawk</span>
-      <span class="item soon" title="demo not published yet">PhishScope</span>
-      <a href="https://samrudh2006.github.io/beaconhunter/" title="BeaconHunter demo">BeaconHunter</a>
-    </nav>
   </div>
 </div>
 
@@ -271,7 +260,7 @@ td { padding:6px 7px; }
 </div>
 
 <div class="foot">
-  <div><b>SOC analyst suite</b> &middot; LogHawk &middot; PhishScope &middot; BeaconHunter &middot; built by <b>Samrudh Dwivedula</b></div>
+  <div>Part of the <a href="https://github.com/Samrudh2006/loghawk"><b>SOC analyst suite</b></a> &middot; LogHawk &middot; PhishScope &middot; BeaconHunter &middot; built by <b>Samrudh Dwivedula</b></div>
   <div>engine: Python in the browser via Pyodide &middot; rules and evaluation: <a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./docs/report.html">static report</a></div>
 </div>
 
