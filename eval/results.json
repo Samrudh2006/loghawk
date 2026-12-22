@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 20:34 UTC",
+  "generated_at": "2026-12-22 20:46 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 46,
   "suites": [
@@ -475,6 +475,176 @@
         "events": 25921,
         "alerts": 50
       }
+    },
+    {
+      "name": "Held-out ATT&CK techniques (no rule written for them)",
+      "detail": "11 techniques, 91183 events, 36 alerts, coverage 0/11",
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "coverage": 0.0,
+      "alerts_per_1000_events": 0.39,
+      "scenarios": [
+        {
+          "technique": "T1003.003",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1003.003",
+          "events": 7010,
+          "alerts": 2,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1018",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1018",
+          "events": 29042,
+          "alerts": 2,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1027",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1027",
+          "events": 6235,
+          "alerts": 4,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1105",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1033",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1033",
+          "events": 6606,
+          "alerts": 3,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1047",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1047",
+          "events": 6571,
+          "alerts": 3,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1082",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1082",
+          "events": 6475,
+          "alerts": 3,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1112",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1112",
+          "events": 6461,
+          "alerts": 4,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1482",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1482",
+          "events": 515,
+          "alerts": 0,
+          "detected_techniques": [],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1547.001",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1547.001",
+          "events": 6287,
+          "alerts": 4,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1105",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1562.001",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1562.001",
+          "events": 7745,
+          "alerts": 4,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1569.002",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1569.002",
+          "events": 8236,
+          "alerts": 7,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1105",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        }
+      ]
     },
     {
       "name": "Windows false positives (benign corpus)",
@@ -972,7 +1142,7 @@
       ]
     }
   ],
-  "source_commit": "73434d5cd55d8904eaed20b372f14b9887abb8d5",
+  "source_commit": "84fe7cda81b03f3a19c153c1ea5a126d2a5a5573",
   "quotable": true,
   "rules_sha256": "b43811b2a453b47c1ce66b85768c5c103368a057ea4544ab58cf03d59a702224",
   "rules_files": 4
