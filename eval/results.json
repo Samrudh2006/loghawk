@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 22:33 UTC",
+  "generated_at": "2026-12-22 22:34 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 47,
   "suites": [
@@ -1198,11 +1198,8 @@
       ]
     }
   ],
-  "source_commit": "22aee317774441c0e6b6707c97eec5527e42ade9",
-  "quotable": false,
-  "source_dirty": true,
-  "source_dirty_note": "uncommitted changes to: datasets/fetch.py, datasets/manifest.json, docs/data/alert-timeline.json, rules/windows.json, tests/fixtures/rule_samples.json",
-  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "source_commit": "9fd20cd7d7023bf98cf857eb5621379fe040fac2",
+  "quotable": true,
   "rules_sha256": "20a6b2b2c5e93a8eb5d465c2180e57faff4f211832843ee75ae3aa7f347a4887",
   "rules_files": 4
 }
