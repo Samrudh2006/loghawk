@@ -1,0 +1,377 @@
+[
+  {
+    "id": "LH-WEB-001",
+    "title": "SQL injection attempt in request",
+    "description": "The request target or body contains SQL syntax that is being used as an expression rather than as data.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url_decoded:regex": "(\\bunion\\b[^&]{0,20}\\bselect\\b|\\bselect\\b[^&]{0,60}\\bfrom\\b|\\bdrop\\s+table\\b|\\binsert\\s+into\\b|\\bupdate\\b[^&]{0,20}\\bset\\b|\\binformation_schema\\b|\\bxp_cmdshell\\b|\\bsleep\\s*\\(|\\bbenchmark\\s*\\(|\\bpg_sleep\\s*\\(|\\bwaitfor\\s+delay\\b|\\bor\\b\\s+['\"]?\\w+['\"]?\\s*=\\s*['\"]?\\w+|\\band\\b\\s+['\"]?\\d['\"]?\\s*=\\s*['\"]?\\d|['\"]\\s*;\\s*(drop|delete|update|insert)\\b|@@version|\\bconcat\\s*\\(|\\bchar\\s*\\(|\\bcast\\s*\\(|\\bconvert\\s*\\(|\\bexec\\s*\\(|\\bdeclare\\s+@|\\binto\\s+outfile\\b|\\bload_file\\s*\\(|--\\s*$)"
+        },
+        {
+          "body_decoded:regex": "(\\bunion\\b[^&]{0,20}\\bselect\\b|\\bselect\\b[^&]{0,60}\\bfrom\\b|\\bdrop\\s+table\\b|\\binsert\\s+into\\b|\\bupdate\\b[^&]{0,20}\\bset\\b|\\binformation_schema\\b|\\bxp_cmdshell\\b|\\bsleep\\s*\\(|\\bbenchmark\\s*\\(|\\bpg_sleep\\s*\\(|\\bwaitfor\\s+delay\\b|\\bor\\b\\s+['\"]?\\w+['\"]?\\s*=\\s*['\"]?\\w+|\\band\\b\\s+['\"]?\\d['\"]?\\s*=\\s*['\"]?\\d|['\"]\\s*;\\s*(drop|delete|update|insert)\\b|@@version|\\bconcat\\s*\\(|\\bchar\\s*\\(|\\bcast\\s*\\(|\\bconvert\\s*\\(|\\bexec\\s*\\(|\\bdeclare\\s+@|\\binto\\s+outfile\\b|\\bload_file\\s*\\(|--\\s*$)"
+        },
+        {
+          "url_decoded_twice:regex": "(\\bunion\\b[^&]{0,20}\\bselect\\b|\\bselect\\b[^&]{0,60}\\bfrom\\b|\\bdrop\\s+table\\b|\\binsert\\s+into\\b|\\bupdate\\b[^&]{0,20}\\bset\\b|\\binformation_schema\\b|\\bxp_cmdshell\\b|\\bsleep\\s*\\(|\\bbenchmark\\s*\\(|\\bpg_sleep\\s*\\(|\\bwaitfor\\s+delay\\b|\\bor\\b\\s+['\"]?\\w+['\"]?\\s*=\\s*['\"]?\\w+|\\band\\b\\s+['\"]?\\d['\"]?\\s*=\\s*['\"]?\\d|['\"]\\s*;\\s*(drop|delete|update|insert)\\b|@@version|\\bconcat\\s*\\(|\\bchar\\s*\\(|\\bcast\\s*\\(|\\bconvert\\s*\\(|\\bexec\\s*\\(|\\bdeclare\\s+@|\\binto\\s+outfile\\b|\\bload_file\\s*\\(|--\\s*$)"
+        },
+        {
+          "body_decoded_twice:regex": "(\\bunion\\b[^&]{0,20}\\bselect\\b|\\bselect\\b[^&]{0,60}\\bfrom\\b|\\bdrop\\s+table\\b|\\binsert\\s+into\\b|\\bupdate\\b[^&]{0,20}\\bset\\b|\\binformation_schema\\b|\\bxp_cmdshell\\b|\\bsleep\\s*\\(|\\bbenchmark\\s*\\(|\\bpg_sleep\\s*\\(|\\bwaitfor\\s+delay\\b|\\bor\\b\\s+['\"]?\\w+['\"]?\\s*=\\s*['\"]?\\w+|\\band\\b\\s+['\"]?\\d['\"]?\\s*=\\s*['\"]?\\d|['\"]\\s*;\\s*(drop|delete|update|insert)\\b|@@version|\\bconcat\\s*\\(|\\bchar\\s*\\(|\\bcast\\s*\\(|\\bconvert\\s*\\(|\\bexec\\s*\\(|\\bdeclare\\s+@|\\binto\\s+outfile\\b|\\bload_file\\s*\\(|--\\s*$)"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1190",
+        "tactic": "Initial Access",
+        "name": "Exploit Public-Facing Application"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.85,
+    "entity": "src_ip",
+    "false_positives": [
+      "a search box that accepts SQL as a documented feature",
+      "WAF test traffic from the security team"
+    ],
+    "response": [
+      "Identify the parameter the payload reached and confirm the query is parameterised.",
+      "Check the response code and size for signs the injection succeeded.",
+      "Review other requests from the same address."
+    ]
+  },
+  {
+    "id": "LH-WEB-002",
+    "title": "Cross-site scripting payload in request",
+    "description": "The request carries script markup or a JavaScript URL, which is a reflected or stored XSS attempt.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url_decoded:regex": "(<\\s*script|javascript\\s*:|on(error|load|mouseover|focus|click)\\s*=|<\\s*img[^>]+src\\s*=\\s*['\"]?\\s*x|<\\s*svg|<\\s*iframe|document\\.cookie|alert\\s*\\()"
+        },
+        {
+          "body_decoded:regex": "(<\\s*script|javascript\\s*:|on(error|load|mouseover|focus|click)\\s*=|<\\s*img[^>]+src\\s*=\\s*['\"]?\\s*x|<\\s*svg|<\\s*iframe|document\\.cookie|alert\\s*\\()"
+        },
+        {
+          "url_decoded_twice:regex": "(<\\s*script|javascript\\s*:|on(error|load|mouseover|focus|click)\\s*=|<\\s*img[^>]+src\\s*=\\s*['\"]?\\s*x|<\\s*svg|<\\s*iframe|document\\.cookie|alert\\s*\\()"
+        },
+        {
+          "body_decoded_twice:regex": "(<\\s*script|javascript\\s*:|on(error|load|mouseover|focus|click)\\s*=|<\\s*img[^>]+src\\s*=\\s*['\"]?\\s*x|<\\s*svg|<\\s*iframe|document\\.cookie|alert\\s*\\()"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1059.007",
+        "tactic": "Execution",
+        "name": "Command and Scripting Interpreter: JavaScript"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.8,
+    "entity": "src_ip",
+    "false_positives": [
+      "rich-text editors that post HTML",
+      "API clients posting markup as data"
+    ],
+    "response": [
+      "Confirm the parameter is escaped on output.",
+      "Check whether the payload was stored and served to other users."
+    ]
+  },
+  {
+    "id": "LH-WEB-003",
+    "title": "Path traversal attempt in request",
+    "description": "The request tries to walk out of the web root or read a known system file.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url_decoded:regex": "(\\.\\./|\\.\\.\\\\|/etc/passwd|/etc/shadow|boot\\.ini|win\\.ini|php://filter|file:///|/proc/self/environ)"
+        },
+        {
+          "body_decoded:regex": "(\\.\\./|/etc/passwd|/etc/shadow|php://filter)"
+        },
+        {
+          "url_decoded_twice:regex": "(\\.\\./|/etc/passwd|/etc/shadow|boot\\.ini|win\\.ini|php://filter)"
+        },
+        {
+          "body_decoded_twice:regex": "(\\.\\./|/etc/passwd|/etc/shadow|php://filter)"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1005",
+        "tactic": "Collection",
+        "name": "Data from Local System"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.8,
+    "entity": "src_ip",
+    "false_positives": [
+      "an application that legitimately passes relative paths in a parameter"
+    ],
+    "response": [
+      "Check the response size against a known file to see whether content was returned.",
+      "Confirm the file-serving code canonicalises paths."
+    ]
+  },
+  {
+    "id": "LH-WEB-004",
+    "title": "OS command injection attempt in request",
+    "description": "The request contains shell metacharacters chained to a system command.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url_decoded:regex": "([;|`]\\s*(cat|ls|id|whoami|uname|wget|curl|nc|bash|sh|ping|nslookup)\\b|\\$\\(|%0a\\s*(cat|id|whoami)|/bin/(ba)?sh|cmd\\.exe|powershell)"
+        },
+        {
+          "body_decoded:regex": "([;|`]\\s*(cat|ls|id|whoami|uname|wget|curl|nc|bash|sh|ping|nslookup)\\b|\\$\\(|/bin/(ba)?sh|cmd\\.exe|powershell)"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1059.004",
+        "tactic": "Execution",
+        "name": "Command and Scripting Interpreter: Unix Shell"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "src_ip",
+    "false_positives": [
+      "a parameter that legitimately carries a pipeline of values"
+    ],
+    "response": [
+      "Check whether the command ran by looking at process logs on the web host.",
+      "Confirm the parameter is never passed to a shell."
+    ]
+  },
+  {
+    "id": "LH-WEB-005",
+    "title": "Vulnerability scanner user agent",
+    "description": "The request identifies itself as an automated scanning tool.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "user_agent:regex": "(nikto|sqlmap|nmap|masscan|zgrab|dirbuster|gobuster|wfuzz|wpscan|acunetix|netsparker|appscan|openvas|nessus|qualys|arachni|skipfish)"
+    },
+    "mitre": [
+      {
+        "id": "T1595.002",
+        "tactic": "Reconnaissance",
+        "name": "Active Scanning: Vulnerability Scanning"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.75,
+    "entity": "src_ip",
+    "false_positives": [
+      "an authorised penetration test or an internal scanner"
+    ],
+    "response": [
+      "Check the address against the approved scanning list.",
+      "Review the paths the scanner requested to see what it found."
+    ]
+  },
+  {
+    "id": "LH-WEB-006",
+    "title": "Probe for sensitive files or admin paths",
+    "description": "The request asks for a file or path that should not be reachable from the internet: environment files, version control metadata, backups or admin consoles.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "url_decoded:regex": "(/\\.env|/\\.git/|/\\.svn/|/\\.htaccess|/\\.aws/|/\\.ssh/|wp-config\\.php|/config\\.php\\.(bak|old|save)|/(backup|dump|db)\\.(sql|tar|gz|zip)|/phpmyadmin|/pma/|/adminer|/server-status|/actuator/(env|heapdump)|/\\.DS_Store|/web\\.config\\.bak|\\.(bak|old|inc|cnf|ini|config)$|/(scripts|bin)/[^?]*\\.(exe|dll|bat|sh|pl|py)$|/[^?]*\\.(exe|dll)$)"
+    },
+    "mitre": [
+      {
+        "id": "T1083",
+        "tactic": "Discovery",
+        "name": "File and Directory Discovery"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.7,
+    "entity": "src_ip",
+    "false_positives": [
+      "an application health check that polls a management endpoint"
+    ],
+    "response": [
+      "Confirm the path returned 404 and not file content.",
+      "Check whether any of these files exist on the host and are reachable."
+    ]
+  },
+  {
+    "id": "LH-WEB-007",
+    "title": "Automated request flood from one address",
+    "description": "One address sent a large number of requests in a short window, which is the shape of a brute force or content scraping run.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request"
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "window": 60,
+    "threshold": 200,
+    "mitre": [
+      {
+        "id": "T1110",
+        "tactic": "Credential Access",
+        "name": "Brute Force"
+      }
+    ],
+    "severity": "low",
+    "confidence": 0.45,
+    "entity": "src_ip",
+    "false_positives": [
+      "a busy NAT gateway",
+      "a load test"
+    ],
+    "response": [
+      "Check the status codes the flood received.",
+      "Decide whether the address belongs to a partner integration."
+    ]
+  },
+  {
+    "id": "LH-WEB-008",
+    "title": "CRLF injection in request",
+    "description": "The request carries an encoded carriage return and line feed followed by a header name, which is HTTP response splitting or header injection.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url:regex": "(%0d%0a|%0D%0A)"
+        },
+        {
+          "body:regex": "(%0d%0a|%0D%0A)"
+        },
+        {
+          "body_decoded:regex": "(%0d%0a|%0D%0A)"
+        },
+        {
+          "body_decoded_twice:regex": "(\\r\\n|\\n)\\s*(set-cookie|location|content-length|content-type)\\s*:"
+        },
+        {
+          "url_decoded_twice:regex": "(\\r\\n|\\n)\\s*(set-cookie|location|content-length|content-type)\\s*:"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1190",
+        "tactic": "Initial Access",
+        "name": "Exploit Public-Facing Application"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.65,
+    "entity": "src_ip",
+    "false_positives": [
+      "an application that stores multi-line text in a form field"
+    ],
+    "response": [
+      "Check the response headers for an injected Set-Cookie or Location.",
+      "Confirm the parameter is not echoed into a header."
+    ]
+  },
+  {
+    "id": "LH-WEB-009",
+    "title": "LDAP or XPath injection attempt",
+    "description": "The request contains directory-query or XPath syntax used as an expression.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url_decoded:regex": "(\\)\\s*\\(\\s*\\||\\)\\s*\\(\\s*&|\\(\\s*\\w+\\s*=\\s*\\*|\\)\\s*\\(\\s*uid|\\*\\s*\\)\\s*\\(|\\]\\s*\\[|\\bxpath\\b|\\bcount\\s*\\(\\s*/)"
+        },
+        {
+          "body_decoded:regex": "(\\)\\s*\\(\\s*\\||\\)\\s*\\(\\s*&|\\(\\s*\\w+\\s*=\\s*\\*|\\*\\s*\\)\\s*\\(|\\]\\s*\\[|\\bxpath\\b)"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1190",
+        "tactic": "Initial Access",
+        "name": "Exploit Public-Facing Application"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.6,
+    "entity": "src_ip",
+    "false_positives": [
+      "a search form that accepts parentheses"
+    ],
+    "response": [
+      "Identify the directory or XML query the parameter reaches.",
+      "Check whether the response returned more records than the account should see."
+    ]
+  },
+  {
+    "id": "LH-WEB-010",
+    "title": "Oversized or format-string parameter",
+    "description": "A parameter repeats a format specifier or is far longer than any legitimate value, the shape of a format-string or buffer-overflow probe.",
+    "source": [
+      "weblog"
+    ],
+    "match": {
+      "event_type": "http_request",
+      "any_of": [
+        {
+          "url_decoded:regex": "((%s|%x|%n){4,}|(\\x90){8,}|(A{40,}|a{60,}))"
+        },
+        {
+          "body_decoded:regex": "((%s|%x|%n){4,}|(\\x90){8,}|(A{40,}|a{60,}))"
+        }
+      ]
+    },
+    "mitre": [
+      {
+        "id": "T1190",
+        "tactic": "Initial Access",
+        "name": "Exploit Public-Facing Application"
+      }
+    ],
+    "severity": "low",
+    "confidence": 0.45,
+    "entity": "src_ip",
+    "false_positives": [
+      "encoded binary fields",
+      "long hashes in a parameter"
+    ],
+    "response": [
+      "Check the response for a crash or a stack trace.",
+      "Confirm the input length is bounded in code."
+    ]
+  }
+]

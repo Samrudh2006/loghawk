@@ -1,0 +1,563 @@
+[
+  {
+    "id": "LH-WIN-001",
+    "title": "Windows failed logon burst against one account",
+    "description": "Security event 4625 repeated against the same account from the same address inside five minutes.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4625
+    },
+    "group_by": [
+      "target_user",
+      "src_ip"
+    ],
+    "window": 300,
+    "threshold": 10,
+    "mitre": [
+      {
+        "id": "T1110.001",
+        "tactic": "Credential Access",
+        "name": "Brute Force: Password Guessing"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.8,
+    "entity": "target_user",
+    "false_positives": [
+      "a service with a stale password retrying",
+      "a user with an old cached credential on a second device"
+    ],
+    "response": [
+      "Confirm the account is still in use and whether the owner changed a password recently.",
+      "Check for a 4624 success from the same address afterwards.",
+      "Lock the account if the failures continue."
+    ]
+  },
+  {
+    "id": "LH-WIN-002",
+    "title": "Successful Windows logon after a failure burst",
+    "description": "A 4624 success followed at least five 4625 failures for the same account. Either the guess worked or the password was just reset.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4624
+    },
+    "follows": {
+      "match": {
+        "event_id": 4625
+      }
+    },
+    "group_by": [
+      "target_user"
+    ],
+    "window": 1800,
+    "threshold": 5,
+    "mitre": [
+      {
+        "id": "T1110.001",
+        "tactic": "Credential Access",
+        "name": "Brute Force: Password Guessing"
+      },
+      {
+        "id": "T1078",
+        "tactic": "Defense Evasion",
+        "name": "Valid Accounts"
+      }
+    ],
+    "severity": "critical",
+    "confidence": 0.7,
+    "entity": "target_user",
+    "false_positives": [
+      "the user reset their password during the burst"
+    ],
+    "response": [
+      "Verify with the account owner whether the successful logon was theirs.",
+      "Pull the session activity that followed the logon.",
+      "Reset the credential and check for new persistence."
+    ]
+  },
+  {
+    "id": "LH-WIN-003",
+    "title": "Windows security log cleared",
+    "description": "Event 1102 means the Security log was cleared. On a server this is almost always deliberate.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 1102
+    },
+    "mitre": [
+      {
+        "id": "T1070.001",
+        "tactic": "Defense Evasion",
+        "name": "Indicator Removal: Clear Windows Event Logs"
+      }
+    ],
+    "severity": "critical",
+    "confidence": 0.9,
+    "entity": "subject_user",
+    "false_positives": [
+      "a documented maintenance window that rotates logs"
+    ],
+    "response": [
+      "Identify who cleared the log and from which host.",
+      "Recover the log from the forwarder or SIEM copy.",
+      "Treat everything on that host before the clear as untrusted."
+    ]
+  },
+  {
+    "id": "LH-WIN-004",
+    "title": "Local user account created",
+    "description": "Event 4720 created a new local account, a common way to keep access after the first foothold.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4720
+    },
+    "mitre": [
+      {
+        "id": "T1136.001",
+        "tactic": "Persistence",
+        "name": "Create Account: Local Account"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "target_user",
+    "false_positives": [
+      "a documented onboarding script",
+      "a helpdesk procedure"
+    ],
+    "response": [
+      "Confirm the creation matches a ticket.",
+      "Check whether the account was added to any group afterwards."
+    ]
+  },
+  {
+    "id": "LH-WIN-005",
+    "title": "Account added to a privileged group",
+    "description": "A member was added to a group whose name matches an administrative group. This is the usual escalation step after creating or taking over an account.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4728,
+        4732,
+        4756
+      ],
+      "group_name:regex": "(admin|domain admins|enterprise admins|schema admins|backup operators|account operators)"
+    },
+    "mitre": [
+      {
+        "id": "T1098",
+        "tactic": "Persistence",
+        "name": "Account Manipulation"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "member_name",
+    "false_positives": [
+      "an approved access request",
+      "domain join automation"
+    ],
+    "response": [
+      "Confirm the member should hold that group.",
+      "Review what the new member did in the following hour."
+    ]
+  },
+  {
+    "id": "LH-WIN-006",
+    "title": "Scheduled task created",
+    "description": "Event 4698 registered a scheduled task, a durable way to run code again later.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4698
+    },
+    "mitre": [
+      {
+        "id": "T1053.005",
+        "tactic": "Persistence",
+        "name": "Scheduled Task/Job: Scheduled Task"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.6,
+    "entity": "task_name",
+    "false_positives": [
+      "software installers that register their own updater",
+      "configuration management"
+    ],
+    "response": [
+      "Read the task action and the account it runs as.",
+      "Check whether the binary it points at is signed and expected."
+    ]
+  },
+  {
+    "id": "LH-WIN-007",
+    "title": "New Windows service installed",
+    "description": "System event 7045 recorded a service install. Services run as SYSTEM and survive reboots.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 7045
+    },
+    "mitre": [
+      {
+        "id": "T1543.003",
+        "tactic": "Persistence",
+        "name": "Create or Modify System Process: Windows Service"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.65,
+    "entity": "service_name",
+    "false_positives": [
+      "patch management agents",
+      "monitoring agents"
+    ],
+    "response": [
+      "Check the image path of the service.",
+      "Confirm the install was part of a deployment."
+    ]
+  },
+  {
+    "id": "LH-WIN-008",
+    "title": "Logon with explicit credentials",
+    "description": "Event 4648 shows a process starting with credentials supplied on the command line, which is how lateral movement tools authenticate.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4648
+    },
+    "mitre": [
+      {
+        "id": "T1078",
+        "tactic": "Defense Evasion",
+        "name": "Valid Accounts"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.5,
+    "entity": "target_user",
+    "false_positives": [
+      "administrators using runas",
+      "backup software"
+    ],
+    "response": [
+      "Identify the process that made the call.",
+      "Check the target host for a matching logon."
+    ]
+  },
+  {
+    "id": "LH-WIN-009",
+    "title": "Process opened a handle to LSASS",
+    "description": "Sysmon event 10 with the target LSASS is how credential dumping tools read password hashes from memory.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 10,
+      "target_image:regex": "lsass\\.exe"
+    },
+    "mitre": [
+      {
+        "id": "T1003.001",
+        "tactic": "Credential Access",
+        "name": "OS Credential Dumping: LSASS Memory"
+      }
+    ],
+    "severity": "critical",
+    "confidence": 0.8,
+    "entity": "process_name",
+    "false_positives": [
+      "endpoint agents and EDR that inspect LSASS by design",
+      "backup software with credential access"
+    ],
+    "response": [
+      "Check the granted access mask and the signing of the calling process.",
+      "If the caller is unsigned or in a user-writable path, treat the host as compromised."
+    ]
+  },
+  {
+    "id": "LH-WIN-010",
+    "title": "Encoded PowerShell command line",
+    "description": "PowerShell was started with an encoded command or a base64 decode, which hides the script from logs and reviewers.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        4104
+      ],
+      "command_line:regex": "(-enc\\s|encodedcommand|frombase64string|-w\\s+hidden|-nop\\b)"
+    },
+    "mitre": [
+      {
+        "id": "T1059.001",
+        "tactic": "Execution",
+        "name": "Command and Scripting Interpreter: PowerShell"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "process_name",
+    "false_positives": [
+      "some enterprise deployment scripts",
+      "SCCM packages"
+    ],
+    "response": [
+      "Decode the command and read it before deciding.",
+      "Check the parent process that launched it."
+    ]
+  },
+  {
+    "id": "LH-WIN-011",
+    "title": "File download through a signed Windows binary",
+    "description": "certutil or bitsadmin was used to fetch a remote file, a living-off-the-land download path that bypasses proxy rules.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "command_line:regex": "(certutil[^\\n]*-urlcache|bitsadmin[^\\n]*/transfer|bitsadmin[^\\n]*/addfile)"
+    },
+    "mitre": [
+      {
+        "id": "T1105",
+        "tactic": "Command and Control",
+        "name": "Ingress Tool Transfer"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.75,
+    "entity": "process_name",
+    "false_positives": [
+      "certificate operations that use certutil legitimately"
+    ],
+    "response": [
+      "Resolve the URL that was fetched.",
+      "Check whether the downloaded file was executed."
+    ]
+  },
+  {
+    "id": "LH-WIN-012",
+    "title": "Remote payload through mshta or regsvr32",
+    "description": "mshta or regsvr32 was pointed at a remote URL, which runs remote script without touching disk.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "command_line:regex": "(mshta[^\\n]*https?://|regsvr32[^\\n]*(/i:|scrobj\\.dll))"
+    },
+    "mitre": [
+      {
+        "id": "T1218.005",
+        "tactic": "Defense Evasion",
+        "name": "System Binary Proxy Execution: Mshta"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.8,
+    "entity": "process_name",
+    "false_positives": [
+      "legacy intranet applications"
+    ],
+    "response": [
+      "Retrieve the remote script and read it.",
+      "Check the host for follow-on processes."
+    ]
+  },
+  {
+    "id": "LH-WIN-013",
+    "title": "Account lockout burst",
+    "description": "Several lockouts for the same account in a short window mean repeated wrong passwords, whether by a person or a script.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4740
+    },
+    "group_by": [
+      "target_user"
+    ],
+    "window": 900,
+    "threshold": 3,
+    "mitre": [
+      {
+        "id": "T1110.001",
+        "tactic": "Credential Access",
+        "name": "Brute Force: Password Guessing"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.6,
+    "entity": "target_user",
+    "false_positives": [
+      "a device with an old password after a reset"
+    ],
+    "response": [
+      "Find the source host of the lockouts.",
+      "Check whether the account has a stale credential in a scheduled task or service."
+    ]
+  },
+  {
+    "id": "LH-WIN-014",
+    "title": "Kerberos service ticket requested with RC4",
+    "description": "Event 4769 with RC4 encryption is the signature of Kerberoasting: request service tickets, crack them offline.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4769,
+      "ticket_encryption_type:regex": "^0x17$"
+    },
+    "mitre": [
+      {
+        "id": "T1558.003",
+        "tactic": "Credential Access",
+        "name": "Steal or Forge Kerberos Tickets: Kerberoasting"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.55,
+    "entity": "target_user",
+    "false_positives": [
+      "legacy applications that still negotiate RC4"
+    ],
+    "response": [
+      "Identify the service account the ticket was for.",
+      "Check whether the account has a long, random password.",
+      "Move the service to AES where possible."
+    ]
+  },
+  {
+    "id": "LH-WIN-015",
+    "title": "PowerShell download cradle",
+    "description": "A PowerShell command line downloads content from the network. This is how a large share of first-stage payloads arrive on a Windows host.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1,
+        4104
+      ],
+      "command_line:regex": "(invoke-webrequest|invoke-restmethod|downloadstring|downloadfile|downloaddata|start-bitstransfer|net\\.webclient|iwr\\s+https?://|curl\\.exe[^\\n]*https?://)"
+    },
+    "mitre": [
+      {
+        "id": "T1105",
+        "tactic": "Command and Control",
+        "name": "Ingress Tool Transfer"
+      },
+      {
+        "id": "T1059.001",
+        "tactic": "Execution",
+        "name": "Command and Scripting Interpreter: PowerShell"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.6,
+    "entity": "process_name",
+    "false_positives": [
+      "software deployment scripts that fetch installers",
+      "monitoring agents that pull updates"
+    ],
+    "response": [
+      "Resolve the URL and check the reputation of the host it points at.",
+      "Check whether the downloaded file was executed and where it landed."
+    ]
+  },
+  {
+    "id": "LH-WIN-016",
+    "title": "PowerShell started with execution policy bypass",
+    "description": "The command line disables PowerShell's execution policy or hides the window, which is how most interactive attacker tooling starts.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1,
+        4104
+      ],
+      "command_line:regex": "(-executionpolicy\\s+bypass|-ep\\s+bypass|-windowstyle\\s+hidden|-w\\s+hidden)"
+    },
+    "mitre": [
+      {
+        "id": "T1059.001",
+        "tactic": "Execution",
+        "name": "Command and Scripting Interpreter: PowerShell"
+      },
+      {
+        "id": "T1564.003",
+        "tactic": "Defense Evasion",
+        "name": "Hide Artifacts: Hidden Window"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.5,
+    "entity": "process_name",
+    "false_positives": [
+      "vendor installers and SCCM packages that call PowerShell this way"
+    ],
+    "response": [
+      "Read the rest of the command line before deciding.",
+      "Check the parent process and the account that started it."
+    ]
+  },
+  {
+    "id": "LH-WIN-017",
+    "title": "Password spray across many accounts from one address",
+    "description": "Failed logons from one source address touched many different accounts, which is spraying rather than guessing a single account.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4625
+    },
+    "group_by": [
+      "src_ip"
+    ],
+    "distinct_field": "target_user",
+    "window": 900,
+    "threshold": 5,
+    "mitre": [
+      {
+        "id": "T1110.003",
+        "tactic": "Credential Access",
+        "name": "Brute Force: Password Spraying"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.75,
+    "entity": "src_ip",
+    "false_positives": [
+      "a misconfigured service account mapped to several user names"
+    ],
+    "response": [
+      "Check whether any of the targeted accounts succeeded afterwards.",
+      "Block the source address if it is external.",
+      "Reset passwords for the targeted accounts if any logon succeeded."
+    ]
+  }
+]

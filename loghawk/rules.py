@@ -1,0 +1,179 @@
+"""Detection rule model and matcher.
+
+Rules are plain JSON so a rule can be reviewed, diffed and tested without any
+extra dependency. A rule is a base condition plus an optional window, threshold
+and "follows" precondition:
+
+.. code-block:: json
+
+    {
+      "id": "LH-AUTH-001",
+      "title": "SSH password guessing from one source",
+      "source": ["sshd"],
+      "match": {"event_type": "auth_failure", "service": "ssh"},
+      "group_by": ["src_ip"],
+      "window": 300,
+      "threshold": 8,
+      "mitre": [{"id": "T1110.001", "tactic": "Credential Access",
+                 "name": "Brute Force: Password Guessing"}],
+      "severity": "high",
+      "confidence": 0.8,
+      "entity": "src_ip"
+    }
+
+Match keys support a small operator suffix set: ``field:regex``,
+``field:contains``, ``field:startswith``, ``field:endswith``, ``field:gte``,
+``field:lte``, ``field:ne`` and ``field:in``. ``any_of`` and ``none_of`` take a
+list of sub-conditions.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+from dataclasses import dataclass, field
+from typing import Any, Dict, Iterable, List, Optional
+
+VALID_SEVERITIES = {"critical", "high", "medium", "low", "info"}
+
+
+@dataclass
+class Rule:
+    id: str
+    title: str
+    description: str = ""
+    sources: List[str] = field(default_factory=list)
+    match: Dict[str, Any] = field(default_factory=dict)
+    group_by: List[str] = field(default_factory=list)
+    window: int = 900
+    threshold: Optional[int] = None
+    distinct_field: Optional[str] = None
+    follows: Optional[Dict[str, Any]] = None
+    mitre: List[Dict[str, str]] = field(default_factory=list)
+    severity: str = "medium"
+    confidence: float = 0.5
+    entity: Optional[str] = None
+    false_positives: List[str] = field(default_factory=list)
+    response: List[str] = field(default_factory=list)
+    tags: List[str] = field(default_factory=list)
+    dedupe: int = 3600
+    enabled: bool = True
+    path: str = ""
+
+    @property
+    def data_source(self) -> str:
+        return self.sources[0] if self.sources else "any"
+
+    def applies_to(self, source: str) -> bool:
+        return not self.sources or source in self.sources or "any" in self.sources
+
+
+def _as_list(value: Any) -> List[Any]:
+    if isinstance(value, (list, tuple)):
+        return list(value)
+    return [value]
+
+
+def _compare(field_value: Any, op: str, expected: Any) -> bool:
+    if field_value is None:
+        return False
+    if op == "eq":
+        if isinstance(expected, (list, tuple)):
+            return field_value in expected
+        return str(field_value).lower() == str(expected).lower() if isinstance(expected, str) else field_value == expected
+    if op == "ne":
+        return str(field_value).lower() != str(expected).lower()
+    if op == "regex":
+        return re.search(str(expected), str(field_value), re.IGNORECASE) is not None
+    if op == "contains":
+        return str(expected).lower() in str(field_value).lower()
+    if op == "startswith":
+        return str(field_value).lower().startswith(str(expected).lower())
+    if op == "endswith":
+        return str(field_value).lower().endswith(str(expected).lower())
+    if op == "in":
+        return str(field_value).lower() in [str(item).lower() for item in _as_list(expected)]
+    if op in ("gte", "lte"):
+        try:
+            left, right = float(field_value), float(expected)
+        except (TypeError, ValueError):
+            return False
+        return left >= right if op == "gte" else left <= right
+    return False
+
+
+def matches(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
+    """Evaluate one condition spec against a flattened event."""
+    for key, expected in spec.items():
+        if key == "any_of":
+            if not any(matches(flat, sub) for sub in expected):
+                return False
+            continue
+        if key == "none_of":
+            if any(matches(flat, sub) for sub in expected):
+                return False
+            continue
+        op = "eq"
+        name = key
+        if ":" in key:
+            name, _, op = key.rpartition(":")
+            if op not in ("eq", "ne", "regex", "contains", "startswith", "endswith", "in", "gte", "lte"):
+                name, op = key, "eq"
+        if not _compare(flat.get(name), op, expected):
+            return False
+    return True
+
+
+def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
+    severity = str(payload.get("severity", "medium")).lower()
+    if severity not in VALID_SEVERITIES:
+        raise ValueError("rule %s has invalid severity %r" % (payload.get("id"), severity))
+    if "id" not in payload or "title" not in payload:
+        raise ValueError("rule in %s is missing id or title" % path)
+    return Rule(
+        id=payload["id"],
+        title=payload["title"],
+        description=payload.get("description", ""),
+        sources=_as_list(payload.get("source", [])),
+        match=payload.get("match", {}),
+        group_by=_as_list(payload.get("group_by", [])),
+        window=int(payload.get("window", 900)),
+        threshold=payload.get("threshold"),
+        distinct_field=payload.get("distinct_field"),
+        follows=payload.get("follows"),
+        mitre=payload.get("mitre", []),
+        severity=severity,
+        confidence=float(payload.get("confidence", 0.5)),
+        entity=payload.get("entity"),
+        false_positives=_as_list(payload.get("false_positives", [])),
+        response=_as_list(payload.get("response", [])),
+        tags=_as_list(payload.get("tags", [])),
+        dedupe=int(payload.get("dedupe", 3600)),
+        enabled=bool(payload.get("enabled", True)),
+        path=path,
+    )
+
+
+def load_rules(paths: Iterable[str]) -> List[Rule]:
+    """Load rules from a directory of JSON files or individual JSON files."""
+    files: List[str] = []
+    for path in paths:
+        if os.path.isdir(path):
+            for name in sorted(os.listdir(path)):
+                if name.endswith(".json"):
+                    files.append(os.path.join(path, name))
+        elif path.endswith(".json"):
+            files.append(path)
+    rules: List[Rule] = []
+    seen = set()
+    for path in files:
+        with open(path, "r", encoding="utf-8") as handle:
+            payload = json.load(handle)
+        entries = payload if isinstance(payload, list) else [payload]
+        for entry in entries:
+            rule = load_rule(entry, path)
+            if rule.id in seen:
+                raise ValueError("duplicate rule id %s" % rule.id)
+            seen.add(rule.id)
+            rules.append(rule)
+    return [rule for rule in rules if rule.enabled]
