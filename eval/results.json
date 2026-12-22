@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 18:13 UTC",
+  "generated_at": "2026-12-22 20:34 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 46,
   "suites": [
@@ -169,6 +169,12 @@
           "name": "",
           "events": 7960,
           "alerts": 7,
+          "priorities": {
+            "P4": 2,
+            "P2": 3,
+            "P3": 2
+          },
+          "first_event": "2020-11-03T15:50:18.511369",
           "detected_techniques": [
             "T1003.001",
             "T1059.001",
@@ -188,6 +194,10 @@
           "name": "Read of /etc/shadow (Linux auditd)",
           "events": 14,
           "alerts": 1,
+          "priorities": {
+            "P3": 1
+          },
+          "first_event": "2024-08-07T14:48:19.679000",
           "detected_techniques": [
             "T1003.008"
           ],
@@ -202,6 +212,10 @@
           "name": "Scheduled task created",
           "events": 1762,
           "alerts": 1,
+          "priorities": {
+            "P4": 1
+          },
+          "first_event": "2021-04-19T14:06:10",
           "detected_techniques": [
             "T1053.005"
           ],
@@ -220,6 +234,11 @@
           "name": "Encoded / bypassed PowerShell",
           "events": 1,
           "alerts": 2,
+          "priorities": {
+            "P3": 1,
+            "P4": 1
+          },
+          "first_event": "2024-03-19T13:59:33.274160",
           "detected_techniques": [
             "T1059.001",
             "T1105",
@@ -241,6 +260,10 @@
           "name": "Windows security log cleared",
           "events": 1,
           "alerts": 1,
+          "priorities": {
+            "P1": 1
+          },
+          "first_event": "2024-07-22T16:25:54.942380",
           "detected_techniques": [
             "T1070.001"
           ],
@@ -259,6 +282,12 @@
           "name": "Account lockout / valid accounts",
           "events": 9245,
           "alerts": 18,
+          "priorities": {
+            "P4": 10,
+            "P3": 6,
+            "P2": 2
+          },
+          "first_event": "2020-11-09T10:48:26",
           "detected_techniques": [
             "T1078",
             "T1098",
@@ -282,6 +311,11 @@
           "name": "Account added to a privileged group",
           "events": 228,
           "alerts": 2,
+          "priorities": {
+            "P3": 1,
+            "P4": 1
+          },
+          "first_event": "2023-04-06T18:43:06.387458",
           "detected_techniques": [
             "T1078",
             "T1098"
@@ -303,6 +337,10 @@
           "name": "PowerShell download of a remote tool",
           "events": 93,
           "alerts": 2,
+          "priorities": {
+            "P3": 2
+          },
+          "first_event": "2021-12-06T22:17:14",
           "detected_techniques": [
             "T1059.001",
             "T1105"
@@ -323,6 +361,10 @@
           "name": "Password spray across accounts",
           "events": 162,
           "alerts": 1,
+          "priorities": {
+            "P2": 1
+          },
+          "first_event": "2021-04-20T21:07:40",
           "detected_techniques": [
             "T1110.003"
           ],
@@ -343,6 +385,11 @@
           "name": "Local account created",
           "events": 5494,
           "alerts": 11,
+          "priorities": {
+            "P4": 4,
+            "P3": 7
+          },
+          "first_event": "2020-10-09T09:33:26",
           "detected_techniques": [
             "T1078",
             "T1098",
@@ -363,6 +410,10 @@
           "name": "mshta remote payload",
           "events": 44,
           "alerts": 3,
+          "priorities": {
+            "P3": 3
+          },
+          "first_event": "2022-02-23T21:37:16",
           "detected_techniques": [
             "T1059.001",
             "T1218.005"
@@ -383,6 +434,8 @@
           "name": "Service installed (capture has no 7045)",
           "events": 459,
           "alerts": 0,
+          "priorities": {},
+          "first_event": "2021-11-12T16:44:32",
           "detected_techniques": [],
           "expected_event_ids": [
             7045
@@ -397,6 +450,10 @@
           "name": "Kerberoasting (RC4 service ticket)",
           "events": 458,
           "alerts": 1,
+          "priorities": {
+            "P4": 1
+          },
+          "first_event": "2022-02-11T19:25:01",
           "detected_techniques": [
             "T1558.003"
           ],
@@ -914,5 +971,9 @@
         }
       ]
     }
-  ]
+  ],
+  "source_commit": "73434d5cd55d8904eaed20b372f14b9887abb8d5",
+  "quotable": true,
+  "rules_sha256": "b43811b2a453b47c1ce66b85768c5c103368a057ea4544ab58cf03d59a702224",
+  "rules_files": 4
 }
