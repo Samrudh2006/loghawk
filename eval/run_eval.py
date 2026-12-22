@@ -1,0 +1,166 @@
+"""Reproduce the numbers in the README.
+
+    python -m eval.run_eval --data datasets --out eval
+
+Writes ``eval/results.json`` (machine readable) and ``eval/RESULTS.md`` (the
+tables quoted in the README).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from datetime import datetime, timezone
+from typing import Dict, List
+
+from loghawk.rules import load_rules
+
+from . import suites
+
+NOTE = (
+    "Precision and recall are computed only where the dataset ships per-record "
+    "labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, "
+    "so they measure technique coverage and alert volume, not precision."
+)
+
+
+def _md_table(headers: List[str], rows: List[List[str]]) -> str:
+    lines = ["| " + " | ".join(headers) + " |", "|" + "|".join([" --- "] * len(headers)) + "|"]
+    for row in rows:
+        lines.append("| " + " | ".join(str(cell) for cell in row) + " |")
+    return "\n".join(lines)
+
+
+def render_markdown(payload: Dict) -> str:
+    lines = ["# LogHawk detection results", ""]
+    lines.append("Generated %s by `python -m eval.run_eval`." % payload["generated_at"])
+    lines.append("")
+    lines.append(NOTE)
+    lines.append("")
+    lines.append("## Headline")
+    lines.append("")
+    rows = []
+    for suite in payload["suites"]:
+        rows.append(
+            [
+                suite["name"],
+                suite["detail"],
+                "%.3f" % suite["precision"] if suite.get("precision") is not None else "not measurable",
+                "%.3f" % suite["recall"] if suite.get("recall") is not None else "n/a",
+                "%.3f" % suite["f1"] if suite.get("f1") is not None else "n/a",
+            ]
+        )
+    lines.append(_md_table(["Suite", "Data", "Precision", "Recall", "F1"], rows))
+    lines.append("")
+
+    for suite in payload["suites"]:
+        lines.append("## %s" % suite["name"])
+        lines.append("")
+        lines.append(suite["detail"])
+        lines.append("")
+        if suite.get("counts"):
+            counts = suite["counts"]
+            lines.append(
+                "Confusion: TP %s, FP %s, FN %s, TN %s"
+                % (counts.get("tp", "-"), counts.get("fp", "-"), counts.get("fn", "-"), counts.get("tn", "-"))
+            )
+            lines.append("")
+        if suite.get("per_rule"):
+            lines.append("### Per-rule")
+            lines.append("")
+            rows = [
+                [item["rule"], item["attack_requests"], item["normal_requests"], "%.3f" % item["precision"]]
+                for item in suite["per_rule"]
+            ]
+            lines.append(_md_table(["Rule", "Attack requests hit", "Normal requests hit", "Precision"], rows))
+            lines.append("")
+        if suite.get("extra_normal_requests"):
+            lines.append(
+                "Second benign capture (normalTrafficTraining): %d requests, %d flagged (%.2f%%)."
+                % (
+                    suite["extra_normal_requests"],
+                    suite["extra_normal_flagged"],
+                    100.0 * suite["extra_normal_flag_rate"],
+                )
+            )
+            lines.append("")
+        if suite.get("sweep"):
+            lines.append("### Threshold sweep")
+            lines.append("")
+            rows = [
+                ["%.1f%%" % item["percentile"], "%.3f" % item["threshold"], "%.3f" % item["precision"], "%.3f" % item["recall"], "%.3f" % item["f1"]]
+                for item in suite["sweep"]
+            ]
+            lines.append(_md_table(["Train-normal percentile", "Threshold", "Precision", "Recall", "F1"], rows))
+            lines.append("")
+        if suite.get("scenarios"):
+            lines.append("### ATT&CK scenarios")
+            lines.append("")
+            rows = []
+            for item in suite["scenarios"]:
+                state = "not evaluable" if not item["evaluable"] else ("detected" if item["detected"] else "missed")
+                rows.append(
+                    [
+                        item["technique"],
+                        item["name"],
+                        item["events"],
+                        item["alerts"],
+                        state,
+                        ", ".join(item["detected_techniques"]) or "-",
+                    ]
+                )
+            lines.append(_md_table(["Technique", "Scenario", "Events", "Alerts", "Result", "Techniques alerted"], rows))
+            lines.append("")
+            lines.append(
+                "Alert volume across the captures: %.1f alerts per 1,000 events."
+                % suite["alerts_per_1000_events"]
+            )
+            lines.append("")
+    return "\n".join(lines)
+
+
+def main(args: argparse.Namespace) -> int:
+    rules = load_rules(args.rules)
+    data_dir = args.data
+    wanted = args.suite
+    out_dir = args.out
+    os.makedirs(out_dir, exist_ok=True)
+
+    results = []
+    if wanted in ("all", "csic"):
+        results.append(suites.suite_csic(data_dir, rules))
+    if wanted in ("all", "hdfs"):
+        results.append(suites.suite_hdfs(data_dir))
+    if wanted in ("all", "attack"):
+        results.append(suites.suite_attack(data_dir, rules))
+
+    payload = {
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "note": NOTE,
+        "rules_loaded": len(rules),
+        "suites": results,
+    }
+    with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
+    with open(os.path.join(out_dir, "RESULTS.md"), "w", encoding="utf-8") as handle:
+        handle.write(render_markdown(payload))
+
+    for suite in results:
+        precision = "%.3f" % suite["precision"] if suite.get("precision") is not None else "n/a"
+        recall = "%.3f" % suite["recall"] if suite.get("recall") is not None else "n/a"
+        print("%-46s precision=%s recall=%s" % (suite["name"], precision, recall))
+    print("written to %s" % os.path.join(out_dir, "results.json"))
+    return 0
+
+
+def _parse_args(argv=None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description="measure LogHawk detections on labelled public data")
+    parser.add_argument("--suite", default="all", choices=["all", "csic", "hdfs", "attack"])
+    parser.add_argument("--data", default="datasets")
+    parser.add_argument("--out", default="eval")
+    parser.add_argument("--rules", nargs="+", default=["rules"])
+    return parser.parse_args(argv)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(_parse_args()))

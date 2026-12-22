@@ -1,0 +1,390 @@
+{
+  "generated_at": "2026-12-22 16:14 UTC",
+  "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision.",
+  "rules_loaded": 38,
+  "suites": [
+    {
+      "name": "CSIC 2010 (web requests)",
+      "detail": "61065 labelled requests (25065 attack, 36000 normal), request-level detection",
+      "tp": 6318,
+      "fp": 0,
+      "fn": 18747,
+      "tn": 36000,
+      "precision": 1.0,
+      "recall": 0.2521,
+      "f1": 0.4026,
+      "counts": {
+        "requests": 61065,
+        "attack": 25065,
+        "tp": 6318,
+        "fn": 18747,
+        "payload_bearing": 4890,
+        "payload_bearing_detected": 2503,
+        "normal": 36000,
+        "fp": 0,
+        "tn": 36000
+      },
+      "extra_normal_requests": 36000,
+      "extra_normal_flagged": 0,
+      "extra_normal_flag_rate": 0.0,
+      "per_rule": [
+        {
+          "rule": "LH-WEB-001",
+          "attack_requests": 1243,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-002",
+          "attack_requests": 1504,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-003",
+          "attack_requests": 194,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-004",
+          "attack_requests": 194,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-006",
+          "attack_requests": 2445,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-008",
+          "attack_requests": 932,
+          "normal_requests": 0,
+          "precision": 1.0
+        }
+      ],
+      "families": [
+        {
+          "family": "Cross-site scripting",
+          "attacks": 736,
+          "detected": 736,
+          "recall": 1.0
+        },
+        {
+          "family": "CRLF injection",
+          "attacks": 548,
+          "detected": 548,
+          "recall": 1.0
+        },
+        {
+          "family": "SQL injection",
+          "attacks": 286,
+          "detected": 286,
+          "recall": 1.0
+        },
+        {
+          "family": "Path traversal",
+          "attacks": 194,
+          "detected": 194,
+          "recall": 1.0
+        },
+        {
+          "family": "Command injection",
+          "attacks": 194,
+          "detected": 194,
+          "recall": 1.0
+        },
+        {
+          "family": "File or backup probe",
+          "attacks": 34,
+          "detected": 34,
+          "recall": 1.0
+        }
+      ],
+      "payload_bearing_attacks": 4890,
+      "payload_bearing_detected": 2503,
+      "payload_bearing_recall": 0.5119
+    },
+    {
+      "name": "HDFS 100k (log anomaly baseline)",
+      "detail": "7940 labelled blocks: 4543 normal training blocks, 1604 validation, 1609 test (65 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert.",
+      "tp": 36,
+      "fp": 1,
+      "fn": 29,
+      "tn": 1543,
+      "precision": 0.973,
+      "recall": 0.5538,
+      "f1": 0.7059,
+      "threshold": 2.0046,
+      "validation": {
+        "precision": 0.9394,
+        "recall": 0.4844,
+        "f1": 0.6392,
+        "tp": 31,
+        "fp": 2,
+        "fn": 33,
+        "tn": 1538
+      },
+      "train_normal_blocks": 4543,
+      "validation_blocks": 1604,
+      "test_blocks": 1609,
+      "test_anomalous": 65,
+      "sweep": [
+        {
+          "percentile": 90,
+          "threshold": 1.7366,
+          "precision": 0.2587,
+          "recall": 0.5692,
+          "f1": 0.3558
+        },
+        {
+          "percentile": 95,
+          "threshold": 1.8795,
+          "precision": 0.3913,
+          "recall": 0.5538,
+          "f1": 0.4586
+        },
+        {
+          "percentile": 99,
+          "threshold": 2.0046,
+          "precision": 0.973,
+          "recall": 0.5538,
+          "f1": 0.7059
+        }
+      ]
+    },
+    {
+      "name": "MITRE ATT&CK captures (technique coverage)",
+      "detail": "12 scenarios, 11 evaluable, 17961 events, 57 alerts",
+      "precision": null,
+      "recall": 0.9091,
+      "f1": null,
+      "coverage": 0.9091,
+      "scenarios": [
+        {
+          "technique": "T1003.008",
+          "name": "Read of /etc/shadow (Linux auditd)",
+          "events": 14,
+          "alerts": 0,
+          "detected_techniques": [],
+          "expected_event_ids": [],
+          "expected_present": [],
+          "evaluable": true,
+          "detected": false
+        },
+        {
+          "technique": "T1053.005",
+          "name": "Scheduled task created",
+          "events": 1762,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1053.005"
+          ],
+          "expected_event_ids": [
+            4698
+          ],
+          "expected_present": [
+            4698
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1059.001",
+          "name": "Encoded / bypassed PowerShell",
+          "events": 1,
+          "alerts": 2,
+          "detected_techniques": [
+            "T1059.001",
+            "T1105",
+            "T1564.003"
+          ],
+          "expected_event_ids": [
+            4688,
+            4104
+          ],
+          "expected_present": [
+            4688
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1070.001",
+          "name": "Windows security log cleared",
+          "events": 1,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1070.001"
+          ],
+          "expected_event_ids": [
+            1102
+          ],
+          "expected_present": [
+            1102
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1078.002",
+          "name": "Account lockout / valid accounts",
+          "events": 9245,
+          "alerts": 29,
+          "detected_techniques": [
+            "T1078",
+            "T1098",
+            "T1110.001",
+            "T1136.001"
+          ],
+          "expected_event_ids": [
+            4740,
+            4625
+          ],
+          "expected_present": [
+            4740,
+            4625
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1098",
+          "name": "Account added to a privileged group",
+          "events": 228,
+          "alerts": 2,
+          "detected_techniques": [
+            "T1078",
+            "T1098"
+          ],
+          "expected_event_ids": [
+            4728,
+            4732,
+            4756
+          ],
+          "expected_present": [
+            4732
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1105",
+          "name": "PowerShell download of a remote tool",
+          "events": 93,
+          "alerts": 2,
+          "detected_techniques": [
+            "T1059.001",
+            "T1105"
+          ],
+          "expected_event_ids": [
+            4688,
+            1
+          ],
+          "expected_present": [
+            4688
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1110.003",
+          "name": "Password spray across accounts",
+          "events": 162,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1110.003"
+          ],
+          "expected_event_ids": [
+            4625,
+            4776
+          ],
+          "expected_present": [
+            4625,
+            4776
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1136.001",
+          "name": "Local account created",
+          "events": 5494,
+          "alerts": 15,
+          "detected_techniques": [
+            "T1078",
+            "T1098",
+            "T1136.001"
+          ],
+          "expected_event_ids": [
+            4720
+          ],
+          "expected_present": [
+            4720
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1218.005",
+          "name": "mshta remote payload",
+          "events": 44,
+          "alerts": 3,
+          "detected_techniques": [
+            "T1059.001",
+            "T1218.005"
+          ],
+          "expected_event_ids": [
+            4688,
+            1
+          ],
+          "expected_present": [
+            4688
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1543.003",
+          "name": "Service installed (capture has no 7045)",
+          "events": 459,
+          "alerts": 0,
+          "detected_techniques": [],
+          "expected_event_ids": [
+            7045
+          ],
+          "expected_present": [],
+          "evaluable": false,
+          "detected": false
+        },
+        {
+          "technique": "T1558.003",
+          "name": "Kerberoasting (RC4 service ticket)",
+          "events": 458,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1558.003"
+          ],
+          "expected_event_ids": [
+            4769
+          ],
+          "expected_present": [
+            4769
+          ],
+          "evaluable": true,
+          "detected": true
+        }
+      ],
+      "alerts_per_1000_events": 3.2,
+      "counts": {
+        "scenarios": 12,
+        "evaluable": 11,
+        "detected": 10,
+        "events": 17961,
+        "alerts": 57
+      }
+    }
+  ]
+}

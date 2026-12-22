@@ -1,0 +1,182 @@
+"""Dataset download and provenance.
+
+Nothing in this repository ships a generated event. Every log line the engine
+is measured on comes from one of the public datasets below, downloaded by this
+script and checked against the hash in ``datasets/manifest.json``.
+
+    python datasets/fetch.py --data datasets --verify
+
+Sources
+-------
+CSIC 2010 HTTP dataset
+    Gimenez-Guzman et al., "HTTP dataset CSIC 2010" - 61,065 real HTTP requests
+    captured against a web application, 25,065 of them attacks (SQL injection,
+    XSS, path traversal, parameter tampering, ...). Mirror used here:
+    github.com/march0/CSIC-2010-HTTP-dataset-classificatin-with-TFidf
+
+LogHub / Loglizer HDFS
+    Zhu et al., "Loghub: A Large Collection of System Log Datasets for AI-driven
+    Log Analytics" (ISSRE 2023). The 100k-line structured sample and the block
+    label file come from github.com/logpai/loglizer (data/HDFS).
+
+LogHub OpenSSH
+    The OpenSSH sample from github.com/logpai/loghub, captured on an SSH server
+    over 28 days. Used as a parser smoke test; it carries no ground truth.
+
+Splunk attack_data
+    splunk/attack_data: Windows Security and Sysmon captures produced by running
+    the technique in a lab, one directory per ATT&CK technique. The directory
+    name is the label.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import sys
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+CSIC_BASE = (
+    "https://raw.githubusercontent.com/march0/CSIC-2010-HTTP-dataset-classificatin-with-TFidf"
+    "/master/data/"
+)
+LOGLIZER_BASE = "https://raw.githubusercontent.com/logpai/loglizer/master/data/HDFS/"
+LOGHUB_OPENSSH = "https://raw.githubusercontent.com/logpai/loghub/master/OpenSSH/OpenSSH_2k.log"
+ATTACK_BASE = (
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+)
+
+# (name, url, destination relative to the data directory, format, label)
+SOURCES = [
+    ("csic-anomalous", CSIC_BASE + "anomalousTrafficTest.txt", "raw/csic/anomalousTrafficTest.txt", "httpraw", "attack"),
+    ("csic-normal-test", CSIC_BASE + "normalTrafficTest.txt", "raw/csic/normalTrafficTest.txt", "httpraw", "normal"),
+    ("csic-normal-training", CSIC_BASE + "normalTrafficTraining.txt", "raw/csic/normalTrafficTraining.txt", "httpraw", "normal"),
+    ("hdfs-100k", LOGLIZER_BASE + "HDFS_100k.log_structured.csv", "raw/hdfs/HDFS_100k.log_structured.csv", "hdfs", ""),
+    ("hdfs-labels", LOGLIZER_BASE + "anomaly_label.csv", "raw/hdfs/anomaly_label.csv", "hdfs", ""),
+    ("openssh-sample", LOGHUB_OPENSSH, "raw/openssh/OpenSSH_2k.log", "sshd", ""),
+]
+
+ATTACK_SCENARIOS = [
+    ("T1070.001", "windows_event_log_cleared/windows-security.log", "windows"),
+    ("T1136.001", "atomic_red_team/windows-security.log", "windows"),
+    ("T1098", "dnsadmins_member_added/windows-security.log", "windows"),
+    ("T1053.005", "tasksched/windows-security.log", "windows"),
+    ("T1543.003", "lateral_movement/windows-security.log", "windows"),
+    ("T1059.001", "encoded_powershell/windows-security.log", "windows"),
+    ("T1218.005", "atomic_red_team/windows-security.log", "windows"),
+    ("T1110.003", "purplesharp_remote_spray/windows-security.log", "windows"),
+    ("T1078.002", "account_lockout/windows-security.log", "windows"),
+    ("T1558.003", "rubeus/windows-security.log", "windows"),
+    ("T1105", "atomic_red_team/windows-security.log", "windows"),
+    ("T1003.008", "linux_auditd_access_credential/linux_auditd_access_credential.log", "auditd"),
+]
+
+
+def _url(technique: str, relative: str) -> str:
+    return "%sattack_techniques/%s/%s" % (ATTACK_BASE, technique, relative)
+
+
+def all_sources():
+    entries = list(SOURCES)
+    for technique, relative, fmt in ATTACK_SCENARIOS:
+        entries.append(
+            (
+                "attack-%s" % technique,
+                _url(technique, relative),
+                "attack/%s.log" % technique,
+                fmt,
+                technique,
+            )
+        )
+    return entries
+
+
+def sha256(path: str) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def download(url: str, dest: str) -> int:
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    request = urllib.request.Request(url, headers={"User-Agent": "loghawk-dataset-fetch"})
+    with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as handle:
+        handle.write(response.read())
+    return os.path.getsize(dest)
+
+
+def load_manifest(data_dir: str) -> dict:
+    path = os.path.join(data_dir, "manifest.json")
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def write_manifest(data_dir: str, entries) -> str:
+    manifest = {
+        "note": "Every file below is a public dataset. Hashes pin the exact bytes the results were measured on.",
+        "files": [
+            {
+                "name": name,
+                "url": url,
+                "path": rel,
+                "format": fmt,
+                "label": label,
+                "bytes": os.path.getsize(os.path.join(data_dir, rel)),
+                "sha256": sha256(os.path.join(data_dir, rel)),
+            }
+            for name, url, rel, fmt, label in entries
+            if os.path.exists(os.path.join(data_dir, rel))
+        ],
+    }
+    path = os.path.join(data_dir, "manifest.json")
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(manifest, handle, indent=2)
+    return path
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="download the public datasets LogHawk is measured on")
+    parser.add_argument("--data", default=os.path.join(os.path.dirname(HERE), "datasets"))
+    parser.add_argument("--verify", action="store_true", help="re-check hashes of files already present")
+    parser.add_argument("--update-manifest", action="store_true", help="rewrite manifest.json from the files on disk")
+    parser.add_argument("--only", default="", help="download only entries whose name contains this string")
+    args = parser.parse_args(argv)
+
+    entries = all_sources()
+    manifest = load_manifest(args.data)
+    known = {item["path"]: item["sha256"] for item in manifest.get("files", [])}
+
+    total = 0
+    for name, url, rel, fmt, label in entries:
+        if args.only and args.only not in name:
+            continue
+        dest = os.path.join(args.data, rel)
+        if os.path.exists(dest) and os.path.getsize(dest) > 0:
+            if args.verify and rel in known:
+                actual = sha256(dest)
+                status = "ok" if actual == known[rel] else "HASH MISMATCH"
+                print("%-22s %-10s %s" % (name, status, rel))
+            else:
+                print("%-22s present    %s (%d bytes)" % (name, rel, os.path.getsize(dest)))
+            continue
+        print("%-22s downloading %s" % (name, url))
+        size = download(url, dest)
+        total += size
+        print("%-22s saved      %s (%d bytes)" % (name, rel, size))
+
+    if args.update_manifest:
+        path = write_manifest(args.data, entries)
+        print("manifest written to %s" % path)
+    print("done, %d bytes downloaded" % total)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
