@@ -31,6 +31,16 @@ Three suites, all from public labelled data. "Measured" is what the number is ac
 | LogHub HDFS baseline | 575,061 labelled blocks, 1,609 held out for test | precision, recall on labelled blocks | precision **0.973**, recall **0.554**, F1 **0.706** |
 | MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.5 alerts per 1,000 events** |
 
+![Measured precision, recall and coverage](docs/charts/precision-recall.svg)
+
+![Recall by payload family](docs/charts/payload-recall.svg)
+
+![Per-capture ATT&CK coverage](docs/charts/attack-coverage.svg)
+
+![Alerts per ATT&CK capture, split by priority](docs/charts/alerts-by-capture.svg)
+
+Every figure above is drawn by `docs/build_charts.py` from `eval/results.json` and `docs/data/`, so re-running the evaluation and the script redraws the same images.
+
 Read the recall numbers carefully, because they say different things:
 
 * **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**, and on a second, separate 36,000-request benign capture also **0**. Recall is 25.2% of the whole attack set, and that set includes parameter tampering (a price changed from 85 to 3228, a form field renamed `cantidad` to `cantidadA`) which is indistinguishable from normal traffic without application context. Restricted to attacks that carry a payload, recall is **51.2%**, and every payload family the rules target is caught completely:
@@ -62,6 +72,8 @@ Same six EVTX captures, 69 events, both tools run on them, pinned versions and e
 | After closing the measured gap, 46 rules | **10** | **9** | 20 | 9 |
 
 The first run found a real gap: Chainsaw covered DCSync, AD object access, scheduled task creation, masquerading, rundll32 proxy execution, DSRM password change and 8.3 short-name use, and LogHawk had no rule for any of them. Rules `LH-WIN-018` to `LH-WIN-025` close that gap, each with a real fixture in the regression suite, and the second run is the same comparison repeated on the same files. Both numbers are published; the improvement does not overwrite the first result.
+
+![LogHawk and Chainsaw on the same captures](docs/charts/comparison.svg)
 
 What the comparison does not say:
 
@@ -107,6 +119,10 @@ python -m unittest discover -s tests
 ```
 
 ```bash
+python docs/build_charts.py
+```
+
+```bash
 python -m loghawk.cli triage --input datasets/attack/*.log --out runs/demo && python -m loghawk.cli report --run runs/demo --out docs/report.html
 ```
 
@@ -120,16 +136,7 @@ python -m loghawk.cli triage --input /var/log/auth.log /var/log/nginx/access.log
 
 ## Architecture
 
-```
-logs ──► parse ──► normalise ──► detect ──► score ──► correlate ──► tickets
-         │            │             │          │          │
-    sshd/auth    Event model   46 JSON     risk 0-100   union-find on
-    syslog       (ts, host,    rules with  from         source IP or
-    web          user, src_ip, ATT&CK      severity x   user+host inside
-    Windows      event_type,   mapping     confidence   a 1 hour window
-    auditd       fields)                  x volume
-    HDFS                                 x asset
-```
+![LogHawk architecture](docs/charts/architecture.svg)
 
 1. **Parse.** Six parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines.
 2. **Detect.** 46 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
@@ -146,6 +153,8 @@ eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)
 tests/       parsers, rules, engine, tickets, report, rule regression fixtures
 docs/        architecture, detection catalogue, comparison, report.html, brand
+             charts/ and icons/ are drawn by docs/build_charts.py from eval/results.json
+             and docs/data/, not edited by hand
 index.html   the browser console (runs the engine client-side)
 ```
 

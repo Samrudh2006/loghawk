@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 300" width="820" height="300" role="img" aria-label="LogHawk and Chainsaw on the same captures" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<title>LogHawk and Chainsaw on the same captures</title>
+<rect width="820" height="300" rx="12" fill="#12100e"/>
+<text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">Same six captures, both tools, before and after the gap was closed</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">69 events. Chainsaw v2.18.1 with SigmaHQ r2026-01-01, unchanged between the two runs.</text>
+<text x="222" y="106" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">LogHawk, first run (38 rules)</text>
+<rect x="236" y="92" width="360" height="16" rx="3" fill="#1a1612"/>
+<rect x="236" y="92" width="36.0" height="16" rx="3" fill="#c9820f"/>
+<text x="608" y="105" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts</text>
+<text x="696" y="105" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 techniques</text>
+<text x="222" y="168" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">LogHawk, second run (46 rules)</text>
+<rect x="236" y="154" width="360" height="16" rx="3" fill="#1a1612"/>
+<rect x="236" y="154" width="180.0" height="16" rx="3" fill="#f0a726"/>
+<text x="608" y="167" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">10 alerts</text>
+<text x="696" y="167" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">9 techniques</text>
+<text x="222" y="230" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">Chainsaw + SigmaHQ</text>
+<rect x="236" y="216" width="360" height="16" rx="3" fill="#1a1612"/>
+<rect x="236" y="216" width="360.0" height="16" rx="3" fill="#b2a48e"/>
+<text x="608" y="229" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">20 alerts</text>
+<text x="696" y="229" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">9 techniques</text>
+<text x="28" y="266" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400">LogHawk alerts are scored, correlated and ticketed; Chainsaw detections are raw Sigma hits.</text>
+<text x="28" y="284" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: docs/data/comparison.json, docs/COMPARISON.md</text>
+</svg>
