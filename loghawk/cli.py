@@ -14,7 +14,7 @@ import os
 import sys
 from typing import Dict, List
 
-from . import __version__, engine, report, rules as rules_mod, scoring, tickets
+from . import __version__, engine, parsers, report, rules as rules_mod, scoring, tickets
 from .model import SEVERITY_BASE
 
 def _default_rules_dir() -> str:
@@ -157,7 +157,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: List[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except parsers.UnknownFormat as exc:
+        # A wrong-format file produces zero events, which looks like a clean
+        # host. Say why nothing was read instead of printing an empty run.
+        print("loghawk: %s" % exc, file=sys.stderr)
+        return 2
+    except KeyError as exc:
+        print("loghawk: %s" % (exc.args[0] if exc.args else exc), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
