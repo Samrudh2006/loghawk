@@ -129,7 +129,7 @@ def build_parser() -> argparse.ArgumentParser:
     triage.set_defaults(func=cmd_triage)
 
     evaluate = sub.add_parser("eval", help="measure detections on labelled datasets")
-    evaluate.add_argument("--suite", default="all", help="csic | hdfs | attack | all")
+    evaluate.add_argument("--suite", default="all", help="csic | hdfs | attack | windows-benign | all")
     evaluate.add_argument("--data", default="datasets", help="dataset directory")
     evaluate.add_argument("--out", default="eval", help="output directory")
     evaluate.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])

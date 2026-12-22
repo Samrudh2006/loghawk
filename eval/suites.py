@@ -19,6 +19,7 @@ from __future__ import annotations
 import csv
 import glob
 import hashlib
+import json
 import os
 import re
 from collections import Counter, defaultdict
@@ -269,6 +270,125 @@ def suite_hdfs(data_dir: str) -> Dict:
         "test_blocks": len(test),
         "test_anomalous": test_anomalous,
         "sweep": sweep,
+    }
+
+
+
+WINDOWS_BENIGN_SOURCE = {
+    "name": "Nextron evtx-baseline",
+    "url": "https://github.com/NextronSystems/evtx-baseline",
+    "licence": "Apache-2.0",
+    "detail": "goodware evtx logs from trial Windows VMs (win2022 and win10 client) doing "
+    "software installation and ordinary user activity, collected by Nextron with Sysmon and "
+    "the default audit policy on",
+}
+
+
+def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
+    """Measure the false-positive rate of the Windows rule family on benign activity.
+
+    Every event in this corpus is goodware, so every alert a Windows rule raises
+    here is a false positive. The rate is reported per rule and for the family,
+    over the same events the engine actually read.
+    """
+    root = os.path.join(data_dir, "raw", "evtx-baseline")
+    windows_rules = [rule for rule in rules if rule.id.startswith("LH-WIN-")]
+    files = sorted(glob.glob(os.path.join(root, "**", "*.evtx"), recursive=True))
+    if not files:
+        return {
+            "name": "Windows false positives (benign corpus)",
+            "detail": "corpus not downloaded: run python datasets/fetch.py --only evtx-baseline",
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "events": 0,
+            "alerts": 0,
+            "alerts_per_1000_events": None,
+            "per_rule": [],
+        }
+
+    # One pass over a million events does not fit in a short command, so each
+    # file's result is cached and the scan resumes where it stopped. Delete the
+    # cache to re-measure from scratch.
+    cache_path = os.path.join(root, ".scan-cache.json")
+    cache: Dict[str, Dict] = {}
+    if os.path.exists(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as handle:
+                cache = json.load(handle)
+        except (OSError, ValueError):
+            cache = {}
+
+    events = 0
+    alerts = 0
+    fired = Counter()
+    fired_files = defaultdict(set)
+    examples: List[Dict] = []
+    scanned = 0
+    for path in files:
+        key = os.path.relpath(path, root)
+        entry = cache.get(key)
+        if entry is None:
+            engine = Engine(windows_rules)
+            count = 0
+            file_alerts = []
+            for event in parse_file(path, fmt="evtx"):
+                count += 1
+                engine.process(event)
+            for alert in engine.run([]).alerts:
+                file_alerts.append(
+                    {
+                        "rule": alert.rule_id,
+                        "count": alert.count,
+                        "entities": {k: v for k, v in alert.entities.items() if v},
+                        "event_id": (alert.evidence[0].get("event_id") if alert.evidence else None),
+                    }
+                )
+            entry = {"events": count, "alerts": file_alerts}
+            cache[key] = entry
+            with open(cache_path, "w", encoding="utf-8") as handle:
+                json.dump(cache, handle)
+        scanned += 1
+        events += entry["events"]
+        for alert in entry["alerts"]:
+            alerts += 1
+            fired[alert["rule"]] += 1
+            fired_files[alert["rule"]].add(key)
+            if len(examples) < 25:
+                examples.append(dict(alert, file=key))
+
+    per_rule = []
+    for rule in windows_rules:
+        hits = fired.get(rule.id, 0)
+        per_rule.append(
+            {
+                "rule": rule.id,
+                "title": rule.title,
+                "severity": rule.severity,
+                "alerts": hits,
+                "files": len(fired_files.get(rule.id, ())),
+                "events_per_alert": (events / hits) if hits else None,
+            }
+        )
+    per_rule.sort(key=lambda item: (-item["alerts"], item["rule"]))
+
+    return {
+        "name": "Windows false positives (benign corpus)",
+        "detail": "%d evtx files, %d events of ordinary Windows activity from %s (%s). Every alert "
+        "raised on this corpus is a false positive by construction."
+        % (len(files), events, WINDOWS_BENIGN_SOURCE["name"], WINDOWS_BENIGN_SOURCE["licence"]),
+        "precision": None,
+        "recall": None,
+        "f1": None,
+        "source": WINDOWS_BENIGN_SOURCE,
+        "events": events,
+        "files": len(files),
+        "alerts": alerts,
+        "alerts_per_1000_events": round(1000.0 * alerts / events, 2) if events else None,
+        "rules_in_family": len(windows_rules),
+        "rules_fired": sum(1 for item in per_rule if item["alerts"]),
+        "per_rule": per_rule,
+        "examples": examples,
     }
 
 

@@ -67,7 +67,61 @@ def render_markdown(payload: Dict) -> str:
                 % (counts.get("tp", "-"), counts.get("fp", "-"), counts.get("fn", "-"), counts.get("tn", "-"))
             )
             lines.append("")
-        if suite.get("per_rule"):
+        if suite.get("rules_in_family"):
+            lines.append(
+                "Events read: %d in %d files. Alerts: %d, which is %.2f alerts per 1,000 events. "
+                "%d of %d Windows rules fired at least once."
+                % (
+                    suite["events"],
+                    suite["files"],
+                    suite["alerts"],
+                    suite["alerts_per_1000_events"] or 0.0,
+                    suite["rules_fired"],
+                    suite["rules_in_family"],
+                )
+            )
+            lines.append("")
+            source = suite.get("source") or {}
+            lines.append(
+                "Corpus: %s (%s), %s" % (source.get("name", ""), source.get("licence", ""), source.get("url", ""))
+            )
+            lines.append("")
+            lines.append("### Per rule, on benign activity")
+            lines.append("")
+            rows = [
+                [
+                    item["rule"],
+                    item["title"],
+                    item["severity"],
+                    item["alerts"],
+                    item["files"],
+                    "%.0f" % item["events_per_alert"] if item["events_per_alert"] else "-",
+                ]
+                for item in suite["per_rule"]
+            ]
+            lines.append(
+                _md_table(
+                    ["Rule", "Title", "Severity", "Alerts", "Files", "Events per alert"],
+                    rows,
+                )
+            )
+            lines.append("")
+            if suite.get("examples"):
+                lines.append("### Every alert on the benign corpus")
+                lines.append("")
+                rows = [
+                    [
+                        item["rule"],
+                        item["file"],
+                        item.get("event_id") or "-",
+                        item["count"],
+                        ", ".join("%s=%s" % (k, v) for k, v in sorted((item.get("entities") or {}).items())) or "-",
+                    ]
+                    for item in suite["examples"]
+                ]
+                lines.append(_md_table(["Rule", "File", "Event ID", "Grouped events", "Entities"], rows))
+                lines.append("")
+        elif suite.get("per_rule"):
             lines.append("### Per-rule")
             lines.append("")
             rows = [
@@ -135,6 +189,8 @@ def main(args: argparse.Namespace) -> int:
         results.append(suites.suite_hdfs(data_dir))
     if wanted in ("all", "attack"):
         results.append(suites.suite_attack(data_dir, rules))
+    if wanted in ("all", "windows-benign"):
+        results.append(suites.suite_windows_benign(data_dir, rules))
 
     payload = {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -157,7 +213,7 @@ def main(args: argparse.Namespace) -> int:
 
 def _parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="measure LogHawk detections on labelled public data")
-    parser.add_argument("--suite", default="all", choices=["all", "csic", "hdfs", "attack"])
+    parser.add_argument("--suite", default="all", choices=["all", "csic", "hdfs", "attack", "windows-benign"])
     parser.add_argument("--data", default="datasets")
     parser.add_argument("--out", default="eval")
     parser.add_argument("--rules", nargs="+", default=["rules"])

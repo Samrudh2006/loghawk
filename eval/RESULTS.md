@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-22 17:28 UTC by `python -m eval.run_eval`.
+Generated 2026-12-22 18:11 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -10,7 +10,8 @@ Precision and recall are computed only where the dataset ships per-record labels
 | --- | --- | --- | --- | --- |
 | CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.252 | 0.403 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
-| MITRE ATT&CK captures (technique coverage) | 13 scenarios, 12 evaluable, 25921 events, 65 alerts | not measurable | 1.000 | n/a |
+| MITRE ATT&CK captures (technique coverage) | 13 scenarios, 12 evaluable, 25921 events, 50 alerts | not measurable | 1.000 | n/a |
+| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction. | not measurable | n/a | n/a |
 
 ## CSIC 2010 (web requests)
 
@@ -45,7 +46,7 @@ Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%)
 
 ## MITRE ATT&CK captures (technique coverage)
 
-13 scenarios, 12 evaluable, 25921 events, 65 alerts
+13 scenarios, 12 evaluable, 25921 events, 50 alerts
 
 Confusion: TP -, FP -, FN -, TN -
 
@@ -58,13 +59,81 @@ Confusion: TP -, FP -, FN -, TN -
 | T1053.005 | Scheduled task created | 1762 | 1 | detected | T1053.005 |
 | T1059.001 | Encoded / bypassed PowerShell | 1 | 2 | detected | T1059.001, T1105, T1564.003 |
 | T1070.001 | Windows security log cleared | 1 | 1 | detected | T1070.001 |
-| T1078.002 | Account lockout / valid accounts | 9245 | 29 | detected | T1078, T1098, T1110.001, T1136.001 |
+| T1078.002 | Account lockout / valid accounts | 9245 | 18 | detected | T1078, T1098, T1110.001, T1136.001 |
 | T1098 | Account added to a privileged group | 228 | 2 | detected | T1078, T1098 |
 | T1105 | PowerShell download of a remote tool | 93 | 2 | detected | T1059.001, T1105 |
 | T1110.003 | Password spray across accounts | 162 | 1 | detected | T1110.003 |
-| T1136.001 | Local account created | 5494 | 15 | detected | T1078, T1098, T1136.001 |
+| T1136.001 | Local account created | 5494 | 11 | detected | T1078, T1098, T1136.001 |
 | T1218.005 | mshta remote payload | 44 | 3 | detected | T1059.001, T1218.005 |
 | T1543.003 | Service installed (capture has no 7045) | 459 | 0 | not evaluable | - |
 | T1558.003 | Kerberoasting (RC4 service ticket) | 458 | 1 | detected | T1558.003 |
 
-Alert volume across the captures: 2.5 alerts per 1,000 events.
+Alert volume across the captures: 1.9 alerts per 1,000 events.
+
+## Windows false positives (benign corpus)
+
+682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction.
+
+Events read: 1026289 in 682 files. Alerts: 29, which is 0.03 alerts per 1,000 events. 9 of 25 Windows rules fired at least once.
+
+Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/evtx-baseline
+
+### Per rule, on benign activity
+
+| Rule | Title | Severity | Alerts | Files | Events per alert |
+| --- | --- | --- | --- | --- | --- |
+| LH-WIN-008 | Logon with explicit credentials | medium | 9 | 2 | 114032 |
+| LH-WIN-007 | New Windows service installed | high | 8 | 2 | 128286 |
+| LH-WIN-004 | Local user account created | high | 3 | 1 | 342096 |
+| LH-WIN-005 | Account added to a privileged group | high | 2 | 1 | 513144 |
+| LH-WIN-009 | Process opened a handle to LSASS | critical | 2 | 2 | 513144 |
+| LH-WIN-019 | Scheduled task created with schtasks | high | 2 | 1 | 513144 |
+| LH-WIN-012 | Remote payload through mshta or regsvr32 | high | 1 | 1 | 1026289 |
+| LH-WIN-016 | PowerShell started with execution policy bypass | medium | 1 | 1 | 1026289 |
+| LH-WIN-021 | 32-bit system binary invoked with a 64-bit path | medium | 1 | 1 | 1026289 |
+| LH-WIN-001 | Windows failed logon burst against one account | high | 0 | 0 | - |
+| LH-WIN-002 | Successful Windows logon after a failure burst | critical | 0 | 0 | - |
+| LH-WIN-003 | Windows security log cleared | critical | 0 | 0 | - |
+| LH-WIN-006 | Scheduled task created | medium | 0 | 0 | - |
+| LH-WIN-010 | Encoded PowerShell command line | high | 0 | 0 | - |
+| LH-WIN-011 | File download through a signed Windows binary | high | 0 | 0 | - |
+| LH-WIN-013 | Account lockout burst | medium | 0 | 0 | - |
+| LH-WIN-014 | Kerberos service ticket requested with RC4 | high | 0 | 0 | - |
+| LH-WIN-015 | PowerShell download cradle | high | 0 | 0 | - |
+| LH-WIN-017 | Password spray across many accounts from one address | high | 0 | 0 | - |
+| LH-WIN-018 | Directory replication request from a non-machine account | critical | 0 | 0 | - |
+| LH-WIN-020 | Rundll32 loading a module from a user-writable path | high | 0 | 0 | - |
+| LH-WIN-022 | cmd.exe running an administrative or scripting command | low | 0 | 0 | - |
+| LH-WIN-023 | Directory Services Restore Mode password changed | high | 0 | 0 | - |
+| LH-WIN-024 | Handle opened on the LSASS process | high | 0 | 0 | - |
+| LH-WIN-025 | Rundll32 loading a DLL through an 8.3 short name | medium | 0 | 0 | - |
+
+### Every alert on the benign corpus
+
+| Rule | File | Event ID | Grouped events | Entities |
+| --- | --- | --- | --- | --- |
+| LH-WIN-009 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3 |
+| LH-WIN-012 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\regsvr32.exe, user=DESKTOP-A8CALR3\user |
+| LH-WIN-019 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\schtasks.exe, user=DESKTOP-A8CALR3\user |
+| LH-WIN-019 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\schtasks.exe, user=NT AUTHORITY\SYSTEM |
+| LH-WIN-021 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\cmd.exe, user=DESKTOP-A8CALR3\user |
+| LH-WIN-016 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe, user=DESKTOP-A8CALR3\user |
+| LH-WIN-004 | Logs_Client/Security.evtx | - | 1 | host=WIN-VR474TJ38H3, target_user=WDAGUtilityAccount, user=WDAGUtilityAccount |
+| LH-WIN-004 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, target_user=defaultuser0, user=defaultuser0 |
+| LH-WIN-005 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, member_name=-, user=Administrators |
+| LH-WIN-004 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, target_user=user, user=user |
+| LH-WIN-005 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, member_name=-, user=Administrators |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, target_user=defaultuser0, user=defaultuser0 |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=defaultuser0, user=defaultuser0 |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, target_user=user, user=user |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
+| LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
+| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=WIN-VR474TJ38H3, service_name=Intel(R) PRO/1000 NDIS 6 Adapter Driver |
+| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=DESKTOP-A8CALR3, service_name=Printer Extensions and Notifications |
+| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=DESKTOP-A8CALR3, service_name=VirtualBox Guest Driver |
+| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=DESKTOP-A8CALR3, service_name=Sysmon64 |
+| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=DESKTOP-A8CALR3, service_name=Mozilla Maintenance Service |
+| LH-WIN-009 | win2022-evtx/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=WIN-TKC15D7KHUR |

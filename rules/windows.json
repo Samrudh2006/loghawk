@@ -82,12 +82,13 @@
   {
     "id": "LH-WIN-003",
     "title": "Windows security log cleared",
-    "description": "Event 1102 means the Security log was cleared. On a server this is almost always deliberate.",
+    "description": "Security event 1102: the Security log was cleared. Scoped to the Security channel, because other channels log 1102 for their own routine rotation.",
     "source": [
       "windows"
     ],
     "match": {
-      "event_id": 1102
+      "event_id": 1102,
+      "channel:regex": "(?i)security"
     },
     "mitre": [
       {
@@ -232,12 +233,20 @@
   {
     "id": "LH-WIN-008",
     "title": "Logon with explicit credentials",
-    "description": "Event 4648 shows a process starting with credentials supplied on the command line, which is how lateral movement tools authenticate.",
+    "description": "Security event 4648: a logon was attempted with explicit credentials. The per-session desktop accounts (UMFD-*, DWM-*) and built-in service accounts do this continuously by design and are excluded; anything else is worth a look.",
     "source": [
       "windows"
     ],
     "match": {
-      "event_id": 4648
+      "event_id": 4648,
+      "none_of": [
+        {
+          "target_user:regex": "^(UMFD-|DWM-)"
+        },
+        {
+          "target_user:regex": "^(DefaultAccount|SYSTEM|LOCAL SERVICE|NETWORK SERVICE)$"
+        }
+      ]
     },
     "mitre": [
       {
