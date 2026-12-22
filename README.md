@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/loghawk-mark.svg" width="72" alt="LogHawk"></p>
+
 # LogHawk
 
 **A SOC log triage engine.** It reads real auth, syslog, web, Windows and audit
