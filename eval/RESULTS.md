@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-22 18:11 UTC by `python -m eval.run_eval`.
+Generated 2026-12-22 18:13 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -11,7 +11,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 | CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.252 | 0.403 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
 | MITRE ATT&CK captures (technique coverage) | 13 scenarios, 12 evaluable, 25921 events, 50 alerts | not measurable | 1.000 | n/a |
-| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction. | not measurable | n/a | n/a |
+| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 29 alerts, 0.03 per 1,000 events, 9 of 25 Windows rules fired. | not measurable | n/a | n/a |
 
 ## CSIC 2010 (web requests)
 
@@ -72,7 +72,7 @@ Alert volume across the captures: 1.9 alerts per 1,000 events.
 
 ## Windows false positives (benign corpus)
 
-682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction.
+682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 29 alerts, 0.03 per 1,000 events, 9 of 25 Windows rules fired.
 
 Events read: 1026289 in 682 files. Alerts: 29, which is 0.03 alerts per 1,000 events. 9 of 25 Windows rules fired at least once.
 
