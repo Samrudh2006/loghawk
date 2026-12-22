@@ -466,12 +466,13 @@ async function boot() {
     setEngine("ready", "engine ready");
     $("btnRun").disabled = false;
     clearError();
-    fetch("./docs/charts/architecture.svg").then((r) => (r.ok ? r.text() : ""))
-      .then((svg) => { if (svg) { $("archChart").innerHTML = svg; $("archPanel").style.display = ""; } })
-      .catch(() => {});
   } catch (err) {
     setEngine("error", "engine failed to load");
     step("error: " + err.message);
+    $("emptyState").querySelector("p").textContent =
+      "The engine did not load in this browser, so a capture cannot run here yet. The static report shows a completed run, and the repository has the same engine and rules to run locally.";
+    $("emptySample").disabled = true;
+    $("btnSample").disabled = true;
     showError("The engine did not load.",
       "The Python runtime or the repository files could not be fetched (" + err.message + "). " +
       "The console needs a network connection the first time it runs. Retry, or read the static report in the meantime.");
@@ -995,7 +996,17 @@ document.addEventListener("keydown", (e) => {
   else if (e.key === "?") $("btnShortcuts").click();
 });
 
+async function loadArchitecture() {
+  try {
+    const res = await fetch("./docs/charts/architecture.svg");
+    if (!res.ok) return;
+    $("archChart").innerHTML = await res.text();
+    $("archPanel").style.display = "";
+  } catch (e) { /* the diagram is optional; the page still works without it */ }
+}
+
 loadEval();
+loadArchitecture();
 boot().then(async () => {
   const params = new URLSearchParams(location.search);
   if (params.has("sample")) {
