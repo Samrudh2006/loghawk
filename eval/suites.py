@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import csv
 import glob
+import hashlib
 import os
 import re
 from collections import Counter, defaultdict
@@ -185,6 +186,19 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
     }
 
 
+def split_bucket(key: str) -> str:
+    """Assign one labelled block to train (60%), validation (20%) or test (20%).
+
+    hashlib, not hash(): CPython salts str hashing per process, so hash(key)
+    moved the split on every run and the published HDFS number could not be
+    reproduced. sha1 is stable across processes and machines.
+    """
+    bucket = int(hashlib.sha1(key.encode("utf-8")).hexdigest()[:8], 16) % 100
+    if bucket < 60:
+        return "train"
+    return "validation" if bucket < 80 else "test"
+
+
 def suite_hdfs(data_dir: str) -> Dict:
     """Block-level anomaly detection with a validation split.
 
@@ -214,10 +228,7 @@ def suite_hdfs(data_dir: str) -> Dict:
         }
 
     def split(block) -> str:
-        bucket = hash(block.key) % 100
-        if bucket < 60:
-            return "train"
-        return "validation" if bucket < 80 else "test"
+        return split_bucket(block.key)
 
     train_normal = [b for b in labelled if split(b) == "train" and b.label == "Normal"]
     validation = [b for b in labelled if split(b) == "validation"]

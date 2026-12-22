@@ -29,7 +29,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | Suite | Corpus | Measured | Result | Source |
 | --- | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision, recall on labelled requests | precision **1.000**, recall **0.252**, F1 0.403 | `eval/results.json` → `suites[0].precision`, `.recall`, `.f1` |
-| LogHub HDFS baseline | 575,061 labelled blocks, 1,609 held out for test | precision, recall on labelled blocks | precision **0.973**, recall **0.554**, F1 **0.706** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
+| LogHub HDFS baseline | 575,061 labelled blocks, 1,561 held out for test | precision, recall on labelled blocks | precision **1.000**, recall **0.493**, F1 **0.660** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
 | MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.5 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
 | Rule regression suite | 46 rules | rules pinned by a real sample from the public captures | **30 of 46** pinned, 16 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
@@ -54,7 +54,7 @@ Read the recall numbers carefully, because they say different things:
   | Command injection | 194 | 1.00 |
   | File / backup probe | 34 | 1.00 |
 
-* **HDFS.** Blocks are split by hash into train (60%), validation (20%) and test (20%). The template model is trained on normal training blocks only, the threshold is the 99th percentile of training-normal surprise, and the number is on the untouched test split: 36 of 65 anomalous blocks found with 1 false positive. Validation F1 was 0.639 and test F1 0.706, so the split is not flattering the result.
+* **HDFS.** Blocks are split by SHA-1 of the block id into train (60%), validation (20%) and test (20%), so the split is the same on every run and on every machine. The template model is trained on normal training blocks only, the threshold is the 99th percentile of training-normal surprise, and the number is on the untouched test split: 34 of 69 anomalous blocks found with 0 false positives. Validation F1 was 0.674 and test F1 0.660, so the split is not flattering the result. This number moved when the split became deterministic: the earlier 0.554 recall came from a split that Python reseeded on every process, so it could not be reproduced. 0.493 is the reproducible number.
 
 * **ATT&CK captures.** These captures contain attacks only, so precision cannot be measured on them. What is measured is whether at least one detection maps to the technique a capture exercises (12 of 12 evaluable) and how much noise the engine produces at realistic volume (2.5 alerts per 1,000 events). One scenario (`T1543.003`, service install) ships no 7045 event, so it is reported as **not evaluable** rather than counted as a miss. Read this as an upper bound: the rules were written while looking at these captures, so it is a coverage check, not a blind test.
 
@@ -86,7 +86,8 @@ What the comparison does not say:
 
 * **No live collection.** LogHawk reads files. It does not tail, forward or query a SIEM.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
-* **Windows precision is unmeasured.** The public ATT&CK captures contain attacks only, so the false-positive rate on Windows is unknown from this data. The number reported there is coverage.
+* **Windows precision is unmeasured, and that is 25 of the 46 rules.** 25 of the rules are Windows rules and none of them has a measured false-positive rate: the public ATT&CK captures contain attacks only, so there is no benign Windows traffic here to measure one against. The only measured false-positive rate in this repository is the web-request suite (0.000 on 36,000 normal requests).
+* **The ATT&CK 12 of 12 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
 * **Rule coverage is a subset.** 46 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
 * **30 of 46 rules are pinned by a real fixture.** The other 16 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.

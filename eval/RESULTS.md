@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-22 16:52 UTC by `python -m eval.run_eval`.
+Generated 2026-12-22 17:28 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -9,7 +9,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 | Suite | Data | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- |
 | CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.252 | 0.403 |
-| HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4543 normal training blocks, 1604 validation, 1609 test (65 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 0.973 | 0.554 | 0.706 |
+| HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
 | MITRE ATT&CK captures (technique coverage) | 13 scenarios, 12 evaluable, 25921 events, 65 alerts | not measurable | 1.000 | n/a |
 
 ## CSIC 2010 (web requests)
@@ -33,15 +33,15 @@ Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%)
 
 ## HDFS 100k (log anomaly baseline)
 
-7940 labelled blocks: 4543 normal training blocks, 1604 validation, 1609 test (65 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert.
+7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert.
 
 ### Threshold sweep
 
 | Train-normal percentile | Threshold | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- |
-| 90.0% | 1.737 | 0.259 | 0.569 | 0.356 |
-| 95.0% | 1.879 | 0.391 | 0.554 | 0.459 |
-| 99.0% | 2.005 | 0.973 | 0.554 | 0.706 |
+| 90.0% | 1.740 | 0.273 | 0.522 | 0.358 |
+| 95.0% | 1.881 | 0.405 | 0.493 | 0.444 |
+| 99.0% | 2.006 | 1.000 | 0.493 | 0.660 |
 
 ## MITRE ATT&CK captures (technique coverage)
 
