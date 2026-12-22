@@ -8,7 +8,7 @@
 
 No mock data, no generated events, no third-party runtime dependencies. Every number on this page comes from a file in this repository, and the table below names the file for each one.
 
-**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, loading the same `loghawk/` and `rules/` files). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close.
+**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, running the same `loghawk/` and `rules/` files, shipped with the site as one generated `engine-bundle.json` so a load needs no other host). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close.
 
 <img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 
