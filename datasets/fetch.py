@@ -104,6 +104,10 @@ HELDOUT_SCENARIOS = [
     ("T1482", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1547.001", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1562.001", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1204.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1218.010", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1220", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1490", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1569.002", "atomic_red_team/windows-sysmon.log", "windows"),
 ]
 
