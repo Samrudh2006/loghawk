@@ -29,7 +29,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | Suite | Corpus | Measured | Result | Source |
 | --- | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision, recall on labelled requests | precision **1.000**, recall **0.252**, F1 0.403 | `eval/results.json` → `suites[0].precision`, `.recall`, `.f1` |
-| LogHub HDFS baseline | 575,061 labelled blocks, 1,561 held out for test | precision, recall on labelled blocks | precision **1.000**, recall **0.493**, F1 **0.660** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
+| LogHub HDFS baseline | 7,940 labelled blocks from the 100k-line sample, 1,561 held out for test | precision, recall on labelled blocks | precision **1.000**, recall **0.493**, F1 **0.660** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
 | MITRE ATT&CK captures | 13 scenarios, 25,921 events, 12 evaluable techniques | technique coverage and alert volume, not precision | coverage **12/12**, **2.5 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
 | Rule regression suite | 46 rules | rules pinned by a real sample from the public captures | **30 of 46** pinned, 16 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
@@ -179,7 +179,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 | Dataset | What it is | Used for |
 | --- | --- | --- |
 | [CSIC 2010 HTTP](https://github.com/march0/CSIC-2010-HTTP-dataset-classificatin-with-TFidf) | 61,065 real HTTP requests to a web app, labelled attack/normal | web detection precision and recall |
-| [LogHub / Loglizer HDFS](https://github.com/logpai/loglizer) | 100k structured HDFS log lines, 575k labelled blocks | anomaly baseline precision and recall |
+| [LogHub / Loglizer HDFS](https://github.com/logpai/loglizer) | 100k structured HDFS log lines plus the 575k-block label file; the 7,940 labelled blocks present in the sample are the ones scored | anomaly baseline precision and recall |
 | [LogHub OpenSSH](https://github.com/logpai/loghub) | 2,000 real sshd lines from a 28-day capture | parser and SSH rule smoke test (no labels, not scored) |
 | [Splunk attack_data](https://github.com/splunk/attack_data) | Windows Security / Sysmon and auditd captures, one directory per ATT&CK technique | technique coverage and alert volume |
 | [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) | six EVTX captures used for the Chainsaw comparison, converted to XML in `samples/evtx/` | rule fixtures and the comparison |
