@@ -8,6 +8,9 @@ No mock data, no generated events, no third-party dependencies. Every number in
 this README is produced by `python -m eval.run_eval` from public labelled
 datasets that `datasets/fetch.py` downloads and checks by sha256.
 
+**Live demo:** <https://samrudh2006.github.io/loghawk/> - the queue, the ATT&CK
+coverage and every incident ticket, generated from the run described below.
+
 ![LogHawk triage queue](docs/dashboard.png)
 
 ---
