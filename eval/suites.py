@@ -426,6 +426,62 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
     }
 
 
+def suite_attack_holdout(data_dir: str, rules: List[Rule]) -> Dict:
+    """The same coverage question, on captures no rule was written against.
+
+    ``datasets/fetch.py`` downloads these from splunk/attack_data, one capture
+    per technique, and ``tests/test_holdout.py`` fails if a rule starts mapping
+    to one of them: a technique stops being held out the moment a rule targets
+    it, so the number can only be improved by writing detections that generalise
+    rather than by adding a rule for the capture.
+    """
+    directory = os.path.join(data_dir, "holdout")
+    rows = []
+    totals = Counter()
+    for path in sorted(glob.glob(os.path.join(directory, "*.log"))):
+        label = os.path.basename(path).replace(".log", "")
+        match = re.match(r"(T\d{4}(?:\.\d{3})?)", label)
+        technique = match.group(1) if match else label
+        engine = Engine(rules)
+        events = 0
+        for event in parse_file(path, fmt="windows"):
+            events += 1
+            engine.process(event)
+        detected_techniques = sorted({entry["id"] for alert in engine.result.alerts for entry in alert.mitre})
+        detected = any(
+            entry == technique or entry.startswith(technique + ".") or technique.startswith(entry + ".")
+            for entry in detected_techniques
+        )
+        totals["scenarios"] += 1
+        totals["detected"] += 1 if detected else 0
+        totals["events"] += events
+        totals["alerts"] += len(engine.result.alerts)
+        rows.append(
+            {
+                "technique": technique,
+                "name": "held out (no rule targets it)",
+                "scenario": label,
+                "events": events,
+                "alerts": len(engine.result.alerts),
+                "detected_techniques": detected_techniques,
+                "detected": detected,
+                "evaluable": True,
+            }
+        )
+    coverage = totals["detected"] / totals["scenarios"] if totals["scenarios"] else 0.0
+    return {
+        "name": "Held-out ATT&CK techniques (no rule written for them)",
+        "detail": "%d techniques, %d events, %d alerts, coverage %d/%d"
+        % (totals["scenarios"], totals["events"], totals["alerts"], totals["detected"], totals["scenarios"]),
+        "precision": None,
+        "recall": round(coverage, 4),
+        "f1": None,
+        "coverage": round(coverage, 4),
+        "alerts_per_1000_events": round(1000.0 * totals["alerts"] / totals["events"], 2) if totals["events"] else None,
+        "scenarios": rows,
+    }
+
+
 def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
     directory = os.path.join(data_dir, "attack")
     rows = []
