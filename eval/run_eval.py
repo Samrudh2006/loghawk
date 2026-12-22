@@ -8,8 +8,11 @@ tables quoted in the README).
 from __future__ import annotations
 
 import argparse
+import glob
+import hashlib
 import json
 import os
+import subprocess
 from datetime import datetime, timezone
 from typing import Dict, List
 
@@ -24,6 +27,70 @@ NOTE = (
     "coverage figure is an upper bound because the rules were written against "
     "these captures rather than held out from them."
 )
+
+
+def _git_state() -> Dict[str, object]:
+    """Which code produced these numbers, or an explicit reason it is unknown."""
+    def run(*args):
+        return subprocess.run(args, capture_output=True, text=True, timeout=15)
+
+    try:
+        head = run("git", "rev-parse", "HEAD")
+    except (OSError, subprocess.SubprocessError) as exc:
+        return {"source_commit": "unknown", "source_commit_note": "git could not be run: %s" % exc}
+    if head.returncode != 0:
+        return {
+            "source_commit": "unknown",
+            "source_commit_note": "not a git checkout, so the commit cannot be named",
+        }
+    commit = head.stdout.strip()
+    state: Dict[str, object] = {"source_commit": commit, "quotable": True}
+    try:
+        status = run("git", "status", "--porcelain")
+        # The result files are what this run is writing, so their own change is
+        # not a dirty source tree; anything else is.
+        changed = [
+            line
+            for line in status.stdout.splitlines()
+            if line.strip() and not line.strip().endswith(("eval/results.json", "eval/RESULTS.md"))
+        ]
+        if status.returncode == 0 and changed:
+            state["source_dirty"] = True
+            state["source_dirty_note"] = "uncommitted changes to: %s" % ", ".join(
+                line[3:].strip() for line in changed[:5]
+            )
+            state["quotable"] = False
+            state["quotable_note"] = (
+                "measured with uncommitted changes: do not quote or publish these "
+                "figures until a clean re-run"
+            )
+        else:
+            state["quotable"] = True
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return state
+
+
+def _rules_fingerprint(rule_paths: List[str]) -> Dict[str, object]:
+    """sha256 over the rule files the run actually loaded."""
+    files: List[str] = []
+    for path in rule_paths:
+        if os.path.isdir(path):
+            files.extend(sorted(glob.glob(os.path.join(path, "*.json"))))
+        elif os.path.exists(path):
+            files.append(path)
+    files = sorted(set(files))
+    if not files:
+        return {
+            "rules_sha256": "unknown",
+            "rules_sha256_note": "no rule files matched %s" % (rule_paths,),
+        }
+    digest = hashlib.sha256()
+    for path in files:
+        digest.update(os.path.basename(path).encode("utf-8"))
+        with open(path, "rb") as handle:
+            digest.update(hashlib.sha256(handle.read()).digest())
+    return {"rules_sha256": digest.hexdigest(), "rules_files": len(files)}
 
 
 def _md_table(headers: List[str], rows: List[List[str]]) -> str:
@@ -222,6 +289,10 @@ def main(args: argparse.Namespace) -> int:
         "rules_loaded": len(rules),
         "suites": results,
     }
+    # A count is not an identity: rules can change without the count moving. Name
+    # the code and hash the rules that produced these numbers, or say why not.
+    payload.update(_git_state())
+    payload.update(_rules_fingerprint(args.rules))
     with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)
     with open(os.path.join(out_dir, "RESULTS.md"), "w", encoding="utf-8") as handle:
