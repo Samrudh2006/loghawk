@@ -17,7 +17,20 @@ from typing import Dict, List
 from . import __version__, engine, report, rules as rules_mod, scoring, tickets
 from .model import SEVERITY_BASE
 
-DEFAULT_RULES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "rules")
+def _default_rules_dir() -> str:
+    """Find rules/ whether running from the repository or an installed package."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for candidate in (
+        os.path.join(os.path.dirname(here), "rules"),
+        os.path.join(here, "rules"),
+        os.path.join(os.getcwd(), "rules"),
+    ):
+        if os.path.isdir(candidate):
+            return candidate
+    return os.path.join(os.path.dirname(here), "rules")
+
+
+DEFAULT_RULES = _default_rules_dir()
 
 
 def _load_assets(path: str = "") -> Dict[str, float]:
