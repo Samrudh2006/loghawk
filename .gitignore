@@ -1,6 +1,6 @@
 # datasets are downloaded, never committed
 datasets/raw/
-datasets/attack/*.log
+datasets/attack/
 
 # run output
 runs/*/
@@ -22,7 +22,6 @@ venv/
 
 # local artefacts
 *.log
-!datasets/attack/*.log
 
 # local screenshots
 screenshots/
