@@ -441,8 +441,11 @@ def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
         engine = Engine(rules)
         event_ids = Counter()
         events = 0
+        first_event = None
         for event in parse_file(path, fmt=fmt):
             events += 1
+            if event.ts is not None and (first_event is None or event.ts < first_event):
+                first_event = event.ts
             event_ids[event.fields.get("event_id")] += 1
             engine.process(event)
         detected_techniques = sorted({entry["id"] for alert in engine.result.alerts for entry in alert.mitre})
@@ -465,6 +468,8 @@ def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
                 "name": SCENARIO_NAMES.get(technique, ""),
                 "events": events,
                 "alerts": len(engine.result.alerts),
+                "priorities": dict(Counter(alert.priority for alert in engine.result.alerts)),
+                "first_event": first_event.isoformat() if first_event else None,
                 "detected_techniques": detected_techniques,
                 "expected_event_ids": expected,
                 "expected_present": present,
