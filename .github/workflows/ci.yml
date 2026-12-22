@@ -36,3 +36,23 @@ jobs:
         run: python datasets/fetch.py --data datasets --only csic
       - name: gate
         run: python -m eval.gate --data datasets --floors eval/gate.json
+
+  reproducible:
+    name: committed results match a fresh run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install evtx
+      - name: fetch every dataset the evaluation reads
+        run: |
+          python datasets/fetch.py --data datasets
+          python datasets/fetch.py --data datasets --only evtx-baseline
+      - name: results are reproducible
+        run: python -m eval.check_results --data datasets
