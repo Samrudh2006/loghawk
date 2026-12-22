@@ -27,6 +27,15 @@ Splunk attack_data
     splunk/attack_data: Windows Security and Sysmon captures produced by running
     the technique in a lab, one directory per ATT&CK technique. The directory
     name is the label.
+
+Nextron evtx-baseline (benign Windows activity)
+    github.com/NextronSystems/evtx-baseline, Apache-2.0, release v0.8.5. Goodware
+    evtx logs from trial Windows VMs doing software installation and ordinary
+    user work, with Sysmon and the default audit policy on. This is the corpus
+    the Windows false-positive rate is measured on. It is large (about 100 MB of
+    archives), so it is only fetched when asked for:
+
+        python datasets/fetch.py --only evtx-baseline
 """
 from __future__ import annotations
 
@@ -82,6 +91,37 @@ ATTACK_SCENARIOS = [
 
 def _url(technique: str, relative: str) -> str:
     return "%sattack_techniques/%s/%s" % (ATTACK_BASE, technique, relative)
+
+
+EVTX_BASELINE_BASE = "https://github.com/NextronSystems/evtx-baseline/releases/download/v0.8.5/"
+EVTX_BASELINE_ARCHIVES = [
+    ("win2022-evtx.tgz", "raw/evtx-baseline/win2022-evtx.tgz"),
+    ("win10-client.tgz", "raw/evtx-baseline/win10-client.tgz"),
+]
+
+
+def fetch_evtx_baseline(data_dir: str) -> int:
+    """Download and unpack the benign Windows corpus the false-positive rate uses."""
+    import tarfile
+
+    root = os.path.join(data_dir, "raw", "evtx-baseline")
+    os.makedirs(root, exist_ok=True)
+    total = 0
+    for name, rel in EVTX_BASELINE_ARCHIVES:
+        dest = os.path.join(data_dir, rel)
+        if not os.path.exists(dest) or os.path.getsize(dest) == 0:
+            url = EVTX_BASELINE_BASE + name
+            print("%-22s downloading %s" % (name, url))
+            total += download(url, dest)
+        else:
+            print("%-22s present    %s (%d bytes)" % (name, rel, os.path.getsize(dest)))
+        unpacked = os.path.join(root, name[: -len(".tgz")])
+        if not os.path.isdir(unpacked):
+            with tarfile.open(dest) as archive:
+                archive.extractall(root)
+        files = sum(1 for _ in os.scandir(unpacked)) if os.path.isdir(unpacked) else 0
+        print("%-22s unpacked   %s (%d files)" % (name, unpacked, files))
+    return total
 
 
 def all_sources():
@@ -155,6 +195,11 @@ def main(argv=None) -> int:
     parser.add_argument("--update-manifest", action="store_true", help="rewrite manifest.json from the files on disk")
     parser.add_argument("--only", default="", help="download only entries whose name contains this string")
     args = parser.parse_args(argv)
+
+    if args.only and "evtx-baseline" in args.only:
+        total = fetch_evtx_baseline(args.data)
+        print("done, %d bytes downloaded" % total)
+        return 0
 
     entries = all_sources()
     manifest = load_manifest(args.data)

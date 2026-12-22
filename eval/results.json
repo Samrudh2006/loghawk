@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 18:11 UTC",
+  "generated_at": "2026-12-22 18:13 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 46,
   "suites": [
@@ -421,7 +421,7 @@
     },
     {
       "name": "Windows false positives (benign corpus)",
-      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction.",
+      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 29 alerts, 0.03 per 1,000 events, 9 of 25 Windows rules fired.",
       "precision": null,
       "recall": null,
       "f1": null,

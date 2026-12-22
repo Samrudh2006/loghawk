@@ -108,6 +108,10 @@ python -m eval.run_eval --data datasets --out eval
 ```
 
 ```bash
+python datasets/fetch.py --only evtx-baseline && python -m eval.run_eval --suite windows-benign --data datasets --out eval
+```
+
+```bash
 python -m eval.gate --data datasets --floors eval/gate.json
 ```
 
@@ -184,6 +188,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 | [LogHub OpenSSH](https://github.com/logpai/loghub) | 2,000 real sshd lines from a 28-day capture | parser and SSH rule smoke test (no labels, not scored) |
 | [Splunk attack_data](https://github.com/splunk/attack_data) | Windows Security / Sysmon and auditd captures, one directory per ATT&CK technique | technique coverage and alert volume |
 | [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) | six EVTX captures used for the Chainsaw comparison, converted to XML in `samples/evtx/` | rule fixtures and the comparison |
+| [Nextron evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0) | goodware evtx from trial Windows VMs: software installs and ordinary user work, Sysmon and default audit policy on. 682 files, 1,026,289 events | Windows false-positive rate |
 
 ## Roadmap
 

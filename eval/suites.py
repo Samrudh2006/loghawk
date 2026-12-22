@@ -375,8 +375,18 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
     return {
         "name": "Windows false positives (benign corpus)",
         "detail": "%d evtx files, %d events of ordinary Windows activity from %s (%s). Every alert "
-        "raised on this corpus is a false positive by construction."
-        % (len(files), events, WINDOWS_BENIGN_SOURCE["name"], WINDOWS_BENIGN_SOURCE["licence"]),
+        "raised on this corpus is a false positive by construction: %d alerts, %.2f per 1,000 events, "
+        "%d of %d Windows rules fired."
+        % (
+            len(files),
+            events,
+            WINDOWS_BENIGN_SOURCE["name"],
+            WINDOWS_BENIGN_SOURCE["licence"],
+            alerts,
+            (1000.0 * alerts / events) if events else 0.0,
+            sum(1 for item in per_rule if item["alerts"]),
+            len(windows_rules),
+        ),
         "precision": None,
         "recall": None,
         "f1": None,
