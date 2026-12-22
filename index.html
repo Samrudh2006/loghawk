@@ -10,126 +10,231 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./docs/brand/favicon-180.png">
 <style>
 :root {
-  --bg:#12100e; --bg2:#171410; --panel:#1a1612; --panel2:#211c16; --line:#2e2820; --line2:#3b3328;
-  --text:#f2ece2; --muted:#a3947f; --accent:#f0a726; --accent2:#c47f12;
-  --critical:#e5484d; --high:#f2740b; --medium:#e0b23c; --low:#8c8578;
-  --ok:#4fa96a;
+  --bg:#12100e; --bg-2:#171410; --panel:#1a1612; --panel-2:#201b15; --panel-3:#241f18;
+  --line:#2f2820; --line-2:#413729;
+  --text:#f5f0e7; --text-2:#d3c8b6; --muted:#b2a48e;
+  --accent:#f0a726; --accent-2:#c9820f; --accent-ink:#1a1206;
+  --crit:#e5484d; --high:#f2740b; --med:#e0b23c; --low:#a89c88; --ok:#63c184;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --f-xs:11px; --f-sm:12px; --f-md:13px; --f-base:14px; --f-lg:16px; --f-xl:20px; --f-2xl:24px;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --lh-tight:1.25; --lh-body:1.55;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }
 * { box-sizing:border-box; }
-html,body { height:100%; }
-body { margin:0; background:radial-gradient(1100px 560px at 12% -12%, #241d14 0%, var(--bg) 58%);
-  color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:var(--f-base); line-height:var(--lh-body); -webkit-font-smoothing:antialiased; }
+h1,h2,h3,h4 { line-height:var(--lh-tight); }
 a { color:var(--accent); text-decoration:none; }
-.top { display:flex; align-items:center; justify-content:space-between; padding:12px 22px;
-  border-bottom:1px solid var(--line); background:rgba(18,16,14,.92); position:sticky; top:0; z-index:30; backdrop-filter:blur(8px); }
-.brand { display:flex; align-items:center; gap:11px; }
-.logo { width:30px; height:30px; display:grid; place-items:center; }
-h1 { font-size:17px; margin:0; letter-spacing:.3px; }
-.tag { color:var(--muted); font-size:11.5px; margin-top:1px; }
-.status { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted); }
-.dot { width:8px; height:8px; border-radius:50%; background:var(--medium); }
-.dot.ready { background:var(--ok); box-shadow:0 0 10px rgba(61,220,151,.6); }
-.dot.error { background:var(--critical); }
-.wrap { padding:16px 22px 30px; max-width:1600px; margin:0 auto; }
-.panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
-.panel h3 { margin:0 0 10px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
-button { font-family:inherit; font-size:12.5px; color:var(--text); background:#241f18; border:1px solid var(--line);
-  border-radius:6px; padding:6px 11px; cursor:pointer; }
-button:hover { border-color:var(--line2); background:#2c2519; }
-button.primary { background:linear-gradient(180deg,#f0a726,#c47f12); border-color:#f0a726; color:#1a1206; font-weight:650; }
-button.primary:disabled { opacity:.5; cursor:not-allowed; }
+a:hover { text-decoration:underline; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.top { display:flex; align-items:center; justify-content:space-between; gap:var(--s3);
+  padding:var(--s3) var(--s5); border-bottom:1px solid var(--line); background:var(--bg);
+  position:sticky; top:0; z-index:30; }
+.brand { display:flex; align-items:center; gap:var(--s3); min-width:0; }
+.logo { width:30px; height:30px; display:grid; place-items:center; flex:none; }
+h1 { font-size:var(--f-lg); margin:0; letter-spacing:.2px; }
+.tag { color:var(--muted); font-size:var(--f-sm); }
+.status { display:flex; align-items:center; gap:var(--s2); font-size:var(--f-sm); color:var(--muted); flex:none; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--med); flex:none; }
+.dot.ready { background:var(--ok); }
+.dot.error { background:var(--crit); }
+.dot.busy { background:var(--accent); animation:pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:.35 } 50% { opacity:1 } }
+
+.wrap { padding:var(--s4) var(--s5) var(--s6); max-width:1560px; margin:0 auto; }
+.grid { display:grid; grid-template-columns:1.65fr 1fr; gap:var(--s4); align-items:start; }
+.input-grid { display:grid; grid-template-columns:1.4fr 1fr; gap:var(--s5); align-items:start; }
+.row { display:flex; gap:var(--s2); align-items:center; flex-wrap:wrap; }
+.row.between { justify-content:space-between; }
+.mt3 { margin-top:var(--s3); }
+.mt2 { margin-top:var(--s2); }
+.flush { margin:0; }
+.body-text { margin:0; line-height:var(--lh-body); }
+
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s4); margin-bottom:var(--s4); }
+.panel h3 { margin:0 0 var(--s3); font-size:var(--f-xs); letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); font-weight:650; }
+.panel h3 .hint { text-transform:none; letter-spacing:0; font-weight:400; }
+
+button { font:inherit; font-size:var(--f-sm); color:var(--text); background:var(--panel-3);
+  border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3);
+  min-height:34px; cursor:pointer; }
+button:hover { border-color:var(--line-2); background:#2b241b; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:650; }
+button.primary:hover:not(:disabled) { background:#ffb733; border-color:#ffb733; }
 button.ghost { background:transparent; }
-input[type=text], textarea, select { font-family:inherit; font-size:13px; color:var(--text); background:#141109;
-  border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; }
-textarea { font-family:var(--mono); font-size:11.5px; min-height:130px; resize:vertical; }
-.drop { border:1.5px dashed var(--line2); border-radius:12px; padding:22px; text-align:center; color:var(--muted);
-  transition:border-color .15s, background .15s; cursor:pointer; }
-.drop.hot { border-color:var(--accent); background:rgba(240,167,38,.07); color:var(--text); }
+input[type=text], textarea, select { font:inherit; font-size:var(--f-md); color:var(--text);
+  background:#141109; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); width:100%; }
+select { cursor:pointer; }
+textarea { font-family:var(--mono); font-size:var(--f-sm); min-height:132px; resize:vertical; }
+.fmt-select { max-width:190px; }
+.search { max-width:280px; }
+.speed-select { width:88px; }
+
+.drop { border:1.5px dashed var(--line-2); border-radius:var(--r-md); padding:var(--s5) var(--s4);
+  text-align:center; color:var(--muted); cursor:pointer; transition:border-color .15s, background .15s; }
+.drop:hover { background:var(--panel-2); }
+.drop.hot { border-color:var(--accent); background:rgba(240,167,38,.08); color:var(--text); }
 .drop b { color:var(--text); }
-.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
-.kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
-.kpi { background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:11px; padding:11px 13px; }
-.kpi .n { font-size:23px; font-weight:650; }
-.kpi .l { color:var(--muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; }
-.grid { display:grid; grid-template-columns:1.6fr 1fr; gap:14px; align-items:start; }
+
+.state { border:1px dashed var(--line-2); border-radius:var(--r-md); padding:var(--s6) var(--s4);
+  text-align:center; color:var(--muted); background:var(--panel); margin-bottom:var(--s4); }
+.state h4 { margin:0 0 var(--s2); font-size:var(--f-base); color:var(--text); font-weight:600; }
+.state p { margin:0 auto; max-width:52ch; font-size:var(--f-md); }
+.state .row { justify-content:center; margin-top:var(--s4); }
+.state.ok h4 { color:var(--ok); }
+.banner { display:flex; gap:var(--s3); align-items:flex-start; border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); font-size:var(--f-md); border:1px solid; margin-bottom:var(--s4); }
+.banner.error { background:rgba(229,72,77,.12); border-color:rgba(229,72,77,.55); color:#ffc0c2; }
+.banner .grow { flex:1; }
+.banner b { color:#fff; }
+.busy { display:flex; align-items:center; gap:var(--s3); color:var(--text-2); font-size:var(--f-md);
+  padding:var(--s3) var(--s4); border:1px solid var(--line); border-radius:var(--r-md);
+  background:var(--panel); margin-bottom:var(--s4); }
+.spinner { width:14px; height:14px; border:2px solid var(--line-2); border-top-color:var(--accent);
+  border-radius:50%; animation:spin .8s linear infinite; flex:none; }
+@keyframes spin { to { transform:rotate(360deg) } }
+
+.kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--s3); margin-bottom:var(--s4); }
+.kpi { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md); padding:var(--s3) var(--s4); }
+.kpi .n { font-size:var(--f-2xl); font-weight:650; line-height:1.1; font-variant-numeric:tabular-nums; }
+.kpi .l { color:var(--muted); font-size:var(--f-xs); text-transform:uppercase; letter-spacing:.08em; margin-top:var(--s1); }
+
+.table-wrap { overflow-x:auto; }
 table { width:100%; border-collapse:collapse; }
-th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
-  padding:6px 7px; border-bottom:1px solid var(--line); font-weight:600; }
-td { padding:8px 7px; border-bottom:1px solid #16202a; vertical-align:middle; }
-tr.inc { cursor:pointer; }
-tr.inc:hover, tr.inc.sel { background:#111b25; }
-tr.inc.done { opacity:.55; }
-.mono { font-family:var(--mono); font-size:12px; }
-.small { font-size:11px; }
-.title { font-weight:550; }
-.sub { color:var(--muted); font-size:11px; margin-top:2px; }
-.chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:650;
-  text-transform:uppercase; letter-spacing:.05em; }
-.pri-P1 { background:rgba(229,72,77,.16); color:#ff8f92; border:1px solid rgba(229,72,77,.5); }
-.pri-P2 { background:rgba(242,116,11,.15); color:#ffab63; border:1px solid rgba(242,116,11,.45); }
-.pri-P3 { background:rgba(224,178,60,.13); color:#ecc86e; border:1px solid rgba(224,178,60,.38); }
-.pri-P4 { background:rgba(140,133,120,.14); color:#b6ad9f; border:1px solid rgba(140,133,120,.4); }
-.badge { font-size:10px; padding:1px 7px; border-radius:5px; border:1px solid var(--line); color:var(--muted); }
-.badge.fp { color:#ffb27d; border-color:rgba(255,138,61,.45); }
-.badge.closed { color:var(--ok); border-color:rgba(61,220,151,.4); }
-.riskbar { display:inline-block; width:60px; height:6px; border-radius:4px; background:#1b2733; overflow:hidden; vertical-align:middle; }
-.riskfill { display:block; height:100%; }
-.tech { font-family:var(--mono); font-size:10px; background:#241f18; border:1px solid var(--line2); color:#d8c9b0;
-  padding:1px 6px; border-radius:5px; display:inline-block; margin:1px 2px 1px 0; }
-.barrow { display:flex; align-items:center; gap:9px; margin:6px 0; font-size:12px; }
-.barlabel { width:100px; flex:none; font-family:var(--mono); font-size:11px; color:#a9c6d8; }
-.bar { flex:1; height:7px; background:#16202a; border-radius:5px; overflow:hidden; }
-.bar > span { display:block; height:100%; background:linear-gradient(90deg,#f0a726,#8a560a); }
-.barcount { width:38px; text-align:right; font-family:var(--mono); font-size:11px; color:var(--muted); }
-.drawer { position:fixed; top:0; right:0; height:100%; width:min(680px,96vw); background:#171410;
-  border-left:1px solid #24384a; transform:translateX(102%); transition:transform .18s ease; z-index:40;
-  display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
-.drawer.open { transform:translateX(0); }
-.drawer header { padding:16px 18px 12px; border-bottom:1px solid var(--line); }
-.drawer .body { padding:14px 18px 40px; overflow:auto; }
-.drawer h2 { font-size:16px; margin:0 0 6px; }
-.drawer h4 { margin:16px 0 7px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
-pre { background:#100e0a; border:1px solid var(--line); border-radius:8px; padding:9px 11px;
-  font-family:var(--mono); font-size:11px; white-space:pre-wrap; color:#b7cddd; margin:0 0 8px; }
-.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-.kv { display:flex; flex-wrap:wrap; gap:7px; }
-.kvpair { background:#221d16; border:1px solid var(--line); border-radius:7px; padding:3px 8px; font-size:11.5px; }
-.kvpair b { color:var(--muted); font-weight:600; margin-right:4px; }
-.replay { display:flex; align-items:center; gap:12px; padding:9px 12px; background:#0c151d;
-  border:1px solid var(--line); border-radius:10px; margin-bottom:10px; font-size:12px; }
-.replay .track { flex:1; height:6px; background:#16202a; border-radius:4px; overflow:hidden; }
-.replay .fill { height:100%; width:0%; background:linear-gradient(90deg,#f0a726,#4fa96a); }
-.muted { color:var(--muted); }
-.filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px; }
-.filters button { border-radius:999px; padding:4px 11px; font-size:11.5px; color:var(--muted); }
-.filters button.active { color:#1a1206; background:var(--accent); border-color:var(--accent); font-weight:650; }
-.search { max-width:260px; }
-.evalrow { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px dashed #16202a; font-size:12px; }
-.evalname { width:170px; font-weight:600; }
-.evalnum { font-family:var(--mono); font-size:11.5px; color:var(--accent); }
-.hint { color:var(--muted); font-size:11px; }
-kbd { font-family:var(--mono); font-size:10.5px; background:#241f18; border:1px solid var(--line);
-  border-radius:4px; padding:1px 5px; color:#a9c6d8; }
-.toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#241d14;
-  border:1px solid var(--line2); color:var(--text); padding:9px 14px; border-radius:9px; font-size:12.5px;
-  opacity:0; transition:opacity .2s; z-index:60; pointer-events:none; }
-.toast.show { opacity:1; }
-.empty { padding:26px; text-align:center; color:var(--muted); }
-tr.inc { border-left:2px solid transparent; }
-tr.inc[data-pri="P1"] { border-left-color:var(--critical); }
+th { text-align:left; font-size:var(--f-xs); text-transform:uppercase; letter-spacing:.07em;
+  color:var(--muted); padding:var(--s2) var(--s3); border-bottom:1px solid var(--line); font-weight:650; white-space:nowrap; }
+td { padding:var(--s2) var(--s3); border-bottom:1px solid var(--line); vertical-align:middle; }
+tr.inc { cursor:pointer; border-left:2px solid transparent; }
+tr.inc:hover, tr.inc.sel { background:var(--panel-2); }
+tr.inc.done { opacity:.6; }
+tr.inc[data-pri="P1"] { border-left-color:var(--crit); }
 tr.inc[data-pri="P2"] { border-left-color:var(--high); }
-tr.inc[data-pri="P3"] { border-left-color:var(--medium); }
+tr.inc[data-pri="P3"] { border-left-color:var(--med); }
 tr.inc[data-pri="P4"] { border-left-color:var(--low); }
-td { padding:6px 7px; }
-.foot { border-top:1px solid var(--line); margin-top:26px; padding:16px 22px 26px; color:var(--muted);
-  font-size:11.5px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
-.foot b { color:var(--text); font-weight:600; }
-.foot a { color:var(--accent); }
-@media (max-width:1100px) { .grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+.mono { font-family:var(--mono); font-size:var(--f-sm); }
+.small { font-size:var(--f-sm); }
+.title { font-weight:550; }
+.sub { color:var(--muted); font-size:var(--f-sm); margin-top:2px; }
+.chip { display:inline-block; padding:2px var(--s2); border-radius:var(--r-sm); font-size:var(--f-xs);
+  font-weight:700; letter-spacing:.04em; }
+.pri-P1 { background:rgba(229,72,77,.18); color:#ff9a9d; border:1px solid rgba(229,72,77,.55); }
+.pri-P2 { background:rgba(242,116,11,.18); color:#ffb173; border:1px solid rgba(242,116,11,.5); }
+.pri-P3 { background:rgba(224,178,60,.16); color:#f0d07e; border:1px solid rgba(224,178,60,.45); }
+.pri-P4 { background:rgba(168,156,136,.16); color:#cfc3ae; border:1px solid rgba(168,156,136,.45); }
+.badge { font-size:var(--f-xs); padding:1px var(--s2); border-radius:var(--r-sm); border:1px solid var(--line-2);
+  color:var(--text-2); white-space:nowrap; }
+.badge.fp { color:#ffbe8a; border-color:rgba(255,138,61,.5); }
+.badge.closed { color:var(--ok); border-color:rgba(99,193,132,.5); }
+.riskbar { display:inline-block; width:56px; height:6px; border-radius:3px; background:var(--panel-3);
+  overflow:hidden; vertical-align:middle; }
+.riskfill { display:block; height:100%; }
+.tech { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3); border:1px solid var(--line-2);
+  color:var(--text-2); padding:1px var(--s1); border-radius:var(--r-sm); display:inline-block; margin:1px 2px 1px 0; }
+
+.barrow { display:flex; align-items:center; gap:var(--s3); margin:var(--s1) 0; font-size:var(--f-sm); }
+.barlabel { width:104px; flex:none; font-family:var(--mono); font-size:var(--f-xs); color:var(--text-2);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar { flex:1; height:7px; background:var(--panel-3); border-radius:4px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--accent-2); }
+.barcount { width:34px; text-align:right; font-family:var(--mono); font-size:var(--f-xs); color:var(--muted); }
+.tactic-row { display:flex; align-items:flex-start; gap:var(--s3); padding:var(--s2) 0;
+  border-bottom:1px solid var(--line); }
+.tactic-row:last-child { border-bottom:0; }
+.tactic-name { width:132px; flex:none; color:var(--muted); font-size:var(--f-sm); }
+
+.filters { display:flex; gap:var(--s1); flex-wrap:wrap; margin-bottom:var(--s3); }
+.filters button { border-radius:var(--r-sm); padding:var(--s1) var(--s3); font-size:var(--f-sm); color:var(--text-2); }
+.filters button.active { color:var(--accent-ink); background:var(--accent); border-color:var(--accent); font-weight:700; }
+
+.replay { display:flex; align-items:center; gap:var(--s3); padding:var(--s2) var(--s3); background:var(--panel-2);
+  border:1px solid var(--line); border-radius:var(--r-md); margin-bottom:var(--s3); font-size:var(--f-sm); }
+.replay .track { flex:1; height:6px; background:var(--panel-3); border-radius:3px; overflow:hidden; }
+.replay .fill { display:block; height:100%; width:0%; background:var(--accent); }
+
+.evalrow { display:flex; gap:var(--s3); align-items:baseline; padding:var(--s2) 0;
+  border-bottom:1px solid var(--line); font-size:var(--f-sm); }
+.evalrow:last-of-type { border-bottom:0; }
+.evalname { flex:1; font-weight:600; }
+.evalnum { font-family:var(--mono); font-size:var(--f-xs); color:var(--text-2); white-space:nowrap; }
+
+.drawer { position:fixed; top:0; right:0; height:100%; width:min(720px,100vw); background:var(--bg-2);
+  border-left:1px solid var(--line-2); transform:translateX(102%); transition:transform .18s ease; z-index:40;
+  display:flex; flex-direction:column; }
+.drawer.open { transform:translateX(0); }
+.drawer header { padding:var(--s4); border-bottom:1px solid var(--line); }
+.drawer .body { padding:var(--s4) var(--s4) var(--s6); overflow:auto; }
+.drawer h2 { font-size:var(--f-lg); margin:0 0 var(--s1); }
+.drawer h4 { margin:var(--s5) 0 var(--s2); font-size:var(--f-xs); letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); font-weight:650; }
+.drawer h4:first-child { margin-top:0; }
+pre { background:#0f0d0a; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s3);
+  font-family:var(--mono); font-size:var(--f-xs); white-space:pre-wrap; color:var(--text-2); margin:0 0 var(--s2); }
+.actions { display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s3); }
+.kv { display:flex; flex-wrap:wrap; gap:var(--s2); }
+.kvpair { background:var(--panel-2); border:1px solid var(--line); border-radius:var(--r-sm);
+  padding:2px var(--s2); font-size:var(--f-sm); }
+.kvpair b { color:var(--muted); font-weight:650; margin-right:var(--s1); }
+
+.hint { color:var(--muted); font-size:var(--f-sm); }
+.ico { width:14px; height:14px; flex:none; color:var(--accent); }
+.panel h3 { display:flex; align-items:center; gap:var(--s2); }
+.chartbox { margin-top:var(--s3); }
+.chartbox svg { width:100%; height:auto; display:block; }
+.chart { width:100%; height:auto; display:block; }
+.mixlegend { gap:var(--s3); margin-top:var(--s2); }
+.mixitem { display:inline-flex; align-items:center; gap:6px; font-size:var(--f-xs); color:var(--text-2); }
+.mixitem i { width:9px; height:9px; border-radius:2px; display:inline-block; }
+.muted { color:var(--muted); }
+.steps { font-family:var(--mono); font-size:var(--f-xs); line-height:1.7; color:var(--muted); }
+kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3); border:1px solid var(--line-2);
+  border-radius:var(--r-sm); padding:1px var(--s1); color:var(--text-2); }
+.toast { position:fixed; bottom:var(--s4); left:50%; transform:translateX(-50%); background:var(--panel-3);
+  border:1px solid var(--line-2); color:var(--text); padding:var(--s2) var(--s4); border-radius:var(--r-sm);
+  font-size:var(--f-md); opacity:0; transition:opacity .2s; z-index:60; pointer-events:none; max-width:92vw; }
+.toast.show { opacity:1; }
+.foot { border-top:1px solid var(--line); margin-top:var(--s6); padding:var(--s4) var(--s5) var(--s5);
+  color:var(--muted); font-size:var(--f-sm); display:flex; justify-content:space-between; gap:var(--s3); flex-wrap:wrap; }
+.foot b { color:var(--text); font-weight:650; }
+
+@media (max-width:1100px) {
+  .grid { grid-template-columns:1fr; }
+  .input-grid { grid-template-columns:1fr; }
+}
+@media (max-width:760px) {
+  .wrap { padding:var(--s3); }
+  .top { padding:var(--s2) var(--s3); flex-wrap:wrap; position:static; }
+  .tag { display:none; }
+  .kpis { grid-template-columns:repeat(2,1fr); }
+  button, select, input[type=text] { min-height:44px; }
+  .filters button { min-height:38px; }
+  .search { max-width:none; width:100%; }
+  .replay { flex-wrap:wrap; }
+  .replay .track { order:3; width:100%; flex:1 0 100%; }
+  .replay select { width:auto; }
+  .queue, .queue tbody, .queue tr, .queue td { display:block; width:100%; }
+  .queue thead { display:none; }
+  .queue tr.inc { border:1px solid var(--line); border-left-width:3px; border-radius:var(--r-sm);
+    padding:var(--s3); margin-bottom:var(--s2); background:var(--panel); }
+  .queue td { border:0; padding:0; }
+  .queue td.pri, .queue td.id, .queue td.state { display:inline-block; margin-right:var(--s2); }
+  .queue td.title { margin:var(--s1) 0; }
+  .queue td.tech, .queue td.risk, .queue td.time { display:inline-block; margin-right:var(--s3); }
+  .barlabel, .tactic-name { width:88px; }
+  .drawer { width:100vw; }
+  .foot { padding:var(--s4) var(--s3); }
+}
 </style>
 </head>
 <body>
+<!-- icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-log" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h6 M10 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-crosshair" viewBox="0 0 24 24"><path d="M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 100 8 4 4 0 000-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1116 0 M12 17l4-5 M6.5 12.5l1.2 1.2 M17.5 12.5l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z M9 8v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 000-16 M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l8 15H4z M12 10v4 M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<!-- icons:end -->
 <div class="top">
   <div class="brand">
     <div class="logo" aria-hidden="true">
@@ -145,18 +250,26 @@ td { padding:6px 7px; }
 </div>
 
 <div class="wrap">
+  <noscript><div class="banner error"><div class="grow"><b>This console runs the engine in your browser.</b>
+    JavaScript is off, so the console cannot start. The static report at <a href="./docs/report.html">docs/report.html</a>
+    shows a completed run.</div></div></noscript>
+  <div id="errorBanner" class="banner error" style="display:none" role="alert">
+    <div class="grow"><b id="errorTitle">Engine error.</b> <span id="errorText"></span></div>
+    <button class="ghost" id="errorRetry">Retry</button>
+  </div>
+
   <!-- input -->
   <div class="panel" id="inputPanel">
-    <h3>Input</h3>
-    <div class="grid" style="grid-template-columns:1.4fr 1fr">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Input</h3>
+    <div class="input-grid">
       <div>
         <div class="drop" id="drop">
           <b>Drop a log file</b> or click to choose &middot; sshd, auth.log, nginx/apache access, Windows Security XML, auditd, HDFS
-          <div class="hint" style="margin-top:6px">runs locally, nothing is uploaded &middot; up to 6 MB</div>
+          <div class="hint mt2">runs locally, nothing is uploaded &middot; up to 6 MB</div>
         </div>
         <input type="file" id="file" style="display:none" multiple>
-        <div class="row" style="margin-top:10px">
-          <select id="format" style="width:170px">
+        <div class="row mt3">
+          <select id="format" class="fmt-select">
             <option value="auto">format: auto-detect</option>
             <option value="sshd">sshd / auth.log</option>
             <option value="syslog">syslog</option>
@@ -171,36 +284,53 @@ td { padding:6px 7px; }
           <button id="btnPaste">Paste text instead</button>
           <span class="hint" id="inputMeta"></span>
         </div>
-        <div id="pasteWrap" style="display:none;margin-top:10px">
+        <div id="pasteWrap" class="mt3" style="display:none">
           <textarea id="paste" placeholder="paste log lines here"></textarea>
         </div>
       </div>
       <div>
-        <h3 style="margin-top:0">How this works</h3>
-        <p class="hint" style="line-height:1.6;margin:0">
+        <h3 class="flush"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>How this works</h3>
+        <p class="hint body-text">
           The page loads the Python engine and the JSON rule files straight from the repository and runs them
           in the browser with Pyodide. Nothing is uploaded and nothing is simulated: the alerts you see come
           from the same <span class="mono">parsers/</span>, <span class="mono">rules/</span> and
           <span class="mono">engine.py</span> that the evaluation uses.
         </p>
-        <div id="loadSteps" class="hint" style="margin-top:10px;font-family:var(--mono);font-size:11px;line-height:1.7"></div>
+        <div id="loadSteps" class="steps mt3" aria-live="polite"></div>
       </div>
     </div>
   </div>
 
+  <div id="emptyState" class="state">
+    <h4>No capture loaded yet</h4>
+    <p>The engine is ready in this tab. Drop a log file above, paste lines, or load a sample capture to see the queue fill in.</p>
+    <div class="row">
+      <button class="primary" id="emptySample">Load a sample capture</button>
+      <button class="ghost" id="emptyPaste">Paste lines instead</button>
+    </div>
+  </div>
+
+  <div id="runBusy" class="busy" style="display:none" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span><span id="busyText">running the engine</span>
+  </div>
+
   <!-- results -->
   <div id="results" style="display:none">
+    <div id="noAlerts" class="state ok" style="display:none">
+      <h4>No alerts in this capture</h4>
+      <p id="noAlertsText">The engine parsed the input and nothing matched a rule. That is the expected result for clean traffic, and it is the same answer the queue would give at any volume.</p>
+    </div>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
       <div>
         <div class="panel">
-          <div class="row" style="justify-content:space-between">
-            <h3 style="margin:0">Triage queue <span class="hint" id="queueMeta"></span></h3>
+          <div class="row between">
+            <h3 class="flush"><svg class="ico" aria-hidden="true"><use href="#i-funnel"/></svg>Triage queue <span class="hint" id="queueMeta"></span></h3>
             <div class="row">
               <input type="text" id="search" class="search" placeholder="search id, title, host, user, technique  (/)">
             </div>
           </div>
-          <div class="filters" id="filters" style="margin-top:10px">
+          <div class="filters mt3" id="filters">
             <button class="active" data-filter="all">all</button>
             <button data-filter="open">open</button>
             <button data-filter="P1">P1</button>
@@ -214,32 +344,45 @@ td { padding:6px 7px; }
             <button id="btnPlay">play</button>
             <span class="mono small" id="replayClock">--</span>
             <span class="track"><span class="fill" id="replayFill"></span></span>
-            <select id="speed" style="width:88px">
+            <select id="speed" class="speed-select">
               <option value="1">1x</option>
               <option value="20" selected>20x</option>
               <option value="200">200x</option>
             </select>
           </div>
-          <table id="queue"><thead><tr>
+          <div class="table-wrap">
+          <table id="queue" class="queue"><thead><tr>
             <th>Pri</th><th>Incident</th><th>What happened</th><th>ATT&amp;CK</th><th>Risk</th><th>Last seen</th><th>State</th>
           </tr></thead><tbody></tbody></table>
-          <div class="empty" id="queueEmpty" style="display:none">nothing matches this filter &middot; press <kbd>esc</kbd> to clear the search</div>
+          </div>
+          <div class="state" id="queueEmpty" style="display:none">
+            <h4>No incidents match this view</h4>
+            <p>The filters or the search box are hiding every incident in this run.</p>
+            <div class="row"><button id="clearView">Clear filters and search</button></div>
+          </div>
         </div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Measured on labelled data</h3><div id="evalBlock" class="hint">reading eval/results.json</div><div id="evalChart" class="chartbox"></div></div>
       </div>
       <div>
-        <div class="panel"><h3>ATT&amp;CK coverage hit</h3><div id="techGrid"></div></div>
-        <div class="panel"><h3>Top detections</h3><div id="ruleBars"></div></div>
-        <div class="panel"><h3>Log sources</h3><div id="sourceBars"></div></div>
-        <div class="panel"><h3>Measured on labelled data</h3><div id="evalBlock" class="hint">loading eval/results.json</div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg>ATT&amp;CK coverage hit</h3><div id="techGrid"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Alert timeline</h3><div id="timelineChart" class="hint">no run yet</div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Priority mix</h3><div id="mixChart" class="hint">no run yet</div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Top detections</h3><div id="ruleBars"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Log sources</h3><div id="sourceBars"></div></div>
       </div>
     </div>
+  </div>
+  <!-- architecture, full width -->
+  <div class="panel" id="archPanel" style="display:none">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>How it is built</h3>
+    <div id="archChart" class="chartbox"></div>
   </div>
 </div>
 
 <!-- incident drawer -->
 <div class="drawer" id="drawer">
   <header>
-    <div class="row" style="justify-content:space-between">
+    <div class="row between">
       <div><h2 id="dTitle">-</h2><div class="hint" id="dMeta"></div></div>
       <button class="ghost" id="dClose">close (esc)</button>
     </div>
@@ -250,9 +393,9 @@ td { padding:6px 7px; }
       <button id="dExport">Export ticket (e)</button>
       <button id="dReopen" style="display:none">Reopen</button>
     </div>
-    <div id="fpReason" style="display:none;margin-top:9px">
+    <div id="fpReason" class="mt3" style="display:none">
       <input type="text" id="fpText" placeholder="why is this benign? (stored with the decision)">
-      <div class="row" style="margin-top:7px"><button class="primary" id="fpSave">Save decision</button>
+      <div class="row"><button class="primary" id="fpSave">Save decision</button>
         <button id="fpCancel">cancel</button></div>
     </div>
   </header>
@@ -284,7 +427,22 @@ const fmt = (ts) => { if (!ts) return "-"; const d = new Date(ts); if (isNaN(d))
 
 function step(text) { const el = $("loadSteps"); el.innerHTML += esc(text) + "<br>"; }
 
+function showError(title, text) {
+  $("errorTitle").textContent = title;
+  $("errorText").textContent = text;
+  $("errorBanner").style.display = "";
+}
+function clearError() { $("errorBanner").style.display = "none"; }
+function setEngine(kind, text) {
+  $("engineDot").className = "dot" + (kind ? " " + kind : "");
+  $("engineStatus").textContent = text;
+}
+
 async function boot() {
+  clearError();
+  $("loadSteps").innerHTML = "";
+  setEngine("busy", "engine loading");
+  $("btnRun").disabled = true;
   try {
     step("1/4 loading Pyodide runtime");
     const script = document.createElement("script");
@@ -305,13 +463,18 @@ async function boot() {
     py.runPython(HARNESS);
     step("4/4 ready - " + count + " files, engine importable");
     state.ready = true;
-    $("engineDot").className = "dot ready";
-    $("engineStatus").textContent = "engine ready";
+    setEngine("ready", "engine ready");
     $("btnRun").disabled = false;
+    clearError();
+    fetch("./docs/charts/architecture.svg").then((r) => (r.ok ? r.text() : ""))
+      .then((svg) => { if (svg) { $("archChart").innerHTML = svg; $("archPanel").style.display = ""; } })
+      .catch(() => {});
   } catch (err) {
-    $("engineDot").className = "dot error";
-    $("engineStatus").textContent = "engine failed to load";
+    setEngine("error", "engine failed to load");
     step("error: " + err.message);
+    showError("The engine did not load.",
+      "The Python runtime or the repository files could not be fetched (" + err.message + "). " +
+      "The console needs a network connection the first time it runs. Retry, or read the static report in the meantime.");
   }
 }
 
@@ -367,8 +530,14 @@ def loghawk_run(text, fmt, filename):
 async function runEngine(text, filename) {
   if (!state.ready) { toast("engine still loading"); return; }
   const fmt = $("format").value;
+  clearError();
   $("btnRun").disabled = true;
-  $("btnRun").textContent = "running...";
+  $("btnRun").textContent = "running";
+  const lines = text ? text.split("\n").length : 0;
+  $("busyText").textContent = "running the engine on " + lines.toLocaleString() + " lines" +
+    (filename ? " from " + filename : "");
+  $("runBusy").style.display = "";
+  $("emptyState").style.display = "none";
   try {
     state.py.globals.set("INPUT_TEXT", text);
     state.py.globals.set("INPUT_FMT", fmt);
@@ -389,9 +558,13 @@ async function runEngine(text, filename) {
     $("results").style.display = "";
     $("results").scrollIntoView({ behavior: "smooth", block: "start" });
   } catch (err) {
-    toast("engine error: " + err.message);
+    showError("The engine could not read that input.",
+      err.message + " Check the format selector: auto-detect works for sshd, syslog, access logs and Windows XML, " +
+      "and the other formats need to be chosen by hand.");
+    $("emptyState").style.display = "";
     console.error(err);
   } finally {
+    $("runBusy").style.display = "none";
     $("btnRun").disabled = false;
     $("btnRun").textContent = "Run engine";
   }
@@ -420,7 +593,15 @@ function visibleIncidents() {
 }
 
 function render() {
-  const run = state.run; if (!run) return;
+  const run = state.run;
+  $("emptyState").style.display = run ? "none" : "";
+  if (!run) return;
+  $("noAlerts").style.display = run.alerts.length ? "none" : "";
+  if (!run.alerts.length) {
+    $("noAlertsText").textContent = "The engine parsed " + run.stats.events.toLocaleString() +
+      " events from " + run.filename + " and nothing matched a rule. That is the expected result for clean traffic, " +
+      "and it is the same answer the queue gives at any volume.";
+  }
   const incidents = run.incidents;
   const fpCount = incidents.filter((i) => decision(i.incident_id).fp).length;
   const closed = incidents.filter((i) => decision(i.incident_id).status === "closed").length;
@@ -442,18 +623,18 @@ function render() {
       .map(([k, v]) => k + "=" + (String(v).length > 30 ? String(v).slice(0, 28) + "..." : v)).join(", ");
     return '<tr class="inc' + (state.selected === i.incident_id ? " sel" : "") + (d.status === "closed" || d.fp ? " done" : "") +
       '" data-id="' + esc(i.incident_id) + '" data-pri="' + esc(i.priority) + '">' +
-      '<td><span class="chip pri-' + esc(i.priority) + '">' + esc(i.priority) + "</span></td>" +
-      '<td class="mono">' + esc(i.incident_id) + "</td>" +
+      '<td class="pri"><span class="chip pri-' + esc(i.priority) + '">' + esc(i.priority) + "</span></td>" +
+      '<td class="id mono">' + esc(i.incident_id) + "</td>" +
       '<td class="title">' + esc(i.title) + '<div class="sub">' + esc(entities) + " &middot; " + i.alerts.length + " alert" + (i.alerts.length === 1 ? "" : "s") + "</div></td>" +
-      '<td class="mono small">' + esc(i.techniques.slice(0, 4).join(", ")) + "</td>" +
-      '<td><span class="riskbar"><span class="riskfill" style="width:' + Math.min(100, i.risk) + "%;background:" +
+      '<td class="tech mono small">' + esc(i.techniques.slice(0, 4).join(", ")) + "</td>" +
+      '<td class="risk"><span class="riskbar"><span class="riskfill" style="width:' + Math.min(100, i.risk) + "%;background:" +
         (i.risk >= 80 ? "var(--critical)" : i.risk >= 60 ? "var(--high)" : i.risk >= 40 ? "var(--medium)" : "var(--low)") + '"></span></span>' +
         '<span class="mono small muted"> ' + Math.round(i.risk) + "</span></td>" +
-      '<td class="mono small">' + esc(fmt(i.last_seen)) + "</td>" +
-      "<td>" + stateBadge + "</td></tr>";
+      '<td class="time mono small">' + esc(fmt(i.last_seen)) + "</td>" +
+      '<td class="state">' + stateBadge + "</td></tr>";
   }).join("");
   $("queue").querySelector("tbody").innerHTML = rows;
-  $("queueEmpty").style.display = rows ? "none" : "";
+  $("queueEmpty").style.display = rows || !incidents.length ? "none" : "";
   $("queueMeta").textContent = "(" + visibleIncidents().length + " shown, " + fpCount + " false positive, " + closed + " closed)";
 
   // technique grid
@@ -466,8 +647,8 @@ function render() {
   const order = ["Reconnaissance", "Initial Access", "Execution", "Persistence", "Privilege Escalation",
     "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement", "Collection", "Command and Control"];
   $("techGrid").innerHTML = Object.keys(byTactic).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((tactic) =>
-    '<div class="row" style="align-items:flex-start;margin:4px 0;border-bottom:1px dashed #16202a;padding-bottom:4px">' +
-    '<span class="muted small" style="width:130px;flex:none">' + esc(tactic) + "</span><span>" +
+    '<div class="tactic-row">' +
+    '<span class="tactic-name">' + esc(tactic) + "</span><span>" +
     Object.entries(byTactic[tactic]).map(([t, c]) => '<span class="tech" title="' + c + ' hits">' + esc(t) + "</span>").join("") +
     "</span></div>").join("") || '<div class="muted small">no techniques</div>';
 
@@ -487,7 +668,77 @@ function render() {
     (100 * n / total) + '%"></span></span><span class="barcount">' + n + "</span></div>").join("");
 
   $("replayBar").style.display = incidents.length ? "" : "none";
+  renderTimeline();
+  renderMix();
   if (state.selected) openIncident(state.selected, true);
+}
+
+/* --------------------------------------------------------------- charts */
+function renderTimeline() {
+  const el = $("timelineChart");
+  if (!el) return;
+  const stamps = (state.run.alerts || [])
+    .map((a) => new Date(a.first_seen).getTime())
+    .filter((t) => isFinite(t));
+  if (stamps.length < 2) {
+    el.innerHTML = '<div class="hint">This capture carries fewer than two timestamped alerts, so there is no timeline to draw. The queue is still complete.</div>';
+    return;
+  }
+  const min = Math.min(...stamps), max = Math.max(...stamps);
+  const span = Math.max(max - min, 1);
+  const when = (t) => new Date(t).toISOString().slice(5, 16).replace("T", " ");
+  const w = 300, h = 92;
+  if (span <= 3600000) {
+    // a short capture reads better as ticks than as a histogram of empty slices
+    const ticks = stamps.map((t) => '<rect x="' + ((t - min) / span * (w - 4)).toFixed(1) +
+      '" y="18" width="3" height="' + (h - 34) + '" rx="1.5" fill="var(--accent)"></rect>').join("");
+    el.innerHTML = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" aria-label="alerts over time">' + ticks +
+      '<line x1="0" y1="' + (h - 16) + '" x2="' + w + '" y2="' + (h - 16) + '" stroke="var(--line)"></line></svg>' +
+      '<div class="row between hint"><span>' + esc(when(min)) + '</span><span>' + esc(when(max)) + '</span></div>' +
+      '<div class="hint">' + stamps.length + ' alerts inside ' + Math.round(span / 60000) + (Math.round(span / 60000) === 1 ? ' minute' : ' minutes') + '</div>';
+    return;
+  }
+  const bins = 18, counts = new Array(bins).fill(0);
+  stamps.forEach((t) => { counts[Math.min(bins - 1, Math.floor((t - min) / span * bins))]++; });
+  const peak = Math.max(...counts) || 1;
+  const bw = w / bins;
+  let bars = "";
+  counts.forEach((c, i) => {
+    const bh = c ? Math.max(2, Math.round(c / peak * (h - 24))) : 0;
+    if (!bh) return;
+    bars += '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (h - 16 - bh) + '" width="' + (bw - 2).toFixed(1) +
+      '" height="' + bh + '" rx="2" fill="var(--accent)"></rect>';
+  });
+  el.innerHTML = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" aria-label="alerts over time">' + bars +
+    '<line x1="0" y1="' + (h - 16) + '" x2="' + w + '" y2="' + (h - 16) + '" stroke="var(--line)"></line></svg>' +
+    '<div class="row between hint"><span>' + esc(when(min)) + '</span><span>' + esc(when(max)) + '</span></div>' +
+    '<div class="hint">' + stamps.length + ' alerts in ' + bins + ' equal slices of the capture window</div>';
+}
+
+function renderMix() {
+  const el = $("mixChart");
+  if (!el) return;
+  const incidents = state.run.incidents || [];
+  const colors = { P1: "var(--crit)", P2: "var(--high)", P3: "var(--med)", P4: "var(--low)" };
+  const counts = {};
+  incidents.forEach((i) => { counts[i.priority] = (counts[i.priority] || 0) + 1; });
+  const total = incidents.length || 1;
+  if (!incidents.length) {
+    el.innerHTML = '<div class="hint">No incidents in this run, so there is no priority mix to show.</div>';
+    return;
+  }
+  let x = 0, bars = "";
+  ["P1", "P2", "P3", "P4"].forEach((p) => {
+    const n = counts[p] || 0;
+    if (!n) return;
+    const share = 100 * n / total;
+    bars += '<rect x="' + x.toFixed(2) + '" y="0" width="' + share.toFixed(2) + '" height="12" fill="' + colors[p] + '"></rect>';
+    x += share;
+  });
+  el.innerHTML = '<svg class="chart" viewBox="0 0 100 12" preserveAspectRatio="none" style="height:12px" aria-label="incidents by priority">' +
+    bars + '</svg><div class="row mixlegend">' +
+    ["P1", "P2", "P3", "P4"].map((p) => '<span class="mixitem"><i style="background:' + colors[p] + '"></i>' + p + " " + (counts[p] || 0) + "</span>").join("") +
+    '</div><div class="hint">' + incidents.length + (incidents.length === 1 ? ' incident' : ' incidents') + ' by priority</div>';
 }
 
 /* ------------------------------------------------------------------- drawer */
@@ -544,12 +795,18 @@ function saveDecision(id, patch) {
 /* ------------------------------------------------------------------- replay */
 function setupReplay() {
   const stamps = state.run.incidents.map((i) => new Date(i.last_seen || i.first_seen || 0).getTime()).filter((t) => t > 0);
+  if (state.replay.timer) { clearInterval(state.replay.timer); state.replay.timer = null; }
+  state.replay.active = false;
+  $("btnPlay").textContent = "play";
+  if (!stamps.length) {
+    state.replay.min = 0; state.replay.max = 0; state.replay.cursor = 0;
+    $("replayFill").style.width = "0%";
+    $("replayClock").textContent = "no timestamps";
+    return;
+  }
   state.replay.min = Math.min(...stamps);
   state.replay.max = Math.max(...stamps);
   state.replay.cursor = state.replay.max;
-  state.replay.active = false;
-  if (state.replay.timer) { clearInterval(state.replay.timer); state.replay.timer = null; }
-  $("btnPlay").textContent = "play";
   $("replayFill").style.width = "100%";
   $("replayClock").textContent = fmt(new Date(state.replay.max).toISOString());
 }
@@ -611,7 +868,8 @@ async function readFile(file) {
 
 const SAMPLES = [
   { name: "OpenSSH auth log (300 real lines)", path: "samples/openssh-sample.txt", fmt: "sshd" },
-  { name: "Windows Security capture (real 4698 scenario)", path: "samples/windows-security-sample.txt", fmt: "windows" },
+  { name: "Windows: rundll32 and schtasks (50 real events)", path: "samples/evtx/rundll32_cmd_schtask.evtx.xml", fmt: "windows" },
+  { name: "Windows: process creation and logons, clean (73 real events)", path: "samples/windows-security-sample.txt", fmt: "windows" },
   { name: "Linux auditd (/etc/shadow read)", path: "samples/auditd-sample.txt", fmt: "auditd" },
   { name: "HTTP capture (CSIC attack requests)", path: "samples/http-capture-sample.txt", fmt: "httpraw" },
 ];
@@ -639,9 +897,12 @@ async function loadEval() {
       const f = s.f1 == null ? "F1 n/a" : "F1 " + s.f1.toFixed(3);
       return '<div class="evalrow"><span class="evalname">' + esc(s.name) + "</span>" +
         '<span class="evalnum">' + p + '</span><span class="evalnum">' + r + '</span><span class="evalnum">' + f + "</span></div>";
-    }).join("") + '<div class="hint" style="margin-top:8px">' + esc(data.note || "") + "</div>";
+    }).join("") + '<div class="hint mt3">' + esc(data.note || "") + "</div>";
+    const chart = await fetch("./docs/charts/precision-recall.svg");
+    if (chart.ok) $("evalChart").innerHTML = await chart.text();
   } catch (e) {
-    $("evalBlock").textContent = "eval/results.json not available";
+    $("evalBlock").innerHTML = '<div class="hint">Measured numbers are not reachable from here ' +
+      '(eval/results.json did not load). They are in the README and in eval/RESULTS.md in the repository.</div>';
   }
 }
 
@@ -658,6 +919,21 @@ $("btnPaste").addEventListener("click", () => {
   const w = $("pasteWrap"); w.style.display = w.style.display === "none" ? "" : "none"; $("paste").focus();
 });
 $("btnSample").addEventListener("click", loadSample);
+$("emptySample").addEventListener("click", loadSample);
+$("emptyPaste").addEventListener("click", () => {
+  $("pasteWrap").style.display = "";
+  $("paste").focus();
+  $("pasteWrap").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("clearView").addEventListener("click", () => {
+  state.search = ""; state.filter = "all"; $("search").value = "";
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+  render();
+});
+$("errorRetry").addEventListener("click", () => {
+  if (state.ready) { clearError(); return; }
+  boot().then(() => { if (state.ready) clearError(); });
+});
 $("btnRun").addEventListener("click", () => {
   const text = $("pasteWrap").style.display === "none" ? pendingText : $("paste").value;
   if (!text) { toast("drop a file or paste some lines first"); return; }
@@ -720,7 +996,7 @@ document.addEventListener("keydown", (e) => {
 });
 
 loadEval();
-boot().then(() => {
+boot().then(async () => {
   const params = new URLSearchParams(location.search);
   if (params.has("sample")) {
     const which = params.get("sample");
