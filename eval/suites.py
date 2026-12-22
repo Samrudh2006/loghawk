@@ -1,0 +1,316 @@
+"""Evaluation suites.
+
+Each suite answers one question with a number:
+
+* ``csic``   - for labelled web requests, does a rule fire on attacks and stay
+               quiet on normal traffic? Precision/recall at request level.
+* ``hdfs``   - for labelled HDFS blocks, does the template baseline separate
+               anomalous blocks from normal ones? Precision/recall at block
+               level.
+* ``attack`` - for ATT&CK-labelled Windows/Linux captures, does at least one
+               detection map to the technique the capture exercises? Coverage,
+               plus how many alerts the capture produced.
+
+Nothing here invents a label. Where a dataset has no ground truth (the OpenSSH
+sample) it is used as a parser check and excluded from scoring.
+"""
+from __future__ import annotations
+
+import csv
+import glob
+import os
+import re
+from collections import Counter, defaultdict
+from typing import Dict, Iterable, List, Optional
+
+from loghawk import baseline
+from loghawk.engine import Engine
+from loghawk.parsers import parse_file
+from loghawk.rules import Rule, matches
+
+# Event IDs that carry the technique's own signal. When a capture does not
+# contain any of them the scenario is reported as not evaluable instead of
+# counted as a miss, because no rule could have fired on data that is absent.
+SCENARIO_EXPECTED_EVENTS = {
+    "T1070.001": [1102],
+    "T1136.001": [4720],
+    "T1098": [4728, 4732, 4756],
+    "T1053.005": [4698],
+    "T1543.003": [7045],
+    "T1059.001": [4688, 4104],
+    "T1218.005": [4688, 1],
+    "T1110.003": [4625, 4776],
+    "T1078.002": [4740, 4625],
+    "T1558.003": [4769],
+    "T1105": [4688, 1],
+    "T1003.008": [],
+}
+
+SCENARIO_NAMES = {
+    "T1070.001": "Windows security log cleared",
+    "T1136.001": "Local account created",
+    "T1098": "Account added to a privileged group",
+    "T1053.005": "Scheduled task created",
+    "T1543.003": "Service installed (capture has no 7045)",
+    "T1059.001": "Encoded / bypassed PowerShell",
+    "T1218.005": "mshta remote payload",
+    "T1110.003": "Password spray across accounts",
+    "T1078.002": "Account lockout / valid accounts",
+    "T1558.003": "Kerberoasting (RC4 service ticket)",
+    "T1105": "PowerShell download of a remote tool",
+    "T1003.008": "Read of /etc/shadow (Linux auditd)",
+}
+
+
+# Heuristic grouping of the CSIC attack set, used only to explain recall.
+# These are not dataset labels: they classify the request text by the payload
+# family it looks like, so the README can say which families the rules cover
+# and which ones are semantic tampering that no content rule can separate.
+PAYLOAD_FAMILIES = {
+    "SQL injection": r"(\bunion\b[^&]{0,20}\bselect\b|\bselect\b[^&]{0,40}\bfrom\b|\bdrop\s+table\b|information_schema|'\s*(or|and)\s)",
+    "Cross-site scripting": r"(<script|javascript\s*:|onerror\s*=|alert\s*\()",
+    "Path traversal": r"(\.\./|/etc/passwd|/etc/shadow)",
+    "CRLF injection": r"(%0d%0a|%0D%0A|%250D%250A|%250d%250a)",
+    "Command injection": r"([;|`]\s*(cat|id|ls|whoami)|/bin/sh|cmd\.exe)",
+    "File or backup probe": r"(\.(bak|old|inc|cnf|exe|dll)(\?|$)|/(scripts|bin)/)",
+}
+INJECTION_METACHARS = re.compile(r"('|\"|<|%3c|%27|\.\./|;|\||%0d|%25|\(|\))")
+
+
+def _confusion(tp: int, fp: int, fn: int, tn: int) -> Dict[str, float]:
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+    }
+
+
+def _per_event_rules(rules: Iterable[Rule], source: str) -> List[Rule]:
+    return [rule for rule in rules if rule.applies_to(source) and not rule.threshold]
+
+
+def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
+    base = os.path.join(data_dir, "raw", "csic")
+    files = [
+        (os.path.join(base, "anomalousTrafficTest.txt"), "attack"),
+        (os.path.join(base, "normalTrafficTest.txt"), "normal"),
+    ]
+    extra = (os.path.join(base, "normalTrafficTraining.txt"), "normal")
+    active = _per_event_rules(rules, "weblog")
+
+    per_rule: Dict[str, Counter] = defaultdict(Counter)
+    families: Dict[str, Counter] = defaultdict(Counter)
+    totals = Counter()
+    extra_fp = 0
+    extra_total = 0
+
+    def scan(path: str, label: str, count_extra: bool = False) -> None:
+        nonlocal extra_fp, extra_total
+        for event in parse_file(path, fmt="httpraw"):
+            flat = event.flat()
+            fired = [rule for rule in active if matches(flat, rule.match)]
+            if count_extra:
+                extra_total += 1
+                if fired:
+                    extra_fp += 1
+                continue
+            totals["requests"] += 1
+            totals["attack" if label == "attack" else "normal"] += 1
+            if label == "attack":
+                totals["tp"] += 1 if fired else 0
+                totals["fn"] += 0 if fired else 1
+            else:
+                totals["fp"] += 1 if fired else 0
+                totals["tn"] += 0 if fired else 1
+            for rule in fired:
+                per_rule[rule.id]["attack" if label == "attack" else "normal"] += 1
+            if label == "attack":
+                blob = "%s %s" % (flat.get("url_decoded") or "", flat.get("body_decoded") or "")
+                if INJECTION_METACHARS.search(blob):
+                    totals["payload_bearing"] += 1
+                    totals["payload_bearing_detected"] += 1 if fired else 0
+                for family, pattern in PAYLOAD_FAMILIES.items():
+                    if re.search(pattern, blob, re.IGNORECASE):
+                        families[family]["attacks"] += 1
+                        families[family]["detected"] += 1 if fired else 0
+
+    for path, label in files:
+        scan(path, label)
+    scan(extra[0], extra[1], count_extra=True)
+
+    headline = _confusion(totals["tp"], totals["fp"], totals["fn"], totals["tn"])
+    rows = []
+    for rule_id, counts in sorted(per_rule.items()):
+        attack_hits = counts.get("attack", 0)
+        normal_hits = counts.get("normal", 0)
+        rows.append(
+            {
+                "rule": rule_id,
+                "attack_requests": attack_hits,
+                "normal_requests": normal_hits,
+                "precision": round(attack_hits / (attack_hits + normal_hits), 4) if attack_hits + normal_hits else 0.0,
+            }
+        )
+    return {
+        "name": "CSIC 2010 (web requests)",
+        "detail": "%d labelled requests (%d attack, %d normal), request-level detection"
+        % (totals["requests"], totals["attack"], totals["normal"]),
+        **headline,
+        "counts": dict(totals),
+        "extra_normal_requests": extra_total,
+        "extra_normal_flagged": extra_fp,
+        "extra_normal_flag_rate": round(extra_fp / extra_total, 4) if extra_total else 0.0,
+        "per_rule": rows,
+        "families": [
+            {
+                "family": name,
+                "attacks": counts["attacks"],
+                "detected": counts["detected"],
+                "recall": round(counts["detected"] / counts["attacks"], 4) if counts["attacks"] else 0.0,
+            }
+            for name, counts in sorted(families.items(), key=lambda kv: -kv[1]["attacks"])
+        ],
+        "payload_bearing_attacks": totals["payload_bearing"],
+        "payload_bearing_detected": totals["payload_bearing_detected"],
+        "payload_bearing_recall": round(
+            totals["payload_bearing_detected"] / totals["payload_bearing"], 4
+        ) if totals["payload_bearing"] else 0.0,
+    }
+
+
+def suite_hdfs(data_dir: str) -> Dict:
+    """Block-level anomaly detection with a validation split.
+
+    Blocks are split by hash into train (60%), validation (20%) and test (20%).
+    The model is trained only on normal training blocks, the alerting threshold
+    is taken from the training-normal surprise distribution, and the number
+    reported is measured on the untouched test split.
+    """
+    structured = os.path.join(data_dir, "raw", "hdfs", "HDFS_100k.log_structured.csv")
+    labels_path = os.path.join(data_dir, "raw", "hdfs", "anomaly_label.csv")
+    labels: Dict[str, str] = {}
+    with open(labels_path, "r", encoding="utf-8") as handle:
+        for row in csv.DictReader(handle):
+            labels[row["BlockId"]] = row["Label"]
+
+    blocks = baseline.group_blocks(parse_file(structured, fmt="hdfs"))
+    for key, block in blocks.items():
+        block.label = labels.get(key)
+    labelled = [block for block in blocks.values() if block.label]
+    if not labelled:
+        return {
+            "name": "HDFS 100k (log anomaly baseline)",
+            "detail": "no labelled blocks found",
+            "precision": 0,
+            "recall": 0,
+            "f1": 0,
+        }
+
+    def split(block) -> str:
+        bucket = hash(block.key) % 100
+        if bucket < 60:
+            return "train"
+        return "validation" if bucket < 80 else "test"
+
+    train_normal = [b for b in labelled if split(b) == "train" and b.label == "Normal"]
+    validation = [b for b in labelled if split(b) == "validation"]
+    test = [b for b in labelled if split(b) == "test"]
+
+    model = baseline.TemplateModel().train([b.templates for b in train_normal])
+    for block in labelled:
+        block.surprise, block.unseen, block.rare = model.score(block.templates)
+
+    threshold = baseline.percentile([b.surprise for b in train_normal], 99)
+    result = baseline.evaluate(test, threshold)
+    validation_result = baseline.evaluate(validation, threshold)
+
+    sweep = []
+    for pct in (90, 95, 99):
+        candidate = baseline.percentile([b.surprise for b in train_normal], pct)
+        scored = baseline.evaluate(test, candidate)
+        sweep.append(
+            {
+                "percentile": pct,
+                "threshold": round(candidate, 4),
+                "precision": scored["precision"],
+                "recall": scored["recall"],
+                "f1": scored["f1"],
+            }
+        )
+
+    test_anomalous = sum(1 for b in test if b.label == "Anomaly")
+    return {
+        "name": "HDFS 100k (log anomaly baseline)",
+        "detail": "%d labelled blocks: %d normal training blocks, %d validation, %d test (%d anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert."
+        % (len(labelled), len(train_normal), len(validation), len(test), test_anomalous),
+        **{key: result[key] for key in ("tp", "fp", "fn", "tn", "precision", "recall", "f1")},
+        "threshold": result["threshold"],
+        "validation": {key: validation_result[key] for key in ("precision", "recall", "f1", "tp", "fp", "fn", "tn")},
+        "train_normal_blocks": len(train_normal),
+        "validation_blocks": len(validation),
+        "test_blocks": len(test),
+        "test_anomalous": test_anomalous,
+        "sweep": sweep,
+    }
+
+
+def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
+    directory = os.path.join(data_dir, "attack")
+    rows = []
+    totals = Counter()
+    for path in sorted(glob.glob(os.path.join(directory, "*.log"))):
+        technique = os.path.basename(path).replace(".log", "")
+        fmt = "auditd" if technique.startswith("T1003.008") else "windows"
+        engine = Engine(rules)
+        event_ids = Counter()
+        events = 0
+        for event in parse_file(path, fmt=fmt):
+            events += 1
+            event_ids[event.fields.get("event_id")] += 1
+            engine.process(event)
+        detected_techniques = sorted({entry["id"] for alert in engine.result.alerts for entry in alert.mitre})
+        expected = SCENARIO_EXPECTED_EVENTS.get(technique, [])
+        present = [code for code in expected if event_ids.get(code)]
+        evaluable = bool(present) if expected else events > 0
+        detected = any(
+            entry == technique or entry.startswith(technique + ".") or technique.startswith(entry + ".")
+            for entry in detected_techniques
+        )
+        totals["scenarios"] += 1
+        totals["evaluable"] += 1 if evaluable else 0
+        totals["detected"] += 1 if (evaluable and detected) else 0
+        totals["events"] += events
+        totals["alerts"] += len(engine.result.alerts)
+        rows.append(
+            {
+                "technique": technique,
+                "name": SCENARIO_NAMES.get(technique, ""),
+                "events": events,
+                "alerts": len(engine.result.alerts),
+                "detected_techniques": detected_techniques,
+                "expected_event_ids": expected,
+                "expected_present": present,
+                "evaluable": evaluable,
+                "detected": bool(evaluable and detected),
+            }
+        )
+    recall = totals["detected"] / totals["evaluable"] if totals["evaluable"] else 0.0
+    return {
+        "name": "MITRE ATT&CK captures (technique coverage)",
+        "detail": "%d scenarios, %d evaluable, %d events, %d alerts"
+        % (totals["scenarios"], totals["evaluable"], totals["events"], totals["alerts"]),
+        "precision": None,
+        "recall": round(recall, 4),
+        "f1": None,
+        "coverage": round(recall, 4),
+        "scenarios": rows,
+        "alerts_per_1000_events": round(1000.0 * totals["alerts"] / totals["events"], 1) if totals["events"] else 0.0,
+        "counts": dict(totals),
+    }
