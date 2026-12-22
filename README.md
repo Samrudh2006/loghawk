@@ -61,6 +61,8 @@ Read the recall numbers carefully, because they say different things:
 
 `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold sweep. `eval/gate.json` holds the floors CI enforces.
 
+<img src="docs/charts/windows-benign.svg" alt="False positives per Windows rule over 1,026,289 events of benign Windows activity" width="940">
+
 ## Compared with Chainsaw + SigmaHQ
 
 The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 with SigmaHQ `r2026-01-01`, pinned commands in [`docs/COMPARISON.md`](docs/COMPARISON.md).
