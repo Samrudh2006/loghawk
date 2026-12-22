@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-22 16:14 UTC by `python -m eval.run_eval`.
+Generated 2026-12-22 16:17 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision.
 
@@ -10,7 +10,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 | --- | --- | --- | --- | --- |
 | CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.252 | 0.403 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4543 normal training blocks, 1604 validation, 1609 test (65 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 0.973 | 0.554 | 0.706 |
-| MITRE ATT&CK captures (technique coverage) | 12 scenarios, 11 evaluable, 17961 events, 57 alerts | not measurable | 0.909 | n/a |
+| MITRE ATT&CK captures (technique coverage) | 12 scenarios, 11 evaluable, 17961 events, 58 alerts | not measurable | 1.000 | n/a |
 
 ## CSIC 2010 (web requests)
 
@@ -45,7 +45,7 @@ Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%)
 
 ## MITRE ATT&CK captures (technique coverage)
 
-12 scenarios, 11 evaluable, 17961 events, 57 alerts
+12 scenarios, 11 evaluable, 17961 events, 58 alerts
 
 Confusion: TP -, FP -, FN -, TN -
 
@@ -53,7 +53,7 @@ Confusion: TP -, FP -, FN -, TN -
 
 | Technique | Scenario | Events | Alerts | Result | Techniques alerted |
 | --- | --- | --- | --- | --- | --- |
-| T1003.008 | Read of /etc/shadow (Linux auditd) | 14 | 0 | missed | - |
+| T1003.008 | Read of /etc/shadow (Linux auditd) | 14 | 1 | detected | T1003.008 |
 | T1053.005 | Scheduled task created | 1762 | 1 | detected | T1053.005 |
 | T1059.001 | Encoded / bypassed PowerShell | 1 | 2 | detected | T1059.001, T1105, T1564.003 |
 | T1070.001 | Windows security log cleared | 1 | 1 | detected | T1070.001 |

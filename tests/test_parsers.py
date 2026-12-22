@@ -148,3 +148,17 @@ class SniffTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AuditdParserTests(unittest.TestCase):
+    def test_hex_proctitle_is_decoded(self):
+        line = "type=PROCTITLE msg=audit(1723042099.699:13369): proctitle=7375646F00636174002F6574632F736861646F77"
+        with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False) as handle:
+            handle.write(line + "\n")
+            path = handle.name
+        try:
+            event = list(parse_file(path, fmt="auditd"))[0]
+        finally:
+            os.unlink(path)
+        self.assertEqual(event.event_type, "process_create")
+        self.assertEqual(event.fields["command"], "sudo cat /etc/shadow")

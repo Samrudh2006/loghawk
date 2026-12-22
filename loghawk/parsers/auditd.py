@@ -17,6 +17,17 @@ AUDIT_TS_RE = re.compile(r"audit\((?P<ts>\d+(?:\.\d+)?):(?P<serial>\d+)\)")
 KV_RE = re.compile(r'(\w+)=("([^"]*)"|\S+)')
 
 
+def _decode_hex(value: str) -> str:
+    """Auditd hex-encodes arguments that contain spaces or non-printable bytes."""
+    if not value or len(value) % 2 or any(ch not in "0123456789abcdefABCDEF" for ch in value):
+        return ""
+    try:
+        raw = bytes.fromhex(value)
+    except ValueError:
+        return ""
+    return " ".join(part.decode("utf-8", "replace") for part in raw.split(b"\x00") if part).strip()
+
+
 def _kv(line: str) -> dict:
     out = {}
     for key, raw, quoted in KV_RE.findall(line):
@@ -49,8 +60,35 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
                 argv = {k: v for k, v in fields.items() if re.fullmatch(r"a\d+", k)}
                 continue
 
+            if record_type == "PROCTITLE":
+                command = _decode_hex(fields.get("proctitle", "")) or fields.get("proctitle", "")
+                yield Event(
+                    seq=idx,
+                    ts=ts,
+                    host=fields.get("node", ""),
+                    source="auditd",
+                    event_type="process_create",
+                    user=fields.get("auid") or None,
+                    service="auditd",
+                    message=command[:400],
+                    raw=line,
+                    dataset=name,
+                    fields={
+                        "audit_id": audit_id,
+                        "record_type": record_type,
+                        "command": command,
+                        "exe": command.split(" ")[0] if command else "",
+                        "key": fields.get("key", ""),
+                    },
+                )
+                continue
+
             exe = fields.get("exe", "")
-            command = " ".join(argv[k] for k in sorted(argv, key=lambda x: int(x[1:]))) if argv else fields.get("cmd", "")
+            if argv:
+                parts = [_decode_hex(argv[k]) or argv[k] for k in sorted(argv, key=lambda x: int(x[1:]))]
+                command = " ".join(parts)
+            else:
+                command = _decode_hex(fields.get("cmd", "")) or fields.get("cmd", "")
             event_type = "audit_event"
             if record_type == "USER_CMD":
                 event_type = "sudo_command"

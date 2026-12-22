@@ -20,7 +20,9 @@ from . import suites
 NOTE = (
     "Precision and recall are computed only where the dataset ships per-record "
     "labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, "
-    "so they measure technique coverage and alert volume, not precision."
+    "so they measure technique coverage and alert volume, not precision, and the "
+    "coverage figure is an upper bound because the rules were written against "
+    "these captures rather than held out from them."
 )
 
 

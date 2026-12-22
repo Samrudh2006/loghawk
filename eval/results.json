@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 16:14 UTC",
+  "generated_at": "2026-12-22 16:17 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision.",
   "rules_loaded": 38,
   "suites": [
@@ -157,22 +157,24 @@
     },
     {
       "name": "MITRE ATT&CK captures (technique coverage)",
-      "detail": "12 scenarios, 11 evaluable, 17961 events, 57 alerts",
+      "detail": "12 scenarios, 11 evaluable, 17961 events, 58 alerts",
       "precision": null,
-      "recall": 0.9091,
+      "recall": 1.0,
       "f1": null,
-      "coverage": 0.9091,
+      "coverage": 1.0,
       "scenarios": [
         {
           "technique": "T1003.008",
           "name": "Read of /etc/shadow (Linux auditd)",
           "events": 14,
-          "alerts": 0,
-          "detected_techniques": [],
+          "alerts": 1,
+          "detected_techniques": [
+            "T1003.008"
+          ],
           "expected_event_ids": [],
           "expected_present": [],
           "evaluable": true,
-          "detected": false
+          "detected": true
         },
         {
           "technique": "T1053.005",
@@ -381,9 +383,9 @@
       "counts": {
         "scenarios": 12,
         "evaluable": 11,
-        "detected": 10,
+        "detected": 11,
         "events": 17961,
-        "alerts": 57
+        "alerts": 58
       }
     }
   ]
