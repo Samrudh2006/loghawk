@@ -194,14 +194,24 @@ def chart_comparison(data):
     return svg(width, height, body, "LogHawk and Chainsaw on the same captures")
 
 
-def chart_alerts_by_capture(data):
+def chart_alerts_by_capture(data, attack):
+    """Per-capture alert bars, with the headline numbers taken from the results file.
+
+    The bars come from the timeline written by eval/run_eval.py; the subtitle
+    comes from eval/results.json, which is the file the README and the report
+    quote. The two are checked against each other so the chart cannot advertise
+    a different alert volume than the results beside it.
+    """
     caps = data["captures"]
     peak = max(c["alerts"] for c in caps) or 1
     width = 880
     height = 120 + len(caps) * 27
+    events = attack["counts"]["events"]
+    alerts = attack["counts"]["alerts"]
+    per_1000 = attack["alerts_per_1000_events"]
     body = text(28, 34, "Alerts per ATT&CK capture", 15, TEXT, weight="600")
     body += text(28, 54, "%s captures, %s events, %d alerts, %.1f per 1,000 events; ordered by first event, bar split by priority"
-                 % (len(caps), num(data["events"]), data["alerts"], 1000.0 * data["alerts"] / data["events"]), 11.5, MUTED)
+                 % (len(caps), num(events), alerts, per_1000), 11.5, MUTED)
     for i, (pri, color) in enumerate((("P1", CRIT), ("P2", HIGH), ("P3", MED), ("P4", LOW))):
         lx = 560 + i * 56
         body += bar(lx, 62, 9, 9, color, 2)
@@ -254,6 +264,39 @@ def chart_windows_benign(results):
                      10.5, TEXT2, mono=True)
     body += text(28, height - 16, "source: eval/results.json suites[3], Nextron evtx-baseline (Apache-2.0)", 10.5, MUTED)
     return svg(width, height, body, "False positives on benign Windows activity")
+
+
+def attack_suite(results):
+    """The ATT&CK suite from eval/results.json; the source for every alert-volume figure."""
+    for suite in results["suites"]:
+        if suite["name"].startswith("MITRE ATT&CK"):
+            return suite
+    raise SystemExit("eval/results.json has no ATT&CK suite; the alert charts cannot be drawn from it")
+
+
+def check_consistency(results, timeline, comparison):
+    """Fail rather than publish a chart whose numbers disagree with the results file."""
+    attack = attack_suite(results)
+    problems = []
+    if timeline["alerts"] != attack["counts"]["alerts"]:
+        problems.append(
+            "docs/data/alert-timeline.json says %d alerts, eval/results.json says %d"
+            % (timeline["alerts"], attack["counts"]["alerts"])
+        )
+    if timeline["events"] != attack["counts"]["events"]:
+        problems.append(
+            "docs/data/alert-timeline.json says %d events, eval/results.json says %d"
+            % (timeline["events"], attack["counts"]["events"])
+        )
+    summed = sum(c["alerts"] for c in timeline["captures"])
+    if summed != attack["counts"]["alerts"]:
+        problems.append("the per-capture bars sum to %d alerts, eval/results.json says %d" % (summed, attack["counts"]["alerts"]))
+    if comparison.get("captures"):
+        total = sum(c["loghawk_alerts"] for c in comparison["captures"])
+        if total != 10:
+            problems.append("docs/data/comparison.json now sums to %d LogHawk alerts, the README says 10" % total)
+    if problems:
+        raise SystemExit("charts not written, numbers disagree:\n  " + "\n  ".join(problems))
 
 
 def chart_architecture(rules_count):
@@ -358,6 +401,7 @@ def main():
     results = load("eval/results.json")
     comparison = load("docs/data/comparison.json")
     timeline = load("docs/data/alert-timeline.json")
+    check_consistency(results, timeline, comparison)
     rules = 0
     for name in sorted(os.listdir(os.path.join(ROOT, "rules"))):
         if name.endswith(".json"):
@@ -368,7 +412,7 @@ def main():
         "payload-recall.svg": chart_payload_recall(results),
         "attack-coverage.svg": chart_attack_coverage(results),
         "comparison.svg": chart_comparison(comparison),
-        "alerts-by-capture.svg": chart_alerts_by_capture(timeline),
+        "alerts-by-capture.svg": chart_alerts_by_capture(timeline, attack_suite(results)),
         "windows-benign.svg": chart_windows_benign(results),
         "architecture.svg": chart_architecture(rules),
     }
