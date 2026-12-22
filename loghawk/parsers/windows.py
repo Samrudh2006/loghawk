@@ -21,11 +21,11 @@ from . import register
 
 EVENT_SPLIT_RE = re.compile(r"(?=<Event\s)")
 EVENT_ID_RE = re.compile(r"<EventID[^>]*>(\d+)</EventID>")
-TIME_RE = re.compile(r"<TimeCreated\s+SystemTime='([^']+)'")
+TIME_RE = re.compile(r"<TimeCreated\s+SystemTime=['\"]([^'\"]+)['\"]")
 CHANNEL_RE = re.compile(r"<Channel>([^<]+)</Channel>")
 COMPUTER_RE = re.compile(r"<Computer>([^<]+)</Computer>")
-PROVIDER_RE = re.compile(r"<Provider\s+Name='([^']+)'")
-DATA_RE = re.compile(r"<Data\s+Name='([^']+)'\s*>([^<]*)</Data>")
+PROVIDER_RE = re.compile(r"<Provider\s+Name=['\"]([^'\"]+)['\"]")
+DATA_RE = re.compile(r"<Data\s+Name=['\"]([^'\"]+)['\"]\s*>([^<]*)</Data>")
 NAMED_RE = re.compile(r"<([A-Za-z0-9_]+)>([^<]*)</\1>")
 
 # Event ID -> (event_type, severity hint)
