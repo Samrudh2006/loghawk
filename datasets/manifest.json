@@ -65,6 +65,15 @@
       "sha256": "2de2f8e7685c98f215c90f137b7a8279ce50b986a5aedc654c88853ec4d17b12"
     },
     {
+      "name": "external-T1218.004",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1218.004/atomic_red_team/windows-sysmon.log",
+      "path": "external/T1218.004.log",
+      "format": "windows",
+      "label": "T1218.004",
+      "bytes": 2430831,
+      "sha256": "5f751c19cac61fa535293737e741d405f68cd650940e49913613f0b2e7e8e851"
+    },
+    {
       "name": "holdout-T1003.003",
       "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.003/atomic_red_team/windows-sysmon.log",
       "path": "holdout/T1003.003.log",

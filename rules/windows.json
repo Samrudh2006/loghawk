@@ -857,5 +857,34 @@
     "response": [
       "Compare the source and target images; an unsigned source or one running from a user-writable path raises this."
     ]
+  },
+  {
+    "id": "LH-WIN-027",
+    "title": "InstallUtil loading an assembly from outside the .NET directory",
+    "description": "InstallUtil runs an installer assembly as managed code. Pointing it at a DLL outside the .NET framework directory is the signed-binary bypass (T1218.004): the interpreter is Microsoft-signed, the payload is not.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 1,
+      "command_line:regex": "(?i)installutil\\.exe"
+    },
+    "mitre": [
+      {
+        "id": "T1218.004",
+        "tactic": "Defense Evasion",
+        "name": "System Binary Proxy Execution: InstallUtil"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.65,
+    "entity": "process_name",
+    "false_positives": [
+      "developers running InstallUtil by hand against a build output",
+      "installers that shell out to InstallUtil"
+    ],
+    "response": [
+      "Read the assembly path in the command line; a user-writable path such as Temp or AppData is the signal."
+    ]
   }
 ]

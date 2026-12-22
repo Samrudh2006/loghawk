@@ -124,6 +124,14 @@ EXTERNAL_SOURCES = [
         "windows",
         "T1055",
     ),
+    (
+        "external-T1218.004",
+        "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+        "attack_techniques/T1218.004/atomic_red_team/windows-sysmon.log",
+        "external/T1218.004.log",
+        "windows",
+        "T1218.004",
+    ),
 ]
 
 
