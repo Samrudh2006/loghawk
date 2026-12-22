@@ -144,6 +144,13 @@ def _event_from_xml(blob: str, idx: int, dataset: str) -> Optional[Event]:
         "status": data.get("Status", ""),
         "sub_status": data.get("SubStatus", ""),
     }
+    # Keep every EventData field, not only the ones the built-in rules read:
+    # directory replication, object access and share access detections need
+    # values that are specific to those event IDs.
+    for name, value in data.items():
+        if name and value not in (None, ""):
+            fields.setdefault(name, value)
+
     return Event(
         seq=idx,
         ts=ts,
@@ -272,6 +279,7 @@ def _event_from_text(blob, idx, dataset):
     message = "\n".join(body_lines)
 
     extracted = {}
+    raw_fields = {}
     account_names = []
     for line in body_lines:
         field = TEXT_FIELD_RE.match(line)
@@ -279,6 +287,7 @@ def _event_from_text(blob, idx, dataset):
             continue
         name = field.group("name").strip()
         value = field.group("value").strip()
+        raw_fields.setdefault(name, value)
         target = TEXT_FIELDS.get(name)
         if target:
             extracted.setdefault(target, value)
@@ -323,6 +332,9 @@ def _event_from_text(blob, idx, dataset):
         "status": "",
         "sub_status": "",
     }
+    for name, value in raw_fields.items():
+        if name and value not in ("-", ""):
+            fields.setdefault(name, value)
     return Event(
         seq=idx,
         ts=_text_time(head.group("ts")),

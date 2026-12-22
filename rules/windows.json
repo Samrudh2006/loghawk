@@ -559,5 +559,264 @@
       "Block the source address if it is external.",
       "Reset passwords for the targeted accounts if any logon succeeded."
     ]
+  },
+  {
+    "id": "LH-WIN-018",
+    "title": "Directory replication request from a non-machine account",
+    "description": "Event 4662 on the directory service with a replication control access right is how DCSync pulls password hashes out of Active Directory.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4662,
+      "Properties:regex": "(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|19195a5b-6da0-11d0-afd3-00c04fd930c9)"
+    },
+    "mitre": [
+      {
+        "id": "T1003.006",
+        "tactic": "Credential Access",
+        "name": "OS Credential Dumping: DCSync"
+      }
+    ],
+    "severity": "critical",
+    "confidence": 0.75,
+    "entity": "subject_user",
+    "false_positives": [
+      "domain controllers replicating normally",
+      "Azure AD Connect sync accounts"
+    ],
+    "response": [
+      "Confirm the account is a domain controller or a documented sync account.",
+      "Check for a 4662 burst across many objects from the same account.",
+      "Rotate the krbtgt and affected account passwords if the source is not a DC."
+    ]
+  },
+  {
+    "id": "LH-WIN-019",
+    "title": "Scheduled task created with schtasks",
+    "description": "schtasks.exe was used to register a task, usually from a temporary directory, which is the command-line route to persistence.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "process_name:regex": "schtasks\\.exe$",
+      "command_line:regex": "/create"
+    },
+    "mitre": [
+      {
+        "id": "T1053.005",
+        "tactic": "Persistence",
+        "name": "Scheduled Task/Job: Scheduled Task"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "process_name",
+    "false_positives": [
+      "software deployment that registers tasks through schtasks"
+    ],
+    "response": [
+      "Read the XML or /TR action the task was given.",
+      "Check the account the task runs as and whether the binary it points at is expected."
+    ]
+  },
+  {
+    "id": "LH-WIN-020",
+    "title": "Rundll32 loading a module from a user-writable path",
+    "description": "rundll32 was pointed at a DLL under ProgramData, Temp or a user profile, or at a numeric export, which is how it runs payloads without a normal executable.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "process_name:regex": "rundll32\\.exe$",
+      "command_line:regex": "(\\\\programdata\\\\|\\\\temp\\\\|\\\\users\\\\public\\\\|\\\\appdata\\\\|,\\s*#\\d+)"
+    },
+    "mitre": [
+      {
+        "id": "T1218.011",
+        "tactic": "Defense Evasion",
+        "name": "System Binary Proxy Execution: Rundll32"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "process_name",
+    "false_positives": [
+      "legacy installers that unpack into ProgramData"
+    ],
+    "response": [
+      "Hash the DLL the command line names and check it against the software catalogue.",
+      "Look at the parent process that launched rundll32."
+    ]
+  },
+  {
+    "id": "LH-WIN-021",
+    "title": "32-bit system binary invoked with a 64-bit path",
+    "description": "The image is under SysWOW64 while the command line names System32, the shape of a renamed or masqueraded system binary.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "process_name:regex": "syswow64\\\\(rundll32|cmd|powershell|svchost|explorer)\\.exe$",
+      "command_line:regex": "system32\\\\(rundll32|cmd|powershell|svchost|explorer)\\.exe"
+    },
+    "mitre": [
+      {
+        "id": "T1036.005",
+        "tactic": "Defense Evasion",
+        "name": "Masquerading: Match Legitimate Name or Location"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.55,
+    "entity": "process_name",
+    "false_positives": [
+      "32-bit applications that reach the 64-bit path through WOW64 redirection"
+    ],
+    "response": [
+      "Compare the image hash with the signed system binary.",
+      "Check the parent process and the modules the process loaded."
+    ]
+  },
+  {
+    "id": "LH-WIN-022",
+    "title": "cmd.exe running an administrative or scripting command",
+    "description": "cmd.exe was used to launch a task, service, registry or script command in one line, the usual wrapper around persistence and execution steps.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "process_name:regex": "cmd\\.exe$",
+      "command_line:regex": "/c\\s+(schtasks|sc\\b|reg\\b|wmic|powershell|bitsadmin|certutil|mshta|rundll32)"
+    },
+    "mitre": [
+      {
+        "id": "T1059.003",
+        "tactic": "Execution",
+        "name": "Command and Scripting Interpreter: Windows Command Shell"
+      }
+    ],
+    "severity": "low",
+    "confidence": 0.4,
+    "entity": "process_name",
+    "false_positives": [
+      "login scripts and management tooling that wrap commands in cmd /c"
+    ],
+    "response": [
+      "Read the wrapped command; the alert is about what it launched.",
+      "Check whether the parent process is a user application or a script host."
+    ]
+  },
+  {
+    "id": "LH-WIN-023",
+    "title": "Directory Services Restore Mode password changed",
+    "description": "Event 4794 records a DSRM password set on a domain controller. Attackers use it to keep a foothold on the DC after the domain account is rotated, because the DSRM account is local to the DC and often not managed.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 4794
+    },
+    "mitre": [
+      {
+        "id": "T1098",
+        "tactic": "Persistence",
+        "name": "Account Manipulation"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.7,
+    "entity": "subject_user",
+    "false_positives": [
+      "an administrator legitimately recovering a domain controller with ntdsutil",
+      "DC promotion tooling that sets the DSRM password as part of a build"
+    ],
+    "response": [
+      "Confirm with the AD team whether a DC recovery or promotion was planned for this host.",
+      "Check what else the same account did on the DC around this time."
+    ]
+  },
+  {
+    "id": "LH-WIN-024",
+    "title": "Handle opened on the LSASS process",
+    "description": "Object access auditing recorded a process handle on lsass.exe. Credential dumping tools open LSASS to read its memory, and this is the Security-log view of the same behaviour the Sysmon rule sees from the other side.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4656,
+        4663
+      ],
+      "ObjectName:regex": "lsass\\.exe$"
+    },
+    "mitre": [
+      {
+        "id": "T1003.001",
+        "tactic": "Credential Access",
+        "name": "OS Credential Dumping: LSASS Memory"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.6,
+    "entity": "ProcessName",
+    "false_positives": [
+      "endpoint protection and EDR agents reading LSASS",
+      "backup and monitoring tools that enumerate process memory"
+    ],
+    "response": [
+      "Read ProcessName and AccessMask on the event: a script host or an unsigned binary opening LSASS with broad access is the case worth escalating.",
+      "Correlate with the Sysmon rule LH-WIN-009 on the same host and minute."
+    ]
+  },
+  {
+    "id": "LH-WIN-025",
+    "title": "Rundll32 loading a DLL through an 8.3 short name",
+    "description": "The command line names the DLL in 8.3 form. Short names are used to break string matching on the real filename and to fit a long path into a short command, and a DLL under a temporary or program-data path is the usual payload location.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        1,
+        4688
+      ],
+      "process_name:regex": "rundll32\\.exe$",
+      "command_line:regex": "[a-z0-9_]{1,8}~[0-9]\\.[a-z0-9]{2,4}"
+    },
+    "mitre": [
+      {
+        "id": "T1564.004",
+        "tactic": "Defense Evasion",
+        "name": "Hide Artifacts: NTFS File Attributes"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.5,
+    "entity": "process_name",
+    "false_positives": [
+      "legacy installers that pass short paths to rundll32",
+      "vendor updaters that keep 8.3 names in their command line"
+    ],
+    "response": [
+      "Resolve the short name to the full path and check where the DLL actually sits.",
+      "Check the signature and first-seen time of that DLL."
+    ]
   }
 ]

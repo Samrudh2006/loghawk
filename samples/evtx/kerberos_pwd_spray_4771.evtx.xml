@@ -1,0 +1,369 @@
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Eventlog" Guid="{fc65ddd8-d6ef-4962-83d5-6e5cfe9ce148}"></Provider>
+<EventID Qualifiers="">1102</EventID>
+<Version>0</Version>
+<Level>4</Level>
+<Task>104</Task>
+<Opcode>0</Opcode>
+<Keywords>0x4020000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:27.321770+00:00"></TimeCreated>
+<EventRecordID>887106</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="8" ThreadID="6640"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<UserData><LogFileCleared xmlns="http://manifests.microsoft.com/win/2004/08/windows/eventlog"><SubjectUserSid>S-1-5-21-308926384-506822093-3341789130-1106</SubjectUserSid>
+<SubjectUserName>a-jbrown</SubjectUserName>
+<SubjectDomainName>3B</SubjectDomainName>
+<SubjectLogonId>0x000000000003a17a</SubjectLogonId>
+</LogFileCleared>
+</UserData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.414827+00:00"></TimeCreated>
+<EventRecordID>887107</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="2476"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">HD01</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55961</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.414856+00:00"></TimeCreated>
+<EventRecordID>887108</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="1680"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">admin</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55958</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.414928+00:00"></TimeCreated>
+<EventRecordID>887109</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="6916"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">svc-02</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55963</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.414967+00:00"></TimeCreated>
+<EventRecordID>887110</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="2320"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">HD02</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55962</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.414984+00:00"></TimeCreated>
+<EventRecordID>887111</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="3384"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">svc-01</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55960</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.415049+00:00"></TimeCreated>
+<EventRecordID>887112</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="7012"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">bob</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55957</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.415371+00:00"></TimeCreated>
+<EventRecordID>887113</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="3384"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">admin02</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-0-0</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="ServiceSid">S-1-0-0</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000006</Data>
+<Data Name="TicketEncryptionType">0xffffffff</Data>
+<Data Name="PreAuthType">-</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55966</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4771</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.425364+00:00"></TimeCreated>
+<EventRecordID>887114</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="2356"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">Administrator</Data>
+<Data Name="TargetSid">S-1-5-21-308926384-506822093-3341789130-500</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000018</Data>
+<Data Name="PreAuthType">2</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55967</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4771</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8010000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.425838+00:00"></TimeCreated>
+<EventRecordID>887115</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="4856"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">backdoor</Data>
+<Data Name="TargetSid">S-1-5-21-308926384-506822093-3341789130-107103</Data>
+<Data Name="ServiceName">krbtgt/THREEBEESCO.COM</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000018</Data>
+<Data Name="PreAuthType">2</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55968</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8020000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.434698+00:00"></TimeCreated>
+<EventRecordID>887116</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="3384"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">normal</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-5-21-308926384-506822093-3341789130-109603</Data>
+<Data Name="ServiceName">krbtgt</Data>
+<Data Name="ServiceSid">S-1-5-21-308926384-506822093-3341789130-502</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000000</Data>
+<Data Name="TicketEncryptionType">0x00000012</Data>
+<Data Name="PreAuthType">2</Data>
+<Data Name="IpAddress">172.16.66.1</Data>
+<Data Name="IpPort">55969</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
+<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event"><System><Provider Name="Microsoft-Windows-Security-Auditing" Guid="{54849625-5478-4994-a5ba-3e3b0328c30d}"></Provider>
+<EventID Qualifiers="">4768</EventID>
+<Version>0</Version>
+<Level>0</Level>
+<Task>14339</Task>
+<Opcode>0</Opcode>
+<Keywords>0x8020000000000000</Keywords>
+<TimeCreated SystemTime="2020-07-22 20:29:36.437702+00:00"></TimeCreated>
+<EventRecordID>887117</EventRecordID>
+<Correlation ActivityID="" RelatedActivityID=""></Correlation>
+<Execution ProcessID="568" ThreadID="2356"></Execution>
+<Channel>Security</Channel>
+<Computer>01566s-win16-ir.threebeesco.com</Computer>
+<Security UserID=""></Security>
+</System>
+<EventData><Data Name="TargetUserName">normal</Data>
+<Data Name="TargetDomainName">THREEBEESCO.COM</Data>
+<Data Name="TargetSid">S-1-5-21-308926384-506822093-3341789130-109603</Data>
+<Data Name="ServiceName">krbtgt</Data>
+<Data Name="ServiceSid">S-1-5-21-308926384-506822093-3341789130-502</Data>
+<Data Name="TicketOptions">0x00000010</Data>
+<Data Name="Status">0x00000000</Data>
+<Data Name="TicketEncryptionType">0x00000012</Data>
+<Data Name="PreAuthType">2</Data>
+<Data Name="IpAddress">::ffff:172.16.66.1</Data>
+<Data Name="IpPort">52559</Data>
+<Data Name="CertIssuerName"></Data>
+<Data Name="CertSerialNumber"></Data>
+<Data Name="CertThumbprint"></Data>
+</EventData>
+</Event>
+
