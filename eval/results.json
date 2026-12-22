@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 16:52 UTC",
+  "generated_at": "2026-12-22 17:28 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 46,
   "suites": [
@@ -109,49 +109,49 @@
     },
     {
       "name": "HDFS 100k (log anomaly baseline)",
-      "detail": "7940 labelled blocks: 4543 normal training blocks, 1604 validation, 1609 test (65 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert.",
-      "tp": 36,
-      "fp": 1,
-      "fn": 29,
-      "tn": 1543,
-      "precision": 0.973,
-      "recall": 0.5538,
-      "f1": 0.7059,
-      "threshold": 2.0046,
+      "detail": "7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert.",
+      "tp": 34,
+      "fp": 0,
+      "fn": 35,
+      "tn": 1492,
+      "precision": 1.0,
+      "recall": 0.4928,
+      "f1": 0.6602,
+      "threshold": 2.0058,
       "validation": {
-        "precision": 0.9394,
-        "recall": 0.4844,
-        "f1": 0.6392,
+        "precision": 0.9688,
+        "recall": 0.5167,
+        "f1": 0.6739,
         "tp": 31,
-        "fp": 2,
-        "fn": 33,
-        "tn": 1538
+        "fp": 1,
+        "fn": 29,
+        "tn": 1519
       },
-      "train_normal_blocks": 4543,
-      "validation_blocks": 1604,
-      "test_blocks": 1609,
-      "test_anomalous": 65,
+      "train_normal_blocks": 4615,
+      "validation_blocks": 1580,
+      "test_blocks": 1561,
+      "test_anomalous": 69,
       "sweep": [
         {
           "percentile": 90,
-          "threshold": 1.7366,
-          "precision": 0.2587,
-          "recall": 0.5692,
-          "f1": 0.3558
+          "threshold": 1.7396,
+          "precision": 0.2727,
+          "recall": 0.5217,
+          "f1": 0.3582
         },
         {
           "percentile": 95,
-          "threshold": 1.8795,
-          "precision": 0.3913,
-          "recall": 0.5538,
-          "f1": 0.4586
+          "threshold": 1.8815,
+          "precision": 0.4048,
+          "recall": 0.4928,
+          "f1": 0.4444
         },
         {
           "percentile": 99,
-          "threshold": 2.0046,
-          "precision": 0.973,
-          "recall": 0.5538,
-          "f1": 0.7059
+          "threshold": 2.0058,
+          "precision": 1.0,
+          "recall": 0.4928,
+          "f1": 0.6602
         }
       ]
     },
