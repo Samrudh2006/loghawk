@@ -1,0 +1,150 @@
+"""OpenSSH / auth.log parser.
+
+Handles the sshd lines that matter for triage: failed and accepted
+authentications, invalid users, reverse-DNS failures, disconnects and PAM
+messages. Syslog timestamps carry no year, so the parser uses the
+``assume_year`` argument (default 2024) and keeps the original text in ``raw``.
+"""
+from __future__ import annotations
+
+import re
+from datetime import datetime
+from typing import Iterator, Optional
+
+from ..model import Event
+from . import register
+
+TS_RE = re.compile(
+    r"^(?P<mon>[A-Z][a-z]{2})\s+(?P<day>\d{1,2})\s+(?P<time>\d{2}:\d{2}:\d{2})\s+(?P<host>\S+)\s+(?P<rest>.*)$"
+)
+PID_RE = re.compile(r"^(?P<proc>[\w./\-]+)\[(?P<pid>\d+)\]:\s*(?P<msg>.*)$")
+
+FAILED_RE = re.compile(
+    r"Failed (?P<method>\S+) for (?P<invalid>invalid user )?(?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+) port (?P<port>\d+)"
+)
+ACCEPTED_RE = re.compile(
+    r"Accepted (?P<method>\S+) for (?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+) port (?P<port>\d+)"
+)
+INVALID_RE = re.compile(r"Invalid user (?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+)")
+MAXATT_RE = re.compile(
+    r"maximum authentication attempts exceeded for (?:invalid user )?(?P<user>\S+) from (?P<ip>[\d.:a-fA-F]+)"
+)
+BREAKIN_RE = re.compile(r"POSSIBLE BREAK-IN ATTEMPT")
+PAM_FAIL_RE = re.compile(r"pam_unix\(sshd:auth\): authentication failure;.*?rhost=(?P<ip>[\d.:a-fA-F]+)")
+DISCONNECT_RE = re.compile(
+    r"(?:Disconnected from|Connection closed by)(?: invalid| authenticating)? user (?P<user>\S+)? ?(?P<ip>[\d.:a-fA-F]+)?"
+)
+ROOT_LOGIN_RE = re.compile(r"Accepted \S+ for root from")
+
+SSHD_HINTS = (
+    "sshd[",
+    "Failed password",
+    "Accepted password",
+    "Accepted publickey",
+    "Invalid user",
+)
+
+
+def parse_line(line: str, idx: int, dataset: str, assume_year: int = 2024) -> Optional[Event]:
+    """Turn one sshd/auth.log line into an Event, or None when it is blank."""
+    line = line.rstrip("\n")
+    if not line.strip():
+        return None
+    ts = None
+    host = ""
+    rest = line
+    head = TS_RE.match(line)
+    if head:
+        host = head.group("host")
+        rest = head.group("rest")
+        try:
+            ts = datetime.strptime(
+                "%d %s %s %s" % (assume_year, head.group("mon"), head.group("day"), head.group("time")),
+                "%Y %b %d %H:%M:%S",
+            )
+        except ValueError:
+            ts = None
+
+    proc = ""
+    pid = ""
+    message = rest
+    pid_match = PID_RE.match(rest)
+    if pid_match:
+        proc = pid_match.group("proc")
+        pid = pid_match.group("pid")
+        message = pid_match.group("msg")
+
+    event = Event(
+        seq=idx,
+        ts=ts,
+        source="sshd",
+        host=host,
+        service="ssh",
+        message=message,
+        raw=line,
+        dataset=dataset,
+        fields={"process": proc, "pid": pid},
+    )
+
+    match = FAILED_RE.search(message)
+    if match:
+        event.event_type = "auth_failure"
+        event.user = match.group("user")
+        event.src_ip = match.group("ip")
+        event.fields["auth_method"] = match.group("method")
+        event.fields["invalid_user"] = bool(match.group("invalid"))
+        event.fields["src_port"] = match.group("port")
+    elif ACCEPTED_RE.search(message):
+        match = ACCEPTED_RE.search(message)
+        event.event_type = "auth_success"
+        event.user = match.group("user")
+        event.src_ip = match.group("ip")
+        event.fields["auth_method"] = match.group("method")
+        event.fields["src_port"] = match.group("port")
+    elif INVALID_RE.search(message):
+        match = INVALID_RE.search(message)
+        event.event_type = "invalid_user"
+        event.user = match.group("user")
+        event.src_ip = match.group("ip")
+    elif MAXATT_RE.search(message):
+        match = MAXATT_RE.search(message)
+        event.event_type = "auth_failure"
+        event.user = match.group("user")
+        event.src_ip = match.group("ip")
+        event.fields["max_attempts_exceeded"] = True
+    elif BREAKIN_RE.search(message):
+        event.event_type = "reverse_dns_failure"
+        match = re.search(r"\[(?P<ip>[\d.:a-fA-F]+)\]", message)
+        if match:
+            event.src_ip = match.group("ip")
+    elif PAM_FAIL_RE.search(message):
+        match = PAM_FAIL_RE.search(message)
+        event.event_type = "auth_failure"
+        event.src_ip = match.group("ip")
+        event.fields["pam"] = True
+    elif DISCONNECT_RE.search(message):
+        match = DISCONNECT_RE.search(message)
+        event.event_type = "disconnect"
+        event.user = match.group("user")
+        event.src_ip = match.group("ip")
+    else:
+        event.event_type = "sshd_other"
+
+    if ROOT_LOGIN_RE.search(message):
+        event.fields["root_login"] = True
+    return event
+
+
+@register("sshd")
+def parse_sshd(
+    path: str,
+    dataset: Optional[str] = None,
+    assume_year: int = 2024,
+    **_: object,
+) -> Iterator[Event]:
+    name = dataset or path.rsplit("/", 1)[-1]
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        for idx, line in enumerate(handle, 1):
+            event = parse_line(line, idx, name, assume_year)
+            if event:
+                yield event

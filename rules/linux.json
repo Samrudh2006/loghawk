@@ -1,0 +1,70 @@
+[
+  {
+    "id": "LH-LNX-001",
+    "title": "Read of the local password database",
+    "description": "A process opened /etc/shadow or /etc/passwd. On a host where that is not part of a documented job it means credential access.",
+    "source": ["auditd", "syslog"],
+    "match": {"any_of": [
+      {"command:contains": "/etc/shadow"},
+      {"command:regex": "(cat|less|more|tail|head|cp|grep)[^\\n]*/etc/passwd"}
+    ]},
+    "mitre": [{"id": "T1003.008", "tactic": "Credential Access", "name": "OS Credential Dumping: /etc/passwd and /etc/shadow"}],
+    "severity": "high",
+    "confidence": 0.6,
+    "entity": "user",
+    "false_positives": ["backup jobs", "configuration management that reads account files"],
+    "response": ["Identify the account and the parent process.", "Check for outbound traffic from the host in the same window."]
+  },
+  {
+    "id": "LH-LNX-002",
+    "title": "Shell spawned through sudo",
+    "description": "sudo was used to start an interactive shell, which leaves the audit trail of the original account behind.",
+    "source": ["syslog", "auditd"],
+    "match": {"event_type": "sudo_command", "command:regex": "(/bin/(ba)?sh|/usr/bin/(ba)?sh|su\\s+-?\\s*root)"},
+    "mitre": [{"id": "T1548.003", "tactic": "Privilege Escalation", "name": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"}],
+    "severity": "medium",
+    "confidence": 0.5,
+    "entity": "user",
+    "false_positives": ["administrators doing approved maintenance"],
+    "response": ["Check the change record for the host.", "Review what ran inside the shell."]
+  },
+  {
+    "id": "LH-LNX-003",
+    "title": "Remote script piped straight into a shell",
+    "description": "The command line downloads a payload and executes it in one step, which never gives anyone a file to review.",
+    "source": ["syslog", "auditd"],
+    "match": {"command:regex": "(curl|wget)[^\\n]*\\|[^\\n]*(ba)?sh|(curl|wget)[^\\n]*-O-|base64\\s+-d[^\\n]*\\|[^\\n]*(ba)?sh"},
+    "mitre": [{"id": "T1105", "tactic": "Command and Control", "name": "Ingress Tool Transfer"}],
+    "severity": "high",
+    "confidence": 0.75,
+    "entity": "user",
+    "false_positives": ["install scripts run from a documented bootstrap URL"],
+    "response": ["Resolve the URL and fetch the payload separately.", "Check the host for new services or cron entries."]
+  },
+  {
+    "id": "LH-LNX-004",
+    "title": "Cron job that fetches or runs from a temporary path",
+    "description": "A scheduled command downloads something or runs a binary from /tmp or /dev/shm, a common persistence pattern.",
+    "source": ["syslog"],
+    "match": {"event_type": "cron_command", "command:regex": "(curl|wget|/tmp/|/dev/shm|base64|python\\s+-c|perl\\s+-e)"},
+    "mitre": [{"id": "T1053.003", "tactic": "Persistence", "name": "Scheduled Task/Job: Cron"}],
+    "severity": "medium",
+    "confidence": 0.55,
+    "entity": "user",
+    "false_positives": ["housekeeping scripts that live in /tmp by design"],
+    "response": ["Read the crontab entry and the file it runs.", "Check who last modified the crontab."]
+  },
+  {
+    "id": "LH-LNX-005",
+    "title": "New local user added",
+    "description": "useradd created an account on the host. New accounts are a durable way back in.",
+    "source": ["syslog"],
+    "match": {"event_type": "user_created"},
+    "mitre": [{"id": "T1136.001", "tactic": "Persistence", "name": "Create Account: Local Account"}],
+    "severity": "medium",
+    "confidence": 0.6,
+    "entity": "user",
+    "false_positives": ["onboarding automation"],
+    "response": ["Confirm the account was requested.", "Check its shell and sudo rights."]
+  }
+]
