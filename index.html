@@ -291,10 +291,12 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
       <div>
         <h3 class="flush"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>How this works</h3>
         <p class="hint body-text">
-          The page loads the Python engine and the JSON rule files straight from the repository and runs them
-          in the browser with Pyodide. Nothing is uploaded and nothing is simulated: the alerts you see come
-          from the same <span class="mono">parsers/</span>, <span class="mono">rules/</span> and
-          <span class="mono">engine.py</span> that the evaluation uses.
+          The page runs the Python engine in the browser with Pyodide. The engine ships with the site as one
+          generated bundle (<span class="mono">engine-bundle.json</span>, built from <span class="mono">loghawk/</span>
+          and <span class="mono">rules/</span> by <span class="mono">scripts/bundle_engine.py</span>), so a load
+          needs one request to this site and nothing else. Nothing is uploaded and nothing is simulated: the
+          alerts you see come from the same <span class="mono">parsers/</span>, <span class="mono">rules/</span>
+          and <span class="mono">engine.py</span> that the evaluation uses.
         </p>
         <div id="loadSteps" class="steps mt3" aria-live="polite"></div>
       </div>
@@ -451,8 +453,8 @@ async function boot() {
     await new Promise((res, rej) => { script.onload = res; script.onerror = rej; });
     const py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
     state.py = py;
-    step("2/4 copying loghawk sources from the repository");
-    const { files, count } = await fetchSources();
+    step("2/4 loading the engine from this site's bundle");
+    const { files, count, source } = await fetchSources();
     for (const [path, text] of Object.entries(files)) {
       const parts = path.split("/");
       let dir = "";
@@ -461,7 +463,7 @@ async function boot() {
     }
     step("3/4 installing the runner");
     py.runPython(HARNESS);
-    step("4/4 ready - " + count + " files, engine importable");
+    step("4/4 ready - " + count + " files from the " + source + ", engine importable");
     state.ready = true;
     setEngine("ready", "engine ready");
     $("btnRun").disabled = false;
@@ -474,28 +476,43 @@ async function boot() {
     $("emptySample").disabled = true;
     $("btnSample").disabled = true;
     showError("The engine did not load.",
-      "The Python runtime or the repository files could not be fetched (" + err.message + "). " +
-      "The console needs a network connection the first time it runs. Retry, or read the static report in the meantime.");
+      "The Python runtime or this site's engine bundle could not be loaded (" + err.message + "). " +
+      "Nothing is sent anywhere: the engine runs here or not at all. Retry, or read the static report in the meantime.");
   }
 }
 
+const ENGINE_FILES = ["__init__.py", "model.py", "rules.py", "scoring.py", "engine.py", "tickets.py",
+                      "baseline.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
+                      "parsers/weblog.py", "parsers/windows.py", "parsers/auditd.py", "parsers/hdfs.py"];
+
 async function fetchSources() {
-  const files = ["__init__.py", "model.py", "rules.py", "scoring.py", "engine.py", "tickets.py",
-                 "baseline.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
-                 "parsers/weblog.py", "parsers/windows.py", "parsers/auditd.py", "parsers/hdfs.py"];
+  // The engine ships with the site as one generated bundle (scripts/bundle_engine.py),
+  // so a cold load needs a single same-origin request and cannot lose a module to a
+  // hand-maintained list. The per-file fetch stays as a fallback for a site built
+  // without the bundle.
   const out = {};
-  let count = 0;
-  for (const f of files) {
-    const res = await fetch("./loghawk/" + f);
-    if (!res.ok) throw new Error("cannot load loghawk/" + f + " (" + res.status + ")");
-    out["/app/loghawk/" + f] = await res.text(); count++;
+  try {
+    const res = await fetch("./engine-bundle.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("engine-bundle.json " + res.status);
+    const bundle = await res.json();
+    const entries = Object.entries(bundle.files || {});
+    if (!entries.length) throw new Error("engine-bundle.json carries no files");
+    for (const [path, text] of entries) out["/app/" + path] = text;
+    return { files: out, count: entries.length, source: "bundle" };
+  } catch (bundleError) {
+    let count = 0;
+    for (const f of ENGINE_FILES) {
+      const res = await fetch("./loghawk/" + f);
+      if (!res.ok) throw new Error("cannot load loghawk/" + f + " (" + res.status + ") after the bundle failed: " + bundleError.message);
+      out["/app/loghawk/" + f] = await res.text(); count++;
+    }
+    for (const f of RULES_FILES) {
+      const res = await fetch("./rules/" + f);
+      if (!res.ok) throw new Error("cannot load rules/" + f + " (" + res.status + ")");
+      out["/app/rules/" + f] = await res.text(); count++;
+    }
+    return { files: out, count, source: "files" };
   }
-  for (const f of RULES_FILES) {
-    const res = await fetch("./rules/" + f);
-    if (!res.ok) throw new Error("cannot load rules/" + f);
-    out["/app/rules/" + f] = await res.text(); count++;
-  }
-  return { files: out, count };
 }
 
 const HARNESS = `
