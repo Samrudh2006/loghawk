@@ -230,6 +230,79 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
   .foot { padding:var(--s4) var(--s3); }
 }
 </style>
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "LogHawk",
+ "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+ "url": "https://samrudh2006.github.io/loghawk/",
+ "codeRepository": "https://github.com/Samrudh2006/loghawk",
+ "license": "https://opensource.org/licenses/MIT",
+ "programmingLanguage": "Python",
+ "applicationCategory": "SecurityApplication",
+ "applicationSubCategory": "SOC analyst tool",
+ "operatingSystem": "Linux, macOS, Windows",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Samrudh Dwivedula",
+  "url": "https://github.com/Samrudh2006"
+ },
+ "sameAs": [
+  "https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d",
+  "https://samrudh2006.github.io/soc-suite/"
+ ],
+ "additionalProperty": [
+  {
+   "@type": "PropertyValue",
+   "name": "Web requests evaluated",
+   "value": "61,065"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Web precision",
+   "value": "1.0000"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Web recall",
+   "value": "0.2521"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "HDFS test blocks",
+   "value": "1,561"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "HDFS F1",
+   "value": "0.6602"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "ATT&CK scenarios detected",
+   "value": "12 of 12 evaluable"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "ATT&CK alerts per 1,000 events",
+   "value": "1.9"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Windows benign alerts per 1,000 events",
+   "value": "0.03"
+  }
+ ],
+ "subjectOf": {
+  "@type": "TechArticle",
+  "url": "https://samrudh2006.github.io/soc-suite/docs/reports/loghawk-technical-report.pdf",
+  "name": "LogHawk technical report (PDF)"
+ }
+}
+</script>
 </head>
 <body>
 <!-- icons:start -->
@@ -241,7 +314,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
       <svg viewBox="0 0 64 64" width="30" height="30"><rect width="64" height="64" rx="14" fill="#1a1612"/><path d="M14 22 L32 38 L50 22 L50 31 L32 47 L14 31 Z" fill="#f0a726"/><rect x="16" y="52" width="32" height="6" rx="3" fill="#f0a726"/></svg>
     </div>
     <div><h1>LogHawk console</h1>
-      <div class="tag">drop a log, the engine runs here in your browser &middot; same parsers, same rules, same scoring</div></div>
+      <div class="tag">drop a log, the engine runs here in your browser &middot; same parsers, same rules, same scoring &middot; <a href="./facts.html" style="color:inherit;text-decoration:underline">measured results and limits</a></div></div>
   </div>
   <div class="status">
     <span class="dot" id="engineDot"></span><span id="engineStatus">engine loading</span>

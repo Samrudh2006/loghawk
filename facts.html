@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogHawk: what it measures, what it does not, and how to reproduce it</title>
+<meta name="description" content="Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&amp;CK, correlates them into incidents and writes an incident ticket. Measured results, limits and reproduction steps.">
+<link rel="canonical" href="https://samrudh2006.github.io/loghawk/facts.html">
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin:0; background:#fff; color:#16181d;
+  font:16px/1.62 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 40px 22px 72px; }
+h1 { font-size: 30px; line-height:1.2; margin: 0 0 6px; letter-spacing:-.01em; }
+h2 { font-size: 18px; margin: 38px 0 10px; padding-bottom:6px; border-bottom:1px solid #e6e6e6; }
+p, li { max-width: 74ch; }
+.lede { font-size: 17px; color:#3a3f47; margin: 0 0 4px; }
+.kicker { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px;
+  letter-spacing:.14em; text-transform:uppercase; color:#6b7280; margin:0 0 14px; }
+table { border-collapse: collapse; width:100%; margin: 14px 0 6px; font-size:14.5px; }
+th, td { text-align:left; vertical-align: top; padding:9px 10px; border-bottom:1px solid #ececec; }
+thead th { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#6b7280; border-bottom:1px solid #d9d9d9; }
+tbody th { font-weight:600; width: 26%; }
+ul { padding-left: 20px; }
+li { margin: 5px 0; }
+pre { background:#f6f7f9; border:1px solid #e6e6e6; border-radius:8px; padding:12px 14px;
+  max-width:100%; overflow-x:auto; font-size:13px; line-height:1.5; }
+pre code { display:block; white-space:pre; }
+a, code { overflow-wrap:anywhere; }
+code { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.94em; }
+.note { color:#4b5158; font-size:14.5px; }
+.links li { margin: 6px 0; }
+a { color:#0b57d0; }
+footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; color:#6b7280; font-size:13px; }
+</style>
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "LogHawk",
+ "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+ "url": "https://samrudh2006.github.io/loghawk/",
+ "codeRepository": "https://github.com/Samrudh2006/loghawk",
+ "license": "https://opensource.org/licenses/MIT",
+ "programmingLanguage": "Python",
+ "applicationCategory": "SecurityApplication",
+ "applicationSubCategory": "SOC analyst tool",
+ "operatingSystem": "Linux, macOS, Windows",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Samrudh Dwivedula",
+  "url": "https://github.com/Samrudh2006"
+ },
+ "sameAs": [
+  "https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d",
+  "https://samrudh2006.github.io/soc-suite/"
+ ],
+ "additionalProperty": [
+  {
+   "@type": "PropertyValue",
+   "name": "Web requests evaluated",
+   "value": "61,065"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Web precision",
+   "value": "1.0000"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Web recall",
+   "value": "0.2521"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "HDFS test blocks",
+   "value": "1,561"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "HDFS F1",
+   "value": "0.6602"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "ATT&CK scenarios detected",
+   "value": "12 of 12 evaluable"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "ATT&CK alerts per 1,000 events",
+   "value": "1.9"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Windows benign alerts per 1,000 events",
+   "value": "0.03"
+  }
+ ],
+ "subjectOf": {
+  "@type": "TechArticle",
+  "url": "https://samrudh2006.github.io/soc-suite/docs/reports/loghawk-technical-report.pdf",
+  "name": "LogHawk technical report (PDF)"
+ }
+}
+</script>
+</head>
+<body>
+<main>
+<p class="kicker">LogHawk &middot; measured facts</p>
+<h1>LogHawk</h1>
+<p class="lede">Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 46 detection rules across 6 parsers, maps alerts to MITRE ATT&amp;CK, correlates them into incidents and writes an incident ticket.</p>
+<p class="note">Part of the <a href="https://samrudh2006.github.io/soc-suite/">SOC analyst suite</a>. Every number on this page is a field in the repository's committed result files and is regenerated by the commands at the bottom. Facts last checked 2026-12-23 against commit <code>10b253c</code>.</p>
+
+<h2>What it does</h2>
+<ul>
+      <li>Reads log files offline. Five source families through six parsers: sshd, syslog, raw HTTP access logs, Windows Security/Sysmon EVTX and Linux auditd.</li>
+      <li>46 JSON detection rules (6 auth, 5 Linux, 10 web, 25 Windows), immediate, rolling-window and sequence matches.</li>
+      <li>Alerts carry a MITRE ATT&amp;CK technique, a risk score and the evidence lines; alerts close in time and sharing source IP, account plus host are correlated into one incident.</li>
+      <li>Writes a ticket per incident, and a triage report as JSON, Markdown or HTML.</li>
+</ul>
+
+<h2>What was measured, and on what data</h2>
+<table>
+  <thead><tr><th scope="col">Measurement</th><th scope="col">Data</th><th scope="col">Result</th></tr></thead>
+  <tbody>
+      <tr><th scope="row">CSIC 2010 web requests</th><td>61,065 labelled requests: 18,747 attack, 36,000 normal, plus a separate 36,000-request benign file</td><td>precision 1.0000, recall 0.2521, F1 0.4026; 0 flags on the 36,000 normal requests; payload-bearing recall 0.5119</td></tr>
+      <tr><th scope="row">HDFS 100k block baseline</th><td>1,561 held-out test blocks, 69 of them anomalous, 99th-percentile cutoff from normal training blocks</td><td>precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN)</td></tr>
+      <tr><th scope="row">MITRE ATT&amp;CK lab captures</th><td>13 scenarios, 12 evaluable, 25,921 events</td><td>12 of 12 evaluable scenarios detected, 50 alerts, 1.9 alerts per 1,000 events</td></tr>
+      <tr><th scope="row">Windows benign corpus (Nextron evtx-baseline)</th><td>1,026,289 events in 682 files of ordinary Windows activity</td><td>29 alerts, 0.03 alerts per 1,000 events; 9 of the 25 Windows rules fired at least once</td></tr>
+  </tbody>
+</table>
+
+<h2>What it does not do</h2>
+<ul>
+      <li>Windows precision is not measured. The ATT&amp;CK captures contain attacks only, so 12 of 12 is technique coverage, not precision, and the benign run measures alert burden, not precision.</li>
+      <li>The ATT&amp;CK rules were written while reading those captures, so 12 of 12 is not a blind test.</li>
+      <li>Web recall is low by design: 0.2521 at precision 1.0000 on a 2010 corpus that predates modern application traffic.</li>
+      <li>The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.</li>
+      <li>The service-installation ATT&amp;CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.</li>
+      <li>No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.</li>
+</ul>
+
+<h2>How to reproduce</h2>
+<pre><code>git clone https://github.com/Samrudh2006/loghawk &amp;&amp; cd loghawk
+python datasets/fetch.py --data datasets --update-manifest
+python -m eval.run_eval --data datasets --out eval
+python datasets/fetch.py --only evtx-baseline &amp;&amp; python -m eval.run_eval --suite windows-benign --data datasets --out eval
+python -m eval.gate --data datasets --floors eval/gate.json
+python -m unittest discover -s tests</code></pre>
+<p class="note">Every figure above is a field in eval/results.json, regenerated by those commands and checked in CI by eval/gate.py.</p>
+
+<h2>Links</h2>
+<ul class="links">
+  <li>Console: <a href="https://samrudh2006.github.io/loghawk/">https://samrudh2006.github.io/loghawk/</a></li>
+  <li>Source: <a href="https://github.com/Samrudh2006/loghawk">https://github.com/Samrudh2006/loghawk</a></li>
+  <li>Technical report (PDF): <a href="https://samrudh2006.github.io/soc-suite/docs/reports/loghawk-technical-report.pdf">https://samrudh2006.github.io/soc-suite/docs/reports/loghawk-technical-report.pdf</a></li>
+  <li>Write-up: <a href="https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d">https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d</a></li>
+  <li>Machine-readable summary: <a href="./llms.txt">llms.txt</a></li>
+  <li>Suite hub: <a href="https://samrudh2006.github.io/soc-suite/">https://samrudh2006.github.io/soc-suite/</a></li>
+</ul>
+
+<footer>
+  LogHawk is MIT licensed. Facts on this page describe commit <code>10b253c</code> of https://github.com/Samrudh2006/loghawk.
+</footer>
+</main>
+</body>
+</html>
