@@ -827,5 +827,35 @@
       "Resolve the short name to the full path and check where the DLL actually sits.",
       "Check the signature and first-seen time of that DLL."
     ]
+  },
+  {
+    "id": "LH-WIN-026",
+    "title": "Remote thread created inside another process",
+    "description": "Sysmon event 8 records a thread created in a process other than the one creating it, the primitive process injection uses to run code inside a host process. The channel condition matters: EventID 8 exists on other Windows channels and means something else there, which is where the false positives came from before it was added.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id": 8,
+      "channel:contains": "Sysmon"
+    },
+    "mitre": [
+      {
+        "id": "T1055",
+        "tactic": "Defense Evasion",
+        "name": "Process Injection"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.6,
+    "entity": "process_name",
+    "false_positives": [
+      "debuggers and profilers",
+      "endpoint agents that inject into their own processes",
+      "some installers and updaters"
+    ],
+    "response": [
+      "Compare the source and target images; an unsigned source or one running from a user-writable path raises this."
+    ]
   }
 ]
