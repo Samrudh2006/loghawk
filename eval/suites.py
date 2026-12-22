@@ -307,17 +307,41 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
             "per_rule": [],
         }
 
+    if not windows_rules:
+        return {
+            "name": "Windows false positives (benign corpus)",
+            "detail": "no LH-WIN rules were loaded, so the scan is refused rather than "
+            "cached as zero alerts",
+            "precision": None,
+            "recall": None,
+            "f1": None,
+            "events": 0,
+            "alerts": None,
+            "alerts_per_1000_events": None,
+            "per_rule": [],
+        }
+
     # One pass over a million events does not fit in a short command, so each
     # file's result is cached and the scan resumes where it stopped. Delete the
     # cache to re-measure from scratch.
+    #
+    # The cache is keyed by the rule set as well as the file: a cached count is
+    # only valid for the rules that produced it. Without the fingerprint, a run
+    # with a different (or empty) rule set silently rewrote the numbers for
+    # every later run.
+    fingerprint = hashlib.sha256(
+        json.dumps([rule.__dict__ for rule in windows_rules], sort_keys=True, default=str).encode("utf-8")
+    ).hexdigest()
     cache_path = os.path.join(root, ".scan-cache.json")
     cache: Dict[str, Dict] = {}
     if os.path.exists(cache_path):
         try:
             with open(cache_path, "r", encoding="utf-8") as handle:
-                cache = json.load(handle)
+                stored = json.load(handle)
         except (OSError, ValueError):
-            cache = {}
+            stored = {}
+        if isinstance(stored, dict) and stored.get("fingerprint") == fingerprint:
+            cache = stored.get("files", {})
 
     events = 0
     alerts = 0
@@ -347,7 +371,7 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
             entry = {"events": count, "alerts": file_alerts}
             cache[key] = entry
             with open(cache_path, "w", encoding="utf-8") as handle:
-                json.dump(cache, handle)
+                json.dump({"fingerprint": fingerprint, "files": cache}, handle)
         scanned += 1
         events += entry["events"]
         for alert in entry["alerts"]:
