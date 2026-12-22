@@ -8,8 +8,14 @@ No mock data, no generated events, no third-party dependencies. Every number in
 this README is produced by `python -m eval.run_eval` from public labelled
 datasets that `datasets/fetch.py` downloads and checks by sha256.
 
-**Live demo:** <https://samrudh2006.github.io/loghawk/> - the queue, the ATT&CK
-coverage and every incident ticket, generated from the run described below.
+**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file
+or paste lines and the real engine runs in your browser (Pyodide, loading the same
+`loghawk/` and `rules/` files from this repository). Analyst actions work: mark a
+finding false positive with a reason, assign it, close it, export the ticket, and the
+queue and counts update. Replay mode replays the capture at 1x/20x/200x and fires
+alerts in order. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive,
+`a` assign, `c` close, `e` export, `r` replay, `esc` close.
+**Static report of the demo run:** <https://samrudh2006.github.io/loghawk/docs/report.html>.
 
 ![LogHawk triage queue](docs/dashboard.png)
 
@@ -82,7 +88,7 @@ python datasets/fetch.py --data datasets --only attack
 python -m loghawk.cli triage --input datasets/attack/*.log --out runs/demo
 
 # 3. build the dashboard and open it
-python -m loghawk.cli report --run runs/demo --out docs/index.html
+python -m loghawk.cli report --run runs/demo --out docs/report.html
 python -m loghawk.cli serve --run runs/demo --port 8000
 ```
 
@@ -185,7 +191,8 @@ loghawk/
 rules/          38 detection rules as JSON
 eval/           suites (csic, hdfs, attack), runner, results
 datasets/       fetch.py, manifest.json, downloaded data (gitignored)
-docs/index.html the generated dashboard published on GitHub Pages
+docs/report.html the generated dashboard for the demo run
+index.html      the browser console (runs the engine client-side)
 docs/           architecture, detection catalogue, screenshots
 tests/          unit tests for parsers, rules, engine, tickets, report
 ```

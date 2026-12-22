@@ -1,0 +1,742 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LogHawk console</title>
+<style>
+:root {
+  --bg:#12100e; --bg2:#171410; --panel:#1a1612; --panel2:#211c16; --line:#2e2820; --line2:#3b3328;
+  --text:#f2ece2; --muted:#a3947f; --accent:#f0a726; --accent2:#c47f12;
+  --critical:#e5484d; --high:#f2740b; --medium:#e0b23c; --low:#8c8578;
+  --ok:#4fa96a;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+* { box-sizing:border-box; }
+html,body { height:100%; }
+body { margin:0; background:radial-gradient(1100px 560px at 12% -12%, #241d14 0%, var(--bg) 58%);
+  color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+a { color:var(--accent); text-decoration:none; }
+.top { display:flex; align-items:center; justify-content:space-between; padding:12px 22px;
+  border-bottom:1px solid var(--line); background:rgba(18,16,14,.92); position:sticky; top:0; z-index:30; backdrop-filter:blur(8px); }
+.brand { display:flex; align-items:center; gap:11px; }
+.logo { width:32px; height:32px; border-radius:8px; background:linear-gradient(135deg,#f0a726,#8a560a);
+  display:grid; place-items:center; font-weight:700; color:#1a1206; font-size:16px; }
+h1 { font-size:17px; margin:0; letter-spacing:.3px; }
+.tag { color:var(--muted); font-size:11.5px; margin-top:1px; }
+.status { display:flex; align-items:center; gap:10px; font-size:12px; color:var(--muted); }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--medium); }
+.dot.ready { background:var(--ok); box-shadow:0 0 10px rgba(61,220,151,.6); }
+.dot.error { background:var(--critical); }
+.wrap { padding:16px 22px 30px; max-width:1600px; margin:0 auto; }
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; margin-bottom:14px; }
+.panel h3 { margin:0 0 10px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+button { font-family:inherit; font-size:12.5px; color:var(--text); background:#241f18; border:1px solid var(--line);
+  border-radius:6px; padding:6px 11px; cursor:pointer; }
+button:hover { border-color:var(--line2); background:#2c2519; }
+button.primary { background:linear-gradient(180deg,#f0a726,#c47f12); border-color:#f0a726; color:#1a1206; font-weight:650; }
+button.primary:disabled { opacity:.5; cursor:not-allowed; }
+button.ghost { background:transparent; }
+input[type=text], textarea, select { font-family:inherit; font-size:13px; color:var(--text); background:#141109;
+  border:1px solid var(--line); border-radius:8px; padding:8px 10px; width:100%; }
+textarea { font-family:var(--mono); font-size:11.5px; min-height:130px; resize:vertical; }
+.drop { border:1.5px dashed var(--line2); border-radius:12px; padding:22px; text-align:center; color:var(--muted);
+  transition:border-color .15s, background .15s; cursor:pointer; }
+.drop.hot { border-color:var(--accent); background:rgba(240,167,38,.07); color:var(--text); }
+.drop b { color:var(--text); }
+.row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:14px; }
+.kpi { background:linear-gradient(180deg,var(--panel2),var(--panel)); border:1px solid var(--line); border-radius:11px; padding:11px 13px; }
+.kpi .n { font-size:23px; font-weight:650; }
+.kpi .l { color:var(--muted); font-size:10.5px; text-transform:uppercase; letter-spacing:.08em; }
+.grid { display:grid; grid-template-columns:1.6fr 1fr; gap:14px; align-items:start; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
+  padding:6px 7px; border-bottom:1px solid var(--line); font-weight:600; }
+td { padding:8px 7px; border-bottom:1px solid #16202a; vertical-align:middle; }
+tr.inc { cursor:pointer; }
+tr.inc:hover, tr.inc.sel { background:#111b25; }
+tr.inc.done { opacity:.55; }
+.mono { font-family:var(--mono); font-size:12px; }
+.small { font-size:11px; }
+.title { font-weight:550; }
+.sub { color:var(--muted); font-size:11px; margin-top:2px; }
+.chip { display:inline-block; padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:650;
+  text-transform:uppercase; letter-spacing:.05em; }
+.pri-P1 { background:rgba(229,72,77,.16); color:#ff8f92; border:1px solid rgba(229,72,77,.5); }
+.pri-P2 { background:rgba(242,116,11,.15); color:#ffab63; border:1px solid rgba(242,116,11,.45); }
+.pri-P3 { background:rgba(224,178,60,.13); color:#ecc86e; border:1px solid rgba(224,178,60,.38); }
+.pri-P4 { background:rgba(140,133,120,.14); color:#b6ad9f; border:1px solid rgba(140,133,120,.4); }
+.badge { font-size:10px; padding:1px 7px; border-radius:5px; border:1px solid var(--line); color:var(--muted); }
+.badge.fp { color:#ffb27d; border-color:rgba(255,138,61,.45); }
+.badge.closed { color:var(--ok); border-color:rgba(61,220,151,.4); }
+.riskbar { display:inline-block; width:60px; height:6px; border-radius:4px; background:#1b2733; overflow:hidden; vertical-align:middle; }
+.riskfill { display:block; height:100%; }
+.tech { font-family:var(--mono); font-size:10px; background:#241f18; border:1px solid var(--line2); color:#d8c9b0;
+  padding:1px 6px; border-radius:5px; display:inline-block; margin:1px 2px 1px 0; }
+.barrow { display:flex; align-items:center; gap:9px; margin:6px 0; font-size:12px; }
+.barlabel { width:100px; flex:none; font-family:var(--mono); font-size:11px; color:#a9c6d8; }
+.bar { flex:1; height:7px; background:#16202a; border-radius:5px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:linear-gradient(90deg,#f0a726,#8a560a); }
+.barcount { width:38px; text-align:right; font-family:var(--mono); font-size:11px; color:var(--muted); }
+.drawer { position:fixed; top:0; right:0; height:100%; width:min(680px,96vw); background:#171410;
+  border-left:1px solid #24384a; transform:translateX(102%); transition:transform .18s ease; z-index:40;
+  display:flex; flex-direction:column; box-shadow:-30px 0 80px rgba(0,0,0,.6); }
+.drawer.open { transform:translateX(0); }
+.drawer header { padding:16px 18px 12px; border-bottom:1px solid var(--line); }
+.drawer .body { padding:14px 18px 40px; overflow:auto; }
+.drawer h2 { font-size:16px; margin:0 0 6px; }
+.drawer h4 { margin:16px 0 7px; font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+pre { background:#100e0a; border:1px solid var(--line); border-radius:8px; padding:9px 11px;
+  font-family:var(--mono); font-size:11px; white-space:pre-wrap; color:#b7cddd; margin:0 0 8px; }
+.actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+.kv { display:flex; flex-wrap:wrap; gap:7px; }
+.kvpair { background:#221d16; border:1px solid var(--line); border-radius:7px; padding:3px 8px; font-size:11.5px; }
+.kvpair b { color:var(--muted); font-weight:600; margin-right:4px; }
+.replay { display:flex; align-items:center; gap:12px; padding:9px 12px; background:#0c151d;
+  border:1px solid var(--line); border-radius:10px; margin-bottom:10px; font-size:12px; }
+.replay .track { flex:1; height:6px; background:#16202a; border-radius:4px; overflow:hidden; }
+.replay .fill { height:100%; width:0%; background:linear-gradient(90deg,#f0a726,#4fa96a); }
+.muted { color:var(--muted); }
+.filters { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:9px; }
+.filters button { border-radius:999px; padding:4px 11px; font-size:11.5px; color:var(--muted); }
+.filters button.active { color:#1a1206; background:var(--accent); border-color:var(--accent); font-weight:650; }
+.search { max-width:260px; }
+.evalrow { display:flex; gap:10px; align-items:baseline; padding:5px 0; border-bottom:1px dashed #16202a; font-size:12px; }
+.evalname { width:170px; font-weight:600; }
+.evalnum { font-family:var(--mono); font-size:11.5px; color:var(--accent); }
+.hint { color:var(--muted); font-size:11px; }
+kbd { font-family:var(--mono); font-size:10.5px; background:#241f18; border:1px solid var(--line);
+  border-radius:4px; padding:1px 5px; color:#a9c6d8; }
+.toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:#241d14;
+  border:1px solid var(--line2); color:var(--text); padding:9px 14px; border-radius:9px; font-size:12.5px;
+  opacity:0; transition:opacity .2s; z-index:60; pointer-events:none; }
+.toast.show { opacity:1; }
+.empty { padding:26px; text-align:center; color:var(--muted); }
+.switcher { display:flex; align-items:center; gap:2px; border:1px solid var(--line); border-radius:7px;
+  padding:2px; background:#100e0a; }
+.switcher a, .switcher span.item { font-size:11.5px; padding:4px 10px; border-radius:5px; color:var(--muted); }
+.switcher a:hover { color:var(--text); background:#241f18; }
+.switcher .active { background:rgba(240,167,38,.14); color:var(--accent); font-weight:650; }
+.switcher .soon { opacity:.55; }
+tr.inc { border-left:2px solid transparent; }
+tr.inc[data-pri="P1"] { border-left-color:var(--critical); }
+tr.inc[data-pri="P2"] { border-left-color:var(--high); }
+tr.inc[data-pri="P3"] { border-left-color:var(--medium); }
+tr.inc[data-pri="P4"] { border-left-color:var(--low); }
+td { padding:6px 7px; }
+.foot { border-top:1px solid var(--line); margin-top:26px; padding:16px 22px 26px; color:var(--muted);
+  font-size:11.5px; display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+.foot b { color:var(--text); font-weight:600; }
+.foot a { color:var(--accent); }
+@media (max-width:1100px) { .grid { grid-template-columns:1fr; } .kpis { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">
+    <div class="logo">LH</div>
+    <div><h1>LogHawk console</h1>
+      <div class="tag">drop a log, the engine runs here in your browser &middot; same parsers, same rules, same scoring</div></div>
+  </div>
+  <div class="status">
+    <span class="dot" id="engineDot"></span><span id="engineStatus">engine loading</span>
+    <button class="ghost" id="btnShortcuts" title="keyboard shortcuts (?)">?</button>
+    <nav class="switcher" aria-label="SOC analyst suite">
+      <span class="item active" title="you are here">LogHawk</span>
+      <span class="item soon" title="demo not published yet">PhishScope</span>
+      <a href="https://samrudh2006.github.io/beaconhunter/" title="BeaconHunter demo">BeaconHunter</a>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+  <!-- input -->
+  <div class="panel" id="inputPanel">
+    <h3>Input</h3>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr">
+      <div>
+        <div class="drop" id="drop">
+          <b>Drop a log file</b> or click to choose &middot; sshd, auth.log, nginx/apache access, Windows Security XML, auditd, HDFS
+          <div class="hint" style="margin-top:6px">runs locally, nothing is uploaded &middot; up to 6 MB</div>
+        </div>
+        <input type="file" id="file" style="display:none" multiple>
+        <div class="row" style="margin-top:10px">
+          <select id="format" style="width:170px">
+            <option value="auto">format: auto-detect</option>
+            <option value="sshd">sshd / auth.log</option>
+            <option value="syslog">syslog</option>
+            <option value="weblog">access.log</option>
+            <option value="httpraw">raw HTTP capture</option>
+            <option value="windows">Windows Security</option>
+            <option value="auditd">auditd</option>
+            <option value="hdfs">HDFS</option>
+          </select>
+          <button class="primary" id="btnRun" disabled>Run engine</button>
+          <button id="btnSample">Load sample capture</button>
+          <button id="btnPaste">Paste text instead</button>
+          <span class="hint" id="inputMeta"></span>
+        </div>
+        <div id="pasteWrap" style="display:none;margin-top:10px">
+          <textarea id="paste" placeholder="paste log lines here"></textarea>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-top:0">How this works</h3>
+        <p class="hint" style="line-height:1.6;margin:0">
+          The page loads the Python engine and the JSON rule files straight from the repository and runs them
+          in the browser with Pyodide. Nothing is uploaded and nothing is simulated: the alerts you see come
+          from the same <span class="mono">parsers/</span>, <span class="mono">rules/</span> and
+          <span class="mono">engine.py</span> that the evaluation uses.
+        </p>
+        <div id="loadSteps" class="hint" style="margin-top:10px;font-family:var(--mono);font-size:11px;line-height:1.7"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- results -->
+  <div id="results" style="display:none">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <div class="row" style="justify-content:space-between">
+            <h3 style="margin:0">Triage queue <span class="hint" id="queueMeta"></span></h3>
+            <div class="row">
+              <input type="text" id="search" class="search" placeholder="search id, title, host, user, technique  (/)">
+            </div>
+          </div>
+          <div class="filters" id="filters" style="margin-top:10px">
+            <button class="active" data-filter="all">all</button>
+            <button data-filter="open">open</button>
+            <button data-filter="P1">P1</button>
+            <button data-filter="P2">P2</button>
+            <button data-filter="P3">P3</button>
+            <button data-filter="P4">P4</button>
+            <button data-filter="fp">false positive</button>
+            <button data-filter="closed">closed</button>
+          </div>
+          <div class="replay" id="replayBar" style="display:none">
+            <button id="btnPlay">play</button>
+            <span class="mono small" id="replayClock">--</span>
+            <span class="track"><span class="fill" id="replayFill"></span></span>
+            <select id="speed" style="width:88px">
+              <option value="1">1x</option>
+              <option value="20" selected>20x</option>
+              <option value="200">200x</option>
+            </select>
+          </div>
+          <table id="queue"><thead><tr>
+            <th>Pri</th><th>Incident</th><th>What happened</th><th>ATT&amp;CK</th><th>Risk</th><th>Last seen</th><th>State</th>
+          </tr></thead><tbody></tbody></table>
+          <div class="empty" id="queueEmpty" style="display:none">nothing matches this filter &middot; press <kbd>esc</kbd> to clear the search</div>
+        </div>
+      </div>
+      <div>
+        <div class="panel"><h3>ATT&amp;CK coverage hit</h3><div id="techGrid"></div></div>
+        <div class="panel"><h3>Top detections</h3><div id="ruleBars"></div></div>
+        <div class="panel"><h3>Log sources</h3><div id="sourceBars"></div></div>
+        <div class="panel"><h3>Measured on labelled data</h3><div id="evalBlock" class="hint">loading eval/results.json</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- incident drawer -->
+<div class="drawer" id="drawer">
+  <header>
+    <div class="row" style="justify-content:space-between">
+      <div><h2 id="dTitle">-</h2><div class="hint" id="dMeta"></div></div>
+      <button class="ghost" id="dClose">close (esc)</button>
+    </div>
+    <div class="actions">
+      <button id="dFP">Mark false positive (f)</button>
+      <button id="dAssign">Assign to me (a)</button>
+      <button id="dResolve">Close incident (c)</button>
+      <button id="dExport">Export ticket (e)</button>
+      <button id="dReopen" style="display:none">Reopen</button>
+    </div>
+    <div id="fpReason" style="display:none;margin-top:9px">
+      <input type="text" id="fpText" placeholder="why is this benign? (stored with the decision)">
+      <div class="row" style="margin-top:7px"><button class="primary" id="fpSave">Save decision</button>
+        <button id="fpCancel">cancel</button></div>
+    </div>
+  </header>
+  <div class="body" id="dBody"></div>
+</div>
+
+<div class="foot">
+  <div><b>SOC analyst suite</b> &middot; LogHawk &middot; PhishScope &middot; BeaconHunter &middot; built by <b>Samrudh Dwivedula</b></div>
+  <div>engine: Python in the browser via Pyodide &middot; rules and evaluation: <a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./docs/report.html">static report</a></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RULES_FILES = ["auth.json", "web.json", "windows.json", "linux.json"];
+const state = {
+  py: null, ready: false, run: null, selected: null, filter: "all", search: "",
+  decisions: JSON.parse(localStorage.getItem("loghawk.decisions.v1") || "{}"),
+  replay: { active: false, timer: null, cursor: 0, min: 0, max: 0, speed: 20 },
+};
+
+const $ = (id) => document.getElementById(id);
+const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); };
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (ts) => { if (!ts) return "-"; const d = new Date(ts); if (isNaN(d)) return ts;
+  return d.toISOString().slice(0, 16).replace("T", " "); };
+
+function step(text) { const el = $("loadSteps"); el.innerHTML += esc(text) + "<br>"; }
+
+async function boot() {
+  try {
+    step("1/4 loading Pyodide runtime");
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    document.head.appendChild(script);
+    await new Promise((res, rej) => { script.onload = res; script.onerror = rej; });
+    const py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+    state.py = py;
+    step("2/4 copying loghawk sources from the repository");
+    const { files, count } = await fetchSources();
+    for (const [path, text] of Object.entries(files)) {
+      const parts = path.split("/");
+      let dir = "";
+      for (const part of parts.slice(0, -1)) { dir += "/" + part; try { py.FS.mkdir(dir); } catch (e) {} }
+      py.FS.writeFile(path, text);
+    }
+    step("3/4 installing the runner");
+    py.runPython(HARNESS);
+    step("4/4 ready - " + count + " files, engine importable");
+    state.ready = true;
+    $("engineDot").className = "dot ready";
+    $("engineStatus").textContent = "engine ready";
+    $("btnRun").disabled = false;
+  } catch (err) {
+    $("engineDot").className = "dot error";
+    $("engineStatus").textContent = "engine failed to load";
+    step("error: " + err.message);
+  }
+}
+
+async function fetchSources() {
+  const files = ["__init__.py", "model.py", "rules.py", "scoring.py", "engine.py", "tickets.py",
+                 "baseline.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
+                 "parsers/weblog.py", "parsers/windows.py", "parsers/auditd.py", "parsers/hdfs.py"];
+  const out = {};
+  let count = 0;
+  for (const f of files) {
+    const res = await fetch("./loghawk/" + f);
+    if (!res.ok) throw new Error("cannot load loghawk/" + f + " (" + res.status + ")");
+    out["/app/loghawk/" + f] = await res.text(); count++;
+  }
+  for (const f of RULES_FILES) {
+    const res = await fetch("./rules/" + f);
+    if (!res.ok) throw new Error("cannot load rules/" + f);
+    out["/app/rules/" + f] = await res.text(); count++;
+  }
+  return { files: out, count };
+}
+
+const HARNESS = `
+import json, sys, traceback
+sys.path.insert(0, "/app")
+
+def loghawk_run(text, fmt, filename):
+    from loghawk.parsers import parse_file
+    from loghawk.rules import load_rules
+    from loghawk.engine import Engine
+    from loghawk import tickets
+    path = "/tmp/" + (filename or "upload.log")
+    with open(path, "w", encoding="utf-8", errors="replace") as fh:
+        fh.write(text)
+    rules = load_rules(["/app/rules"])
+    engine = Engine(rules)
+    for event in parse_file(path, fmt=fmt):
+        engine.process(event)
+    result = engine.run([])
+    incidents = []
+    for incident in result.incidents:
+        payload = incident.to_dict()
+        payload["ticket_md"] = tickets.render_markdown(incident)
+        incidents.append(payload)
+    return json.dumps({
+        "stats": result.stats(),
+        "alerts": [a.to_dict() for a in result.alerts],
+        "incidents": incidents,
+        "rules": len(rules),
+    })
+`;
+
+async function runEngine(text, filename) {
+  if (!state.ready) { toast("engine still loading"); return; }
+  const fmt = $("format").value;
+  $("btnRun").disabled = true;
+  $("btnRun").textContent = "running...";
+  try {
+    state.py.globals.set("INPUT_TEXT", text);
+    state.py.globals.set("INPUT_FMT", fmt);
+    state.py.globals.set("INPUT_NAME", filename || "upload.log");
+    const started = performance.now();
+    const raw = state.py.runPython("loghawk_run(INPUT_TEXT, INPUT_FMT, INPUT_NAME)");
+    const payload = JSON.parse(raw);
+    payload.elapsed = ((performance.now() - started) / 1000).toFixed(2);
+    payload.filename = filename || "pasted input";
+    payload.format = fmt;
+    if (!payload.incidents.length && !payload.alerts.length) {
+      toast("no detections in this input - " + payload.stats.events + " events parsed");
+    }
+    state.run = payload;
+    state.selected = null;
+    setupReplay();
+    render();
+    $("results").style.display = "";
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    toast("engine error: " + err.message);
+    console.error(err);
+  } finally {
+    $("btnRun").disabled = false;
+    $("btnRun").textContent = "Run engine";
+  }
+}
+
+/* ---------------------------------------------------------------- rendering */
+function decision(id) { return state.decisions[id] || {}; }
+
+function visibleIncidents() {
+  if (!state.run) return [];
+  let list = state.run.incidents.slice();
+  if (state.replay.active) {
+    list = list.filter((i) => new Date(i.last_seen || 0).getTime() <= state.replay.cursor);
+  }
+  const f = state.filter;
+  if (f === "open") list = list.filter((i) => decision(i.incident_id).status !== "closed" && !decision(i.incident_id).fp);
+  else if (f === "fp") list = list.filter((i) => decision(i.incident_id).fp);
+  else if (f === "closed") list = list.filter((i) => decision(i.incident_id).status === "closed");
+  else if (["P1", "P2", "P3", "P4"].includes(f)) list = list.filter((i) => i.priority === f);
+  const q = state.search.trim().toLowerCase();
+  if (q) {
+    list = list.filter((i) => JSON.stringify([i.incident_id, i.title, i.entities, i.techniques,
+      i.alerts.map((a) => a.title + " " + a.rule_id)]).toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function render() {
+  const run = state.run; if (!run) return;
+  const incidents = run.incidents;
+  const fpCount = incidents.filter((i) => decision(i.incident_id).fp).length;
+  const closed = incidents.filter((i) => decision(i.incident_id).status === "closed").length;
+  const p1 = incidents.filter((i) => i.priority === "P1" && !decision(i.incident_id).fp).length;
+  $("kpis").innerHTML = [
+    [run.stats.events, "events parsed"],
+    [run.alerts.length, "alerts"],
+    [incidents.length, "incidents"],
+    [p1, "P1 open"],
+    [new Set(incidents.flatMap((i) => i.techniques)).size, "ATT&CK techniques"],
+  ].map(([n, l]) => '<div class="kpi"><div class="n">' + n + '</div><div class="l">' + l + "</div></div>").join("");
+
+  const rows = visibleIncidents().map((i) => {
+    const d = decision(i.incident_id);
+    const stateBadge = d.fp ? '<span class="badge fp">false positive</span>'
+      : d.status === "closed" ? '<span class="badge closed">closed</span>'
+      : d.assignee ? '<span class="badge">' + esc(d.assignee) + "</span>" : "";
+    const entities = Object.entries(i.entities).slice(0, 2)
+      .map(([k, v]) => k + "=" + (String(v).length > 30 ? String(v).slice(0, 28) + "..." : v)).join(", ");
+    return '<tr class="inc' + (state.selected === i.incident_id ? " sel" : "") + (d.status === "closed" || d.fp ? " done" : "") +
+      '" data-id="' + esc(i.incident_id) + '" data-pri="' + esc(i.priority) + '">' +
+      '<td><span class="chip pri-' + esc(i.priority) + '">' + esc(i.priority) + "</span></td>" +
+      '<td class="mono">' + esc(i.incident_id) + "</td>" +
+      '<td class="title">' + esc(i.title) + '<div class="sub">' + esc(entities) + " &middot; " + i.alerts.length + " alert" + (i.alerts.length === 1 ? "" : "s") + "</div></td>" +
+      '<td class="mono small">' + esc(i.techniques.slice(0, 4).join(", ")) + "</td>" +
+      '<td><span class="riskbar"><span class="riskfill" style="width:' + Math.min(100, i.risk) + "%;background:" +
+        (i.risk >= 80 ? "var(--critical)" : i.risk >= 60 ? "var(--high)" : i.risk >= 40 ? "var(--medium)" : "var(--low)") + '"></span></span>' +
+        '<span class="mono small muted"> ' + Math.round(i.risk) + "</span></td>" +
+      '<td class="mono small">' + esc(fmt(i.last_seen)) + "</td>" +
+      "<td>" + stateBadge + "</td></tr>";
+  }).join("");
+  $("queue").querySelector("tbody").innerHTML = rows;
+  $("queueEmpty").style.display = rows ? "none" : "";
+  $("queueMeta").textContent = "(" + visibleIncidents().length + " shown, " + fpCount + " false positive, " + closed + " closed)";
+
+  // technique grid
+  const byTactic = {};
+  incidents.forEach((i) => i.alerts.forEach((a) => a.mitre.forEach((m) => {
+    const t = m.tactic || "Other";
+    byTactic[t] = byTactic[t] || {};
+    byTactic[t][m.id] = (byTactic[t][m.id] || 0) + 1;
+  })));
+  const order = ["Reconnaissance", "Initial Access", "Execution", "Persistence", "Privilege Escalation",
+    "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement", "Collection", "Command and Control"];
+  $("techGrid").innerHTML = Object.keys(byTactic).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((tactic) =>
+    '<div class="row" style="align-items:flex-start;margin:4px 0;border-bottom:1px dashed #16202a;padding-bottom:4px">' +
+    '<span class="muted small" style="width:130px;flex:none">' + esc(tactic) + "</span><span>" +
+    Object.entries(byTactic[tactic]).map(([t, c]) => '<span class="tech" title="' + c + ' hits">' + esc(t) + "</span>").join("") +
+    "</span></div>").join("") || '<div class="muted small">no techniques</div>';
+
+  const ruleCounts = {};
+  run.alerts.forEach((a) => { ruleCounts[a.rule_id] = (ruleCounts[a.rule_id] || 0) + 1; });
+  const ruleEntries = Object.entries(ruleCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const rulePeak = Math.max(1, ...ruleEntries.map((e) => e[1]));
+  $("ruleBars").innerHTML = ruleEntries.map(([id, n]) =>
+    '<div class="barrow"><span class="barlabel">' + esc(id) + '</span><span class="bar"><span style="width:' +
+    (100 * n / rulePeak) + '%"></span></span><span class="barcount">' + n + "</span></div>").join("") ||
+    '<div class="muted small">no alerts</div>';
+
+  const sources = run.stats.by_source || {};
+  const total = Object.values(sources).reduce((a, b) => a + b, 0) || 1;
+  $("sourceBars").innerHTML = Object.entries(sources).sort((a, b) => b[1] - a[1]).map(([s, n]) =>
+    '<div class="barrow"><span class="barlabel">' + esc(s) + '</span><span class="bar"><span style="width:' +
+    (100 * n / total) + '%"></span></span><span class="barcount">' + n + "</span></div>").join("");
+
+  $("replayBar").style.display = incidents.length ? "" : "none";
+  if (state.selected) openIncident(state.selected, true);
+}
+
+/* ------------------------------------------------------------------- drawer */
+function openIncident(id, keep) {
+  const inc = state.run.incidents.find((i) => i.incident_id === id);
+  if (!inc) return;
+  state.selected = id;
+  const d = decision(id);
+  $("dTitle").textContent = inc.title + "  ";
+  $("dTitle").innerHTML = esc(inc.title) + ' <span class="chip pri-' + esc(inc.priority) + '">' + esc(inc.priority) + "</span>";
+  $("dMeta").innerHTML = esc(inc.incident_id) + " &middot; " + esc(fmt(inc.first_seen)) + " &rarr; " + esc(fmt(inc.last_seen)) +
+    " &middot; " + inc.event_count + " events &middot; risk " + Math.round(inc.risk) +
+    (d.fp ? ' &middot; <span class="badge fp">false positive' + (d.reason ? ": " + esc(d.reason) : "") + "</span>" : "") +
+    (d.assignee ? ' &middot; <span class="badge">' + esc(d.assignee) + "</span>" : "") +
+    (d.status === "closed" ? ' &middot; <span class="badge closed">closed</span>' : "");
+
+  const seen = new Set();
+  const timeline = [];
+  inc.alerts.forEach((a) => a.evidence.forEach((e) => {
+    const k = (e.ts || "") + (e.message || "").slice(0, 80);
+    if (!seen.has(k)) { seen.add(k); timeline.push(e); }
+  }));
+  timeline.sort((a, b) => String(a.ts || "").localeCompare(String(b.ts || "")));
+  const actions = [...new Set(inc.alerts.flatMap((a) => a.response || []))];
+
+  $("dBody").innerHTML =
+    "<h4>Summary</h4><div>" + esc(inc.alerts[0] ? inc.alerts[0].description : "") + "</div>" +
+    "<h4>Entities</h4><div class='kv'>" + Object.entries(inc.entities).map(([k, v]) =>
+      "<span class='kvpair'><b>" + esc(k) + "</b>" + esc(v) + "</span>").join("") + "</div>" +
+    "<h4>ATT&amp;CK</h4><div>" + inc.techniques.map((t) => "<span class='tech'>" + esc(t) + "</span>").join("") + "</div>" +
+    "<h4>Alerts</h4><table><thead><tr><th>Rule</th><th>Detection</th><th>Events</th><th>Risk</th></tr></thead><tbody>" +
+    inc.alerts.map((a) => "<tr><td class='mono small'>" + esc(a.rule_id) + "</td><td>" + esc(a.title) +
+      "</td><td class='mono small'>" + a.count + "</td><td class='mono small'>" + Math.round(a.risk) + "</td></tr>").join("") +
+    "</tbody></table>" +
+    "<h4>Timeline</h4><table><thead><tr><th>Time</th><th>Source</th><th>Host</th><th>Event</th></tr></thead><tbody>" +
+    timeline.slice(0, 14).map((e) => "<tr><td class='mono small'>" + esc(fmt(e.ts)) + "</td><td class='mono small'>" +
+      esc(e.source) + "</td><td class='mono small'>" + esc(e.host) + "</td><td class='small'>" +
+      esc((e.message || "").slice(0, 200)) + "</td></tr>").join("") + "</tbody></table>" +
+    "<h4>Evidence</h4>" + timeline.slice(0, 2).map((e) => "<pre>" + esc((e.raw || e.message || "").slice(0, 700)) + "</pre>").join("") +
+    "<h4>Recommended actions</h4><ul>" + actions.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>";
+
+  $("drawer").classList.add("open");
+  $("dReopen").style.display = (d.status === "closed" || d.fp) ? "" : "none";
+  if (!keep) render();
+}
+
+function saveDecision(id, patch) {
+  state.decisions[id] = Object.assign({}, decision(id), patch);
+  localStorage.setItem("loghawk.decisions.v1", JSON.stringify(state.decisions));
+  render();
+  if (state.selected) openIncident(state.selected, true);
+}
+
+/* ------------------------------------------------------------------- replay */
+function setupReplay() {
+  const stamps = state.run.incidents.map((i) => new Date(i.last_seen || i.first_seen || 0).getTime()).filter((t) => t > 0);
+  state.replay.min = Math.min(...stamps);
+  state.replay.max = Math.max(...stamps);
+  state.replay.cursor = state.replay.max;
+  state.replay.active = false;
+  if (state.replay.timer) { clearInterval(state.replay.timer); state.replay.timer = null; }
+  $("btnPlay").textContent = "play";
+  $("replayFill").style.width = "100%";
+  $("replayClock").textContent = fmt(new Date(state.replay.max).toISOString());
+}
+
+function toggleReplay() {
+  const r = state.replay;
+  if (!state.run || !isFinite(r.min) || r.max <= r.min) { toast("this input has no timestamps to replay"); return; }
+  if (r.active) {
+    r.active = false; clearInterval(r.timer); r.timer = null; $("btnPlay").textContent = "play";
+    return;
+  }
+  r.active = true; r.cursor = r.min; $("btnPlay").textContent = "pause";
+  const tick = 250;
+  r.timer = setInterval(() => {
+    r.cursor += (r.max - r.min) / 160 * (r.speed / 20);
+    if (r.cursor >= r.max) { r.cursor = r.max; r.active = false; clearInterval(r.timer); r.timer = null; $("btnPlay").textContent = "play"; }
+    const pct = 100 * (r.cursor - r.min) / Math.max(1, r.max - r.min);
+    $("replayFill").style.width = pct + "%";
+    $("replayClock").textContent = fmt(new Date(r.cursor).toISOString());
+    render();
+  }, tick);
+}
+
+/* ------------------------------------------------------------------ actions */
+function markFP() {
+  if (!state.selected) return;
+  $("fpReason").style.display = "";
+  $("fpText").value = decision(state.selected).reason || "";
+  $("fpText").focus();
+}
+
+function exportTicket() {
+  if (!state.selected) return;
+  const inc = state.run.incidents.find((i) => i.incident_id === state.selected);
+  const d = decision(inc.incident_id);
+  let md = inc.ticket_md;
+  if (d.fp) md += "\n## Analyst decision\n\nMarked false positive" + (d.reason ? ": " + d.reason : "") + "\n";
+  if (d.assignee) md += "\nAssigned to " + d.assignee + "\n";
+  if (d.status === "closed") md += "\nStatus: closed\n";
+  const blob = new Blob([md], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = inc.incident_id + "-" + inc.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40) + ".md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("ticket exported");
+}
+
+/* -------------------------------------------------------------------- input */
+let pendingText = null, pendingName = "";
+
+async function readFile(file) {
+  if (file.size > 6 * 1024 * 1024) { toast("file larger than 6 MB - trim it first"); return; }
+  const text = await file.text();
+  pendingText = text; pendingName = file.name;
+  $("inputMeta").textContent = file.name + " · " + (file.size / 1024).toFixed(1) + " KB";
+  runEngine(text, file.name);
+}
+
+const SAMPLES = [
+  { name: "OpenSSH auth log (300 real lines)", path: "samples/openssh-sample.log", fmt: "sshd" },
+  { name: "Windows Security capture (real 4698 scenario)", path: "samples/windows-security-sample.log", fmt: "windows" },
+  { name: "Linux auditd (/etc/shadow read)", path: "samples/auditd-sample.log", fmt: "auditd" },
+  { name: "HTTP capture (CSIC attack requests)", path: "samples/http-capture-sample.txt", fmt: "httpraw" },
+];
+let sampleIndex = 0;
+
+async function loadSample() {
+  const sample = SAMPLES[sampleIndex % SAMPLES.length];
+  sampleIndex++;
+  const res = await fetch("./" + sample.path);
+  if (!res.ok) { toast("sample not found: " + sample.path); return; }
+  const text = await res.text();
+  $("inputMeta").textContent = sample.name;
+  $("format").value = sample.fmt;
+  runEngine(text, sample.path.split("/").pop());
+}
+
+async function loadEval() {
+  try {
+    const res = await fetch("./eval/results.json");
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    $("evalBlock").innerHTML = data.suites.map((s) => {
+      const p = s.precision == null ? "P n/a" : "P " + s.precision.toFixed(3);
+      const r = s.recall == null ? "R n/a" : "R " + s.recall.toFixed(3);
+      const f = s.f1 == null ? "F1 n/a" : "F1 " + s.f1.toFixed(3);
+      return '<div class="evalrow"><span class="evalname">' + esc(s.name) + "</span>" +
+        '<span class="evalnum">' + p + '</span><span class="evalnum">' + r + '</span><span class="evalnum">' + f + "</span></div>";
+    }).join("") + '<div class="hint" style="margin-top:8px">' + esc(data.note || "") + "</div>";
+  } catch (e) {
+    $("evalBlock").textContent = "eval/results.json not available";
+  }
+}
+
+/* -------------------------------------------------------------------- wiring */
+$("drop").addEventListener("click", () => $("file").click());
+$("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("hot"); });
+$("drop").addEventListener("dragleave", () => $("drop").classList.remove("hot"));
+$("drop").addEventListener("drop", (e) => {
+  e.preventDefault(); $("drop").classList.remove("hot");
+  const file = e.dataTransfer.files[0]; if (file) readFile(file);
+});
+$("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readFile(f); });
+$("btnPaste").addEventListener("click", () => {
+  const w = $("pasteWrap"); w.style.display = w.style.display === "none" ? "" : "none"; $("paste").focus();
+});
+$("btnSample").addEventListener("click", loadSample);
+$("btnRun").addEventListener("click", () => {
+  const text = $("pasteWrap").style.display === "none" ? pendingText : $("paste").value;
+  if (!text) { toast("drop a file or paste some lines first"); return; }
+  runEngine(text, pendingName || "pasted.log");
+});
+$("filters").addEventListener("click", (e) => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active"); state.filter = btn.dataset.filter; render();
+});
+$("search").addEventListener("input", (e) => { state.search = e.target.value; render(); });
+$("queue").addEventListener("click", (e) => {
+  const row = e.target.closest("tr.inc"); if (row) openIncident(row.dataset.id);
+});
+$("dClose").addEventListener("click", () => { $("drawer").classList.remove("open"); state.selected = null; render(); });
+$("dFP").addEventListener("click", markFP);
+$("fpCancel").addEventListener("click", () => { $("fpReason").style.display = "none"; });
+$("fpSave").addEventListener("click", () => {
+  const reason = $("fpText").value.trim();
+  saveDecision(state.selected, { fp: true, reason, status: "closed", decided_at: new Date().toISOString() });
+  $("fpReason").style.display = "none"; toast("marked false positive");
+});
+$("dAssign").addEventListener("click", () => {
+  saveDecision(state.selected, { assignee: "me", assigned_at: new Date().toISOString() });
+  toast("assigned to you");
+});
+$("dResolve").addEventListener("click", () => {
+  saveDecision(state.selected, { status: "closed", closed_at: new Date().toISOString() });
+  toast("incident closed");
+});
+$("dReopen").addEventListener("click", () => {
+  saveDecision(state.selected, { status: "open", fp: false, reason: "" });
+  toast("reopened");
+});
+$("dExport").addEventListener("click", exportTicket);
+$("btnPlay").addEventListener("click", toggleReplay);
+$("speed").addEventListener("change", (e) => { state.replay.speed = Number(e.target.value); });
+$("btnShortcuts").addEventListener("click", () => toast("/ search · j/k move · enter open · f false positive · a assign · c close · e export · r replay · esc close"));
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea, select")) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+  const list = visibleIncidents();
+  const idx = list.findIndex((i) => i.incident_id === state.selected);
+  if (e.key === "/") { e.preventDefault(); $("search").focus(); }
+  else if (e.key === "j" || e.key === "ArrowDown") {
+    e.preventDefault(); const next = list[Math.min(list.length - 1, idx + 1)]; if (next) openIncident(next.incident_id);
+  } else if (e.key === "k" || e.key === "ArrowUp") {
+    e.preventDefault(); const prev = list[Math.max(0, idx - 1)]; if (prev) openIncident(prev.incident_id);
+  } else if (e.key === "Enter" && state.selected) { openIncident(state.selected); }
+  else if (e.key === "Escape") { $("drawer").classList.remove("open"); state.selected = null; render(); }
+  else if (e.key === "f" && state.selected) markFP();
+  else if (e.key === "a" && state.selected) $("dAssign").click();
+  else if (e.key === "c" && state.selected) $("dResolve").click();
+  else if (e.key === "e" && state.selected) exportTicket();
+  else if (e.key === "r") toggleReplay();
+  else if (e.key === "?") $("btnShortcuts").click();
+});
+
+loadEval();
+boot().then(() => {
+  const params = new URLSearchParams(location.search);
+  if (params.has("sample")) {
+    const which = params.get("sample");
+    const found = SAMPLES.findIndex((s) => s.path.includes(which));
+    if (found >= 0) sampleIndex = found;
+    await loadSample();
+    if (params.has("open") && state.run && state.run.incidents.length) {
+      openIncident(params.get("open") || state.run.incidents[0].incident_id);
+    }
+  }
+});
+</script>
+</body>
+</html>
