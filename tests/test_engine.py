@@ -1,0 +1,174 @@
+"""Engine tests: windowing, preconditions, scoring and correlation."""
+import unittest
+from datetime import datetime, timedelta
+
+from loghawk import scoring
+from loghawk.engine import Engine
+from loghawk.model import Event, priority_for
+from loghawk.rules import load_rule
+from loghawk.tickets import render_markdown
+
+BASE = datetime(2024, 12, 10, 6, 0, 0)
+
+
+def failure(offset, ip="10.0.0.5", user="root"):
+    return Event(
+        ts=BASE + timedelta(seconds=offset),
+        source="sshd",
+        event_type="auth_failure",
+        user=user,
+        src_ip=ip,
+        service="ssh",
+        message="Failed password for %s from %s" % (user, ip),
+    )
+
+
+def success(offset, ip="10.0.0.5", user="root"):
+    return Event(
+        ts=BASE + timedelta(seconds=offset),
+        source="sshd",
+        event_type="auth_success",
+        user=user,
+        src_ip=ip,
+        service="ssh",
+        message="Accepted password for %s from %s" % (user, ip),
+    )
+
+
+BRUTE = load_rule(
+    {
+        "id": "T-001",
+        "title": "brute force",
+        "description": "d",
+        "source": ["sshd"],
+        "match": {"event_type": "auth_failure"},
+        "group_by": ["src_ip"],
+        "window": 300,
+        "threshold": 3,
+        "mitre": [{"id": "T1110.001", "tactic": "Credential Access", "name": "Password Guessing"}],
+        "severity": "high",
+        "confidence": 0.8,
+        "response": ["block it"],
+    }
+)
+
+AFTER = load_rule(
+    {
+        "id": "T-002",
+        "title": "success after failure",
+        "description": "d",
+        "source": ["sshd"],
+        "match": {"event_type": "auth_success"},
+        "follows": {"match": {"event_type": "auth_failure"}},
+        "group_by": ["src_ip"],
+        "window": 600,
+        "threshold": 2,
+        "mitre": [{"id": "T1078", "tactic": "Defense Evasion", "name": "Valid Accounts"}],
+        "severity": "critical",
+        "confidence": 0.9,
+        "response": ["rotate the credential"],
+    }
+)
+
+
+class ThresholdTests(unittest.TestCase):
+    def test_fires_only_at_threshold(self):
+        engine = Engine([BRUTE])
+        engine.process(failure(0))
+        engine.process(failure(10))
+        self.assertEqual(len(engine.result.alerts), 0)
+        engine.process(failure(20))
+        self.assertEqual(len(engine.result.alerts), 1)
+        self.assertEqual(engine.result.alerts[0].count, 3)
+
+    def test_window_expiry_resets(self):
+        engine = Engine([BRUTE])
+        for offset in (0, 10, 400, 410):
+            engine.process(failure(offset))
+        self.assertEqual(len(engine.result.alerts), 0)
+
+    def test_separate_groups_do_not_mix(self):
+        engine = Engine([BRUTE])
+        engine.process(failure(0, ip="10.0.0.1"))
+        engine.process(failure(1, ip="10.0.0.1"))
+        engine.process(failure(2, ip="10.0.0.2"))
+        self.assertEqual(len(engine.result.alerts), 0)
+
+
+class PreconditionTests(unittest.TestCase):
+    def test_success_after_failures(self):
+        engine = Engine([AFTER])
+        engine.process(failure(0))
+        engine.process(failure(10))
+        engine.process(success(20))
+        self.assertEqual(len(engine.result.alerts), 1)
+        self.assertEqual(engine.result.alerts[0].rule_id, "T-002")
+
+    def test_success_without_failures_is_quiet(self):
+        engine = Engine([AFTER])
+        engine.process(success(20))
+        self.assertEqual(len(engine.result.alerts), 0)
+
+
+class ScoringTests(unittest.TestCase):
+    def test_risk_increases_with_confidence(self):
+        low = scoring.score("high", 0.3)
+        high = scoring.score("high", 0.9)
+        self.assertLess(low, high)
+
+    def test_risk_is_capped(self):
+        self.assertLessEqual(scoring.score("critical", 1.0, count=10 ** 6, asset_weight=2.0), 100.0)
+
+    def test_priority_bands(self):
+        self.assertEqual(priority_for(95), "P1")
+        self.assertEqual(priority_for(70), "P2")
+        self.assertEqual(priority_for(50), "P3")
+        self.assertEqual(priority_for(10), "P4")
+
+
+class CorrelationTests(unittest.TestCase):
+    def test_alerts_on_same_source_merge(self):
+        engine = Engine([BRUTE, AFTER])
+        for offset in range(4):
+            engine.process(failure(offset * 10))
+        engine.process(success(50))
+        result = engine.run([])
+        self.assertEqual(len(result.alerts), 2)
+        self.assertEqual(len(result.incidents), 1)
+
+    def test_different_hosts_with_shared_account_do_not_merge(self):
+        a = Event(ts=BASE, source="windows", host="host-a", event_type="log_cleared", user="admin")
+        b = Event(ts=BASE + timedelta(seconds=30), source="windows", host="host-b", event_type="log_cleared", user="admin")
+        rule = load_rule(
+            {
+                "id": "T-003",
+                "title": "log cleared",
+                "source": ["windows"],
+                "match": {"event_type": "log_cleared"},
+                "mitre": [{"id": "T1070.001", "tactic": "Defense Evasion", "name": "Clear Logs"}],
+                "severity": "critical",
+                "confidence": 0.9,
+            }
+        )
+        engine = Engine([rule])
+        engine.process(a)
+        engine.process(b)
+        result = engine.run([])
+        self.assertEqual(len(result.incidents), 2)
+
+
+class TicketTests(unittest.TestCase):
+    def test_ticket_contains_required_sections(self):
+        engine = Engine([BRUTE])
+        for offset in range(3):
+            engine.process(failure(offset))
+        result = engine.run([])
+        markdown = render_markdown(result.incidents[0])
+        for heading in ("## Entities", "## ATT&CK", "## Timeline", "## Evidence", "## Recommended actions"):
+            self.assertIn(heading, markdown)
+        self.assertIn("T1110.001", markdown)
+        self.assertIn("P", markdown)
+
+
+if __name__ == "__main__":
+    unittest.main()
