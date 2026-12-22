@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-22 20:46 UTC by `python -m eval.run_eval`.
+Generated 2026-12-22 21:31 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -11,7 +11,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 | CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.252 | 0.403 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
 | MITRE ATT&CK captures (technique coverage) | 13 scenarios, 12 evaluable, 25921 events, 50 alerts | not measurable | 1.000 | n/a |
-| Held-out ATT&CK techniques (no rule written for them) | 11 techniques, 91183 events, 36 alerts, coverage 0/11 | not measurable | 0.000 | n/a |
+| Held-out ATT&CK techniques (no rule written for them) | 15 techniques, 103153 events, 42 alerts, coverage 0/15 | not measurable | 0.000 | n/a |
 | Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 29 alerts, 0.03 per 1,000 events, 9 of 25 Windows rules fired. | not measurable | n/a | n/a |
 
 ## CSIC 2010 (web requests)
@@ -73,7 +73,7 @@ Alert volume across the captures: 1.9 alerts per 1,000 events.
 
 ## Held-out ATT&CK techniques (no rule written for them)
 
-11 techniques, 91183 events, 36 alerts, coverage 0/11
+15 techniques, 103153 events, 42 alerts, coverage 0/15
 
 ### ATT&CK scenarios
 
@@ -86,7 +86,11 @@ Alert volume across the captures: 1.9 alerts per 1,000 events.
 | T1047 | held out (no rule targets it) | 6571 | 3 | missed | T1003.001, T1059.001, T1059.003, T1564.003 |
 | T1082 | held out (no rule targets it) | 6475 | 3 | missed | T1003.001, T1059.001, T1059.003, T1564.003 |
 | T1112 | held out (no rule targets it) | 6461 | 4 | missed | T1003.001, T1059.001, T1059.003, T1564.003 |
+| T1204.002 | held out (no rule targets it) | 501 | 0 | missed | - |
+| T1218.010 | held out (no rule targets it) | 3314 | 4 | missed | T1003.001, T1218.005 |
+| T1220 | held out (no rule targets it) | 7870 | 1 | missed | T1003.001 |
 | T1482 | held out (no rule targets it) | 515 | 0 | missed | - |
+| T1490 | held out (no rule targets it) | 285 | 1 | missed | T1003.001 |
 | T1547.001 | held out (no rule targets it) | 6287 | 4 | missed | T1003.001, T1059.001, T1059.003, T1105, T1564.003 |
 | T1562.001 | held out (no rule targets it) | 7745 | 4 | missed | T1003.001, T1059.001, T1059.003, T1564.003 |
 | T1569.002 | held out (no rule targets it) | 8236 | 7 | missed | T1003.001, T1059.001, T1059.003, T1105, T1564.003 |

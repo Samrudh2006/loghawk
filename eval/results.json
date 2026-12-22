@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 20:46 UTC",
+  "generated_at": "2026-12-22 21:31 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 46,
   "suites": [
@@ -478,12 +478,12 @@
     },
     {
       "name": "Held-out ATT&CK techniques (no rule written for them)",
-      "detail": "11 techniques, 91183 events, 36 alerts, coverage 0/11",
+      "detail": "15 techniques, 103153 events, 42 alerts, coverage 0/15",
       "precision": null,
       "recall": 0.0,
       "f1": null,
       "coverage": 0.0,
-      "alerts_per_1000_events": 0.39,
+      "alerts_per_1000_events": 0.41,
       "scenarios": [
         {
           "technique": "T1003.003",
@@ -588,12 +588,59 @@
           "evaluable": true
         },
         {
+          "technique": "T1204.002",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1204.002",
+          "events": 501,
+          "alerts": 0,
+          "detected_techniques": [],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1218.010",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1218.010",
+          "events": 3314,
+          "alerts": 4,
+          "detected_techniques": [
+            "T1003.001",
+            "T1218.005"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1220",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1220",
+          "events": 7870,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1003.001"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
           "technique": "T1482",
           "name": "held out (no rule targets it)",
           "scenario": "T1482",
           "events": 515,
           "alerts": 0,
           "detected_techniques": [],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1490",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1490",
+          "events": 285,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1003.001"
+          ],
           "detected": false,
           "evaluable": true
         },
@@ -1142,7 +1189,7 @@
       ]
     }
   ],
-  "source_commit": "84fe7cda81b03f3a19c153c1ea5a126d2a5a5573",
+  "source_commit": "fb964efca22cb451be1458dfe3442ef3c8d375c7",
   "quotable": true,
   "rules_sha256": "b43811b2a453b47c1ce66b85768c5c103368a057ea4544ab58cf03d59a702224",
   "rules_files": 4
