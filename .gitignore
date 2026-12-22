@@ -1,0 +1,25 @@
+# datasets are downloaded, never committed
+datasets/raw/
+datasets/attack/*.log
+
+# run output
+runs/*/
+!runs/.gitkeep
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# editors and os
+.vscode/
+.idea/
+.DS_Store
+
+# local artefacts
+*.log
+!datasets/attack/*.log

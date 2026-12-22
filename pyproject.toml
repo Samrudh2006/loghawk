@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "loghawk"
+version = "0.1.0"
+description = "SOC log triage engine: ATT&CK-mapped detections, scored alerts and incident tickets over real logs"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Samrudh Dwivedula" }]
+keywords = ["security", "soc", "siem", "mitre-attack", "log-analysis", "detection-engineering"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Security",
+]
+dependencies = []
+
+[project.scripts]
+loghawk = "loghawk.cli:main"
+
+[tool.setuptools]
+packages = ["loghawk", "loghawk.parsers", "eval"]
+
+[tool.setuptools.package-data]
+loghawk = ["../rules/*.json"]
