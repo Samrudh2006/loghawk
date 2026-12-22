@@ -1,0 +1,21 @@
+{
+  "note": "Rules that no sample in the downloaded public captures can cover. The regression test asserts this list exactly, so a rule added without a sample fails CI instead of slipping through silently.",
+  "rules": {
+    "LH-AUTH-002": "needs five distinct usernames from one address inside ten minutes; the 2,000-line OpenSSH sample has no such burst (the full capture is 6.5M lines)",
+    "LH-AUTH-003": "needs a successful login from an address that had just failed; the sample's only accepted login comes from an address with no failures",
+    "LH-AUTH-004": "the sample's only accepted login is not root, so the root-login rule has nothing to fire on",
+    "LH-AUTH-005": "needs five reverse-DNS warnings inside ten minutes; the sample never reaches the threshold",
+    "LH-AUTH-006": "no 'maximum authentication attempts exceeded' line appears in the sample",
+    "LH-LNX-002": "the auditd capture contains only PROCTITLE records; no syslog capture with sudo is part of the downloaded set",
+    "LH-LNX-003": "no curl-pipe-shell command line appears in the downloaded captures",
+    "LH-LNX-004": "no cron line appears in the downloaded captures",
+    "LH-LNX-005": "no useradd line appears in the downloaded captures",
+    "LH-WEB-005": "the CSIC traffic carries no scanner user agent",
+    "LH-WEB-007": "the rule measures a request rate and the labelled web capture has no timestamps; covered with timestamped events in tests/test_engine.py",
+    "LH-WEB-009": "the CSIC attack set contains no LDAP or XPath payload",
+    "LH-WEB-010": "the CSIC attack set contains no format-string or oversized-parameter probe",
+    "LH-WIN-002": "no 4625 to 4624 pair for the same account inside the window appears in the downloaded captures",
+    "LH-WIN-007": "no capture in the set contains event 7045 (service install)",
+    "LH-WIN-011": "no 4688 with a certutil or bitsadmin download appears in the downloaded captures"
+  }
+}
