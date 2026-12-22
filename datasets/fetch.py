@@ -60,6 +60,11 @@ SOURCES = [
 ]
 
 ATTACK_SCENARIOS = [
+    # (technique, path under the technique directory, format, file stem).
+    # The stem defaults to the technique id; T1003.001 is measured on the Sysmon
+    # capture, which is saved with a "-sysmon" suffix so it is not confused with
+    # the Security-channel capture for the same technique.
+    ("T1003.001", "atomic_red_team/windows-sysmon.log", "windows", "T1003.001-sysmon"),
     ("T1070.001", "windows_event_log_cleared/windows-security.log", "windows"),
     ("T1136.001", "atomic_red_team/windows-security.log", "windows"),
     ("T1098", "dnsadmins_member_added/windows-security.log", "windows"),
@@ -81,12 +86,14 @@ def _url(technique: str, relative: str) -> str:
 
 def all_sources():
     entries = list(SOURCES)
-    for technique, relative, fmt in ATTACK_SCENARIOS:
+    for scenario in ATTACK_SCENARIOS:
+        technique, relative, fmt = scenario[:3]
+        stem = scenario[3] if len(scenario) > 3 else technique
         entries.append(
             (
                 "attack-%s" % technique,
                 _url(technique, relative),
-                "attack/%s.log" % technique,
+                "attack/%s.log" % stem,
                 fmt,
                 technique,
             )

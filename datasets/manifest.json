@@ -56,6 +56,15 @@
       "sha256": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f"
     },
     {
+      "name": "attack-T1003.001",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.001/atomic_red_team/windows-sysmon.log",
+      "path": "attack/T1003.001-sysmon.log",
+      "format": "windows",
+      "label": "T1003.001",
+      "bytes": 14235927,
+      "sha256": "a1905850598f1e943708c3329190e29c6cb046389c1575cb2afd6369b5f269f1"
+    },
+    {
       "name": "attack-T1070.001",
       "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1070.001/windows_event_log_cleared/windows-security.log",
       "path": "attack/T1070.001.log",
