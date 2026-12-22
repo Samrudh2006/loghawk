@@ -92,6 +92,8 @@ def sniff(path: str) -> Optional[str]:
     blob = "".join(head)
     lower = os.path.basename(path).lower()
 
+    if lower.endswith(".evtx") or blob[:8] == "ElfFile\x00":
+        return "evtx"
     if "<Event" in blob and ("EventID" in blob or "Provider Name" in blob):
         return "windows"
     if "EventCode=" in blob or ("EventID=" in blob and "ComputerName=" in blob):

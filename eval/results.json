@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22 17:28 UTC",
+  "generated_at": "2026-12-22 18:11 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 46,
   "suites": [
@@ -157,7 +157,7 @@
     },
     {
       "name": "MITRE ATT&CK captures (technique coverage)",
-      "detail": "13 scenarios, 12 evaluable, 25921 events, 65 alerts",
+      "detail": "13 scenarios, 12 evaluable, 25921 events, 50 alerts",
       "precision": null,
       "recall": 1.0,
       "f1": null,
@@ -258,7 +258,7 @@
           "scenario": "T1078.002",
           "name": "Account lockout / valid accounts",
           "events": 9245,
-          "alerts": 29,
+          "alerts": 18,
           "detected_techniques": [
             "T1078",
             "T1098",
@@ -342,7 +342,7 @@
           "scenario": "T1136.001",
           "name": "Local account created",
           "events": 5494,
-          "alerts": 15,
+          "alerts": 11,
           "detected_techniques": [
             "T1078",
             "T1098",
@@ -410,14 +410,509 @@
           "detected": true
         }
       ],
-      "alerts_per_1000_events": 2.5,
+      "alerts_per_1000_events": 1.9,
       "counts": {
         "scenarios": 13,
         "evaluable": 12,
         "detected": 12,
         "events": 25921,
-        "alerts": 65
+        "alerts": 50
       }
+    },
+    {
+      "name": "Windows false positives (benign corpus)",
+      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction.",
+      "precision": null,
+      "recall": null,
+      "f1": null,
+      "source": {
+        "name": "Nextron evtx-baseline",
+        "url": "https://github.com/NextronSystems/evtx-baseline",
+        "licence": "Apache-2.0",
+        "detail": "goodware evtx logs from trial Windows VMs (win2022 and win10 client) doing software installation and ordinary user activity, collected by Nextron with Sysmon and the default audit policy on"
+      },
+      "events": 1026289,
+      "files": 682,
+      "alerts": 29,
+      "alerts_per_1000_events": 0.03,
+      "rules_in_family": 25,
+      "rules_fired": 9,
+      "per_rule": [
+        {
+          "rule": "LH-WIN-008",
+          "title": "Logon with explicit credentials",
+          "severity": "medium",
+          "alerts": 9,
+          "files": 2,
+          "events_per_alert": 114032.11111111111
+        },
+        {
+          "rule": "LH-WIN-007",
+          "title": "New Windows service installed",
+          "severity": "high",
+          "alerts": 8,
+          "files": 2,
+          "events_per_alert": 128286.125
+        },
+        {
+          "rule": "LH-WIN-004",
+          "title": "Local user account created",
+          "severity": "high",
+          "alerts": 3,
+          "files": 1,
+          "events_per_alert": 342096.3333333333
+        },
+        {
+          "rule": "LH-WIN-005",
+          "title": "Account added to a privileged group",
+          "severity": "high",
+          "alerts": 2,
+          "files": 1,
+          "events_per_alert": 513144.5
+        },
+        {
+          "rule": "LH-WIN-009",
+          "title": "Process opened a handle to LSASS",
+          "severity": "critical",
+          "alerts": 2,
+          "files": 2,
+          "events_per_alert": 513144.5
+        },
+        {
+          "rule": "LH-WIN-019",
+          "title": "Scheduled task created with schtasks",
+          "severity": "high",
+          "alerts": 2,
+          "files": 1,
+          "events_per_alert": 513144.5
+        },
+        {
+          "rule": "LH-WIN-012",
+          "title": "Remote payload through mshta or regsvr32",
+          "severity": "high",
+          "alerts": 1,
+          "files": 1,
+          "events_per_alert": 1026289.0
+        },
+        {
+          "rule": "LH-WIN-016",
+          "title": "PowerShell started with execution policy bypass",
+          "severity": "medium",
+          "alerts": 1,
+          "files": 1,
+          "events_per_alert": 1026289.0
+        },
+        {
+          "rule": "LH-WIN-021",
+          "title": "32-bit system binary invoked with a 64-bit path",
+          "severity": "medium",
+          "alerts": 1,
+          "files": 1,
+          "events_per_alert": 1026289.0
+        },
+        {
+          "rule": "LH-WIN-001",
+          "title": "Windows failed logon burst against one account",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-002",
+          "title": "Successful Windows logon after a failure burst",
+          "severity": "critical",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-003",
+          "title": "Windows security log cleared",
+          "severity": "critical",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-006",
+          "title": "Scheduled task created",
+          "severity": "medium",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-010",
+          "title": "Encoded PowerShell command line",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-011",
+          "title": "File download through a signed Windows binary",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-013",
+          "title": "Account lockout burst",
+          "severity": "medium",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-014",
+          "title": "Kerberos service ticket requested with RC4",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-015",
+          "title": "PowerShell download cradle",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-017",
+          "title": "Password spray across many accounts from one address",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-018",
+          "title": "Directory replication request from a non-machine account",
+          "severity": "critical",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-020",
+          "title": "Rundll32 loading a module from a user-writable path",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-022",
+          "title": "cmd.exe running an administrative or scripting command",
+          "severity": "low",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-023",
+          "title": "Directory Services Restore Mode password changed",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-024",
+          "title": "Handle opened on the LSASS process",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-025",
+          "title": "Rundll32 loading a DLL through an 8.3 short name",
+          "severity": "medium",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        }
+      ],
+      "examples": [
+        {
+          "rule": "LH-WIN-009",
+          "count": 1,
+          "entities": {
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-012",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Windows\\SysWOW64\\regsvr32.exe",
+            "user": "DESKTOP-A8CALR3\\user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-019",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Windows\\SysWOW64\\schtasks.exe",
+            "user": "DESKTOP-A8CALR3\\user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-019",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Windows\\SysWOW64\\schtasks.exe",
+            "user": "NT AUTHORITY\\SYSTEM",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-021",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Windows\\SysWOW64\\cmd.exe",
+            "user": "DESKTOP-A8CALR3\\user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-016",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Windows\\SysWOW64\\WindowsPowerShell\\v1.0\\powershell.exe",
+            "user": "DESKTOP-A8CALR3\\user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-004",
+          "count": 1,
+          "entities": {
+            "target_user": "WDAGUtilityAccount",
+            "user": "WDAGUtilityAccount",
+            "host": "WIN-VR474TJ38H3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-004",
+          "count": 1,
+          "entities": {
+            "target_user": "defaultuser0",
+            "user": "defaultuser0",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-005",
+          "count": 1,
+          "entities": {
+            "member_name": "-",
+            "user": "Administrators",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-004",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-005",
+          "count": 1,
+          "entities": {
+            "member_name": "-",
+            "user": "Administrators",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "defaultuser0",
+            "user": "defaultuser0",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "defaultuser0",
+            "src_ip": "127.0.0.1",
+            "user": "defaultuser0",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "src_ip": "127.0.0.1",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "src_ip": "127.0.0.1",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "src_ip": "127.0.0.1",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "src_ip": "127.0.0.1",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-008",
+          "count": 1,
+          "entities": {
+            "target_user": "user",
+            "src_ip": "127.0.0.1",
+            "user": "user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Security.evtx"
+        },
+        {
+          "rule": "LH-WIN-007",
+          "count": 1,
+          "entities": {
+            "service_name": "Intel(R) PRO/1000 NDIS 6 Adapter Driver",
+            "host": "WIN-VR474TJ38H3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/System.evtx"
+        },
+        {
+          "rule": "LH-WIN-007",
+          "count": 1,
+          "entities": {
+            "service_name": "Printer Extensions and Notifications",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/System.evtx"
+        },
+        {
+          "rule": "LH-WIN-007",
+          "count": 1,
+          "entities": {
+            "service_name": "VirtualBox Guest Driver",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/System.evtx"
+        },
+        {
+          "rule": "LH-WIN-007",
+          "count": 1,
+          "entities": {
+            "service_name": "Sysmon64",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/System.evtx"
+        },
+        {
+          "rule": "LH-WIN-007",
+          "count": 1,
+          "entities": {
+            "service_name": "Mozilla Maintenance Service",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/System.evtx"
+        },
+        {
+          "rule": "LH-WIN-009",
+          "count": 1,
+          "entities": {
+            "host": "WIN-TKC15D7KHUR"
+          },
+          "event_id": null,
+          "file": "win2022-evtx/Microsoft-Windows-Sysmon%4Operational.evtx"
+        }
+      ]
     }
   ]
 }
