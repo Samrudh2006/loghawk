@@ -1,0 +1,6 @@
+{
+  "note": "Floors sit just under the numbers published in the README (precision 1.000, recall 0.252, benign flag rate 0.000). A rule that regresses fails the build; unrelated changes do not.",
+  "precision_min": 0.99,
+  "recall_min": 0.24,
+  "benign_flag_rate_max": 0.005
+}
