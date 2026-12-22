@@ -21,7 +21,7 @@ coverage and every incident ticket, generated from the run described below.
 | --- | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests (25,065 attacks) | **1.000** | **0.252** | 0.403 |
 | HDFS log anomaly baseline | 7,940 labelled blocks, 1,609 held-out test blocks | **0.973** | **0.554** | 0.706 |
-| MITRE ATT&CK captures | 12 scenarios, 19,961 events, 11 evaluable techniques | not measurable | **0.909 coverage** | n/a |
+| MITRE ATT&CK captures | 12 scenarios, 17,961 events, 11 evaluable techniques | not measurable | **1.000 coverage** | n/a |
 
 Read the recall numbers carefully, because they say different things:
 
@@ -52,10 +52,12 @@ Read the recall numbers carefully, because they say different things:
 
 * **ATT&CK captures.** These captures contain attacks only, so precision cannot
   be measured on them; what is measured is whether at least one detection maps
-  to the technique the capture exercises (10 of 11 evaluable, 0.909) and how
-  much noise the engine produces on realistic volumes (1.4 alerts per 1,000
-  events). One scenario (`T1543.003`, service install) ships no 7045 event, so
-  it is reported as **not evaluable** instead of being counted as a miss.
+  to the technique the capture exercises (11 of 11 evaluable) and how much noise
+  the engine produces on realistic volumes (3.2 alerts per 1,000 events). One scenario (`T1543.003`, service
+  install) ships no 7045 event, so it is reported as **not evaluable** instead of
+  being counted as a miss. Read this number as an upper bound: the rules were
+  written while looking at these captures, so it is a coverage check, not a
+  blind test.
 
 `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold
 sweep.
