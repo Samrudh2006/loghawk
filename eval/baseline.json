@@ -1,0 +1,201 @@
+{
+  "attack": [
+    {
+      "baseline_alerts": 30,
+      "baseline_by_rule": {
+        "LH-BASE-001": 30
+      },
+      "baseline_only": false,
+      "capture": "T1003.001-sysmon.log",
+      "events": 7960,
+      "match_alerts": 8
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1003.008.log",
+      "events": 14,
+      "match_alerts": 1
+    },
+    {
+      "baseline_alerts": 1,
+      "baseline_by_rule": {
+        "LH-BASE-001": 1
+      },
+      "baseline_only": false,
+      "capture": "T1053.005.log",
+      "events": 1762,
+      "match_alerts": 1
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1059.001.log",
+      "events": 1,
+      "match_alerts": 2
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1070.001.log",
+      "events": 1,
+      "match_alerts": 1
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1078.002.log",
+      "events": 9245,
+      "match_alerts": 18
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1098.log",
+      "events": 228,
+      "match_alerts": 2
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1105.log",
+      "events": 93,
+      "match_alerts": 2
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1110.003.log",
+      "events": 162,
+      "match_alerts": 1
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1136.001.log",
+      "events": 5494,
+      "match_alerts": 11
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1218.005.log",
+      "events": 44,
+      "match_alerts": 3
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1543.003.log",
+      "events": 459,
+      "match_alerts": 0
+    },
+    {
+      "baseline_alerts": 0,
+      "baseline_by_rule": {},
+      "baseline_only": false,
+      "capture": "T1558.003.log",
+      "events": 458,
+      "match_alerts": 1
+    }
+  ],
+  "attack_captures": 13,
+  "benign": {
+    "alerts": 0,
+    "alerts_per_1000_events": 0.0,
+    "bounds": {
+      "alerts_not_retained": 0,
+      "alerts_retained": 0,
+      "groups_evicted": 0,
+      "groups_live": 4,
+      "groups_swept": 4,
+      "max_alerts": null,
+      "max_groups": null,
+      "state_bytes_estimate": 4804
+    },
+    "by_rule": {},
+    "corpus": "Nextron evtx-baseline",
+    "events": 11158,
+    "files": 150,
+    "files_capped_at": 150,
+    "state_bytes": 4804
+  },
+  "captures_baseline_only": [],
+  "captures_with_baseline_alerts": 2,
+  "generated": "2026-12-23",
+  "note": "Baseline family measured before it ships. Parameters fixed in the script before the run, not tuned on it. Benign alerts are all false positives; an attack capture counts only as coverage, not as precision.",
+  "rules": [
+    {
+      "baseline": {
+        "field": "process_name",
+        "metric": "new_value",
+        "min_history": 100
+      },
+      "confidence": 0.4,
+      "dedupe": 3600,
+      "description": "The host produced a process name it has not produced before, after enough history for that to mean something.",
+      "false_positives": [
+        "a host that installs software, which is most hosts"
+      ],
+      "group_by": [
+        "host",
+        "process_name"
+      ],
+      "id": "LH-BASE-001",
+      "kind": "baseline",
+      "mitre": [
+        {
+          "id": "T1204",
+          "name": "User Execution",
+          "tactic": "Execution"
+        }
+      ],
+      "severity": "low",
+      "source": [
+        "windows"
+      ],
+      "title": "A process this host has never run"
+    },
+    {
+      "baseline": {
+        "metric": "rate_spike",
+        "min_history": 200,
+        "multiplier": 10.0,
+        "window": 60
+      },
+      "confidence": 0.4,
+      "dedupe": 600,
+      "description": "Events inside a minute exceeded ten times what the host's own rate expects, after enough history to have a rate.",
+      "false_positives": [
+        "a logon storm at shift change"
+      ],
+      "group_by": [
+        "host"
+      ],
+      "id": "LH-BASE-002",
+      "kind": "baseline",
+      "mitre": [
+        {
+          "id": "T1497",
+          "name": "Virtualization/Sandbox Evasion",
+          "tactic": "Defense Evasion"
+        }
+      ],
+      "severity": "low",
+      "source": [
+        "windows"
+      ],
+      "title": "A burst against this host's own rate"
+    }
+  ]
+}
