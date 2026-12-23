@@ -238,6 +238,81 @@ def _event_from_fields(
     )
 
 
+def _text(value) -> str:
+    """The text of an EVTX-JSON value, which may be a string or {"#text": ...}."""
+    if isinstance(value, dict):
+        for key in ("#text", "text", "Name"):
+            if key in value:
+                return _text(value[key])
+        return ""
+    if isinstance(value, list):
+        return _text(value[0]) if value else ""
+    return "" if value is None else str(value)
+
+
+def _event_from_evtx_json(obj: dict, idx: int, dataset: str) -> Optional[Event]:
+    """One event in the native Windows EVTX-JSON shape.
+
+    ``wevtutil`` and ``Get-WinEvent -AsJSON`` write ``{"Event": {"System": ...,
+    "EventData": ...}}``, which is not the winlogbeat shape ``_event_from_json``
+    reads. Without this branch such a file parsed to zero events, and a zero
+    -event run reads like a clean host.
+    """
+    event = obj.get("Event")
+    if not isinstance(event, dict):
+        return None
+    system = event.get("System") or {}
+    if isinstance(system, list):
+        system = system[0] if system else {}
+    if not isinstance(system, dict):
+        return None
+    code = _text(system.get("EventID"))
+    if not code:
+        return None
+    try:
+        event_id = int(code)
+    except (TypeError, ValueError):
+        return None
+
+    data: dict = {}
+    raw_data = event.get("EventData")
+    items = raw_data.get("Data") if isinstance(raw_data, dict) else raw_data
+    if isinstance(items, dict):
+        items = [items]
+    if isinstance(items, list):
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            name = item.get("@Name") or item.get("Name")
+            if name:
+                data[str(name)] = _text(item)
+    if isinstance(raw_data, dict):
+        for name, value in raw_data.items():
+            if name in ("Data",) or str(name).startswith("@"):
+                continue
+            data.setdefault(str(name), _text(value))
+
+    provider_value = system.get("Provider")
+    provider = _text(provider_value)
+    if not provider and isinstance(provider_value, dict):
+        provider = provider_value.get("@Name") or ""
+    time_value = system.get("TimeCreated")
+    ts = _parse_time(_text(time_value))
+    if ts is None and isinstance(time_value, dict):
+        ts = _parse_time(time_value.get("@SystemTime"))
+    return _event_from_fields(
+        event_id,
+        data,
+        _text(system.get("Channel")),
+        _text(system.get("Computer")),
+        provider,
+        ts,
+        idx,
+        dataset,
+        json.dumps(obj)[:2000],
+    )
+
+
 def _event_from_json(obj: dict, idx: int, dataset: str) -> Optional[Event]:
     winlog = obj.get("winlog") or {}
     event = obj.get("event") or {}
@@ -441,7 +516,7 @@ def parse_windows(path: str, dataset: Optional[str] = None, **_: object) -> Iter
                 obj = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            event = _event_from_json(obj, idx, name)
+            event = _event_from_json(obj, idx, name) or _event_from_evtx_json(obj, idx, name)
             if event:
                 yield event
         return

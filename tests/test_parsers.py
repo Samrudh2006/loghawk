@@ -1,4 +1,5 @@
 """Parser tests. The fixtures are real lines taken from the public datasets."""
+import json
 import os
 import tempfile
 import unittest
@@ -162,3 +163,82 @@ class AuditdParserTests(unittest.TestCase):
             os.unlink(path)
         self.assertEqual(event.event_type, "process_create")
         self.assertEqual(event.fields["command"], "sudo cat /etc/shadow")
+
+
+class EvtxJsonParserTests(unittest.TestCase):
+    """The native Windows EVTX-JSON shape must parse, not quietly yield nothing."""
+
+    def _write(self, payload, suffix=".json"):
+        handle = tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False)
+        handle.write(payload if isinstance(payload, str) else json.dumps(payload))
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        return handle.name
+
+    def _event(self):
+        return {
+            "Event": {
+                "System": {
+                    "Provider": {"@Name": "Microsoft-Windows-Sysmon"},
+                    "EventID": {"#text": "1"},
+                    "Channel": "Microsoft-Windows-Sysmon/Operational",
+                    "Computer": "WS01",
+                    "TimeCreated": {"@SystemTime": "2026-12-23T01:02:03.4567890Z"},
+                },
+                "EventData": {
+                    "Data": [
+                        {"@Name": "Image", "#text": "C:\\Windows\\System32\\cmd.exe"},
+                        {"@Name": "CommandLine", "#text": "cmd /c whoami"},
+                        {"@Name": "ParentImage", "#text": "C:\\Windows\\explorer.exe"},
+                        {"@Name": "User", "#text": "WS01\\sam"},
+                    ]
+                },
+            }
+        }
+
+    def test_wrapper_shape_parses_its_fields(self):
+        path = self._write(self._event())
+        events = list(parse_file(path))
+        self.assertEqual(len(events), 1)
+        event = events[0]
+        self.assertEqual(event.source, "windows")
+        self.assertEqual(event.fields["event_id"], 1)
+        self.assertEqual(event.fields["command_line"], "cmd /c whoami")
+        self.assertEqual(event.fields["process_name"], "C:\\Windows\\System32\\cmd.exe")
+        self.assertEqual(event.fields["parent_process"], "C:\\Windows\\explorer.exe")
+        self.assertEqual(event.host, "WS01")
+        self.assertEqual(event.user, "WS01\\sam")
+        self.assertEqual(event.fields["provider"], "Microsoft-Windows-Sysmon")
+        self.assertEqual(event.service, "microsoft-windows-sysmon/operational")
+        self.assertIsNotNone(event.ts)
+        self.assertEqual(event.ts.year, 2026)
+
+    def test_plain_event_id_and_flat_event_data(self):
+        payload = {"Event": {"System": {"EventID": 4624, "Channel": "Security", "Computer": "DC01"},
+                             "EventData": {"TargetUserName": "sam", "LogonType": "3"}}}
+        path = self._write(payload)
+        event = list(parse_file(path))[0]
+        self.assertEqual(event.fields["event_id"], 4624)
+        self.assertEqual(event.fields["target_user"], "sam")
+        self.assertEqual(event.fields["logon_type"], "3")
+
+    def test_a_json_file_of_events_sniffs_as_windows(self):
+        path = self._write(json.dumps(self._event()) + "\n" + json.dumps(self._event()) + "\n")
+        self.assertEqual(sniff(path), "windows")
+        self.assertEqual(len(list(parse_file(path))), 2)
+
+    def test_winlogbeat_shape_still_parses(self):
+        payload = {"@timestamp": "2026-12-23T01:02:03Z",
+                   "event": {"code": 1},
+                   "winlog": {"event_id": 1, "channel": "Microsoft-Windows-Sysmon/Operational",
+                              "event_data": {"Image": "C:\\Windows\\cmd.exe", "CommandLine": "cmd /c whoami"}},
+                   "host": {"name": "WS01"}}
+        path = self._write(payload)
+        event = list(parse_file(path))[0]
+        self.assertEqual(event.fields["event_id"], 1)
+        self.assertEqual(event.fields["command_line"], "cmd /c whoami")
+        self.assertEqual(event.host, "WS01")
+
+    def test_a_json_object_that_is_not_an_event_is_not_windows(self):
+        path = self._write({"hello": "world"})
+        self.assertIsNone(sniff(path))

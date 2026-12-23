@@ -6,6 +6,7 @@ unknown values stay empty rather than being invented.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 from typing import Callable, Dict, Iterator, List, Optional
@@ -51,28 +52,66 @@ class UnknownFormat(ValueError):
     failed read. Callers get the shapes that were tried so the fix is obvious.
     """
 
-    def __init__(self, path: str, sample: str, shapes: List[str]):
+    PREVIEW_CHARS = 120
+
+    def __init__(self, path: str, sample: str, shapes: List[str], truncated: bool = False):
         self.path = path
         self.sample = sample
         self.shapes = shapes
+        preview = preview_line(sample, truncated=truncated)
         super().__init__(
             "cannot identify the log format of %s: no parser shape matched.\n"
             "  shapes tried: %s\n"
-            "  first line:   %r\n"
+            "  first line:   %s\n"
             "  nothing was parsed, so a zero-alert result here would mean nothing.\n"
             "  pass --format <name> if you know what this file is."
-            % (path, ", ".join(shapes), sample)
+            % (path, ", ".join(shapes), preview)
         )
 
 
-def _head(path: str, lines: int = 40) -> List[str]:
+def preview_line(text: str, limit: int = 120, truncated: bool = False) -> str:
+    """One escaped, length-capped line of a file, safe to print.
+
+    A preview is for a person reading a terminal and for log capture, so it
+    keeps only printable characters and stops at ``limit`` characters. Without
+    the cap, a file with no newlines printed megabytes of itself.
+    """
+    sample = text.rstrip("\r\n")
+    cut = sample[:limit]
+    printable = "".join(
+        character if " " <= character <= "~" else "\\x%02x" % ord(character)
+        for character in cut
+    )
+    if truncated:
+        printable += " ... (line continues past %d characters)" % limit
+    elif len(sample) > limit:
+        printable += " ... (%d characters)" % len(sample)
+    return printable if printable else "(empty)"
+
+
+# A line can be arbitrarily long: a JSON export written without newlines is one
+# 5 MB "line". Lines are kept whole, because format detection reads fields that
+# can sit far into a JSON event, but the head as a whole is bounded so a file
+# like that costs 64 KB rather than its own size.
+HEAD_BUDGET = 65536
+
+
+def _head(path: str, lines: int = 40, budget: int = HEAD_BUDGET) -> List[str]:
     head: List[str] = []
+    used = 0
     with open(path, "r", encoding="utf-8", errors="replace") as handle:
         for _ in range(lines):
-            line = handle.readline()
+            if used >= budget:
+                break
+            line = handle.readline(budget - used)
             if not line:
                 break
             head.append(line)
+            used += len(line)
+            if not line.endswith("\n"):
+                # The file ends here or the line ran past the budget; either
+                # way there is no next line to read.
+                break
     return head
 
 
@@ -85,6 +124,26 @@ _SYSLOG_LINE = re.compile(
 )
 
 
+def _is_event_json(line: str) -> bool:
+    """True when one line is a Windows event object, in either wrapper shape."""
+    try:
+        obj = json.loads(line)
+    except (json.JSONDecodeError, ValueError):
+        return False
+    if not isinstance(obj, dict):
+        return False
+    if "EventID" in obj or "EventId" in obj:
+        return True
+    event = obj.get("Event")
+    if isinstance(event, dict) and ("System" in event or "EventData" in event):
+        return True
+    winlog = obj.get("winlog")
+    if isinstance(winlog, dict) and winlog.get("event_id") is not None:
+        return True
+    shipper = obj.get("event")
+    return isinstance(shipper, dict) and shipper.get("code") is not None
+
+
 def sniff(path: str) -> Optional[str]:
     """Format detection from the first lines of a file, or None if nothing matches."""
     _load()
@@ -95,6 +154,12 @@ def sniff(path: str) -> Optional[str]:
     if lower.endswith(".evtx") or blob[:8] == "ElfFile\x00":
         return "evtx"
     if "<Event" in blob and ("EventID" in blob or "Provider Name" in blob):
+        return "windows"
+    first_json = next((line for line in head if line.lstrip().startswith("{")), "")
+    if first_json and _is_event_json(first_json):
+        # The ATT&CK captures and most Sysmon exports are one JSON event per
+        # line. Without this branch an analyst had to know to pass
+        # --format windows before the tool would read them at all.
         return "windows"
     if "EventCode=" in blob or ("EventID=" in blob and "ComputerName=" in blob):
         return "windows"
@@ -123,6 +188,12 @@ def parse_file(path: str, fmt: str = "auto", **kwargs) -> Iterator[Event]:
         detected = sniff(path)
         if detected is None:
             head = _head(path, 1)
-            raise UnknownFormat(path, head[0].rstrip("\n") if head else "", available())
+            first = head[0] if head else ""
+            raise UnknownFormat(
+                path,
+                first.rstrip("\n"),
+                available(),
+                truncated=len(first) >= HEAD_BUDGET and not first.endswith("\n"),
+            )
         fmt = detected
     return get(fmt)(path, **kwargs)
