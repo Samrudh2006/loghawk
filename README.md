@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**145 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**147 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
@@ -18,6 +18,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 **Write-up:** [Building a log triage engine and measuring it where it is weak](https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d) - what the four measured suites say, including the numbers that stayed low.
 **Measured facts:** [what was measured, on what data, and how to reproduce it](https://samrudh2006.github.io/loghawk/facts.html) - also as [llms.txt](https://samrudh2006.github.io/loghawk/llms.txt).
 **Decisions:** [`DECISIONS.md`](DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
+**ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
 
 <img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 
