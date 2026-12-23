@@ -7,11 +7,22 @@ through :meth:`loghawk.model.Incident.to_dict`.
 """
 from __future__ import annotations
 
+import html
 from typing import List
 
 from .model import Alert, Incident
 
 MITRE_URL = "https://attack.mitre.org/techniques/%s/"
+
+
+def _esc(value) -> str:
+    """Escape a field value for a Markdown document that may be rendered as HTML.
+
+    Tickets are pasted into GitHub, Confluence and wikis, all of which render
+    inline HTML. A host name or a log message is attacker-controlled text, so a
+    message containing ``<script>`` must arrive as text, not as markup.
+    """
+    return html.escape(str(value), quote=False)
 
 
 def _when(value) -> str:
@@ -38,7 +49,7 @@ def _technique_lines(incident: Incident) -> List[str]:
 
 def render_markdown(incident: Incident) -> str:
     lines: List[str] = []
-    lines.append("# %s - %s" % (incident.incident_id, incident.title))
+    lines.append("# %s - %s" % (incident.incident_id, _esc(incident.title)))
     lines.append("")
     lines.append("| Field | Value |")
     lines.append("| --- | --- |")
@@ -53,7 +64,7 @@ def render_markdown(incident: Incident) -> str:
     lines.append("")
     lines.append("## Entities")
     for name, value in incident.entities.items():
-        lines.append("- `%s`: %s" % (name, value))
+        lines.append("- `%s`: %s" % (_esc(name), _esc(value)))
     if not incident.entities:
         lines.append("- none identified")
     lines.append("")
@@ -79,10 +90,10 @@ def render_markdown(incident: Incident) -> str:
             lines.append(
                 "| %s | %s | %s | %s |"
                 % (
-                    item.get("ts") or "unknown",
-                    item.get("source", ""),
-                    item.get("host", ""),
-                    (item.get("message") or "").replace("|", "\\|")[:160],
+                    _esc(item.get("ts") or "unknown"),
+                    _esc(item.get("source", "")),
+                    _esc(item.get("host", "")),
+                    _esc((item.get("message") or "").replace("|", "\\|")[:160]),
                 )
             )
     lines.append("")
@@ -90,7 +101,7 @@ def render_markdown(incident: Incident) -> str:
     for alert in incident.alerts:
         for item in alert.evidence[:2]:
             lines.append("```")
-            lines.append((item.get("raw") or item.get("message") or "").strip()[:600])
+            lines.append(_esc((item.get("raw") or item.get("message") or "").strip()[:600]))
             lines.append("```")
     lines.append("")
     lines.append("## Recommended actions")
