@@ -1,0 +1,25 @@
+{
+  "note": "Floors for every suite, checked against eval/results.json on every push and again nightly. They sit just under the published numbers, so a rule or parser change that costs coverage, precision or noise fails the build while an unrelated change does not. Raising a floor is a deliberate act; lowering one needs a reason in the commit message.",
+  "suites": {
+    "CSIC 2010 (web requests)": {
+      "precision_min": 0.99,
+      "recall_min": 0.24
+    },
+    "HDFS 100k (log anomaly baseline)": {
+      "precision_min": 0.99,
+      "recall_min": 0.48,
+      "f1_min": 0.65
+    },
+    "MITRE ATT&CK captures (technique coverage)": {
+      "coverage_min": 1.0
+    },
+    "Held-out ATT&CK techniques (no rule written for them)": {
+      "coverage_min": 0.0,
+      "alerts_per_1000_events_max": 1.0
+    },
+    "Windows false positives (benign corpus)": {
+      "alerts_per_1000_events_max": 0.05,
+      "rules_fired_max": 13
+    }
+  }
+}
