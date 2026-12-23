@@ -10,6 +10,9 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 
 **Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, running the same `loghawk/` and `rules/` files, shipped with the site as one generated `engine-bundle.json` so a load needs no other host). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close.
 
+**Walkthrough film (1:59):** <https://samrudh2006.github.io/loghawk/video/loghawk-walkthrough.mp4> - the engine triaging a real log file, with the measured numbers on screen.
+
+
 **Write-up:** [Building a log triage engine and measuring it where it is weak](https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d) - what the four measured suites say, including the numbers that stayed low.
 **Measured facts:** [what was measured, on what data, and how to reproduce it](https://samrudh2006.github.io/loghawk/facts.html) - also as [llms.txt](https://samrudh2006.github.io/loghawk/llms.txt).
 
