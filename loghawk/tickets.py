@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 from typing import List
 
+from . import __version__
 from .model import Alert, Incident
 
 MITRE_URL = "https://attack.mitre.org/techniques/%s/"
@@ -141,3 +142,167 @@ def render_queue(incidents: List[Incident]) -> str:
         )
     lines.append("")
     return "\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# A printable page
+# ---------------------------------------------------------------------------
+#
+# A ticket a SOC can hand to a person is often a PDF, and the honest way to get
+# one without a dependency is to let the browser print a page that was designed
+# for paper. This renders a single self-contained document: no stylesheet to
+# fetch, no font to download, no script at all, so it prints the same offline as
+# it does online and nothing in an attacker-controlled field can execute.
+
+PRINT_CSS = """
+@page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+       color: #14181d; margin: 0; }
+h1 { font-size: 17pt; line-height: 1.2; margin: 0 0 2mm; }
+h2 { font-size: 11pt; text-transform: uppercase; letter-spacing: .06em;
+     margin: 7mm 0 2mm; padding-bottom: 1mm; border-bottom: .4mm solid #14181d; }
+.sub { color: #4a5560; font-size: 9.5pt; margin: 0 0 5mm; }
+.band { display: flex; gap: 4mm; flex-wrap: wrap; margin: 0 0 5mm; }
+.cell { border: .35mm solid #9aa4ae; padding: 2mm 3mm; min-width: 34mm; }
+.cell dt { font-size: 8pt; text-transform: uppercase; letter-spacing: .05em; color: #4a5560; margin: 0; }
+.cell dd { margin: .5mm 0 0; font-weight: 600; font-size: 11pt; }
+.pri-P1 { border-left: 2mm solid #8c1d18; }
+.pri-P2 { border-left: 2mm solid #7a4a00; }
+.pri-P3 { border-left: 2mm solid #1f4d7a; }
+table { width: 100%; border-collapse: collapse; font-size: 9.5pt; }
+th, td { text-align: left; padding: 1.4mm 2mm; border-bottom: .25mm solid #c8ced5;
+         vertical-align: top; }
+th { font-size: 8.5pt; text-transform: uppercase; letter-spacing: .05em; color: #4a5560; }
+tr { break-inside: avoid; }
+.mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; font-size: 9pt; }
+td.mono { white-space: nowrap; }
+.foot { margin-top: 8mm; padding-top: 2mm; border-top: .35mm solid #9aa4ae;
+        color: #4a5560; font-size: 8.5pt; }
+@media print { .noprint { display: none; } body { color: #000; } }
+"""
+
+
+def _e(value) -> str:
+    """Escape for HTML text and attributes alike.
+
+    Unlike the Markdown escaper this quotes too, because values also land inside
+    attributes and a quote would end one.
+    """
+    return html.escape(str(value), quote=True)
+
+
+def _technique_rows(incident: Incident) -> str:
+    """One row per technique, named from the alert that mapped it.
+
+    The incident carries technique ids; the names live on the alerts' mitre
+    entries. Reading the names from there is the difference between a table that
+    says what the behaviour is and one that says "mapped by the rule".
+    """
+    names = {}
+    for alert in incident.alerts:
+        for entry in alert.mitre or []:
+            if isinstance(entry, dict) and entry.get("id"):
+                names.setdefault(entry["id"], entry.get("name", ""))
+    ids = list(dict.fromkeys(list(incident.techniques) + list(names)))
+    rows = [
+        '<tr><td class="mono">%s</td><td>%s</td></tr>'
+        % (_e(ident), _e(names.get(ident) or "mapped by the rule that fired"))
+        for ident in ids
+    ]
+    return "".join(rows) or '<tr><td colspan="2">none mapped</td></tr>'
+
+
+def render_html(incident: Incident) -> str:
+    """A single printable page for one incident.
+
+    Everything is inline and every field is escaped: the page is meant to be
+    opened from a file, printed, and attached to a case, so it must not need a
+    network and must not be a way to run something in the reader's browser.
+    """
+    entities = "".join(
+        '<tr><td>%s</td><td class="mono">%s</td></tr>' % (_e(name), _e(value))
+        for name, value in sorted(incident.entities.items())
+    ) or '<tr><td colspan="2">none identified</td></tr>'
+    alerts = "".join(
+        '<tr><td class="mono">%s</td><td class="mono">%s</td><td>%s</td>'
+        '<td>%s</td><td>%d</td><td>%.1f</td></tr>'
+        % (_e(alert.alert_id), _e(alert.rule_id), _e(alert.title), _e(alert.priority),
+           alert.count, alert.risk)
+        for alert in incident.alerts
+    )
+    timeline = []
+    for alert in incident.alerts:
+        for item in alert.evidence:
+            timeline.append(
+                '<tr><td class="mono">%s</td><td>%s</td><td class="mono">%s</td><td>%s</td></tr>'
+                % (_e(str(item.get("ts") or "unknown").replace("T", " ")), _e(alert.rule_id),
+                   _e(item.get("host") or item.get("source") or ""),
+                   _e(item.get("message") or item.get("raw") or ""))
+            )
+    timeline_html = "".join(timeline) or '<tr><td colspan="4">no evidence rows recorded</td></tr>'
+    next_steps = []
+    for alert in incident.alerts:
+        next_steps.extend(alert.response or [])
+    steps_html = "".join("<li>%s</li>" % _e(step) for step in dict.fromkeys(next_steps)) \
+        or "<li>triage the alerts above against the host's own history</li>"
+
+    return """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>%(title)s - %(ident)s</title>
+<style>%(css)s</style>
+</head>
+<body>
+<h1>%(title)s</h1>
+<p class="sub">Incident %(ident)s &middot; rendered by LogHawk %(version)s &middot; open &mdash; triage required</p>
+
+<div class="band">
+  <dl class="cell pri-%(priority)s"><dt>Priority</dt><dd>%(priority)s</dd></dl>
+  <dl class="cell"><dt>Severity</dt><dd>%(severity)s</dd></dl>
+  <dl class="cell"><dt>Risk</dt><dd>%(risk).1f / 100</dd></dl>
+  <dl class="cell"><dt>First seen</dt><dd class="mono">%(first)s</dd></dl>
+  <dl class="cell"><dt>Last seen</dt><dd class="mono">%(last)s</dd></dl>
+  <dl class="cell"><dt>Events</dt><dd>%(events)d</dd></dl>
+</div>
+
+<h2>Entities</h2>
+<table><tbody>%(entities)s</tbody></table>
+
+<h2>ATT&amp;CK</h2>
+<table><thead><tr><th>Technique</th><th>Name</th></tr></thead><tbody>%(techniques)s</tbody></table>
+
+<h2>Alerts</h2>
+<table><thead><tr><th>Alert</th><th>Rule</th><th>What fired</th><th>Priority</th><th>Count</th><th>Risk</th></tr></thead>
+<tbody>%(alerts)s</tbody></table>
+
+<h2>Timeline</h2>
+<table><thead><tr><th>Time</th><th>Rule</th><th>Host</th><th>Event</th></tr></thead><tbody>%(timeline)s</tbody></table>
+
+<h2>What to do next</h2>
+<ul>%(steps)s</ul>
+
+<p class="foot">Data sources: %(sources)s. Every number here comes from the run that produced this incident;
+this page is a rendering, not a second opinion. Print to PDF from the browser &mdash; the page carries
+its own stylesheet and needs no network.</p>
+</body>
+</html>
+""" % {
+        "title": _e(incident.title),
+        "ident": _e(incident.incident_id),
+        "css": PRINT_CSS,
+        "version": _e(__version__),
+        "priority": _e(incident.priority),
+        "severity": _e(incident.severity.upper()),
+        "risk": float(incident.risk),
+        "first": _e(_when(incident.first_seen)),
+        "last": _e(_when(incident.last_seen)),
+        "events": int(incident.event_count),
+        "entities": entities,
+        "techniques": _technique_rows(incident),
+        "alerts": alerts,
+        "timeline": timeline_html,
+        "steps": steps_html,
+        "sources": _e(", ".join(incident.data_sources) or "not recorded"),
+    }

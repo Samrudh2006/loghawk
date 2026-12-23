@@ -590,6 +590,13 @@ def write_run(result: RunResult, out_dir: str, meta: Optional[Dict[str, object]]
     for incident in result.incidents:
         with open(os.path.join(tickets_dir, "%s.md" % incident.incident_id), "w", encoding="utf-8") as handle:
             handle.write(tickets.render_markdown(incident))
+        # The printable page and its JSON sit beside the markdown: the page is
+        # what a browser prints to PDF, the JSON is what a case store or a
+        # script consumes, and neither needs a server to exist.
+        with open(os.path.join(tickets_dir, "%s.html" % incident.incident_id), "w", encoding="utf-8") as handle:
+            handle.write(tickets.render_html(incident))
+        with open(os.path.join(tickets_dir, "%s.json" % incident.incident_id), "w", encoding="utf-8") as handle:
+            json.dump(incident.to_dict(), handle, indent=2)
     payload = {
         "meta": meta or {},
         "stats": result.stats(),
