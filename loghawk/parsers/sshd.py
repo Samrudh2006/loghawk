@@ -46,8 +46,13 @@ SSHD_HINTS = (
 
 
 def parse_line(line: str, idx: int, dataset: str, assume_year: int = 2024) -> Optional[Event]:
-    """Turn one sshd/auth.log line into an Event, or None when it is blank."""
-    line = line.rstrip("\n")
+    """Turn one sshd/auth.log line into an Event, or None when it is not one.
+
+    A line with no syslog timestamp is not an sshd record. Emitting it with
+    ts=None made a file of prose parse to a run full of undated events, which
+    reads as a successful triage of nothing.
+    """
+    line = line.rstrip("\n").lstrip("\ufeff")
     if not line.strip():
         return None
     ts = None
@@ -64,6 +69,9 @@ def parse_line(line: str, idx: int, dataset: str, assume_year: int = 2024) -> Op
             )
         except ValueError:
             ts = None
+
+    if ts is None:
+        return None
 
     proc = ""
     pid = ""

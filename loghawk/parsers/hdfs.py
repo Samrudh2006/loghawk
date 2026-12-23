@@ -33,26 +33,30 @@ def parse_hdfs(path: str, dataset: Optional[str] = None, **_: object) -> Iterato
         handle.seek(0)
         if first.startswith("LineId,"):
             for row in csv.DictReader(handle):
-                content = row.get("Content", "")
+                # A truncated row leaves DictReader's restval as None, and a None
+                # content crashed the regex and took the whole file down with it.
+                content = row.get("Content") or ""
+                if not content.strip():
+                    continue
                 block = BLOCK_RE.search(content)
                 ts = None
                 try:
-                    ts = datetime.strptime(row.get("Date", "") + row.get("Time", ""), "%y%m%d%H%M%S")
+                    ts = datetime.strptime((row.get("Date") or "") + (row.get("Time") or ""), "%y%m%d%H%M%S")
                 except ValueError:
                     ts = None
                 yield Event(
-                    seq=int(row.get("LineId") or 0),
+                    seq=int(row.get("LineId") or 0) if str(row.get("LineId") or "").isdigit() else 0,
                     ts=ts,
                     source="hdfs",
                     host="hdfs",
                     event_type="hdfs_log",
-                    service=row.get("Component", ""),
+                    service=row.get("Component") or "",
                     message=content[:400],
                     raw=content,
                     dataset=name,
                     fields={
-                        "level": row.get("Level", ""),
-                        "component": row.get("Component", ""),
+                        "level": row.get("Level") or "",
+                        "component": row.get("Component") or "",
                         "template": row.get("EventTemplate", ""),
                         "event_id": row.get("EventId", ""),
                         "block_id": block.group(1) if block else "",
