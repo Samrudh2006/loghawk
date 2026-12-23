@@ -16,13 +16,15 @@ jobs:
         with:
           python-version: "3.11"
       - name: install
-        run: python -m pip install --upgrade pip && python -m pip install -e .
+        run: python -m pip install --upgrade pip && python -m pip install -e . pytest
       - name: unit tests
         run: python -m unittest discover -s tests -v
       - name: engine bundle is current and complete
         run: python scripts/bundle_engine.py --check
       - name: the facts page cites the commit its numbers came from
         run: python scripts/stamp_facts.py --check
+      - name: the README's test count is the collected count
+        run: python scripts/check_test_count.py
 
   gate:
     name: precision and recall gate
