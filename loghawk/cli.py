@@ -14,7 +14,7 @@ import os
 import sys
 from typing import Dict, List
 
-from . import __version__, engine, export, parsers, report, rules as rules_mod, scoring, tickets
+from . import __version__, engine, export, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
 from .model import SEVERITY_BASE
 
 def _default_rules_dir() -> str:
@@ -41,6 +41,67 @@ def _load_assets(path: str = "") -> Dict[str, float]:
     weights = dict(scoring.DEFAULT_ASSET_WEIGHTS)
     weights.update(payload.get("asset_weights", payload))
     return weights
+
+
+def cmd_stream(args: argparse.Namespace) -> int:
+    """Follow live sensors with bounded state and write alerts as they fire."""
+    rules = rules_mod.load_rules(args.rules)
+    if not rules:
+        print("no rules loaded from %s" % args.rules, file=sys.stderr)
+        return 2
+    sensors = stream_mod.parse_sensors(args.sensor, formats=_load_sensor_formats(args.sensor_format))
+    if len(sensors) > 1:
+        # The engine and the runner already keep sensors apart - a test proves two
+        # feeds with the same host name do not share a window - but following more
+        # than one file at a time needs a poller, and that lands with the
+        # multi-sensor item rather than as a half-working loop here.
+        print("loghawk stream follows one sensor per process for now; run one process "
+              "per sensor. Following several at once lands with multi-sensor support.",
+              file=sys.stderr)
+        return 2
+    runner = stream_mod.StreamRunner(
+        rules,
+        sensors,
+        out_dir=args.out,
+        max_groups=args.max_hosts,
+        max_alerts=args.max_alerts,
+        correlate_window=args.correlate_window,
+        status_every=args.status_every,
+        status=lambda stats: print(
+            "events=%(events)d alerts=%(alerts)d groups=%(groups_live)d "
+            "evicted=%(groups_evicted)d not_retained=%(alerts_not_retained)d "
+            "state=%(_kb).0fKB" % dict(stats, _kb=stats["state_bytes_estimate"] / 1024.0),
+            file=sys.stderr, flush=True),
+    )
+    for sensor in sensors:
+        print("following %s as %s (%s)" % (sensor.path, sensor.name, sensor.fmt), file=sys.stderr)
+        try:
+            lines = stream_mod.follow_file(
+                sensor.path, from_start=not args.tail_only, poll_seconds=args.poll)
+        except KeyboardInterrupt:      # pragma: no cover - interactive
+            break
+        try:
+            runner.feed(sensor, lines)
+        except KeyboardInterrupt:      # pragma: no cover - interactive
+            break
+    stats = runner.finish()
+    print(json.dumps(stats, indent=2, sort_keys=True))
+    return 0
+
+
+def _load_sensor_formats(spec: str) -> Dict[str, str]:
+    """Per-sensor formats, as name=format pairs or a JSON file of them."""
+    if not spec:
+        return {}
+    if spec.endswith(".json") and os.path.exists(spec):
+        with open(spec, "r", encoding="utf-8") as handle:
+            return {str(k): str(v) for k, v in json.load(handle).items()}
+    formats: Dict[str, str] = {}
+    for pair in spec.split(","):
+        if "=" in pair:
+            name, _, fmt = pair.partition("=")
+            formats[name.strip()] = fmt.strip()
+    return formats
 
 
 def cmd_triage(args: argparse.Namespace) -> int:
@@ -141,6 +202,25 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
     triage.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
     triage.set_defaults(func=cmd_triage)
+
+    streaming = sub.add_parser("stream", help="follow live sensors with bounded state")
+    streaming.add_argument("--sensor", nargs="+", required=True, metavar="NAME=PATH",
+                           help="a sensor name and the file it writes, repeatable")
+    streaming.add_argument("--sensor-format", default="",
+                           help="name=format pairs or a JSON file, when auto-detection cannot tell")
+    streaming.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])
+    streaming.add_argument("--out", default="runs/live", help="directory for alerts.jsonl")
+    streaming.add_argument("--max-hosts", type=int, default=4096,
+                           help="live host-and-rule groups held at once")
+    streaming.add_argument("--max-alerts", type=int, default=2000,
+                           help="alerts kept in memory; the rest go to alerts.jsonl")
+    streaming.add_argument("--correlate-window", type=int, default=3600)
+    streaming.add_argument("--status-every", type=int, default=10000,
+                           help="print a status line every N events")
+    streaming.add_argument("--poll", type=float, default=0.5, help="seconds between reads")
+    streaming.add_argument("--tail-only", action="store_true",
+                           help="start at the end of each file instead of the beginning")
+    streaming.set_defaults(func=cmd_stream)
 
     evaluate = sub.add_parser("eval", help="measure detections on labelled datasets")
     evaluate.add_argument("--suite", default="all", help="csic | hdfs | attack | windows-benign | all")

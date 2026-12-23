@@ -224,8 +224,14 @@ class Engine:
         two different hosts are never suppressed as duplicates of each other.
         """
         if rule.group_by:
-            return "|".join(str(flat.get(name) or "") for name in rule.group_by)
-        return "|".join(str(flat.get(name) or "") for name in ("host", "user", "src_ip"))
+            key = "|".join(str(flat.get(name) or "") for name in rule.group_by)
+        else:
+            key = "|".join(str(flat.get(name) or "") for name in ("host", "user", "src_ip"))
+        # Two sensors can carry a host with the same name. A window or a
+        # last-fired record shared between them would suppress one feed's alert
+        # because the other fired, so the sensor namespaces the key.
+        sensor = str(flat.get("sensor") or "")
+        return sensor + "::" + key if sensor else key
 
     def _entities(self, rule: Rule, event: Event, flat: Dict[str, object]) -> Dict[str, str]:
         entities: Dict[str, str] = {}
