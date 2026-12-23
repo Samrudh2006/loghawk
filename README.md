@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**213 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**217 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
@@ -117,9 +117,10 @@ the least recently seen group is evicted with its window, so **a slow attack on 
 evicted host restarts its window from nothing**. Evictions are counted and printed
 in every status line. What it is not: a live EVTX reader. Windows event logs are a
 chunked binary container, and a chunk read while Windows writes it needs a native
-reader, so a Windows sensor here is a text stream of rendered events. Following
-several sensors at once is not implemented; one sensor per process, and the
-command says so.
+reader, so a Windows sensor here is a text stream of rendered events. Several
+sensors feed one process, read round-robin in one loop rather than with a thread
+per file, so there is one engine, one ordering and one state table, and every
+event keeps its sensor into the ticket.
 
 A second detection family - judge a host against its own history - is written,
 tested and **deliberately not shipped in `rules/`**. Measured before publication
@@ -136,7 +137,7 @@ Everything above, with the formula and the per-capture table, is in
 
 ## What it does not do
 
-* **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP, does not read the EVTX binary while Windows is writing it, and follows one sensor per process.
+* **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP and does not read the EVTX binary while Windows is writing it.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
 * **Windows precision is measured on one benign corpus, not on your estate.** 31 of the 52 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 31 rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
 * **The ATT&CK 12 of 12 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.

@@ -50,15 +50,6 @@ def cmd_stream(args: argparse.Namespace) -> int:
         print("no rules loaded from %s" % args.rules, file=sys.stderr)
         return 2
     sensors = stream_mod.parse_sensors(args.sensor, formats=_load_sensor_formats(args.sensor_format))
-    if len(sensors) > 1:
-        # The engine and the runner already keep sensors apart - a test proves two
-        # feeds with the same host name do not share a window - but following more
-        # than one file at a time needs a poller, and that lands with the
-        # multi-sensor item rather than as a half-working loop here.
-        print("loghawk stream follows one sensor per process for now; run one process "
-              "per sensor. Following several at once lands with multi-sensor support.",
-              file=sys.stderr)
-        return 2
     runner = stream_mod.StreamRunner(
         rules,
         sensors,
@@ -75,15 +66,12 @@ def cmd_stream(args: argparse.Namespace) -> int:
     )
     for sensor in sensors:
         print("following %s as %s (%s)" % (sensor.path, sensor.name, sensor.fmt), file=sys.stderr)
-        try:
-            lines = stream_mod.follow_file(
-                sensor.path, from_start=not args.tail_only, poll_seconds=args.poll)
-        except KeyboardInterrupt:      # pragma: no cover - interactive
-            break
-        try:
-            runner.feed(sensor, lines)
-        except KeyboardInterrupt:      # pragma: no cover - interactive
-            break
+    follower = stream_mod.Follower(sensors, from_start=not args.tail_only,
+                                   poll_seconds=args.poll)
+    try:
+        runner.feed_tagged(follower.follow())
+    except KeyboardInterrupt:          # pragma: no cover - interactive
+        pass
     stats = runner.finish()
     print(json.dumps(stats, indent=2, sort_keys=True))
     return 0

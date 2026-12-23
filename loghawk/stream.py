@@ -119,6 +119,104 @@ def follow_file(path: str, from_start: bool = True,
         time.sleep(poll_seconds)
 
 
+class _PathState:
+    """One followed path and what the reader knows about it."""
+
+    __slots__ = ("sensor", "path", "handle", "inode", "last_size", "idle_since")
+
+    def __init__(self, sensor: str, path: str) -> None:
+        self.sensor = sensor
+        self.path = path
+        self.handle = None
+        self.inode = None
+        self.last_size = 0
+        self.idle_since = time.monotonic()
+
+
+class Follower:
+    """Follow several files in one loop, without a thread per sensor.
+
+    Round-robin rather than concurrent: each pass reads whatever is buffered on
+    every sensor, then sleeps once. That keeps one process, one engine and one
+    ordering, and it means a sensor that disappears cannot take the loop down.
+    """
+
+    def __init__(self, sensors: List[Sensor], from_start: bool = True,
+                 poll_seconds: float = DEFAULT_POLL_SECONDS) -> None:
+        self.states = [_PathState(sensor.name, sensor.path) for sensor in sensors]
+        self.from_start = from_start
+        self.poll_seconds = poll_seconds
+
+    def _open(self, state: _PathState):
+        try:
+            handle = open(state.path, "r", encoding="utf-8", errors="replace")
+        except FileNotFoundError:
+            return None
+        stat = os.fstat(handle.fileno())
+        state.handle = handle
+        state.inode = stat.st_ino
+        state.last_size = stat.st_size
+        if not self.from_start:
+            handle.seek(0, os.SEEK_END)
+            self.from_start = True
+        return handle
+
+    def poll(self) -> List[Tuple[str, str]]:
+        """Everything readable right now, in sensor order."""
+        out: List[Tuple[str, str]] = []
+        for state in self.states:
+            handle = state.handle or self._open(state)
+            if handle is None:
+                continue
+            while True:
+                line = handle.readline()
+                if not line:
+                    break
+                state.idle_since = time.monotonic()
+                out.append((state.sensor, line))
+            try:
+                stat = os.stat(state.path)
+            except FileNotFoundError:
+                handle.close()
+                state.handle = None
+                continue
+            if stat.st_ino != state.inode:
+                # The path now points at a new file: reopen it in the same pass so
+                # a rotated sensor does not wait a whole poll interval to be read.
+                handle.close()
+                state.handle = None
+                fresh = self._open(state)
+                if fresh is None:
+                    continue
+                while True:
+                    line = fresh.readline()
+                    if not line:
+                        break
+                    state.idle_since = time.monotonic()
+                    out.append((state.sensor, line))
+                continue
+            if stat.st_size < state.last_size or stat.st_size < handle.tell():
+                state.last_size = stat.st_size
+                handle.seek(0)
+                continue
+            state.last_size = stat.st_size
+        return out
+
+    def follow(self, stop_when_idle: Optional[float] = None) -> Iterator[Tuple[str, str]]:
+        while True:
+            batch = self.poll()
+            if batch:
+                for item in batch:
+                    yield item
+                continue
+            if stop_when_idle is not None:
+                idle = min((time.monotonic() - state.idle_since for state in self.states),
+                           default=0.0)
+                if idle > stop_when_idle:
+                    return
+            time.sleep(self.poll_seconds)
+
+
 class StreamRunner:
     """Feed sensors into one bounded engine and write alerts as they fire."""
 
@@ -148,6 +246,30 @@ class StreamRunner:
             return
         with open(self.alerts_path, "a", encoding="utf-8") as handle:
             handle.write(json.dumps(alert.to_dict(), ensure_ascii=False) + "\n")
+
+    def feed_tagged(self, tagged: Iterable[Tuple[str, str]]) -> int:
+        """Triage lines that already carry their sensor's name."""
+        by_sensor: Dict[str, List[str]] = collections.defaultdict(list)
+        parsed = 0
+        for name, line in tagged:
+            self.counts[name + ":lines"] += 1
+            buffer = by_sensor[name]
+            buffer.append(line)
+            event = self._parse_block(self._sensor(name), buffer)
+            if event is None:
+                continue
+            del buffer[:]
+            parsed += 1
+            self.engine.process(event)
+            if self.status_every and self.engine.result.events % self.status_every == 0:
+                self.report()
+        return parsed
+
+    def _sensor(self, name: str) -> Sensor:
+        for sensor in self.sensors:
+            if sensor.name == name:
+                return sensor
+        return Sensor(name, "", "auto")
 
     def feed(self, sensor: Sensor, lines: Iterable[str]) -> int:
         """Triage one sensor's lines. Returns how many events were parsed."""
