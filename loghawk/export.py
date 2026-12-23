@@ -69,8 +69,20 @@ def sigma_fields(rule) -> list[tuple[str, str, object]]:
     return out
 
 
+def _refuse_baseline(rule) -> None:
+    """Sigma and STIX describe a condition on one event, not a comparison with a
+    host's own history. Exporting a baseline rule as either would be a document
+    that says something the rule does not do."""
+    if getattr(rule, "kind", "match") != "match":
+        raise ValueError(
+            "rule %s is a %s rule: it compares an event with its host's own history, "
+            "which Sigma and STIX cannot express. Only match rules export."
+            % (rule.id, getattr(rule, "kind", "match")))
+
+
 def to_sigma(rule) -> str:
     """Render a rule as a Sigma document."""
+    _refuse_baseline(rule)
     sources = getattr(rule, "sources", None) or getattr(rule, "source", None) or ["windows"]
     if isinstance(sources, str):
         sources = [sources]
@@ -108,6 +120,7 @@ def to_sigma(rule) -> str:
 
 
 def to_stix(rule, alert=None) -> dict:
+    _refuse_baseline(rule)
     """Render a rule, and optionally the alert it produced, as a STIX 2.1 bundle."""
     import datetime
 

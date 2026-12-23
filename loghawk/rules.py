@@ -59,6 +59,11 @@ class Rule:
     dedupe: int = 3600
     enabled: bool = True
     path: str = ""
+    # "match" rules read one event (or a window of them) against a condition.
+    # "baseline" rules compare an event with what its host has done before; the
+    # parameters are in ``baseline`` so they are reviewable in the same file.
+    kind: str = "match"
+    baseline: Dict[str, Any] = field(default_factory=dict)
 
     @property
     def data_source(self) -> str:
@@ -142,6 +147,28 @@ def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
     window = int(payload.get("window", 900))
     if window < 0:
         raise ValueError("rule %s has a negative window %r" % (payload["id"], window))
+    kind = str(payload.get("kind", "match"))
+    if kind not in ("match", "baseline"):
+        raise ValueError("rule %s has kind %r; it must be match or baseline"
+                         % (payload["id"], kind))
+    baseline = payload.get("baseline", {}) or {}
+    if kind == "baseline":
+        from .baseline import METRICS
+        metric = str(baseline.get("metric", ""))
+        if metric not in METRICS:
+            raise ValueError("rule %s is a baseline rule with metric %r; it must be one of %s"
+                             % (payload["id"], metric, ", ".join(METRICS)))
+        if metric == "new_value" and not baseline.get("field"):
+            raise ValueError("rule %s watches new_value and names no field" % payload["id"])
+        if metric == "rate_spike":
+            if float(baseline.get("multiplier", 0) or 0) <= 1.0:
+                raise ValueError("rule %s needs a multiplier above 1 to call a burst a burst"
+                                 % payload["id"])
+            if int(baseline.get("window", 0) or 0) < 1:
+                raise ValueError("rule %s needs a window in seconds" % payload["id"])
+        if int(baseline.get("min_history", 0) or 0) < 1:
+            raise ValueError("rule %s needs min_history: a host with no history has no line"
+                             % payload["id"])
     confidence = float(payload.get("confidence", 0.5))
     if not 0.0 <= confidence <= 1.0:
         raise ValueError("rule %s has confidence %r outside 0-1" % (payload["id"], confidence))
@@ -166,6 +193,8 @@ def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
         dedupe=int(payload.get("dedupe", 3600)),
         enabled=bool(payload.get("enabled", True)),
         path=path,
+        kind=kind,
+        baseline=baseline,
     )
 
 

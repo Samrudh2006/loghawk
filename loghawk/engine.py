@@ -9,6 +9,7 @@ from datetime import datetime, timedelta
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import scoring
+from .baseline import PROFILE_BYTES, VALUE_BYTES, HostProfile
 from .model import Alert, Event, Incident
 from .parsers import parse_file
 from .rules import Rule, matches
@@ -116,6 +117,8 @@ class Engine:
         self.alert_sink = alert_sink
         self.sweep_every = sweep_every
         self._live: "collections.OrderedDict[str, SortKey]" = collections.OrderedDict()
+        self._profiles: Dict[tuple, HostProfile] = {}
+        self._recent: Dict[tuple, "collections.deque[SortKey]"] = {}
         self._sweep_horizon = 3600
         self.bound_stats = {
             "groups_evicted": 0,
@@ -167,6 +170,8 @@ class Engine:
         self._windows.pop(pre_key, None)
         self._last_fired.pop(pre_key, None)
         self._pre_history.pop(pre_key, None)
+        self._profiles.pop(pre_key, None)
+        self._recent.pop(pre_key, None)
 
     def _evict_one(self) -> None:
         """Drop the least recently seen group. Counted, never silent."""
@@ -208,12 +213,16 @@ class Engine:
         """
         windows = sum(len(window) for window in self._windows.values())
         pre = sum(len(history) for history in self._pre_history.values())
+        profiles = sum(profile.bytes_held() for profile in self._profiles.values())
+        recent = sum(len(ring) for ring in self._recent.values())
         return (
             windows * WINDOW_RECORD_BYTES
             + pre * WINDOW_RECORD_BYTES
             + len(self._live) * GROUP_ENTRY_BYTES
             + len(self._last_fired) * GROUP_ENTRY_BYTES
             + len(self.result.alerts) * ALERT_BYTES
+            + profiles
+            + recent * 24
         )
 
     def _group_key(self, rule: Rule, flat: Dict[str, object]) -> str:
@@ -305,6 +314,68 @@ class Engine:
         self.result.rule_hits[rule.id] = self.result.rule_hits.get(rule.id, 0) + 1
         self._last_fired[(rule.id, self._group_key(rule, flat))] = key
 
+    # -------------------------------------------------------------- baseline
+    def _check_baseline(self, rule: Rule, event: Event, flat: Dict[str, object],
+                        key: SortKey) -> None:
+        """Judge one event against what this host has done before.
+
+        The profile is read before it is updated: a value the host has not
+        produced yet is a finding only if the host already has enough history for
+        "not seen before" to mean something, and the event that establishes a new
+        baseline is never its own evidence.
+        """
+        spec = rule.baseline or {}
+        metric = str(spec.get("metric", ""))
+        min_history = int(spec.get("min_history", 1))
+        # A profile belongs to a host, not to a rule's grouping: a rule that
+        # groups by process would otherwise keep one profile per process name,
+        # each with a single event, and nothing would ever be warm.
+        pre_key = (rule.id, str(flat.get("sensor") or ""), str(flat.get("host") or ""))
+        profile = self._profiles.get(pre_key)
+        if profile is None:
+            profile = HostProfile()
+            self._profiles[pre_key] = profile
+        self._touch(pre_key, key)
+
+        fired = False
+        if metric == "new_value":
+            field = str(spec.get("field", ""))
+            value = flat.get(field)
+            if value in (None, ""):
+                return
+            value = str(value)
+            warm = profile.events >= min_history
+            if warm and not profile.seen(field, value):
+                fired = True
+            profile.record(field, value)
+        elif metric == "rate_spike":
+            window = int(spec.get("window", 60))
+            multiplier = float(spec.get("multiplier", 3.0))
+            ring = self._recent.get(pre_key)
+            if ring is None:
+                ring = collections.deque(maxlen=64)
+                self._recent[pre_key] = ring
+            ring.append(key)
+            while ring and key - ring[0] > window:
+                ring.popleft()
+            # Events inside the window, against what this host's own rate says to
+            # expect inside it. Counting events rather than dividing by the span
+            # is what makes a burst visible: a span that still holds the quiet
+            # traffic before it dilutes the rate back towards the baseline.
+            observed = float(len(ring))
+            expected = max(1.0, profile.rate * window)
+            if profile.events >= min_history and observed > multiplier * expected:
+                fired = True
+        profile.observe_rate(key)
+
+        if not fired:
+            return
+        dedupe_key = (rule.id, self._group_key(rule, flat))
+        last_fired = self._last_fired.get(dedupe_key)
+        if last_fired is not None and key - last_fired < rule.dedupe:
+            return
+        self._emit(rule, [event], key)
+
     # --------------------------------------------------------------------- run
     def process(self, event: Event) -> None:
         self._counter += 1
@@ -320,6 +391,9 @@ class Engine:
             self._sweep(key)
 
         for rule in self._rules_for(event.source):
+            if rule.kind == "baseline":
+                self._check_baseline(rule, event, flat, key)
+                continue
             if not matches(flat, rule.match):
                 continue
             group = self._group_key(rule, flat)
