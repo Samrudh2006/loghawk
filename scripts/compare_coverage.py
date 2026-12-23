@@ -42,7 +42,9 @@ SPLUNK_ID = re.compile(r"^\s*-\s*(T\d{4}(?:\.\d{3})?)\s*$")
 
 def commit_of(path: str) -> str:
     try:
-        run = subprocess.run(["git", "-C", path, "rev-parse", "--short", "HEAD"],
+        # The full sha, not the short one: CI fetches these commits by ref, and git
+        # cannot fetch a short sha from a remote - "couldn't find remote ref 7e5653f".
+        run = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"],
                              capture_output=True, text=True, timeout=15)
         return run.stdout.strip() or "unknown"
     except (OSError, subprocess.SubprocessError):
@@ -131,11 +133,11 @@ def build(args) -> str:
     add("| Source | Commit | Shape counted |")
     add("| --- | --- | --- |")
     add("| SigmaHQ/sigma | `%s` | %d rule file(s) with `attack.tNNNN` tags |"
-        % (commit_of(args.sigma), sigma_files))
+        % (commit_of(args.sigma)[:7], sigma_files))
     add("| splunk/security_content | `%s` | %d analytic(s) with `mitre_attack_id` |"
-        % (commit_of(args.splunk), splunk_files))
+        % (commit_of(args.splunk)[:7], splunk_files))
     add("| zeek/zeek | `%s` | %d `.zeek` script(s), %d carrying an ATT&CK id |"
-        % (commit_of(args.zeek), zeek_scripts_count, zeek_mapped))
+        % (commit_of(args.zeek)[:7], zeek_scripts_count, zeek_mapped))
     add("| Samrudh2006/loghawk | this tree | %d rule(s) across %d technique(s) |"
         % (sum(len(v) for v in mine.values()), len(mine)))
     add("")

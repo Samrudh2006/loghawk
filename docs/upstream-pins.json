@@ -1,5 +1,5 @@
 {
-  "sigma": "7e5653f",
-  "splunk": "f6a6e42",
-  "zeek": "13366d6"
+  "sigma": "7e5653f48a85fd2e12f79f2ead7451776e49dce0",
+  "splunk": "f6a6e4210c8d88053c8a3d9c0fcadb25db1213ba",
+  "zeek": "13366d62d5eff903623ccc9bd00491f438098b85"
 }
