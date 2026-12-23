@@ -313,3 +313,145 @@ them.
 
 **Cost.** CI time, and a red build whenever someone changes a rule without
 regenerating. That is the point.
+
+---
+
+## LH-18 — The probe pass: what happens when the first file is not the one we tested with
+
+**Decision.** Before the last push, the engine was pointed at the files a
+stranger actually opens: a native EVTX-JSON export, a truncated `.evtx`, a file
+with a UTF-8 BOM and CRLF endings, and a one-megabyte line. Four defects came
+out and all four were fixed (`d186558`, `109456a`, `a7f3fbf`, `ba831b3`).
+
+**Alternatives.** Trust the fixture suite, which was green, and ship.
+
+**Why this one.** The fixtures were built from files that parsed. A native
+EVTX-JSON export parsed to zero events and reported "no alerts", which is
+indistinguishable from a clean host; a truncated `.evtx` printed the reader's
+traceback; a BOM silently dropped the first record. Each of those is a wrong
+answer that looks like a right one, which is worse than an error.
+
+**Cost.** Some inputs that previously produced a partial or empty analysis now
+stop with a named error, and the analyst has to fix the file first. That is the
+intended trade: a failed read is not a finding.
+
+---
+
+## LH-19 — The Markdown ticket escapes what it quotes
+
+**Decision.** Every value interpolated into a ticket is HTML-escaped. The
+dashboard already escaped; the Markdown renderer did not (`ba831b3`).
+
+**Alternatives.** Stop quoting raw log lines in the ticket, which would remove
+the evidence an analyst needs; or leave it and rely on the reader's tooling.
+
+**Why this one.** The ticket is the artefact that leaves the tool: it gets
+pasted into a wiki, a chat, a ticket system, all of which render HTML. A log
+line is attacker-controlled text, so an incident that includes a crafted
+`<img onerror=...>` becomes stored XSS in whatever renders the ticket. Escaping
+keeps the evidence and removes the execution.
+
+**Cost.** A ticket that quotes markup now shows entities (`&lt;`, `&quot;`)
+instead of the raw characters, which is uglier when the evidence is itself
+HTML. Twenty-two tests were added around the seams this pass touched.
+
+---
+
+## LH-20 — The Windows benign suite is 682 files and 1,026,289 events, and the number published is a rate
+
+**Decision.** Windows false positives are measured on the Nextron evtx-baseline
+corpus (682 files, 1,026,289 events of ordinary Windows activity), and the
+published figure is 0.03 alerts per 1,000 events plus the per-rule counts.
+
+**Alternatives.** A small hand-built benign sample; or publishing "31 false
+positives", which is the same fact without a denominator.
+
+**Why this one.** A count alone says nothing about exposure: 31 alerts over a
+million events is a different tool from 31 alerts over ten thousand. The corpus
+is goodware from trial Windows VMs installing software and being used, which is
+the closest thing to an analyst's estate that is public and licensed.
+
+**Cost.** The rate is low partly because most Windows rules never fired at all
+on that corpus, so it measures the family's noise rather than each rule's. The
+per-rule table is published for that reason, and the weakest rule is named.
+
+---
+
+## LH-21 — The duplicate T1003.001 mapping on LH-WIN-009 and LH-WIN-024 stays
+
+**Decision.** Two rules map to the same ATT&CK technique: `LH-WIN-009` ("Process
+opened a handle to LSASS") and `LH-WIN-024` ("Handle opened on the LSASS
+process"). Both ship.
+
+**Alternatives.** Delete one, or merge them into a single rule.
+
+**Why this one.** They match different event shapes and carry different fields
+and fixtures, and the ATT&CK table de-duplicates by technique when it prints
+coverage, so the duplicate costs nothing in the published numbers. Merging them
+would mean one rule with two match branches, which is harder to read and to pin
+with a fixture.
+
+**Cost.** A reader counting techniques against rules will find the overlap and
+wonder. Fixing it properly means re-mapping one rule to a sibling technique
+(T1003.001 is the LSASS memory sub-technique; handle-open sits between it and
+T1057), which changes the coverage table for a cosmetic gain.
+
+---
+
+## LH-22 — Every surface is regenerated in the same commit, not trusted to review
+
+**Decision.** A rule change regenerates the results, the charts, the facts page
+and the console in the same commit, and CI fails when the committed results do
+not match what the code produces (`1917f1a`).
+
+**Alternatives.** Regenerate the numbers at release time; or rely on a reviewer
+to notice a stale figure.
+
+**Why this one.** This repository has already produced three stale numbers (a
+chart literal, the ATT&CK alert rate in the console's structured data, and the
+roadmap's rule count), and every one was invisible to review because each
+surface looked plausible on its own. A single regeneration step makes staleness
+a build failure instead of a reading exercise.
+
+**Cost.** A rule change is now a multi-file commit, and a reviewer has to read a
+diff that includes generated files. Both are cheaper than a published number
+that no longer describes the code.
+
+---
+
+## LH-23 — The parsers read what the tools emit, not what the specifications say
+
+**Decision.** Syslog lines with no year, double-URL-encoded web payloads,
+auditd records split across `type=` lines, Windows records in both XML and the
+Splunk text rendering, and native EVTX-JSON exports all parse.
+
+**Alternatives.** One strict parser per format, which is cleaner to test and
+rejects anything unusual.
+
+**Why this one.** Every one of those shapes is what a real collection pipeline
+produces, and a strict parser turns a format quirk into "no findings". The probe
+pass (LH-18) is the evidence: the strict version reported a clean host for a
+file it could not read.
+
+**Cost.** Six parsers with tolerance rules that are hard to specify, and a
+parser bug can silently produce zero events, which is why LH-18's rule (fail
+loudly) exists next to this one.
+
+---
+
+## LH-24 — Scope: this is a triage engine for files, not a collector
+
+**Decision.** No tail mode, no forwarding, no SIEM query, no threat-intel
+enrichment. It reads files and writes tickets.
+
+**Alternatives.** Add a tail mode and an intel feed so the tool looks like a
+platform.
+
+**Why this one.** Every one of those is a system to operate (a spool, a retry
+path, a feed contract) and none of them is what the measurements are about. A
+half-built collector would be a liability in a review, where "it reads a file
+and produces a ticket with evidence" is a claim that survives being tested.
+
+**Cost.** A reviewer comparing against a SIEM will find the tool narrow, and the
+roadmap has to say so: tail mode is listed as future work, not as a gap that was
+missed.
