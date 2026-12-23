@@ -6,6 +6,7 @@
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25574350.svg)](https://doi.org/10.5281/zenodo.25574350)
 [![python](https://img.shields.io/badge/python-3.9%2B-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/pyproject.toml)
 
 No mock data, no generated events, no third-party runtime dependencies. Every number on this page comes from a file in this repository, and the table below names the file for each one.
