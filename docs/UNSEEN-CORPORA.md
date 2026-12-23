@@ -40,9 +40,49 @@ it and the other is a quiet Windows estate, so the two numbers are not a regress
 signal - but the sshd rate is the one to watch, and it is worth knowing it before a reader
 finds it.
 
+## Precision and recall on the one sample that allows it
+
+The LogHub samples ship no labels, so there is no recall to compute in the usual sense. One
+of them can still be measured, because its content is a brute-force attack and a simple
+count is a defensible ground truth: **a source address with at least N failed-password lines
+in the sample**. The rule is mine, not a publisher's, and it only measures whether the tool
+finds what a `grep | sort | uniq -c` finds. It says nothing about attacks that leave no
+failure burst.
+
+Ground truth: 631 failure lines from 24 sources in `OpenSSH_2k.log`. LogHawk raised 16
+alerts naming 8 of those sources and 2 incidents.
+
+| Ground-truth rule | Sources in truth | Alerted and in truth | Precision | Recall | Incidents |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| >= 2 failures | 22 | 8 | 1.000 | 0.364 | 2 |
+| >= 3 failures | 17 | 8 | 1.000 | 0.471 | 2 |
+| >= 5 failures | 12 | 8 | 1.000 | 0.667 | 2 |
+| >= 10 failures | 7 | 8 | 0.750 | 0.857 | 2 |
+
+Read it with the recall column doing the work: at the alert level precision stays at 1.000
+until the rule is drawn so tight that the tool's own threshold (a burst of failures, not a
+single one) starts flagging sources the rule excludes - 123.235.32.19 with 7 failures is
+flagged and is not in the >= 10 set. Recall rises as the rule loosens, which is the tool
+behaving as designed: it does not alert on one failed login, so a truth set made of
+single-attempt sources is mostly out of its reach by construction.
+
+At the incident level the two incidents are 112.95.230.3 (28 failures) and 5.188.10.180
+(25), which are the top two sources by failure count. Both are correct and both are the
+strongest cases in the file, so incident precision is 1.000 and incident recall against
+these rules is 2 of 22 down to 2 of 7.
+
 ## What is not measured yet
 
-Precision and recall on unseen data need labels, and none of these samples ship any: the
-LogHub samples are unlabelled, so the honest output is an alert count and a refusal, not a
-score. Getting labelled unseen logs (a capture set with per-line ground truth) is the next
-step, and the Zenodo block is the thing standing in the way.
+A labelled corpus with per-line ground truth, so recall can be measured against someone
+else's judgement rather than a count. What was checked for one:
+
+| Candidate | Why it does not serve |
+| --- | --- |
+| LogHub full corpora (Zenodo 8196385) | **403 Forbidden** from this environment; the 2,000-line samples are what is reachable |
+| LogHub samples | unlabelled; measured above against a stated rule, not against labels |
+| CICIDS-2017 (GitHub mirrors) | network-flow CSV, not log lines, so LogHawk cannot parse it |
+| COW160x4 Cowrie honeypot logs | JSON honeypot records, not the sshd/auth shapes this tool parses, and no per-incident labels |
+| HDFS/BGL anomaly sets | labelled for failure anomalies, not for security incidents |
+
+The Zenodo block is the thing standing in the way of the first row; the rest are the wrong
+shape.
