@@ -1,12 +1,12 @@
-<img src="docs/charts/header.svg" alt="LogHawk, a SOC log triage engine" width="940">
+<img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/header.svg" alt="LogHawk, a SOC log triage engine" width="940">
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
 **220 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
-[![python](https://img.shields.io/badge/python-3.9%2B-f0a726.svg)](pyproject.toml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
+[![python](https://img.shields.io/badge/python-3.9%2B-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/pyproject.toml)
 
 No mock data, no generated events, no third-party runtime dependencies. Every number on this page comes from a file in this repository, and the table below names the file for each one.
 
@@ -17,24 +17,24 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 
 **Write-up:** [Building a log triage engine and measuring it where it is weak](https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d) - what the four measured suites say, including the numbers that stayed low.
 **Measured facts:** [what was measured, on what data, and how to reproduce it](https://samrudh2006.github.io/loghawk/facts.html) - also as [llms.txt](https://samrudh2006.github.io/loghawk/llms.txt).
-**Decisions:** [`DECISIONS.md`](DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
-**ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
-**False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
-**Scale:** [`docs/SCALE.md`](docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 126,229 lines/s and 18.6 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
-**Unseen data:** [`docs/UNSEEN.md`](docs/UNSEEN.md) - the same rules over a public log corpus they were never written against (1,000,000 NASA HTTP requests, 0.046 alerts per 1,000 events), the held-out ATT&CK set at 0 of 12 on a set frozen 23 Dec plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
+**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
+**ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
+**False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
+**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 126,229 lines/s and 18.6 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
+**Unseen data:** [`docs/UNSEEN.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/UNSEEN.md) - the same rules over a public log corpus they were never written against (1,000,000 NASA HTTP requests, 0.046 alerts per 1,000 events), the held-out ATT&CK set at 0 of 12 on a set frozen 23 Dec plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
 **Exports:** a rule leaves as Sigma or as a STIX 2.1 bundle, derived from the rule itself rather than written beside it - `loghawk export --rule LH-WIN-028 --format sigma`, and the STIX bundle can carry the alert that fired so it arrives with its evidence.
 
-<img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
+<img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 
 ## Screenshots
 
 All three are captures of the running console at the current commit, not mockups: the queue with the measured panel, a ticket opened from it, and the same page at 390px.
 
-![LogHawk console after running its OpenSSH sample: 300 events, 4 alerts, the triage queue with ATT&CK techniques and risk, ATT&CK coverage, alert timeline, priority mix and the measured-results table](docs/screen-console.png)
+![LogHawk console after running its OpenSSH sample: 300 events, 4 alerts, the triage queue with ATT&CK techniques and risk, ATT&CK coverage, alert timeline, priority mix and the measured-results table](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/screen-console.png)
 
-![A LogHawk incident ticket: entities, ATT&CK techniques, alerts with rule and risk, timeline, evidence](docs/screen-ticket.png)
+![A LogHawk incident ticket: entities, ATT&CK techniques, alerts with rule and risk, timeline, evidence](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/screen-ticket.png)
 
-<img src="docs/screen-mobile.png" alt="The same console at 390px: stacked incident cards, 44px controls" width="390">
+<img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/screen-mobile.png" alt="The same console at 390px: stacked incident cards, 44px controls" width="390">
 
 ## Measured results
 
@@ -49,13 +49,13 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | Held-out ATT&CK techniques | 12 techniques frozen 23 Dec 2026, none of them used to write a rule (the first set of 15 measured 0/15 before rules targeted it) | technique coverage | coverage **0/12** | `eval/results.json` → `suites[3].coverage` |
 | Rule regression suite | 52 rules | rules pinned by a real sample from the public captures | **36 of 52** pinned, 16 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
-![Measured precision, recall and coverage](docs/charts/precision-recall.svg)
+![Measured precision, recall and coverage](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 
-![Recall by payload family](docs/charts/payload-recall.svg)
+![Recall by payload family](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/payload-recall.svg)
 
-![Per-capture ATT&CK coverage](docs/charts/attack-coverage.svg)
+![Per-capture ATT&CK coverage](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/attack-coverage.svg)
 
-![Alerts per ATT&CK capture, split by priority](docs/charts/alerts-by-capture.svg)
+![Alerts per ATT&CK capture, split by priority](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/alerts-by-capture.svg)
 
 Read the recall numbers carefully, because they say different things:
 
@@ -76,11 +76,11 @@ Read the recall numbers carefully, because they say different things:
 
 `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold sweep. `eval/gate.json` holds the floors CI enforces.
 
-<img src="docs/charts/windows-benign.svg" alt="False positives per Windows rule over 1,026,289 events of benign Windows activity" width="940">
+<img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/windows-benign.svg" alt="False positives per Windows rule over 1,026,289 events of benign Windows activity" width="940">
 
 ## Compared with Chainsaw + SigmaHQ
 
-The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 with SigmaHQ `r2026-01-01`, pinned commands in [`docs/COMPARISON.md`](docs/COMPARISON.md).
+The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 with SigmaHQ `r2026-01-01`, pinned commands in [`docs/COMPARISON.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/COMPARISON.md).
 
 | Run | LogHawk alerts | LogHawk techniques | Chainsaw detections | Chainsaw techniques | Source |
 | --- | --- | --- | --- | --- | --- |
@@ -88,7 +88,7 @@ The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 
 | Second run, 46 rules | **10** | **9** | 20 | 9 | `docs/data/comparison.json` |
 | Per capture | 10 alerts across 6 files | 9 | 20 detections on 13 documents | 9 | `docs/data/comparison.json`, `captures[]` |
 
-![LogHawk and Chainsaw on the same captures](docs/charts/comparison.svg)
+![LogHawk and Chainsaw on the same captures](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/comparison.svg)
 
 The first run found a real gap: Chainsaw covered DCSync, AD object access, scheduled task creation, masquerading, rundll32 proxy execution, DSRM password change and 8.3 short-name use, and LogHawk had no rule for any of them. Rules `LH-WIN-018` to `LH-WIN-025` close that gap, each with a real fixture in the regression suite, and the second run repeats the comparison on the same files. Both numbers are published; the improvement does not overwrite the first result.
 
@@ -132,7 +132,7 @@ behavioural baseline needs host-weeks of history, and no public labelled corpus 
 host-weeks. It is unproven on the traffic it is for, not waiting to be switched on.
 
 Everything above, with the formula and the per-capture table, is in
-[`docs/STREAMING.md`](docs/STREAMING.md), generated from `eval/stream.json` and
+[`docs/STREAMING.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/STREAMING.md), generated from `eval/stream.json` and
 `eval/baseline.json`.
 
 ## What it does not do
@@ -146,6 +146,14 @@ Everything above, with the formula and the per-capture table, is in
 * **Rule coverage is a subset.** 52 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
 * **36 of 52 rules are pinned by a real fixture.** The other 16 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.
+
+## Install
+
+```bash
+pip install loghawk
+```
+
+Standard library only, so the wheel has no dependencies to resolve. The console script is `loghawk`; the repository is at <https://github.com/Samrudh2006/loghawk>.
 
 ## Quickstart
 
@@ -191,7 +199,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 
 ## Architecture
 
-![LogHawk architecture](docs/charts/architecture.svg)
+![LogHawk architecture](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/architecture.svg)
 
 1. **Parse.** Six parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines.
 2. **Detect.** 52 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
@@ -199,7 +207,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 4. **Correlate.** Alerts merge into one incident when they share a source address, or the same account on the same host, inside the window. Account alone is deliberately not enough, or every alert naming `Administrator` becomes one incident.
 5. **Ticket.** Each incident gets a markdown ticket with entities, ATT&CK mapping, alert table, timeline, raw evidence and the response steps for the techniques involved. The queue is written as `queue.md` and as a self-contained HTML dashboard.
 
-Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ARCHITECTURE.md).
 
 ```
 loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs), rules, engine, scoring, tickets, report, baseline, cli, serve
@@ -213,7 +221,7 @@ index.html   the browser console (runs the engine client-side)
 
 ## Detections
 
-48 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](docs/DETECTIONS.md).
+48 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/DETECTIONS.md).
 
 | Family | Rules | Examples |
 | --- | --- | --- |
