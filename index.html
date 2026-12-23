@@ -16,9 +16,9 @@
 <meta name="twitter:description" content="Real logs in, ATT&CK-mapped detections out. Every number measured on labelled public data.">
 <meta name="twitter:image" content="https://samrudh2006.github.io/loghawk/og.png">
 <title>LogHawk console</title>
-<link rel="icon" type="image/svg+xml" href="./docs/brand/loghawk-mark.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="./docs/brand/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="./docs/brand/favicon-16.png">
+<link rel="icon" type="image/svg+xml" href="./docs/brand/suite-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./docs/brand/suite-favicon-32.png">
+<link rel="apple-touch-icon" href="./docs/brand/suite-favicon-180.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./docs/brand/favicon-180.png">
 <style>
 :root {
@@ -241,6 +241,40 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
   .drawer { width:100vw; }
   .foot { padding:var(--s4) var(--s3); }
 }
+
+/* ---------- suite band: one mark, one name, three tools, one hub ----------
+   Identical on all three consoles. The console keeps its own bar underneath,
+   its own accent and its own engine status; this band only carries what the
+   three share. */
+.suiteband{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:7px 18px;
+  background:#0b0c0e;border-bottom:1px solid #1b1f26;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:12px;line-height:1;
+}
+.suiteband a{text-decoration:none;color:inherit}
+.suiteband .sb-home{display:flex;align-items:center;gap:9px}
+.suiteband .sb-mark{width:17px;height:17px;display:block;flex:none}
+.suiteband .sb-name{
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:#98a1ad;font-weight:600;white-space:nowrap;
+}
+.suiteband .sb-home:hover .sb-name{color:#e9ecf1}
+.suiteband .sb-links{margin-left:auto;display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.suiteband .sb-link{
+  font-size:12px;color:#98a1ad;padding:4px 9px;border-radius:6px;white-space:nowrap;
+}
+.suiteband .sb-link:hover{color:#e9ecf1;background:#15181c}
+.suiteband .sb-link.cur{font-weight:650}
+.suiteband.lh .sb-link.cur{background:#f0a726;color:#171410}
+.suiteband.bh .sb-link.cur{background:#2dd4bf;color:#08110f}
+.suiteband.ps .sb-link.cur{background:#f4f1ea;color:#14243d}
+@media (max-width:620px){
+  .suiteband{padding:8px 14px;gap:8px}
+  .suiteband .sb-links{margin-left:0;width:100%;padding-top:2px}
+  .suiteband .sb-link{padding:4px 8px;font-size:11.5px}
+}
 </style>
 <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
 <script type="application/ld+json">
@@ -317,6 +351,25 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
 </script>
 </head>
 <body>
+<div class="suiteband lh">
+  <a class="sb-home" href="https://samrudh2006.github.io/soc-suite/">
+    <svg class="sb-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><clipPath id="sb-shield"><path d="M32 5 L57 14 V32 C57 47 45 57 32 61 C19 57 7 47 7 32 V14 Z"/></clipPath></defs>
+      <g clip-path="url(#sb-shield)">
+        <rect x="7" y="0" width="16.7" height="64" fill="#f0a726"/>
+        <rect x="23.7" y="0" width="16.7" height="64" fill="#2dd4bf"/>
+        <rect x="40.4" y="0" width="17" height="64" fill="#8fa0b5"/>
+      </g>
+    </svg>
+    <span class="sb-name">SOC Analyst Suite</span>
+  </a>
+  <nav class="sb-links" aria-label="The three tools">
+    <span class="sb-link cur" aria-current="page">LogHawk</span>
+    <a class="sb-link" href="https://samrudh2006.github.io/beaconhunter/">BeaconHunter</a>
+    <a class="sb-link" href="https://samrudh2006.github.io/PhishScope/">PhishScope</a>
+    <a class="sb-link" href="https://samrudh2006.github.io/soc-suite/">Hub</a>
+  </nav>
+</div>
 <!-- icons:start -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-log" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h6 M10 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-crosshair" viewBox="0 0 24 24"><path d="M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 100 8 4 4 0 000-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1116 0 M12 17l4-5 M6.5 12.5l1.2 1.2 M17.5 12.5l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z M9 8v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 000-16 M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l8 15H4z M12 10v4 M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
 <!-- icons:end -->
