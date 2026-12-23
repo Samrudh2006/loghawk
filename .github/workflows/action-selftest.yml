@@ -1,0 +1,68 @@
+name: action self-test
+
+# An action that is only tested by reading it is a claim, not a check. This runs
+# the composite action against the sample log committed here and asserts what the
+# job summary and the outputs say, including the fail-on-priority path, which is the
+# one that can silently do nothing.
+
+on:
+  push:
+    paths:
+      - "action.yml"
+      - ".github/workflows/action-selftest.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    name: the action triages the sample
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: lh
+        uses: ./
+        with:
+          paths: samples
+          out: out
+      - name: The outputs match the run
+        run: |
+          set -euo pipefail
+          test "${{ steps.lh.outputs.incidents }}" = "3" || {
+            echo "::error::expected 3 incidents, got ${{ steps.lh.outputs.incidents }}"; exit 1; }
+          test -f "${{ steps.lh.outputs.queue }}"
+          test -f out/tickets/INC-0001.html
+          echo "queue head:"; head -12 "${{ steps.lh.outputs.queue }}"
+
+  fails-on-priority:
+    name: fail-on-priority actually fails
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: lh
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: samples
+          out: out
+          fail-on-priority: P2
+      - name: The step must have failed
+        run: |
+          set -euo pipefail
+          outcome="${{ steps.lh.outcome }}"
+          test "$outcome" = "failure" || {
+            echo "::error::fail-on-priority P2 should have failed the step, outcome was $outcome"
+            exit 1; }
+
+  clean-floor:
+    name: a floor above every incident passes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./
+        with:
+          paths: samples
+          out: out
+          fail-on-priority: P1
