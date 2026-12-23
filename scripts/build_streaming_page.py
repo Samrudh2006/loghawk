@@ -88,13 +88,15 @@ def build() -> str:
         "What this does and does not say. The events are generated in the benchmark loop,",
         "not read from a capture, so this measures the engine's state and speed at volume",
         "and says nothing about detection quality. What it does show is the shape of the",
-        "promise: two million events across fifty thousand hosts went through in %s" % result["seconds"],
+        "promise: {:,} events across {:,} hosts went through in %s".format(
+            stream["input"]["events"], stream["input"]["hosts"]) % result["seconds"],
         "seconds at {:,} events per second,".format(result["events_per_second"]),
         "with the live table held at its cap of {:,} groups and %s of state against a %s"
         .format(result["groups_live"]) % (mb(result["state_bytes"]), mb(result["bound_bytes"])),
         "bound. The evictions are the interesting number: {:,} of them, which is what"
         .format(result["groups_evicted"]),
-        "fifty thousand hosts against four thousand slots looks like.",
+        "{:,} hosts against {:,} slots looks like.".format(
+            stream["input"]["hosts"], result["groups_live"]),
         "",
         "## Following a live sensor",
         "",

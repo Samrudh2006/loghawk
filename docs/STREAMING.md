@@ -34,23 +34,23 @@ keeps everything is still what `loghawk triage` does, because a capture ends.
 
 | | |
 | --- | --- |
-| Events | 2,000,000 |
-| Distinct hosts | 50,000 |
-| Seconds | 13.33 |
-| Events per second | 150,048 |
-| Peak resident growth | 6.9 MB |
+| Events | 10,000,000 |
+| Distinct hosts | 200,000 |
+| Seconds | 63.45 |
+| Events per second | 157,597 |
+| Peak resident growth | 7.0 MB |
 | State held at the end | 3.4 MB |
 | Stated bound | 31.3 MB |
-| Groups evicted | 1,995,904 |
+| Groups evicted | 9,995,904 |
 
 What this does and does not say. The events are generated in the benchmark loop,
 not read from a capture, so this measures the engine's state and speed at volume
 and says nothing about detection quality. What it does show is the shape of the
-promise: two million events across fifty thousand hosts went through in 13.33
-seconds at 150,048 events per second,
+promise: 10,000,000 events across 200,000 hosts went through in 63.45
+seconds at 157,597 events per second,
 with the live table held at its cap of 4,096 groups and 3.4 MB of state against a 31.3 MB
-bound. The evictions are the interesting number: 1,995,904 of them, which is what
-fifty thousand hosts against four thousand slots looks like.
+bound. The evictions are the interesting number: 9,995,904 of them, which is what
+200,000 hosts against 4,096 slots looks like.
 
 ## Following a live sensor
 
