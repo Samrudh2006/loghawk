@@ -27,7 +27,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 
 All three are captures of the running console at the current commit, not mockups: the queue with the measured panel, a ticket opened from it, and the same page at 390px.
 
-![LogHawk console: triage queue, ATT&CK coverage, alert timeline, priority mix and the measured chart](docs/screen-console.png)
+![LogHawk console after running its OpenSSH sample: 300 events, 4 alerts, the triage queue with ATT&CK techniques and risk, ATT&CK coverage, alert timeline, priority mix and the measured-results table](docs/screen-console.png)
 
 ![A LogHawk incident ticket: entities, ATT&CK techniques, alerts with rule and risk, timeline, evidence](docs/screen-ticket.png)
 
