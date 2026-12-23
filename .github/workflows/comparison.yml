@@ -1,0 +1,58 @@
+name: coverage comparison
+
+# The comparison page counts rule files in three upstream repositories. That check is
+# only meaningful against the commits the page was built from, so this workflow fetches
+# exactly those SHAs from docs/upstream-pins.json - not today's default branch, which
+# would make the job fail every time upstream moved.
+#
+# Refreshing the page is a deliberate act: run scripts/compare_coverage.py against
+# newer clones and commit the result with the new pins.
+
+on:
+  push:
+    paths:
+      - "scripts/compare_coverage.py"
+      - "docs/COMPARISON-COVERAGE.md"
+      - "docs/upstream-pins.json"
+      - "rules/**"
+      - ".github/workflows/comparison.yml"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  page:
+    name: the page matches the pinned upstream trees
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch the three upstream repositories at their pins
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/up"
+          pin() {
+            repo="$1"; sha="$2"; dest="$3"
+            git init -q "$dest"
+            git -C "$dest" remote add origin "https://github.com/$repo.git"
+            git -C "$dest" fetch -q --depth 1 origin "$sha"
+            git -C "$dest" checkout -q FETCH_HEAD
+          }
+          pin SigmaHQ/sigma          "$(python3 -c 'import json;print(json.load(open("docs/upstream-pins.json"))["sigma"])')"  "$RUNNER_TEMP/up/sigma"
+          pin splunk/security_content "$(python3 -c 'import json;print(json.load(open("docs/upstream-pins.json"))["splunk"])')" "$RUNNER_TEMP/up/sc"
+          pin zeek/zeek               "$(python3 -c 'import json;print(json.load(open("docs/upstream-pins.json"))["zeek"])')"   "$RUNNER_TEMP/up/zeek"
+
+      - name: The page is what those trees produce
+        run: |
+          python3 scripts/compare_coverage.py \
+            --sigma "$RUNNER_TEMP/up/sigma" \
+            --splunk "$RUNNER_TEMP/up/sc" \
+            --zeek "$RUNNER_TEMP/up/zeek" --check
+
+      - name: Tests
+        run: |
+          python3 -m pip install --quiet pytest
+          python3 -m pytest -q tests/test_compare_coverage.py
