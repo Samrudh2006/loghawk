@@ -21,6 +21,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: engine bundle is current and complete
         run: python scripts/bundle_engine.py --check
+      - name: the facts page cites the commit its numbers came from
+        run: python scripts/stamp_facts.py --check
 
   gate:
     name: precision and recall gate
