@@ -57,6 +57,62 @@ class UnknownFormatTests(unittest.TestCase):
         self.assertEqual(sniff(sshd), "sshd")
 
 
+class PreviewIsBoundedTests(unittest.TestCase):
+    """A preview must stay one printable line, whatever the file contains."""
+
+    def _write_bytes(self, payload, suffix=".log"):
+        handle = tempfile.NamedTemporaryFile("wb", suffix=suffix, delete=False)
+        handle.write(payload)
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        return handle.name
+
+    def _message(self, path):
+        with self.assertRaises(UnknownFormat) as caught:
+            list(parse_file(path))
+        return str(caught.exception)
+
+    def test_one_enormous_line_does_not_print_itself(self):
+        # A JSON export written without newlines is a single 5 MB line. The
+        # error message used to carry all of it.
+        path = self._write_bytes(b"A" * 5_000_000)
+        message = self._message(path)
+        self.assertLess(len(message), 1000)
+        self.assertIn("line continues past 120 characters", message)
+        self.assertNotIn("A" * 200, message)
+
+    def test_binary_input_prints_no_raw_control_bytes(self):
+        payload = bytes(range(1, 32)) * 20 + b"\n"
+        message = self._message(self._write_bytes(payload))
+        self.assertLess(len(message), 1000)
+        for character in message:
+            self.assertTrue(" " <= character <= "~" or character in "\n", repr(character))
+
+    def test_undecodable_bytes_are_escaped(self):
+        message = self._message(self._write_bytes(b"\xff\xfe\x00bad bytes\n"))
+        self.assertIn("\\x00", message)
+        self.assertNotIn("\x00", message)
+
+    def test_a_short_line_is_printed_whole(self):
+        message = self._message(self._write_bytes(b"this is not a log line\n"))
+        self.assertIn("this is not a log line", message)
+        self.assertNotIn("line continues past", message)
+
+    def test_empty_file_previews_as_empty(self):
+        message = self._message(self._write_bytes(b""))
+        self.assertIn("(empty)", message)
+
+    def test_a_long_line_still_sniffs_as_windows_json(self):
+        # Detection reads fields that sit far into a JSON event, so the head
+        # keeps whole lines: capping a line would blind the sniffer.
+        event = ('{"Event":{"System":{"Provider Name":"Microsoft-Windows-Sysmon",'
+                 '"Channel":"Microsoft-Windows-Sysmon/Operational",'
+                 + '"Padding":"%s",' % ("x" * 4000)
+                 + '"EventID":1,"Computer":"host"}}}\n')
+        path = self._write_bytes(event.encode("utf-8"))
+        self.assertEqual(sniff(path), "windows")
+
+
 class SplitIsReproducibleTests(unittest.TestCase):
     def test_bucket_is_a_fixed_value_for_a_fixed_key(self):
         from eval.suites import split_bucket
