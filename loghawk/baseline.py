@@ -1,143 +1,93 @@
-"""Template-frequency baseline for log sources without signature rules.
+"""Per-host baselining: judge a host against its own history.
 
-Signature rules need a known-bad shape. Many log sources (HDFS, application
-logs) mostly need "this does not look like the last month". The baseline learns
-which message templates normal activity produces and scores a unit of work (an
-HDFS block, a request id, a host-minute) by two signals:
+A corpus-wide line says what is unusual across everything the tool has seen. A
+host's own line says what is unusual for that host, which is the only thing an
+analyst can act on: a print server that never opens a new process is a finding
+when it does, and a build machine that starts a hundred processes an hour is not.
 
-* **unseen templates** - a message shape that never appeared in normal training
-  data. On HDFS this is the strongest single signal: an anomalous block usually
-  carries an exception or a retry path that healthy blocks do not.
-* **mean surprise** - the average negative log probability of the block's
-  templates under the normal model, which catches blocks built from familiar
-  templates in an unusual proportion.
+Two metrics, both bounded:
 
-Templates come from the dataset when it ships them (LogHub structured CSV) and
-from a light token masker otherwise.
+``new_value``
+    A value of one field - a process name, an account, a destination port - that
+    this host has not produced before, once the host has enough history for that
+    to mean something.
+
+``rate_spike``
+    A burst: the events in the last ``window`` seconds, per second, against the
+    host's own long-run rate, by a multiplier.
+
+State per host is a counter, two floats and a small bounded set per field, so the
+whole thing is inside the engine's stated bound. Nothing here is tuned on a
+corpus: the parameters live in the rule JSON where they can be read and diffed.
 """
 from __future__ import annotations
 
-import math
-import re
-from collections import Counter
-from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+import collections
+from typing import Dict, Optional
 
-from .model import Event
-
-NUM_RE = re.compile(r"\b\d+\b")
-HEX_RE = re.compile(r"\b0x[0-9a-fA-F]+\b")
-IP_RE = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
-BLOCK_RE = re.compile(r"blk_-?\d+")
-
-
-def mask(message: str) -> str:
-    """Collapse variable parts of a message so equal shapes compare equal."""
-    text = BLOCK_RE.sub("<blk>", message)
-    text = IP_RE.sub("<ip>", text)
-    text = HEX_RE.sub("<hex>", text)
-    text = NUM_RE.sub("<num>", text)
-    return " ".join(text.split())[:200]
+# Values remembered per field per host. A host that has produced more distinct
+# process names than this is not a host where "new process" is a useful signal,
+# and the oldest values fall out rather than growing without end.
+MAX_VALUES_PER_FIELD = 256
+# How fast the long-run rate follows the traffic, per event. It has to be slow:
+# the baseline a burst is measured against must not be moved by that burst. At
+# 0.002 a host needs about five hundred events to absorb a new normal, so a
+# twenty-event burst barely touches the line it is being compared with.
+RATE_ALPHA = 0.002
+METRICS = ("new_value", "rate_spike")
 
 
-@dataclass
-class Block:
-    key: str
-    templates: List[str] = field(default_factory=list)
-    events: List[Event] = field(default_factory=list)
-    label: Optional[str] = None
-    surprise: float = 0.0
-    unseen: int = 0
-    rare: int = 0
+class HostProfile:
+    """What one host has looked like so far, in bounded state."""
+
+    __slots__ = ("events", "rate", "last_ts", "values", "_max_values")
+
+    def __init__(self, max_values: int = MAX_VALUES_PER_FIELD) -> None:
+        self.events = 0
+        self.rate = 0.0
+        self.last_ts: Optional[float] = None
+        self.values: Dict[str, "collections.OrderedDict[str, int]"] = {}
+        self._max_values = max_values
+
+    def seen(self, field: str, value: str) -> bool:
+        """Has this host produced this value before? Does not record it."""
+        bucket = self.values.get(field)
+        return bool(bucket) and value in bucket
+
+    def record(self, field: str, value: str) -> None:
+        bucket = self.values.get(field)
+        if bucket is None:
+            bucket = collections.OrderedDict()
+            self.values[field] = bucket
+        bucket[value] = 1
+        bucket.move_to_end(value)
+        while len(bucket) > self._max_values:
+            bucket.popitem(last=False)
+
+    def observe_rate(self, ts: float) -> None:
+        """Update the long-run rate with the gap since the previous event."""
+        if self.last_ts is not None and ts > self.last_ts:
+            instant = 1.0 / (ts - self.last_ts)
+            self.rate = instant if self.rate == 0.0 else (
+                self.rate * (1.0 - RATE_ALPHA) + instant * RATE_ALPHA)
+        self.last_ts = ts
+        self.events += 1
+
+    def bytes_held(self) -> int:
+        return PROFILE_BYTES + sum(len(bucket) * VALUE_BYTES for bucket in self.values.values())
 
 
-def group_blocks(events: Iterable[Event], key_field: str = "block_id") -> Dict[str, Block]:
-    blocks: Dict[str, Block] = {}
-    for event in events:
-        key = str(event.fields.get(key_field) or "")
-        if not key:
-            continue
-        block = blocks.setdefault(key, Block(key=key))
-        template = event.fields.get("template") or mask(event.message)
-        block.templates.append(template)
-        block.events.append(event)
-    return blocks
+PROFILE_BYTES = 240      # a profile: counters, two floats and the dict overhead
+VALUE_BYTES = 90         # one remembered value: the string plus its dict slot
 
 
-class TemplateModel:
-    """Unigram template model with Laplace smoothing plus a rarity counter."""
-
-    def __init__(self, smoothing: float = 0.1, rare_below: int = 3) -> None:
-        self.counts: Counter = Counter()
-        self.total = 0
-        self.smoothing = smoothing
-        self.rare_below = rare_below
-
-    def train(self, sequences: Iterable[Sequence[str]]) -> "TemplateModel":
-        for sequence in sequences:
-            for template in sequence:
-                self.counts[template] += 1
-                self.total += 1
-        return self
-
-    @property
-    def vocabulary(self) -> int:
-        return max(1, len(self.counts))
-
-    def logprob(self, template: str) -> float:
-        count = self.counts.get(template, 0)
-        return math.log(
-            (count + self.smoothing) / (self.total + self.smoothing * self.vocabulary)
-        )
-
-    def score(self, sequence: Sequence[str]) -> Tuple[float, int, int]:
-        """Return (mean surprise, unseen template count, rare template count)."""
-        if not sequence:
-            return 0.0, 0, 0
-        unseen = sum(1 for template in sequence if template not in self.counts)
-        rare = sum(1 for template in sequence if 0 < self.counts.get(template, 0) <= self.rare_below)
-        surprise = -sum(self.logprob(template) for template in sequence) / len(sequence)
-        return surprise, unseen, rare
-
-
-def percentile(values: List[float], pct: float) -> float:
-    if not values:
-        return 0.0
-    ordered = sorted(values)
-    index = min(len(ordered) - 1, max(0, int(round((pct / 100.0) * (len(ordered) - 1)))))
-    return ordered[index]
-
-
-def predict(block: Block, threshold: float, unseen_limit: int = 0) -> bool:
-    return block.unseen > unseen_limit or block.surprise > threshold
-
-
-def evaluate(blocks: Sequence[Block], threshold: float, unseen_limit: int = 0) -> Dict[str, float]:
-    tp = fp = fn = tn = 0
-    for block in blocks:
-        if block.label is None:
-            continue
-        predicted = predict(block, threshold, unseen_limit)
-        actual = block.label == "Anomaly"
-        if predicted and actual:
-            tp += 1
-        elif predicted and not actual:
-            fp += 1
-        elif not predicted and actual:
-            fn += 1
-        else:
-            tn += 1
-    precision = tp / (tp + fp) if tp + fp else 0.0
-    recall = tp / (tp + fn) if tp + fn else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if precision + recall else 0.0
-    return {
-        "tp": tp,
-        "fp": fp,
-        "fn": fn,
-        "tn": tn,
-        "precision": round(precision, 4),
-        "recall": round(recall, 4),
-        "f1": round(f1, 4),
-        "threshold": round(threshold, 4),
-        "unseen_limit": unseen_limit,
-    }
+def describe(spec: Dict[str, object]) -> str:
+    """A rule's baseline spec as the sentence a ticket prints."""
+    metric = str(spec.get("metric", ""))
+    if metric == "new_value":
+        return "a %s this host has not produced before, after %s events of history" % (
+            spec.get("field", "value"), spec.get("min_history", 1))
+    if metric == "rate_spike":
+        return "more than %sx this host's own rate over %s seconds" % (
+            spec.get("multiplier", 3), spec.get("window", 60))
+    return metric
