@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Iterator, Optional
 
 from ..model import Event
-from . import register
+from . import ParseError, register
 
 EVENT_SPLIT_RE = re.compile(r"(?=<Event\s)")
 EVENT_ID_RE = re.compile(r"<EventID[^>]*>(\d+)</EventID>")
@@ -551,13 +551,19 @@ def parse_evtx(path: str, dataset: Optional[str] = None, **_: object) -> Iterato
     except ImportError:
         PyEvtxParser = None  # type: ignore
     if PyEvtxParser is not None:
-        for idx, record in enumerate(PyEvtxParser(path).records(), 1):
-            blob = record.get("data") or ""
-            if not blob:
-                continue
-            event = _event_from_tree(blob, idx, name)
-            if event is not None:
-                yield event
+        try:
+            for idx, record in enumerate(PyEvtxParser(path).records(), 1):
+                blob = record.get("data") or ""
+                if not blob:
+                    continue
+                event = _event_from_tree(blob, idx, name)
+                if event is not None:
+                    yield event
+        except Exception as exc:
+            # A truncated .evtx raises straight out of the reader. Left
+            # uncaught it printed a traceback; swallowed it would have looked
+            # like a host with nothing in its logs.
+            raise ParseError("cannot read %s as evtx: %s" % (path, exc)) from exc
         return
     try:
         from Evtx.Evtx import Evtx  # type: ignore
@@ -565,7 +571,11 @@ def parse_evtx(path: str, dataset: Optional[str] = None, **_: object) -> Iterato
         raise RuntimeError(
             "reading .evtx needs an optional package: pip install evtx (fast) or python-evtx"
         )
-    with Evtx(path) as log:
+    try:
+        log = Evtx(path)
+    except Exception as exc:
+        raise ParseError("cannot read %s as evtx: %s" % (path, exc)) from exc
+    with log:
         for idx, record in enumerate(log.records(), 1):
             try:
                 blob = record.xml()

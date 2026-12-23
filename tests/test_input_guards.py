@@ -9,7 +9,7 @@ import sys
 import tempfile
 import unittest
 
-from loghawk.parsers import UnknownFormat, parse_file, sniff
+from loghawk.parsers import ParseError, UnknownFormat, parse_file, sniff
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -143,3 +143,33 @@ class SplitIsReproducibleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DamagedEvtxTests(unittest.TestCase):
+    """A corrupt .evtx is a failed read, not a host with nothing in its logs."""
+
+    def test_a_truncated_evtx_raises_a_parse_error(self):
+        handle = tempfile.NamedTemporaryFile("wb", suffix=".evtx", delete=False)
+        handle.write(b"ElfFile\x00" + b"\x00\x01\x02" * 500)
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        with self.assertRaises(ParseError) as caught:
+            list(parse_file(handle.name))
+        message = str(caught.exception)
+        self.assertIn(handle.name, message)
+        self.assertIn("evtx", message)
+
+    def test_the_cli_reports_it_without_a_traceback(self):
+        handle = tempfile.NamedTemporaryFile("wb", suffix=".evtx", delete=False)
+        handle.write(b"ElfFile\x00" + b"\x00" * 200)
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        out_dir = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(out_dir, ignore_errors=True))
+        proc = subprocess.run(
+            [sys.executable, "-m", "loghawk.cli", "triage", "--input", handle.name, "--out", out_dir],
+            cwd=REPO, capture_output=True, text=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("cannot read", proc.stderr)
+        self.assertNotIn("Traceback", proc.stderr)

@@ -159,6 +159,9 @@ def main(argv: List[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
+    except parsers.ParseError as exc:
+        print("loghawk: %s" % exc, file=sys.stderr)
+        return 2
     except parsers.UnknownFormat as exc:
         # A wrong-format file produces zero events, which looks like a clean
         # host. Say why nothing was read instead of printing an empty run.
