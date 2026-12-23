@@ -30,7 +30,16 @@ CORPORA = [
 ] + [
     ("windows", "datasets/attack/%s.log" % t, "windows")
     for t in ("T1053.005", "T1070.001", "T1098", "T1136.001", "T1110.003",
-              "T1078.002", "T1218.005", "T1059.001", "T1105", "T1558.003")
+              "T1078.002", "T1218.005", "T1059.001", "T1105", "T1558.003",
+              # Re-added 24 Dec 2026: rules were written against these after the
+              # first held-out set stopped being blind, so their captures belong
+              # in the fixture corpus rather than in a held-out set.
+              "T1218.010", "T1490", "T1547.001")
+] + [
+    # Captures kept for a single rule: they are in datasets/external/ rather than
+    # in the ATT&CK suite, and a fixture taken from one has to be reproducible
+    # from here or the committed file is a hand edit.
+    ("windows", path, "windows") for path in sorted(glob.glob("datasets/external/*.log"))
 ] + [
     ("windows", path, "windows") for path in sorted(glob.glob("samples/evtx/*.xml"))
 ]
