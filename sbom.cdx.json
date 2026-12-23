@@ -4,12 +4,12 @@
   "dependencies": [
     {
       "dependsOn": [],
-      "ref": "pkg:pypi/loghawk@1.0.0"
+      "ref": "pkg:pypi/loghawk@1.0.1"
     }
   ],
   "metadata": {
     "component": {
-      "bom-ref": "pkg:pypi/loghawk@1.0.0",
+      "bom-ref": "pkg:pypi/loghawk@1.0.1",
       "description": "SOC log triage engine: ATT&CK-mapped detections, scored alerts and incident tickets over real public logs",
       "externalReferences": [
         {
@@ -43,9 +43,9 @@
           "value": "none"
         }
       ],
-      "purl": "pkg:pypi/loghawk@1.0.0",
+      "purl": "pkg:pypi/loghawk@1.0.1",
       "type": "application",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     "tools": {
       "components": [

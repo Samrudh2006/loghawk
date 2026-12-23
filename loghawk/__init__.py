@@ -6,4 +6,4 @@ stamps it into the metadata it writes, so a wheel cannot claim a version the
 code does not have.
 """
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
