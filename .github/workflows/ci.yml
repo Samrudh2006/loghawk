@@ -44,6 +44,8 @@ jobs:
         run: python scripts/build_unseen_page.py --check
       - name: the streaming page matches the committed measurements
         run: python scripts/build_streaming_page.py --check
+      - name: every published rule count matches the rules in rules/
+        run: python scripts/check_rule_count.py
 
   gate:
     name: precision and recall gate

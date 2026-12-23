@@ -26,9 +26,9 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 73,128 |
-| Rules loaded | 48 |
-| Parse only | 0.7 s - **1,432,505 lines/s** |
-| Parse, rules, scoring, correlation | 7.53 s - **132,754 lines/s** |
+| Rules loaded | 52 |
+| Parse only | 0.69 s - **1,441,950 lines/s** |
+| Parse, rules, scoring, correlation | 7.92 s - **126,229 lines/s** |
 | Alerts | 6 |
 | Incidents | 1 |
 | Peak memory (whole run) | 18.6 MB |
@@ -36,7 +36,7 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 ## What this does and does not say
 
 It says the engine keeps up: a million lines go through parsing and the full
-rule set in about 7.53 seconds on one vCPU, with a peak of
+rule set in about 7.92 seconds on one vCPU, with a peak of
 18.6 MB, so a single laptop core handles a day of web traffic
 without streaming or a database.
 
