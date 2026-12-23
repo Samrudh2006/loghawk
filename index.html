@@ -130,6 +130,14 @@ tr.inc[data-pri="P2"] { border-left-color:var(--high); }
 tr.inc[data-pri="P3"] { border-left-color:var(--med); }
 tr.inc[data-pri="P4"] { border-left-color:var(--low); }
 .mono { font-family:var(--mono); font-size:var(--f-sm); }
+#labPanel .grid > div { min-width:0; }
+#labOut { overflow-x:auto; }
+#labSamples { overflow-x:auto; }
+#labSamples table { font-size:var(--f-sm); }
+#labSamples td { vertical-align:top; }
+#labSamples td:first-child { white-space:nowrap; }
+#labSamples td.msg { color:var(--muted); }
+.lab-kpis { grid-template-columns:repeat(4,1fr); }
 .small { font-size:var(--f-sm); }
 .title { font-weight:550; }
 .sub { color:var(--muted); font-size:var(--f-sm); margin-top:2px; }
@@ -223,6 +231,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
   .top { padding:var(--s2) var(--s3); flex-wrap:wrap; position:static; }
   .tag { display:none; }
   .kpis { grid-template-columns:repeat(2,1fr); }
+  .lab-kpis { grid-template-columns:repeat(2,1fr); }
   button, select, input[type=text] { min-height:44px; }
   .filters button { min-height:38px; }
   .search { max-width:none; width:100%; }
@@ -466,6 +475,38 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
     <h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>How it is built</h3>
     <div id="archChart" class="chartbox"></div>
   </div>
+  <!-- rule lab -->
+  <div class="panel" id="labPanel">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg>Rule lab &middot; write a rule, test it, export the file you commit</h3>
+    <p class="hint body-text">
+      A rule is JSON, the same shape as <span class="mono">rules/*.json</span>. This tab validates it with the
+      engine's own loader, runs it over a capture, and counts what the engine would count: events the condition
+      matched, alerts the window and threshold turned them into, and the field values that matched. The page
+      cannot commit for you and holds no token, so the save path is a file you export and commit yourself.
+    </p>
+    <div class="grid">
+      <div>
+        <div class="row mt2">
+          <select id="labPick"><option value="">load a shipped rule</option></select>
+          <button id="labTemplate">start from a template</button>
+          <span class="hint" id="labPickMeta"></span>
+        </div>
+        <textarea id="labRule" spellcheck="false" style="min-height:340px" aria-label="rule as JSON"></textarea>
+        <div class="row mt3">
+          <button class="primary" id="labTestCapture" disabled>Test on the capture above</button>
+          <button id="labTestSample" disabled>Test on a bundled sample</button>
+          <button id="labTestBenign" title="the repository ships one benign capture, HTTP traffic; a rule for another source matches nothing there by construction">Test on benign traffic</button>
+          <button id="labExport">Export rule file</button>
+        </div>
+        <div class="hint mt2" id="labNote">Export writes a JSON file to your downloads and prints the git command.
+          Nothing is committed from this page, and no token is held in it.</div>
+      </div>
+      <div id="labOut" class="hint">No rule tested yet. Write one, or load a shipped rule and change one condition
+        to see what the change does to the count.</div>
+    </div>
+    <div id="labSamples"></div>
+  </div>
+
 </div>
 
 <!-- incident drawer -->
@@ -503,6 +544,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
 const RULES_FILES = ["auth.json", "web.json", "windows.json", "linux.json"];
 const state = {
   py: null, ready: false, run: null, selected: null, filter: "all", search: "",
+  lastInput: null, rules: [],
   decisions: JSON.parse(localStorage.getItem("loghawk.decisions.v1") || "{}"),
   replay: { active: false, timer: null, cursor: 0, min: 0, max: 0, speed: 20 },
 };
@@ -552,6 +594,7 @@ async function boot() {
     py.runPython(HARNESS);
     step("4/4 ready - " + count + " files from the " + source + ", engine importable");
     state.ready = true;
+    labBoot(files);
     setEngine("ready", "engine ready");
     $("btnRun").disabled = false;
     clearError();
@@ -569,7 +612,7 @@ async function boot() {
 }
 
 const ENGINE_FILES = ["__init__.py", "model.py", "rules.py", "scoring.py", "engine.py", "tickets.py",
-                      "baseline.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
+                      "baseline.py", "lab.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
                       "parsers/weblog.py", "parsers/windows.py", "parsers/auditd.py", "parsers/hdfs.py"];
 
 async function fetchSources() {
@@ -630,11 +673,31 @@ def loghawk_run(text, fmt, filename):
         "incidents": incidents,
         "rules": len(rules),
     })
+
+def loghawk_lab(rule_json, text, fmt, name):
+    from loghawk.lab import run_on_text
+    from loghawk.rules import load_rules
+    try:
+        payload = json.loads(rule_json)
+    except Exception as exc:
+        return json.dumps({"ok": False, "warnings": [],
+                           "error": "the editor does not hold JSON: " + str(exc)})
+    known = [r.id for r in load_rules(["/app/rules"])]
+    return json.dumps(run_on_text(payload, text, fmt=fmt, name=name, known_ids=known))
+
+def loghawk_export(rule_json):
+    from loghawk.lab import export_rule
+    try:
+        payload = json.loads(rule_json)
+    except Exception as exc:
+        return json.dumps({"ok": False, "error": "the editor does not hold JSON: " + str(exc)})
+    return json.dumps(export_rule(payload))
 `;
 
 async function runEngine(text, filename) {
   if (!state.ready) { toast("engine still loading"); return; }
   const fmt = $("format").value;
+  state.lastInput = { text: text || "", fmt, name: filename || "the pasted lines" };
   clearError();
   $("btnRun").disabled = true;
   $("btnRun").textContent = "running";
@@ -1123,6 +1186,205 @@ boot().then(async () => {
     }
   }
 });
+
+/* ------------------------------------------------------------------ rule lab */
+const LAB_BENIGN = { path: "samples/benign/http-normal-sample.txt", fmt: "httpraw",
+                     name: "benign HTTP traffic" };
+const LAB_FORMAT_FOR = { sshd: "sshd", syslog: "syslog", weblog: "httpraw", windows: "windows",
+                         auditd: "auditd", hdfs: "hdfs" };
+const LAB_TEMPLATE = {
+  id: "LH-LAB-001",
+  title: "One address, many accounts, one password",
+  description: "A single source address tried the same password against several accounts in a short window.",
+  source: ["sshd"],
+  match: { event_type: "auth_failure", service: "ssh" },
+  group_by: ["src_ip"],
+  window: 300,
+  threshold: 8,
+  mitre: [{ id: "T1110.001", tactic: "Credential Access", name: "Brute Force: Password Guessing" }],
+  severity: "medium",
+  confidence: 0.6,
+  entity: "src_ip",
+  false_positives: ["a provisioning script that reuses a bootstrap password"],
+  response: ["Check whether any attempted account exists and is in use."],
+};
+
+function labBoot(files) {
+  const rules = [];
+  for (const [path, text] of Object.entries(files || {})) {
+    if (path.indexOf("/app/rules/") !== 0) continue;
+    try {
+      const parsed = JSON.parse(text);
+      (Array.isArray(parsed) ? parsed : [parsed]).forEach((rule) => { if (rule && rule.id) rules.push(rule); });
+    } catch (e) { /* a rule file that does not parse fails the engine load above, not here */ }
+  }
+  rules.sort((a, b) => (a.id < b.id ? -1 : 1));
+  state.rules = rules;
+  const pick = $("labPick");
+  pick.innerHTML = '<option value="">load a shipped rule (' + rules.length + ')</option>' +
+    rules.map((r, i) => '<option value="' + i + '">' + esc(r.id + " · " + r.title) + "</option>").join("");
+  pick.addEventListener("change", () => {
+    const index = pick.value === "" ? -1 : Number(pick.value);
+    if (index < 0) { $("labPickMeta").textContent = ""; return; }
+    $("labRule").value = JSON.stringify(rules[index], null, 2);
+    $("labPickMeta").textContent = "loaded " + rules[index].id + " · change a condition and test it";
+    labEnable();
+  });
+  $("labTemplate").addEventListener("click", () => {
+    $("labRule").value = JSON.stringify(LAB_TEMPLATE, null, 2);
+    $("labPickMeta").textContent = "template loaded";
+    labEnable();
+  });
+  $("labRule").addEventListener("input", labEnable);
+  $("labTestCapture").addEventListener("click", () => labTest("capture"));
+  $("labTestSample").addEventListener("click", () => labTest("sample"));
+  $("labTestBenign").addEventListener("click", () => labTest("benign"));
+  $("labExport").addEventListener("click", labExport);
+  labEnable();
+}
+
+function labEnable() {
+  if (!$("labTestCapture")) return;
+  $("labTestCapture").disabled = !state.ready || !state.lastInput;
+  $("labTestCapture").title = state.lastInput ? "test the rule on the capture loaded in this tab"
+    : "load a capture above first, or use the bundled sample";
+  $("labTestSample").disabled = !state.ready;
+  $("labTestSample").title = "test the rule on the capture this repository ships for its source";
+}
+
+function labRulePayload() {
+  const text = $("labRule").value.trim();
+  if (!text) { labShowError("The editor is empty.", "Start from a template or load a shipped rule."); return null; }
+  try {
+    const rule = JSON.parse(text);
+    if (!rule || typeof rule !== "object" || Array.isArray(rule)) {
+      labShowError("One rule, please.", "The editor has to hold one JSON object, the shape of an entry in rules/*.json.");
+      return null;
+    }
+    return rule;
+  } catch (err) {
+    labShowError("The editor does not hold JSON.", err.message);
+    return null;
+  }
+}
+
+async function labInput(mode, rule) {
+  if (mode === "capture") {
+    if (!state.lastInput) throw new Error("no capture is loaded in this tab yet - drop a log above, or test on the bundled sample");
+    return state.lastInput;
+  }
+  if (mode === "benign") {
+    const res = await fetch("./" + LAB_BENIGN.path);
+    if (!res.ok) throw new Error("cannot load " + LAB_BENIGN.path + " (" + res.status + ")");
+    return { text: await res.text(), fmt: LAB_BENIGN.fmt, name: LAB_BENIGN.name };
+  }
+  const sources = Array.isArray(rule.source) ? rule.source : (rule.source ? [rule.source] : []);
+  const wanted = sources.map((s) => LAB_FORMAT_FOR[s]).filter(Boolean);
+  const sample = SAMPLES.find((s) => wanted.indexOf(s.fmt) >= 0);
+  if (!sample) throw new Error("this repository ships no capture for " + (sources.join(", ") || "that source") +
+    " - load one above and test on that instead");
+  const res = await fetch("./" + sample.path);
+  if (!res.ok) throw new Error("cannot load " + sample.path + " (" + res.status + ")");
+  return { text: await res.text(), fmt: sample.fmt, name: sample.name };
+}
+
+async function labTest(mode) {
+  if (!state.ready) { toast("engine still loading"); return; }
+  const rule = labRulePayload();
+  if (!rule) return;
+  let input;
+  try {
+    input = await labInput(mode, rule);
+  } catch (err) {
+    labShowError("Nothing to test against.", err.message);
+    return;
+  }
+  $("labOut").className = "hint";
+  $("labOut").textContent = "testing " + (rule.id || "the rule") + " on " + input.name + " ...";
+  try {
+    state.py.globals.set("LAB_RULE", JSON.stringify(rule));
+    state.py.globals.set("LAB_TEXT", input.text);
+    state.py.globals.set("LAB_FMT", input.fmt);
+    state.py.globals.set("LAB_NAME", input.name);
+    const report = JSON.parse(state.py.runPython("loghawk_lab(LAB_RULE, LAB_TEXT, LAB_FMT, LAB_NAME)"));
+    labRender(report, input.name);
+  } catch (err) {
+    labShowError("The lab could not run that rule.", err.message);
+    console.error(err);
+  }
+}
+
+function labShowError(title, text) {
+  $("labSamples").innerHTML = "";
+  $("labOut").className = "";
+  $("labOut").innerHTML = '<div class="banner error"><div class="grow"><b>' + esc(title) + "</b> " +
+    esc(text) + "</div></div>";
+}
+
+function labRender(report, label) {
+  if (!report.ok) { labShowError("The rule was not run.", report.error || "unknown error"); return; }
+  const r = report.rule;
+  const cards = [
+    [report.events, "events parsed"],
+    [report.matched, "events matched"],
+    [report.alerts, "alerts"],
+    [report.per_1000.toFixed(1), "alerts per 1,000 events"],
+  ].map(([n, l]) => '<div class="kpi"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + "</div></div>").join("");
+  const warnings = (report.warnings || []).length
+    ? '<div class="mt3"><b>Before you commit it</b><ul class="hint">' +
+      report.warnings.map((w) => "<li>" + esc(w) + "</li>").join("") + "</ul></div>"
+    : "";
+  const rows = report.samples.map((sample) => {
+    const message = sample.message.length > 120 ? sample.message.slice(0, 118) + "..." : sample.message;
+    return "<tr><td>" + esc(fmt(sample.ts)) + "</td><td>" + esc(sample.host || "-") + "</td><td>" +
+      esc(sample.user || "-") + "</td><td>" +
+      esc(Object.keys(sample.values).map((k) => k + "=" + (sample.values[k] == null ? "-" : sample.values[k])).join(" · ")) +
+      '</td><td class="msg">' + esc(message) + "</td></tr>";
+  }).join("");
+  const table = rows
+    ? '<table class="mt3"><thead><tr><th>time</th><th>host</th><th>user</th><th>matched values</th><th>message</th></tr></thead><tbody>' +
+      rows + "</tbody></table>"
+    : '<p class="hint mt3">Nothing in ' + esc(label) + " matched this condition. That is a measurement on this capture only: " +
+      "a rule that matches nothing here may still be right for traffic this capture does not carry.</p>";
+  $("labOut").className = "";
+  $("labOut").innerHTML =
+    '<div class="row between"><h3 class="flush">' + esc(r.id) + " · " + esc(r.title) + "</h3>" +
+    '<span class="hint">' + esc(label) + "</span></div>" +
+    '<div class="hint mt2">source ' + esc(r.source.join(", ") || "any") + " · severity " + esc(r.severity) +
+    " · " + (r.threshold == null ? "no threshold" : "threshold " + esc(r.threshold) + " in " + esc(r.window) + "s") +
+    " · ATT&CK " + esc(r.mitre.join(", ") || "none") + "</div>" +
+    '<div class="kpis mt3 lab-kpis">' + cards + "</div>" +
+    warnings +
+    '<p class="hint mt3">Counted by the same matcher, window and threshold the engine runs, on this one capture. ' +
+    "It is not the repository's evaluation: that is measured on labelled corpora and published in the facts page.</p>";
+  $("labSamples").innerHTML = table;
+}
+
+function labExport() {
+  if (!state.ready) { toast("engine still loading"); return; }
+  const rule = labRulePayload();
+  if (!rule) return;
+  try {
+    state.py.globals.set("LAB_RULE", JSON.stringify(rule));
+    const out = JSON.parse(state.py.runPython("loghawk_export(LAB_RULE)"));
+    if (!out.ok) { labShowError("That rule cannot be exported yet.", out.error); return; }
+    const blob = new Blob([out.text], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = out.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    $("labNote").innerHTML = "Downloaded <span class=\"mono\">" + esc(out.filename) + "</span>. Drop it in " +
+      "<span class=\"mono\">rules/</span> in your clone and commit it yourself: <span class=\"mono\">" +
+      esc(out.command) + "</span>. " + esc(out.note);
+    toast("exported " + out.filename);
+  } catch (err) {
+    labShowError("The lab could not export that rule.", err.message);
+    console.error(err);
+  }
+}
 </script>
 </body>
 </html>
