@@ -101,6 +101,35 @@ What the comparison does not say:
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
 
+## As a container, or as a CI step
+
+```bash
+docker build -t loghawk .
+docker run --rm -v "$PWD/logs:/data:ro" loghawk triage --input auth.log
+docker run --rm loghawk demo        # nothing mounted, still works
+```
+
+The image is a Python base plus this source tree, runs as uid 10001, and has no
+dependency outside the standard library. `container.yml` builds it on every push,
+asserts the uid, runs the demo with nothing mounted, triages a mounted log into a
+mounted output directory and checks `run.json` against the CLI output.
+
+For CI there is a composite action (`action.yml`):
+
+```yaml
+- uses: Samrudh2006/loghawk@main
+  with:
+    paths: logs/
+    fail-on-priority: P2
+```
+
+It triages every log under the path, writes `run.json`, `queue.md` and the tickets,
+posts the queue to the job summary, exposes `incidents` and `queue` outputs, and fails
+the job when an incident at or above the floor exists. The numbers come from the run the
+CLI wrote (`scripts/action_counts.py`), so the summary cannot disagree with the tickets.
+`action-selftest.yml` runs the action on the sample and asserts the floor actually fails
+a step.
+
 ## Try it in one command
 
 ```bash
