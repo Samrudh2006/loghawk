@@ -15,6 +15,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 
 **Write-up:** [Building a log triage engine and measuring it where it is weak](https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d) - what the four measured suites say, including the numbers that stayed low.
 **Measured facts:** [what was measured, on what data, and how to reproduce it](https://samrudh2006.github.io/loghawk/facts.html) - also as [llms.txt](https://samrudh2006.github.io/loghawk/llms.txt).
+**Decisions:** [`DECISIONS.md`](DECISIONS.md) - 17 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
 
 <img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 
@@ -203,7 +204,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 
 ## Roadmap
 
-* Import SigmaHQ rules into the rule model so the 47 hand-written rules and the community set can be scored on the same captures.
+* Import SigmaHQ rules into the rule model so the 48 hand-written rules and the community set can be scored on the same captures.
 * Read EVTX directly, instead of requiring a conversion step.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.
