@@ -53,5 +53,5 @@
 <rect x="250" y="327" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="327" width="47.8" height="15" rx="3" fill="#f2740b"/>
 <text x="690" y="340" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 1 files</text>
-<text x="28" y="404" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json suites[3], Nextron evtx-baseline (Apache-2.0)</text>
+<text x="28" y="404" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json suites[4], Nextron evtx-baseline (Apache-2.0)</text>
 </svg>
