@@ -10,7 +10,11 @@ authors:
 repository-code: "https://github.com/Samrudh2006/loghawk"
 url: "https://samrudh2006.github.io/loghawk/"
 license: MIT
-version: "1.0.0"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25574350
+    description: "Zenodo DOI for this version"
+version: "1.0.1"
 date-released: "2026-12-23"
 abstract: >-
   A standard-library log triage engine that parses six log formats, applies 52 ATT&CK-mapped rules, scores and correlates alerts into incident tickets, and publishes its precision and recall on labelled public corpora.
