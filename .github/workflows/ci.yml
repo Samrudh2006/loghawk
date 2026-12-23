@@ -42,6 +42,8 @@ jobs:
         run: python scripts/bench_scale.py --check
       - name: the unseen-data page matches the measurements
         run: python scripts/build_unseen_page.py --check
+      - name: the streaming page matches the committed measurements
+        run: python scripts/build_streaming_page.py --check
 
   gate:
     name: precision and recall gate
