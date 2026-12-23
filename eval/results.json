@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-22 23:29 UTC",
+  "generated_at": "2026-12-23 14:23 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 48,
+  "rules_loaded": 52,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
@@ -479,18 +479,60 @@
     },
     {
       "name": "Held-out ATT&CK techniques (no rule written for them)",
-      "detail": "15 techniques, 103153 events, 42 alerts, coverage 0/15",
+      "detail": "12 techniques, 151671 events, 37 alerts, coverage 0/12",
       "precision": null,
       "recall": 0.0,
       "f1": null,
       "coverage": 0.0,
-      "alerts_per_1000_events": 0.41,
+      "alerts_per_1000_events": 0.24,
       "scenarios": [
         {
-          "technique": "T1003.003",
+          "technique": "T1003.002",
           "name": "held out (no rule targets it)",
-          "scenario": "T1003.003",
-          "events": 7010,
+          "scenario": "T1003.002",
+          "events": 7016,
+          "alerts": 3,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1021.002",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1021.002",
+          "events": 10,
+          "alerts": 1,
+          "detected_techniques": [
+            "T1059.001",
+            "T1105"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1069.001",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1069.001",
+          "events": 67509,
+          "alerts": 4,
+          "detected_techniques": [
+            "T1003.001",
+            "T1055",
+            "T1059.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1087.001",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1087.001",
+          "events": 11090,
           "alerts": 2,
           "detected_techniques": [
             "T1003.001",
@@ -500,39 +542,23 @@
           "evaluable": true
         },
         {
-          "technique": "T1018",
+          "technique": "T1197",
           "name": "held out (no rule targets it)",
-          "scenario": "T1018",
-          "events": 29042,
-          "alerts": 2,
-          "detected_techniques": [
-            "T1003.001",
-            "T1059.003"
-          ],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1027",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1027",
-          "events": 6235,
+          "scenario": "T1197",
+          "events": 130,
           "alerts": 4,
           "detected_techniques": [
-            "T1003.001",
             "T1059.001",
-            "T1059.003",
-            "T1105",
-            "T1564.003"
+            "T1105"
           ],
           "detected": false,
           "evaluable": true
         },
         {
-          "technique": "T1033",
+          "technique": "T1222.001",
           "name": "held out (no rule targets it)",
-          "scenario": "T1033",
-          "events": 6606,
+          "scenario": "T1222.001",
+          "events": 6868,
           "alerts": 3,
           "detected_techniques": [
             "T1003.001",
@@ -544,40 +570,10 @@
           "evaluable": true
         },
         {
-          "technique": "T1047",
+          "technique": "T1485",
           "name": "held out (no rule targets it)",
-          "scenario": "T1047",
-          "events": 6571,
-          "alerts": 3,
-          "detected_techniques": [
-            "T1003.001",
-            "T1059.001",
-            "T1059.003",
-            "T1564.003"
-          ],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1082",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1082",
-          "events": 6475,
-          "alerts": 3,
-          "detected_techniques": [
-            "T1003.001",
-            "T1059.001",
-            "T1059.003",
-            "T1564.003"
-          ],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1112",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1112",
-          "events": 6461,
+          "scenario": "T1485",
+          "events": 9721,
           "alerts": 4,
           "detected_techniques": [
             "T1003.001",
@@ -589,33 +585,40 @@
           "evaluable": true
         },
         {
-          "technique": "T1204.002",
+          "technique": "T1546.003",
           "name": "held out (no rule targets it)",
-          "scenario": "T1204.002",
-          "events": 501,
-          "alerts": 0,
-          "detected_techniques": [],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1218.010",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1218.010",
-          "events": 3314,
+          "scenario": "T1546.003",
+          "events": 11867,
           "alerts": 4,
           "detected_techniques": [
             "T1003.001",
-            "T1218.005"
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
           ],
           "detected": false,
           "evaluable": true
         },
         {
-          "technique": "T1220",
+          "technique": "T1548.002",
           "name": "held out (no rule targets it)",
-          "scenario": "T1220",
-          "events": 7870,
+          "scenario": "T1548.002",
+          "events": 6715,
+          "alerts": 3,
+          "detected_techniques": [
+            "T1003.001",
+            "T1059.001",
+            "T1059.003",
+            "T1564.003"
+          ],
+          "detected": false,
+          "evaluable": true
+        },
+        {
+          "technique": "T1550.002",
+          "name": "held out (no rule targets it)",
+          "scenario": "T1550.002",
+          "events": 10000,
           "alerts": 1,
           "detected_techniques": [
             "T1003.001"
@@ -624,49 +627,11 @@
           "evaluable": true
         },
         {
-          "technique": "T1482",
+          "technique": "T1553.004",
           "name": "held out (no rule targets it)",
-          "scenario": "T1482",
-          "events": 515,
-          "alerts": 0,
-          "detected_techniques": [],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1490",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1490",
-          "events": 285,
-          "alerts": 1,
-          "detected_techniques": [
-            "T1003.001"
-          ],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1547.001",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1547.001",
-          "events": 6287,
-          "alerts": 4,
-          "detected_techniques": [
-            "T1003.001",
-            "T1059.001",
-            "T1059.003",
-            "T1105",
-            "T1564.003"
-          ],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1562.001",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1562.001",
-          "events": 7745,
-          "alerts": 4,
+          "scenario": "T1553.004",
+          "events": 6561,
+          "alerts": 3,
           "detected_techniques": [
             "T1003.001",
             "T1059.001",
@@ -677,16 +642,15 @@
           "evaluable": true
         },
         {
-          "technique": "T1569.002",
+          "technique": "T1562.004",
           "name": "held out (no rule targets it)",
-          "scenario": "T1569.002",
-          "events": 8236,
-          "alerts": 7,
+          "scenario": "T1562.004",
+          "events": 14184,
+          "alerts": 5,
           "detected_techniques": [
             "T1003.001",
             "T1059.001",
             "T1059.003",
-            "T1105",
             "T1564.003"
           ],
           "detected": false,
@@ -696,7 +660,7 @@
     },
     {
       "name": "Windows false positives (benign corpus)",
-      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 31 alerts, 0.03 per 1,000 events, 10 of 27 Windows rules fired.",
+      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 31 Windows rules fired.",
       "precision": null,
       "recall": null,
       "f1": null,
@@ -708,10 +672,10 @@
       },
       "events": 1026289,
       "files": 682,
-      "alerts": 31,
+      "alerts": 34,
       "alerts_per_1000_events": 0.03,
-      "rules_in_family": 27,
-      "rules_fired": 10,
+      "rules_in_family": 31,
+      "rules_fired": 11,
       "per_rule": [
         {
           "rule": "LH-WIN-008",
@@ -732,6 +696,14 @@
         {
           "rule": "LH-WIN-004",
           "title": "Local user account created",
+          "severity": "high",
+          "alerts": 3,
+          "files": 1,
+          "events_per_alert": 342096.3333333333
+        },
+        {
+          "rule": "LH-WIN-031",
+          "title": "Run key written to start a program at logon",
           "severity": "high",
           "alerts": 3,
           "files": 1,
@@ -928,6 +900,30 @@
           "alerts": 0,
           "files": 0,
           "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-028",
+          "title": "regsvr32 loading a remote scriptlet",
+          "severity": "critical",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-029",
+          "title": "Volume shadow copies deleted or recovery disabled",
+          "severity": "critical",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-030",
+          "title": "Recovery disabled through bcdedit",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
         }
       ],
       "examples": [
@@ -977,6 +973,39 @@
           "rule": "LH-WIN-026",
           "count": 1,
           "entities": {
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-031",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Users\\user\\AppData\\Local\\Temp\\.opera\\Opera Installer Temp\\opera_package_202202081242101\\assistant\\assistant_installer.exe",
+            "user": "DESKTOP-A8CALR3\\user",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-031",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Windows\\TEMP\\is-9D13O.tmp\\target.tmp",
+            "user": "NT AUTHORITY\\SYSTEM",
+            "host": "DESKTOP-A8CALR3"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-031",
+          "count": 1,
+          "entities": {
+            "process_name": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+            "user": "DESKTOP-A8CALR3\\user",
             "host": "DESKTOP-A8CALR3"
           },
           "event_id": null,
@@ -1172,42 +1201,15 @@
           },
           "event_id": null,
           "file": "Logs_Client/System.evtx"
-        },
-        {
-          "rule": "LH-WIN-007",
-          "count": 1,
-          "entities": {
-            "service_name": "VirtualBox Guest Driver",
-            "host": "DESKTOP-A8CALR3"
-          },
-          "event_id": null,
-          "file": "Logs_Client/System.evtx"
-        },
-        {
-          "rule": "LH-WIN-007",
-          "count": 1,
-          "entities": {
-            "service_name": "Sysmon64",
-            "host": "DESKTOP-A8CALR3"
-          },
-          "event_id": null,
-          "file": "Logs_Client/System.evtx"
-        },
-        {
-          "rule": "LH-WIN-007",
-          "count": 1,
-          "entities": {
-            "service_name": "Mozilla Maintenance Service",
-            "host": "DESKTOP-A8CALR3"
-          },
-          "event_id": null,
-          "file": "Logs_Client/System.evtx"
         }
       ]
     }
   ],
-  "source_commit": "02d4fbff971d713110f99f2f38625584f5a0335d",
-  "quotable": true,
-  "rules_sha256": "0dc1f902773190caca1f64f044c4260f6b1de13542571b00b365c085ee04ad7a",
+  "source_commit": "365301b031b4fadd2bf7d830968b594679e683c9",
+  "quotable": false,
+  "source_dirty": true,
+  "source_dirty_note": "uncommitted changes to: datasets/fetch.py, rules/windows.json",
+  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "rules_sha256": "0175478552ad60ef703753b7c2b289ef92d97edf648fc4f5ccbdc975f34a737c",
   "rules_files": 4
 }

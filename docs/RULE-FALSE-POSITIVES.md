@@ -18,9 +18,9 @@ from that rule: higher is quieter. A dash means the rule never fired on that
 corpus.
 
 
-## Windows rules on the benign corpus: 31 alerts from 10 of 27 rules
+## Windows rules on the benign corpus: 34 alerts from 11 of 31 rules
 
-31 alerts over 1,026,289 events is 0.03 per 1,000, and 17 of the 27 rules stayed completely silent on ordinary activity.
+34 alerts over 1,026,289 events is 0.03 per 1,000, and 20 of the 31 rules stayed completely silent on ordinary activity.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -51,6 +51,10 @@ corpus.
 | LH-WIN-025 | Rundll32 loading a DLL through an 8.3 short name | medium | 0 | 0 | - | legacy installers that pass short paths to rundll32 |
 | LH-WIN-026 | Remote thread created inside another process | high | 2 | 2 | 1 in 513,144 | debuggers and profilers |
 | LH-WIN-027 | InstallUtil loading an assembly from outside the .NET directory | high | 0 | 0 | - | developers running InstallUtil by hand against a build output |
+| LH-WIN-028 | regsvr32 loading a remote scriptlet | critical | 0 | 0 | - | an installer that registers a COM scriptlet hosted on an internal web server |
+| LH-WIN-029 | Volume shadow copies deleted or recovery disabled | critical | 0 | 0 | - | backup software that prunes shadow copies on a schedule |
+| LH-WIN-030 | Recovery disabled through bcdedit | high | 0 | 0 | - | imaging and recovery tools that change boot policy while preparing a machine |
+| LH-WIN-031 | Run key written to start a program at logon | high | 3 | 1 | 1 in 342,096 | legitimate installers registering an updater |
 
 ## Web rules on the normal half of CSIC: 36000 requests
 

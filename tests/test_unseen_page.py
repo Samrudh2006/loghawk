@@ -24,7 +24,9 @@ class UnseenPageTests(unittest.TestCase):
     def test_the_page_states_the_held_out_zero(self):
         with open(os.path.join(ROOT, "docs", "UNSEEN.md"), encoding="utf-8") as fh:
             page = fh.read()
+        # The old number stays on the page with its date, beside the new one.
         self.assertIn("0 of 15", page)
+        self.assertIn("0 of 12", page)
 
     def test_the_unseen_measurement_is_a_million_lines(self):
         with open(os.path.join(ROOT, "eval", "unseen.json"), encoding="utf-8") as fh:
