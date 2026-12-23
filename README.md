@@ -160,8 +160,10 @@ the sample ships inside the wheel so it works in a fresh virtualenv.
 
 ## On logs it has never seen
 
-[`docs/UNSEEN.md`](docs/UNSEEN.md) is the honest counterpart to the measured numbers: this
-engine run over nine public LogHub samples it was never tuned on. Three parsed (OpenSSH
+[`docs/UNSEEN.md`](docs/UNSEEN.md) is the generated held-out page (0 of 12 techniques,
+next to the 12 of 12 on the tuned set). [`docs/UNSEEN-CORPORA.md`](docs/UNSEEN-CORPORA.md)
+is the other measurement: this engine run over nine public LogHub samples it was never
+tuned on. Three parsed (OpenSSH
 2,000 lines gave 16 alerts and 2 incidents, Linux and Mac gave none), one parsed to zero
 events from 2,000 non-empty lines - **a silent clean-looking zero that is now refused** -
 and five formats were refused by name because there is no parser for them. The full LogHub
