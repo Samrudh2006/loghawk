@@ -9,7 +9,7 @@ import unittest
 from loghawk.model import Event
 from loghawk.parsers import parse_text
 from loghawk.rules import load_rule
-from loghawk.stream import Sensor, StreamRunner, follow_file, parse_sensors
+from loghawk.stream import Follower, Sensor, StreamRunner, follow_file, parse_sensors
 
 SSHD = "Jan  1 10:00:00 web-1 sshd[%d]: Failed password for root from 203.0.113.9 port 22 ssh2\n"
 
@@ -156,3 +156,62 @@ class TextParsing(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FollowingMany(unittest.TestCase):
+    """Several sensors through one loop, one engine and one ordering."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.paths = {name: os.path.join(self.dir, name + ".log") for name in ("a", "b")}
+        for path in self.paths.values():
+            open(path, "w").close()
+
+    def tearDown(self):
+        shutil.rmtree(self.dir)
+
+    def sensors(self):
+        return [Sensor("a", self.paths["a"], "sshd"), Sensor("b", self.paths["b"], "sshd")]
+
+    def test_both_sensors_are_read_in_one_pass(self):
+        follower = Follower(self.sensors(), poll_seconds=0.01)
+        with open(self.paths["a"], "a") as handle:
+            handle.write(SSHD % 1)
+        with open(self.paths["b"], "a") as handle:
+            handle.write(SSHD % 2)
+        tagged = follower.poll()
+        self.assertEqual([name for name, _ in tagged], ["a", "b"])
+        self.assertIn("sshd[1]", tagged[0][1])
+        self.assertIn("sshd[2]", tagged[1][1])
+
+    def test_a_sensor_written_later_is_picked_up_without_losing_the_other(self):
+        follower = Follower(self.sensors(), poll_seconds=0.01)
+        reader = follower.follow(stop_when_idle=0.3)
+        with open(self.paths["a"], "a") as handle:
+            handle.write(SSHD % 1)
+        self.assertEqual(next(reader)[0], "a")
+        with open(self.paths["b"], "a") as handle:
+            handle.write(SSHD % 2)
+        self.assertEqual(next(reader)[0], "b")
+        reader.close()
+
+    def test_one_sensor_rotating_does_not_stop_the_loop(self):
+        follower = Follower(self.sensors(), poll_seconds=0.01)
+        with open(self.paths["a"], "a") as handle:
+            handle.write(SSHD % 1)
+        self.assertIn("sshd[1]", follower.poll()[0][1])
+        os.rename(self.paths["a"], self.paths["a"] + ".1")
+        with open(self.paths["a"], "a") as handle:
+            handle.write(SSHD % 2)
+        with open(self.paths["b"], "a") as handle:
+            handle.write(SSHD % 3)
+        tagged = follower.poll()
+        self.assertIn("a", [name for name, _ in tagged])
+        self.assertIn("b", [name for name, _ in tagged])
+
+    def test_the_runner_takes_tagged_lines_and_names_each_event(self):
+        runner = StreamRunner([load_rule(RULE)], self.sensors(), out_dir=self.dir)
+        runner.feed_tagged([("a", SSHD % 1), ("b", SSHD % 2)])
+        self.assertEqual(runner.engine.result.events, 2)
+        self.assertEqual(runner.counts["a:lines"], 1)
+        self.assertEqual(runner.counts["b:lines"], 1)
