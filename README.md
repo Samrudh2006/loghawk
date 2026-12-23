@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**149 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**152 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
@@ -20,6 +20,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 **Decisions:** [`DECISIONS.md`](DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
 **ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
 **False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
+**Scale:** [`docs/SCALE.md`](docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 132,754 lines/s and 18.6 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
 <img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 

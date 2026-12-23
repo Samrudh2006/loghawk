@@ -33,6 +33,8 @@ jobs:
         run: python scripts/build_attack_matrix.py --check
       - name: the per-rule false-positive page matches the rules and results
         run: python scripts/build_rule_fps.py --check
+      - name: the scale benchmark artefacts are present
+        run: python scripts/bench_scale.py --check
 
   gate:
     name: precision and recall gate
