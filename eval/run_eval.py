@@ -310,7 +310,7 @@ def main(args: argparse.Namespace) -> int:
 
 def _parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="measure LogHawk detections on labelled public data")
-    parser.add_argument("--suite", default="all", choices=["all", "csic", "hdfs", "attack", "windows-benign"])
+    parser.add_argument("--suite", default="all", choices=["all", "csic", "hdfs", "attack", "holdout", "windows-benign"])
     parser.add_argument("--data", default="datasets")
     parser.add_argument("--out", default="eval")
     parser.add_argument("--rules", nargs="+", default=["rules"])
