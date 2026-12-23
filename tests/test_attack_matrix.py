@@ -28,7 +28,7 @@ class AttackMatrixTests(unittest.TestCase):
         self.assertIn("Deliberately not covered", text)
         self.assertIn("Out of scope, and why", text)
         # A held-out technique from the results must appear in the not-covered table.
-        self.assertIn("T1003.003", text)
+        self.assertIn("T1003.002", text)
 
 
 if __name__ == "__main__":

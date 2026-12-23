@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-label="False positives on benign Windows activity" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 447" width="880" height="447" role="img" aria-label="False positives on benign Windows activity" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <title>False positives on benign Windows activity</title>
-<rect width="880" height="420" rx="12" fill="#12100e"/>
+<rect width="880" height="447" rx="12" fill="#12100e"/>
 <text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">False positives on benign Windows activity</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">1,026,289 events from 682 goodware evtx files; 31 alerts, 0.03 per 1,000 events; 10 of 27 Windows rules fired</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">1,026,289 events from 682 goodware evtx files; 34 alerts, 0.03 per 1,000 events; 11 of 31 Windows rules fired</text>
 <text x="28" y="97" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-008</text>
 <text x="112" y="97" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Logon with explicit credentia</text>
 <rect x="250" y="84" width="430" height="15" rx="3" fill="#1a1612"/>
@@ -18,40 +18,45 @@
 <rect x="250" y="138" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="138" width="143.3" height="15" rx="3" fill="#f2740b"/>
 <text x="690" y="151" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">3 alerts / 1 files</text>
-<text x="28" y="178" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-005</text>
-<text x="112" y="178" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Account added to a privileged</text>
+<text x="28" y="178" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-031</text>
+<text x="112" y="178" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Run key written to start a pr</text>
 <rect x="250" y="165" width="430" height="15" rx="3" fill="#1a1612"/>
-<rect x="250" y="165" width="95.6" height="15" rx="3" fill="#f2740b"/>
-<text x="690" y="178" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 1 files</text>
-<text x="28" y="205" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-009</text>
-<text x="112" y="205" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Process opened a handle to LS</text>
+<rect x="250" y="165" width="143.3" height="15" rx="3" fill="#f2740b"/>
+<text x="690" y="178" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">3 alerts / 1 files</text>
+<text x="28" y="205" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-005</text>
+<text x="112" y="205" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Account added to a privileged</text>
 <rect x="250" y="192" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="192" width="95.6" height="15" rx="3" fill="#f2740b"/>
-<text x="690" y="205" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 2 files</text>
-<text x="28" y="232" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-019</text>
-<text x="112" y="232" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Scheduled task created with s</text>
+<text x="690" y="205" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 1 files</text>
+<text x="28" y="232" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-009</text>
+<text x="112" y="232" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Process opened a handle to LS</text>
 <rect x="250" y="219" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="219" width="95.6" height="15" rx="3" fill="#f2740b"/>
-<text x="690" y="232" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 1 files</text>
-<text x="28" y="259" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-026</text>
-<text x="112" y="259" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Remote thread created inside </text>
+<text x="690" y="232" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 2 files</text>
+<text x="28" y="259" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-019</text>
+<text x="112" y="259" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Scheduled task created with s</text>
 <rect x="250" y="246" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="246" width="95.6" height="15" rx="3" fill="#f2740b"/>
-<text x="690" y="259" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 2 files</text>
-<text x="28" y="286" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-012</text>
-<text x="112" y="286" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Remote payload through mshta </text>
+<text x="690" y="259" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 1 files</text>
+<text x="28" y="286" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-026</text>
+<text x="112" y="286" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Remote thread created inside </text>
 <rect x="250" y="273" width="430" height="15" rx="3" fill="#1a1612"/>
-<rect x="250" y="273" width="47.8" height="15" rx="3" fill="#f2740b"/>
-<text x="690" y="286" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 1 files</text>
-<text x="28" y="313" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-016</text>
-<text x="112" y="313" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">PowerShell started with execu</text>
+<rect x="250" y="273" width="95.6" height="15" rx="3" fill="#f2740b"/>
+<text x="690" y="286" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2 alerts / 2 files</text>
+<text x="28" y="313" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-012</text>
+<text x="112" y="313" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">Remote payload through mshta </text>
 <rect x="250" y="300" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="300" width="47.8" height="15" rx="3" fill="#f2740b"/>
 <text x="690" y="313" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 1 files</text>
-<text x="28" y="340" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-021</text>
-<text x="112" y="340" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">32-bit system binary invoked </text>
+<text x="28" y="340" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-016</text>
+<text x="112" y="340" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">PowerShell started with execu</text>
 <rect x="250" y="327" width="430" height="15" rx="3" fill="#1a1612"/>
 <rect x="250" y="327" width="47.8" height="15" rx="3" fill="#f2740b"/>
 <text x="690" y="340" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 1 files</text>
-<text x="28" y="404" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json suites[4], Nextron evtx-baseline (Apache-2.0)</text>
+<text x="28" y="367" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-021</text>
+<text x="112" y="367" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">32-bit system binary invoked </text>
+<rect x="250" y="354" width="430" height="15" rx="3" fill="#1a1612"/>
+<rect x="250" y="354" width="47.8" height="15" rx="3" fill="#f2740b"/>
+<text x="690" y="367" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 1 files</text>
+<text x="28" y="431" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json suites[4], Nextron evtx-baseline (Apache-2.0)</text>
 </svg>

@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 34 techniques across 48 rules
+## Covered: 37 techniques across 52 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -51,8 +51,11 @@ makes no claim about data sources it cannot parse.
 | [T1190](https://attack.mitre.org/techniques/T1190/) | Initial Access | LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010 | not in the tuned set |
 | [T1218.004](https://attack.mitre.org/techniques/T1218/004/) | Defense Evasion | LH-WIN-027 | not in the tuned set |
 | [T1218.005](https://attack.mitre.org/techniques/T1218/005/) | Defense Evasion | LH-WIN-012 | yes |
+| [T1218.010](https://attack.mitre.org/techniques/T1218/010/) | Defense Evasion | LH-WIN-028 | not in the tuned set |
 | [T1218.011](https://attack.mitre.org/techniques/T1218/011/) | Defense Evasion | LH-WIN-020 | not in the tuned set |
+| [T1490](https://attack.mitre.org/techniques/T1490/) | Impact | LH-WIN-029, LH-WIN-030 | not in the tuned set |
 | [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | Persistence | LH-WIN-007 | no |
+| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Persistence | LH-WIN-031 | not in the tuned set |
 | [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Privilege Escalation | LH-LNX-002 | not in the tuned set |
 | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | Credential Access | LH-WIN-014 | yes |
 | [T1564.003](https://attack.mitre.org/techniques/T1564/003/) | Defense Evasion | LH-WIN-016 | not in the tuned set |
@@ -61,28 +64,25 @@ makes no claim about data sources it cannot parse.
 | [T1595](https://attack.mitre.org/techniques/T1595/) | Reconnaissance | LH-AUTH-005 | not in the tuned set |
 | [T1595.002](https://attack.mitre.org/techniques/T1595/002/) | Reconnaissance | LH-WEB-005 | not in the tuned set |
 
-## Deliberately not covered: 15 techniques held out
+## Deliberately not covered: 12 techniques held out
 
 No rule targets these. Each row is one public capture, replayed whole, and the
 column says whether any rule attributed an alert to that technique.
 
 | Technique | Alerts in its capture | Attributed to it |
 | --- | --- | --- |
-| [T1003.003](https://attack.mitre.org/techniques/T1003/003/) | 2 | no |
-| [T1018](https://attack.mitre.org/techniques/T1018/) | 2 | no |
-| [T1027](https://attack.mitre.org/techniques/T1027/) | 4 | no |
-| [T1033](https://attack.mitre.org/techniques/T1033/) | 3 | no |
-| [T1047](https://attack.mitre.org/techniques/T1047/) | 3 | no |
-| [T1082](https://attack.mitre.org/techniques/T1082/) | 3 | no |
-| [T1112](https://attack.mitre.org/techniques/T1112/) | 4 | no |
-| [T1204.002](https://attack.mitre.org/techniques/T1204/002/) | 0 | no |
-| [T1218.010](https://attack.mitre.org/techniques/T1218/010/) | 4 | no |
-| [T1220](https://attack.mitre.org/techniques/T1220/) | 1 | no |
-| [T1482](https://attack.mitre.org/techniques/T1482/) | 0 | no |
-| [T1490](https://attack.mitre.org/techniques/T1490/) | 1 | no |
-| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | 4 | no |
-| [T1562.001](https://attack.mitre.org/techniques/T1562/001/) | 4 | no |
-| [T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 7 | no |
+| [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 3 | no |
+| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | 1 | no |
+| [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 4 | no |
+| [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 2 | no |
+| [T1197](https://attack.mitre.org/techniques/T1197/) | 4 | no |
+| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 3 | no |
+| [T1485](https://attack.mitre.org/techniques/T1485/) | 4 | no |
+| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 4 | no |
+| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | 3 | no |
+| [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | 1 | no |
+| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | 3 | no |
+| [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 5 | no |
 
 ## Techniques a rule targets but the tuned suite does not replay
 
@@ -101,7 +101,10 @@ column says whether any rule attributed an alert to that technique.
 - T1110.001 (Brute Force: Password Guessing): rule LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WIN-001, LH-WIN-002, LH-WIN-013, no public capture in the tuned suite.
 - T1190 (Exploit Public-Facing Application): rule LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, no public capture in the tuned suite.
 - T1218.004 (System Binary Proxy Execution: InstallUtil): rule LH-WIN-027, no public capture in the tuned suite.
+- T1218.010 (System Binary Proxy Execution: Regsvr32): rule LH-WIN-028, no public capture in the tuned suite.
 - T1218.011 (System Binary Proxy Execution: Rundll32): rule LH-WIN-020, no public capture in the tuned suite.
+- T1490 (Inhibit System Recovery): rule LH-WIN-029, LH-WIN-030, no public capture in the tuned suite.
+- T1547.001 (Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder): rule LH-WIN-031, no public capture in the tuned suite.
 - T1548.003 (Abuse Elevation Control Mechanism: Sudo and Sudo Caching): rule LH-LNX-002, no public capture in the tuned suite.
 - T1564.003 (Hide Artifacts: Hidden Window): rule LH-WIN-016, no public capture in the tuned suite.
 - T1564.004 (Hide Artifacts: NTFS File Attributes): rule LH-WIN-025, no public capture in the tuned suite.

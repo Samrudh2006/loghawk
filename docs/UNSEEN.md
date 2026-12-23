@@ -31,29 +31,37 @@ that do fire are listed by rule in `eval/unseen.json`.
 
 ## 2. Attacks held out on purpose: the honest number is zero
 
-15 techniques have no rule written for them. Each is a public capture,
+12 techniques have no rule written for them. Each is a public capture,
 replayed whole, and the engine raised alerts but none of them mapped to the
 technique the capture exercises:
 
 | Technique | Events | Alerts | Attributed to the technique |
 | --- | ---: | ---: | --- |
-| [T1003.003](https://attack.mitre.org/techniques/T1003/003/) | 7010 | 2 | no |
-| [T1018](https://attack.mitre.org/techniques/T1018/) | 29042 | 2 | no |
-| [T1027](https://attack.mitre.org/techniques/T1027/) | 6235 | 4 | no |
-| [T1033](https://attack.mitre.org/techniques/T1033/) | 6606 | 3 | no |
-| [T1047](https://attack.mitre.org/techniques/T1047/) | 6571 | 3 | no |
-| [T1082](https://attack.mitre.org/techniques/T1082/) | 6475 | 3 | no |
-| [T1112](https://attack.mitre.org/techniques/T1112/) | 6461 | 4 | no |
-| [T1204.002](https://attack.mitre.org/techniques/T1204/002/) | 501 | 0 | no |
-| [T1218.010](https://attack.mitre.org/techniques/T1218/010/) | 3314 | 4 | no |
-| [T1220](https://attack.mitre.org/techniques/T1220/) | 7870 | 1 | no |
-| [T1482](https://attack.mitre.org/techniques/T1482/) | 515 | 0 | no |
-| [T1490](https://attack.mitre.org/techniques/T1490/) | 285 | 1 | no |
-| [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | 6287 | 4 | no |
-| [T1562.001](https://attack.mitre.org/techniques/T1562/001/) | 7745 | 4 | no |
-| [T1569.002](https://attack.mitre.org/techniques/T1569/002/) | 8236 | 7 | no |
+| [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 7016 | 3 | no |
+| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | 10 | 1 | no |
+| [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 67509 | 4 | no |
+| [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 11090 | 2 | no |
+| [T1197](https://attack.mitre.org/techniques/T1197/) | 130 | 4 | no |
+| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 6868 | 3 | no |
+| [T1485](https://attack.mitre.org/techniques/T1485/) | 9721 | 4 | no |
+| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 11867 | 4 | no |
+| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | 6715 | 3 | no |
+| [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | 10000 | 1 | no |
+| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | 6561 | 3 | no |
+| [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 14184 | 5 | no |
 
-Coverage on this set is **0 of 15**. The tuned set's 12 of 12 is a different
+## What this page said before, and why it changed
+
+Measured on 23 Dec 2026, before any rule targeted those techniques, the
+first held-out set of 15 techniques scored **0 of 15** on 103,153 events.
+Four rules were then written against captures from that set (T1218.010,
+T1490, T1547.001), which is exactly what makes a set stop being blind, so
+it is no longer used as the benchmark: the 15 stay in the code as
+`PREVIOUSLY_HELDOUT` so the old number remains reproducible and dated, and
+a new set of 12 techniques that no rule targets was frozen the same day and
+is the number above. Nothing here replaced anything silently.
+
+Coverage on this set is **0 of 12**. The tuned set's 12 of 12 is a different
 measurement on data the rules were written against, and the two belong side
 by side; the full matrix, including what is out of scope, is in
 [`ATTACK-MATRIX.md`](ATTACK-MATRIX.md).
@@ -64,10 +72,10 @@ by side; the full matrix, including what is out of scope, is in
 | --- | --- |
 | Corpus | 682 evtx files, 1026289 events of ordinary Windows activity |
 | Events | 1,026,289 |
-| Alerts | 31 |
+| Alerts | 34 |
 | Alerts per 1,000 events | 0.03 |
-| Rules in the family | 27 |
-| Rules that fired | 10 |
+| Rules in the family | 31 |
+| Rules that fired | 11 |
 
 Per-rule counts, with the note each rule carries about what would make it fire
 wrongly, are in [`RULE-FALSE-POSITIVES.md`](RULE-FALSE-POSITIVES.md).

@@ -96,7 +96,10 @@ ATTACK_SCENARIOS = [
 # map to one of them: the point is a number measured on captures the rules were
 # never written against, so adding a rule for one of these removes it from the
 # benchmark instead of improving the score. tests/test_holdout.py enforces that.
-HELDOUT_SCENARIOS = [
+PREVIOUSLY_HELDOUT = [
+    # The first held-out set, measured 23 Dec 2026 at 0 of 15 and published with
+    # that date. Rules were written for some of these afterwards, so it is no
+    # longer a blind set; it is kept here so the old number stays reproducible.
     ("T1003.003", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1018", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1027", "atomic_red_team/windows-sysmon.log", "windows"),
@@ -112,6 +115,26 @@ HELDOUT_SCENARIOS = [
     ("T1220", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1490", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1569.002", "atomic_red_team/windows-sysmon.log", "windows"),
+]
+
+
+# The second held-out set, frozen 23 Dec 2026. Twelve techniques that no rule in
+# this repository targets and that were never used to write one, so the number
+# measured here is blind. tests/test_holdout.py enforces the first half of that
+# promise; the second half is a discipline, recorded here so it can be checked.
+HELDOUT_SCENARIOS = [
+    ("T1003.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1021.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1069.001", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1087.001", "AD_discovery/windows-sysmon.log", "windows"),
+    ("T1197", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1222.001", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1485", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1546.003", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1548.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1550.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1553.004", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1562.004", "atomic_red_team/windows-sysmon.log", "windows"),
 ]
 
 
