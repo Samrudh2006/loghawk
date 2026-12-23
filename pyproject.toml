@@ -1,28 +1,42 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "loghawk"
-version = "0.1.0"
-description = "SOC log triage engine: ATT&CK-mapped detections, scored alerts and incident tickets over real logs"
+dynamic = ["version"]
+description = "SOC log triage engine: ATT&CK-mapped detections, scored alerts and incident tickets over real public logs"
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
 authors = [{ name = "Samrudh Dwivedula" }]
-keywords = ["security", "soc", "siem", "mitre-attack", "log-analysis", "detection-engineering"]
+keywords = ["security", "soc", "siem", "mitre-attack", "log-analysis", "detection-engineering", "dfir"]
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
-    "Topic :: Security",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Environment :: Console",
+  "Topic :: Security",
+  "Topic :: System :: Logging",
 ]
 dependencies = []
+
+[project.urls]
+Homepage = "https://samrudh2006.github.io/loghawk/"
+Repository = "https://github.com/Samrudh2006/loghawk"
+Issues = "https://github.com/Samrudh2006/loghawk/issues"
+Changelog = "https://github.com/Samrudh2006/loghawk/releases"
 
 [project.scripts]
 loghawk = "loghawk.cli:main"
 
 [tool.setuptools]
-packages = ["loghawk", "loghawk.parsers", "eval"]
+packages = ["loghawk", "loghawk.parsers"]
+
+[tool.setuptools.dynamic]
+version = { attr = "loghawk.__version__" }
 
 [tool.setuptools.package-data]
-loghawk = ["../rules/*.json"]
+loghawk = ["rules/*.json"]

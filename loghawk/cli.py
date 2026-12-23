@@ -127,7 +127,19 @@ def cmd_triage(args: argparse.Namespace) -> int:
 
 
 def cmd_eval(args: argparse.Namespace) -> int:
-    from eval import run_eval  # local import keeps the CLI light
+    try:
+        from eval import run_eval  # local import keeps the CLI light
+    except ImportError:
+        # The harness measures the numbers in the README against downloaded
+        # corpora, so it ships with the source repository and not with the
+        # wheel. Naming the two is more useful than a traceback.
+        print(
+            "the evaluation harness ships with the source repository, not the wheel:\n"
+            "  git clone https://github.com/Samrudh2006/loghawk && cd loghawk\n"
+            "  python -m eval.run_eval --help",
+            file=sys.stderr,
+        )
+        return 2
 
     return run_eval.main(args)
 
