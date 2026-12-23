@@ -14,7 +14,7 @@ import os
 import sys
 from typing import Dict, List
 
-from . import __version__, engine, explain, export, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
+from . import __version__, engine, explain, export, ionout, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
 from .model import SEVERITY_BASE
 
 def _default_rules_dir() -> str:
@@ -113,6 +113,15 @@ def cmd_triage(args: argparse.Namespace) -> int:
         "inputs": args.input,
     }
     path = engine.write_run(result, args.out, meta=meta)
+    ion_path = getattr(args, "ion", None)
+    if ion_path:
+        if not ionout.available():
+            print(ionout.MISSING, file=sys.stderr)
+            return 2
+        with open(path, encoding="utf-8") as handle:
+            run = json.load(handle)
+        written = ionout.write(run, ion_path)
+        print("wrote %s (%d bytes of Ion)" % (ion_path, written))
     queue = os.path.join(args.out, "queue.md")
     with open(queue, "w", encoding="utf-8") as handle:
         handle.write(tickets.render_queue(result.incidents))
@@ -269,6 +278,8 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--config", default="", help="JSON file with asset weights")
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
     triage.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
+    triage.add_argument("--ion", metavar="PATH",
+                        help="also write the run as Amazon Ion (needs loghawk[ion])")
     triage.set_defaults(func=cmd_triage)
 
     demo = sub.add_parser("demo", help="run the bundled sample, no arguments needed")

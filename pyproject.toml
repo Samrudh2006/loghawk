@@ -23,6 +23,11 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+# Ion output is the one thing that needs a dependency. It is optional because the
+# engine itself has none, and a tool that installs nothing is worth keeping that way.
+ion = ["amazon-ion>=0.16"]
+
 [project.urls]
 Homepage = "https://samrudh2006.github.io/loghawk/"
 Repository = "https://github.com/Samrudh2006/loghawk"

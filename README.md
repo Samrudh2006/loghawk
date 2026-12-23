@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**241 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**245 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -129,6 +129,22 @@ the job when an incident at or above the floor exists. The numbers come from the
 CLI wrote (`scripts/action_counts.py`), so the summary cannot disagree with the tickets.
 `action-selftest.yml` runs the action on the sample and asserts the floor actually fails
 a step.
+
+## Ion output, when a pipeline wants types instead of strings
+
+```bash
+pip install "loghawk[ion]"
+loghawk triage --input auth.log --ion run.ion
+```
+
+`--ion` writes the same run as Amazon Ion beside the JSON. Measured on the demo run
+(300 events, 4 alerts, 2 incidents): **16,383 bytes of Ion against 27,264 bytes of
+JSON**, every field round-tripping equal. The gain is not compression - it is that a run
+is mostly typed values, and Ion keeps the types JSON flattens into strings.
+
+It is an optional extra on purpose: the engine has no dependencies and that stays true
+for everyone who does not ask for Ion. Asking for it without the extra prints the
+`pip install "loghawk[ion]"` line and exits 2 rather than raising an ImportError.
 
 ## Try it in one command
 
