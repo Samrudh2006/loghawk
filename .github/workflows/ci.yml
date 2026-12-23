@@ -1,6 +1,11 @@
 name: ci
 
 on:
+  # Nightly, because the corpora are downloaded fresh: a dataset that changes
+  # upstream or a rule that stops firing on it should turn the build red without
+  # anyone having to notice.
+  schedule:
+    - cron: "23 19 * * *"
   push:
     branches: [main]
   pull_request:
@@ -80,3 +85,5 @@ jobs:
           python datasets/fetch.py --data datasets --only evtx-baseline
       - name: results are reproducible
         run: python -m eval.check_results --data datasets
+      - name: every suite is inside its published floor
+        run: python -m eval.check_floors
