@@ -101,6 +101,12 @@ What the comparison does not say:
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
 
+## Start here if you are new: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
+
+One SSH burst, start to finish - triage, read the ticket, read the score
+arithmetic and check it on paper, and the two failure modes (working the queue
+top-down, and skipping a ticket instead of fixing an asset weight).
+
 ## The streaming core (24 December 2026)
 
 A capture is finite and a sensor is not, so the engine now has a streaming path:
