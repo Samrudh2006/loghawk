@@ -25,7 +25,7 @@ import re
 from collections import Counter, defaultdict
 from typing import Dict, Iterable, List, Optional
 
-from loghawk import baseline
+from loghawk import baseline, template_baseline
 from loghawk.engine import Engine
 from loghawk.parsers import parse_file
 from loghawk.rules import Rule, matches
@@ -215,7 +215,7 @@ def suite_hdfs(data_dir: str) -> Dict:
         for row in csv.DictReader(handle):
             labels[row["BlockId"]] = row["Label"]
 
-    blocks = baseline.group_blocks(parse_file(structured, fmt="hdfs"))
+    blocks = template_baseline.group_blocks(parse_file(structured, fmt="hdfs"))
     for key, block in blocks.items():
         block.label = labels.get(key)
     labelled = [block for block in blocks.values() if block.label]
@@ -235,18 +235,18 @@ def suite_hdfs(data_dir: str) -> Dict:
     validation = [b for b in labelled if split(b) == "validation"]
     test = [b for b in labelled if split(b) == "test"]
 
-    model = baseline.TemplateModel().train([b.templates for b in train_normal])
+    model = template_baseline.TemplateModel().train([b.templates for b in train_normal])
     for block in labelled:
         block.surprise, block.unseen, block.rare = model.score(block.templates)
 
-    threshold = baseline.percentile([b.surprise for b in train_normal], 99)
-    result = baseline.evaluate(test, threshold)
-    validation_result = baseline.evaluate(validation, threshold)
+    threshold = template_baseline.percentile([b.surprise for b in train_normal], 99)
+    result = template_baseline.evaluate(test, threshold)
+    validation_result = template_baseline.evaluate(validation, threshold)
 
     sweep = []
     for pct in (90, 95, 99):
-        candidate = baseline.percentile([b.surprise for b in train_normal], pct)
-        scored = baseline.evaluate(test, candidate)
+        candidate = template_baseline.percentile([b.surprise for b in train_normal], pct)
+        scored = template_baseline.evaluate(test, candidate)
         sweep.append(
             {
                 "percentile": pct,
