@@ -6,7 +6,7 @@ import json
 import os
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
-from typing import Dict, Iterable, Iterator, List, Optional, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import scoring
 from .model import Alert, Event, Incident
@@ -15,11 +15,58 @@ from .rules import Rule, matches
 
 SortKey = float
 
+# Per-item sizes used by ``Engine.state_bytes``. Measured, not guessed: see
+# tests/test_stream_bounds.py, which fails when a measurement drifts past these.
+WINDOW_RECORD_BYTES = 620      # a _Window: 300 chars of message, 600 of raw, key fields
+GROUP_ENTRY_BYTES = 220        # a live group: the key string plus its two map slots
+ALERT_BYTES = 4600             # an Alert with its five evidence lines, measured
+
 
 def sort_key(event: Event, fallback: int) -> SortKey:
     if event.ts is not None:
         return event.ts.timestamp()
     return float(fallback)
+
+
+class _Window:
+    """One event held inside a rule's window, kept small on purpose.
+
+    A window only ever needs to fire at its threshold and carry evidence, so a
+    whole Event - with its parsed fields and its raw line - is the wrong thing to
+    keep for weeks of traffic. This holds the fields the rule's own key, entity
+    and distinct count read, plus the two evidence lines trimmed to the length
+    the ticket prints. Nothing else survives the append.
+    """
+
+    __slots__ = ("ts", "source", "host", "user", "src_ip", "dst_ip", "service",
+                 "status", "message", "raw", "values")
+
+    def __init__(self, event: Event, values: Dict[str, object]) -> None:
+        self.ts = event.ts
+        self.source = event.source
+        self.host = event.host
+        self.user = event.user
+        self.src_ip = event.src_ip
+        self.dst_ip = event.dst_ip
+        self.service = event.service
+        self.status = event.status
+        self.message = (event.message or "")[:300]
+        self.raw = (event.raw or "")[:600]
+        self.values = values
+
+    def flat(self) -> Dict[str, object]:
+        out: Dict[str, object] = {
+            "source": self.source,
+            "host": self.host,
+            "user": self.user,
+            "src_ip": self.src_ip,
+            "dst_ip": self.dst_ip,
+            "service": self.service,
+            "status": self.status,
+            "ts": self.ts.isoformat() if self.ts else None,
+        }
+        out.update(self.values)
+        return out
 
 
 @dataclass
@@ -56,8 +103,28 @@ class Engine:
         rules: Iterable[Rule],
         asset_weights: Optional[Dict[str, float]] = None,
         correlate_window: int = 3600,
+        max_groups: Optional[int] = None,
+        max_alerts: Optional[int] = None,
+        alert_sink: Optional[Any] = None,
+        sweep_every: int = 4096,
     ) -> None:
+        # Bounds are opt-in so a batch run over a finite capture behaves exactly
+        # as it always has. The streaming path sets them, and ``bounds()``
+        # reports what they held to.
+        self.max_groups = max_groups
+        self.max_alerts = max_alerts
+        self.alert_sink = alert_sink
+        self.sweep_every = sweep_every
+        self._live: "collections.OrderedDict[str, SortKey]" = collections.OrderedDict()
+        self._sweep_horizon = 3600
+        self.bound_stats = {
+            "groups_evicted": 0,
+            "groups_swept": 0,
+            "alerts_not_retained": 0,
+            "windows_pruned": 0,
+        }
         self.rules = [rule for rule in rules]
+        self._sweep_horizon = max([rule.window for rule in self.rules] + [correlate_window])
         self.by_source: Dict[str, List[Rule]] = collections.defaultdict(list)
         for rule in self.rules:
             for source in rule.sources or ["any"]:
@@ -75,6 +142,78 @@ class Engine:
     def _rules_for(self, source: str) -> List[Rule]:
         return self.by_source.get(source, []) + (
             self.by_source.get("any", []) if source != "any" else []
+        )
+
+    # ----------------------------------------------------------------- bounds
+    def _window_record(self, rule: Rule, event: Event, flat: Dict[str, object]) -> _Window:
+        keep: List[str] = list(rule.group_by)
+        for name in (rule.entity, rule.distinct_field):
+            if name and name not in keep:
+                keep.append(name)
+        return _Window(event, {name: flat.get(name) for name in keep})
+
+    def _touch(self, pre_key: str, key: SortKey) -> None:
+        """Mark a group live and hold the live table to its cap."""
+        live = self._live
+        if pre_key in live:
+            live.move_to_end(pre_key)
+            live[pre_key] = key
+            return
+        live[pre_key] = key
+        if self.max_groups is not None and len(live) > self.max_groups:
+            self._evict_one()
+
+    def _drop_group(self, pre_key: str) -> None:
+        self._windows.pop(pre_key, None)
+        self._last_fired.pop(pre_key, None)
+        self._pre_history.pop(pre_key, None)
+
+    def _evict_one(self) -> None:
+        """Drop the least recently seen group. Counted, never silent."""
+        if not self._live:
+            return
+        pre_key, _ = self._live.popitem(last=False)
+        self._drop_group(pre_key)
+        self.bound_stats["groups_evicted"] += 1
+
+    def _sweep(self, key: SortKey) -> None:
+        """Drop groups that have been idle longer than the longest window."""
+        while self._live:
+            pre_key, seen = next(iter(self._live.items()))
+            if key - seen <= self._sweep_horizon:
+                break
+            self._live.popitem(last=False)
+            self._drop_group(pre_key)
+            self.bound_stats["groups_swept"] += 1
+
+    def bounds(self) -> Dict[str, object]:
+        """What the state holds now, and the caps it is held to."""
+        return {
+            "max_groups": self.max_groups,
+            "groups_live": len(self._live),
+            "groups_evicted": self.bound_stats["groups_evicted"],
+            "groups_swept": self.bound_stats["groups_swept"],
+            "max_alerts": self.max_alerts,
+            "alerts_retained": len(self.result.alerts),
+            "alerts_not_retained": self.bound_stats["alerts_not_retained"],
+            "state_bytes_estimate": self.state_bytes(),
+        }
+
+    def state_bytes(self) -> int:
+        """Rough size of the retained state, in bytes.
+
+        Windows and pre-history hold trimmed records, the live table and the
+        last-fired map hold keys, and alerts hold their evidence. The constants
+        are measured in tests/test_stream_bounds.py rather than guessed here.
+        """
+        windows = sum(len(window) for window in self._windows.values())
+        pre = sum(len(history) for history in self._pre_history.values())
+        return (
+            windows * WINDOW_RECORD_BYTES
+            + pre * WINDOW_RECORD_BYTES
+            + len(self._live) * GROUP_ENTRY_BYTES
+            + len(self._last_fired) * GROUP_ENTRY_BYTES
+            + len(self.result.alerts) * ALERT_BYTES
         )
 
     def _group_key(self, rule: Rule, flat: Dict[str, object]) -> str:
@@ -147,7 +286,16 @@ class Engine:
             response=rule.response,
             data_source=rule.data_source,
         )
+        if self.alert_sink is not None:
+            self.alert_sink(alert)
         self.result.alerts.append(alert)
+        if self.max_alerts is not None and len(self.result.alerts) > self.max_alerts:
+            # Trim in batches so the cost is amortised, and count what left
+            # memory: an alert that is not retained is still on the sink.
+            excess = len(self.result.alerts) - self.max_alerts
+            batch = min(len(self.result.alerts), max(excess, max(8, self.max_alerts // 10)))
+            del self.result.alerts[:batch]
+            self.bound_stats["alerts_not_retained"] += batch
         self.result.rule_hits[rule.id] = self.result.rule_hits.get(rule.id, 0) + 1
         self._last_fired[(rule.id, self._group_key(rule, flat))] = key
 
@@ -161,6 +309,9 @@ class Engine:
         )
         flat = event.flat()
         key = sort_key(event, self._counter)
+
+        if self.sweep_every and self._counter % self.sweep_every == 0:
+            self._sweep(key)
 
         for rule in self._rules_for(event.source):
             if not matches(flat, rule.match):
@@ -185,8 +336,16 @@ class Engine:
                 continue
 
             if rule.threshold:
-                window = self._windows.setdefault(pre_key, collections.deque())
-                window.append((key, event))
+                window = self._windows.get(pre_key)
+                if window is None:
+                    # A rule fires at its threshold, so a window never needs to
+                    # hold more than that; a distinct-count rule needs room for
+                    # the repeats that lead to distinct values.
+                    depth = rule.threshold * 8 if rule.distinct_field else rule.threshold
+                    window = collections.deque(maxlen=max(1, depth))
+                    self._windows[pre_key] = window
+                self._touch(pre_key, key)
+                window.append((key, self._window_record(rule, event, flat)))
                 horizon = key - rule.window
                 while window and window[0][0] < horizon:
                     window.popleft()
@@ -212,8 +371,11 @@ class Engine:
         for rule in self._rules_for(event.source):
             if rule.follows and matches(flat, rule.follows.get("match", {})):
                 pre_key = (rule.id, self._group_key(rule, flat))
-                history = self._pre_history.setdefault(pre_key, collections.deque(maxlen=500))
-                history.append((key, event))
+                if pre_key not in self._pre_history:
+                    self._pre_history[pre_key] = collections.deque(
+                        maxlen=max(3, rule.threshold or 3))
+                self._touch(pre_key, key)
+                self._pre_history[pre_key].append((key, self._window_record(rule, event, flat)))
 
     def run(self, events: Iterable[Event]) -> RunResult:
         started = datetime.now()
