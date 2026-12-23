@@ -1,0 +1,103 @@
+name: LogHawk triage
+description: >-
+  Triage log files for ATT&CK-mapped detections, score the alerts, correlate them
+  into incidents and post the queue to the job summary. No dependency outside the
+  Python standard library, no service, no account.
+author: Samrudh2006
+
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  paths:
+    description: >-
+      Log file, directory or glob to triage, relative to the workspace. A
+      directory is searched for *.log, *.txt and *.json.
+    required: true
+  format:
+    description: >-
+      Parser to use: sshd, syslog, weblog, httpraw, windows, auditd, hdfs or auto.
+      Auto detects from the first lines of each file.
+    required: false
+    default: auto
+  out:
+    description: Directory to write run.json, queue.md and the tickets into.
+    required: false
+    default: loghawk-out
+  fail-on-priority:
+    description: >-
+      Fail the job when an incident at or above this priority exists (P1, P2, P3,
+      P4). Empty means never fail on findings.
+    required: false
+    default: ""
+
+outputs:
+  incidents:
+    description: Number of incidents written.
+    value: ${{ steps.triage.outputs.incidents }}
+  queue:
+    description: Path to the markdown queue.
+    value: ${{ steps.triage.outputs.queue }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install LogHawk
+      shell: bash
+      run: python -m pip install --disable-pip-version-check --no-input "$GITHUB_ACTION_PATH"
+
+    - name: Triage
+      id: triage
+      shell: bash
+      env:
+        LH_PATHS: ${{ inputs.paths }}
+        LH_FORMAT: ${{ inputs.format }}
+        LH_OUT: ${{ inputs.out }}
+        LH_FAIL_ON: ${{ inputs.fail-on-priority }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        files=()
+        for entry in $LH_PATHS; do
+          if [ -d "$entry" ]; then
+            while IFS= read -r found; do
+              files+=("$found")
+            done < <(find "$entry" -type f \( -name '*.log' -o -name '*.txt' -o -name '*.json' \) | sort)
+          else
+            files+=("$entry")
+          fi
+        done
+        if [ "${#files[@]}" -eq 0 ]; then
+          echo "::error::no log files matched '$LH_PATHS'"
+          exit 1
+        fi
+
+        mkdir -p "$LH_OUT"
+        loghawk triage --input "${files[@]}" --format "$LH_FORMAT" --out "$LH_OUT"
+
+        # The counts come out of the run the CLI just wrote, not from a second
+        # pass over the logs: a summary that disagreed with the ticket would be
+        # worse than no summary.
+        read -r events alerts incidents <<< "$(python "$GITHUB_ACTION_PATH/scripts/action_counts.py" "$LH_OUT/run.json")"
+        echo "incidents=$incidents" >> "$GITHUB_OUTPUT"
+        echo "queue=$LH_OUT/queue.md" >> "$GITHUB_OUTPUT"
+
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ] && [ -f "$LH_OUT/queue.md" ]; then
+          {
+            echo "## LogHawk: $incidents incident(s) from $events event(s)"
+            echo
+            echo "Alerts: $alerts. Tickets are in \`$LH_OUT/tickets/\`."
+            echo
+            cat "$LH_OUT/queue.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+        if [ -n "$LH_FAIL_ON" ]; then
+          python "$GITHUB_ACTION_PATH/scripts/action_counts.py" "$LH_OUT/run.json" --fail-on "$LH_FAIL_ON"
+        fi
