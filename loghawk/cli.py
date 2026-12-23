@@ -14,7 +14,7 @@ import os
 import sys
 from typing import Dict, List
 
-from . import __version__, engine, export, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
+from . import __version__, engine, explain, export, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
 from .model import SEVERITY_BASE
 
 def _default_rules_dir() -> str:
@@ -126,6 +126,34 @@ def cmd_triage(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_explain(args: argparse.Namespace) -> int:
+    """Explain one incident in plain language, from the run that produced it."""
+    rules = rules_mod.load_rules(args.rules)
+    if not rules:
+        print("no rules loaded from %s" % args.rules, file=sys.stderr)
+        return 2
+    result = engine.triage_files(
+        args.input, rules, fmt=args.format,
+        asset_weights=_load_assets(args.config),
+        correlate_window=args.correlate_window, assume_year=args.assume_year,
+    )
+    if not result.incidents:
+        print("no incident crossed the correlation window, so there is nothing to explain. "
+              "%d alert(s) fired on their own." % len(result.alerts))
+        return 0
+    if args.incident:
+        chosen = [i for i in result.incidents if i.incident_id.lower() == args.incident.lower()]
+        if not chosen:
+            print("no incident %s in this run; it has %s"
+                  % (args.incident, ", ".join(i.incident_id for i in result.incidents)), file=sys.stderr)
+            return 2
+        incident = chosen[0]
+    else:
+        incident = max(result.incidents, key=lambda i: i.risk)
+    print(explain.explain_incident(incident))
+    return 0
+
+
 def cmd_eval(args: argparse.Namespace) -> int:
     try:
         from eval import run_eval  # local import keeps the CLI light
@@ -202,6 +230,16 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
     triage.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
     triage.set_defaults(func=cmd_triage)
+
+    explain_cmd = sub.add_parser("explain", help="say what a finding means, in plain language")
+    explain_cmd.add_argument("--input", nargs="+", required=True, help="log files to triage first")
+    explain_cmd.add_argument("--format", default="auto", help="sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto")
+    explain_cmd.add_argument("--rules", nargs="+", default=[DEFAULT_RULES], help="rule directory or files")
+    explain_cmd.add_argument("--config", default="", help="JSON file with asset weights")
+    explain_cmd.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
+    explain_cmd.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
+    explain_cmd.add_argument("--incident", default="", help="incident id; default is the highest risk")
+    explain_cmd.set_defaults(func=cmd_explain)
 
     streaming = sub.add_parser("stream", help="follow live sensors with bounded state")
     streaming.add_argument("--sensor", nargs="+", required=True, metavar="NAME=PATH",

@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**224 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**229 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -167,6 +167,40 @@ shipped. Four tests hold the properties: the document is self-contained (no
 `<link>`, `<script>`, `<img>`, `@import` or `src=`), a `<script>` in a log
 message arrives as text, the fields a ticket needs are present, and a run writes
 page, JSON and markdown together.
+
+## `explain`: the finding, in a paragraph (24 December 2026)
+
+A queue row says `P2 62.0 SSH password guessing`. Someone on their first shift
+needs the sentence after it:
+
+```text
+$ loghawk explain --input samples/openssh-sample.txt
+INC-0002 - SSH password guessing from a single source
+2 alert(s) over 31 event(s), first at 2024-12-10 08:24:32, last at 2024-12-10 08:26:00, across sshd.
+What it touches: host LabSZ, src_ip 5.188.10.180, user default.
+What behaviour it maps to: T1110.001, T1589.001.
+
+The strongest alert in it, in full:
+SSH password guessing from a single source (LH-AUTH-001) fired on 8 event(s).
+Why it scored 62.0: a high rule starts at 70, confidence 0.80 multiplies that to 56.0,
+8 events add a volume bonus of 6.0, and the asset weight of 1.00 takes it to 62.0.
+62.0 puts it in P2 (the band starts at 60); 18.0 more would reach P1.
+What would make this benign: a jump host retrying with a stale key; a monitoring probe
+with an outdated credential.
+What to do next: Block the source address at the edge if it is not a known host. Check
+whether any of the attempted accounts are valid and in use. Look for a successful
+authentication from the same address in the following hour.
+```
+
+Every number in that paragraph is read off the alert it describes - the severity
+base, the confidence multiplier, the volume bonus, the asset weight, the band
+floor it crossed and the distance to the next one - so the paragraph cannot drift
+from the score. A test asserts the text changes when the score does, and that a
+lower score does not carry the higher score's number: a template that could
+survive a score change would be a template that lies about the finding.
+
+It re-runs the engine on the files you name rather than reading a stale run, so
+what it explains is what the rules do now.
 
 ## What it does not do
 
