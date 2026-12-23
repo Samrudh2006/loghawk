@@ -20,7 +20,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 **Decisions:** [`DECISIONS.md`](DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
 **ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
 **False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
-**Scale:** [`docs/SCALE.md`](docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 132,754 lines/s and 18.6 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
+**Scale:** [`docs/SCALE.md`](docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 126,229 lines/s and 18.6 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 **Unseen data:** [`docs/UNSEEN.md`](docs/UNSEEN.md) - the same rules over a public log corpus they were never written against (1,000,000 NASA HTTP requests, 0.046 alerts per 1,000 events), the held-out ATT&CK set at 0 of 12 on a set frozen 23 Dec plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
 **Exports:** a rule leaves as Sigma or as a STIX 2.1 bundle, derived from the rule itself rather than written beside it - `loghawk export --rule LH-WIN-028 --format sigma`, and the STIX bundle can carry the alert that fired so it arrives with its evidence.
 
@@ -194,7 +194,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 ![LogHawk architecture](docs/charts/architecture.svg)
 
 1. **Parse.** Six parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines.
-2. **Detect.** 48 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
+2. **Detect.** 52 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
 3. **Score.** `severity x confidence + volume bonus + distinct-entity bonus`, multiplied by an asset weight, capped at 100, banded into P1-P4.
 4. **Correlate.** Alerts merge into one incident when they share a source address, or the same account on the same host, inside the window. Account alone is deliberately not enough, or every alert naming `Administrator` becomes one incident.
 5. **Ticket.** Each incident gets a markdown ticket with entities, ATT&CK mapping, alert table, timeline, raw evidence and the response steps for the techniques involved. The queue is written as `queue.md` and as a self-contained HTML dashboard.
@@ -203,7 +203,7 @@ Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](d
 
 ```
 loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs), rules, engine, scoring, tickets, report, baseline, cli, serve
-rules/       48 detection rules as JSON
+rules/       52 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)
 tests/       parsers, rules, engine, tickets, report, rule regression fixtures
@@ -246,7 +246,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 
 ## Roadmap
 
-* Import SigmaHQ rules into the rule model so the 48 hand-written rules and the community set can be scored on the same captures.
+* Import SigmaHQ rules into the rule model so the 52 hand-written rules and the community set can be scored on the same captures.
 * Read EVTX directly, instead of requiring a conversion step.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.
