@@ -239,9 +239,10 @@ def chart_alerts_by_capture(data, attack):
 def chart_windows_benign(results):
     """Per-rule false positives on the benign Windows corpus, from the measured run."""
     suite = None
-    for item in results["suites"]:
+    index = 0
+    for position, item in enumerate(results["suites"]):
         if item.get("rules_in_family"):
-            suite = item
+            suite, index = item, position
             break
     if not suite:
         return svg(880, 120, text(28, 60, "benign Windows corpus not measured yet", 13, MUTED), "Windows false positives")
@@ -262,7 +263,10 @@ def chart_windows_benign(results):
         body += bar(left, y, barw * item["alerts"] / peak, 15, HIGH, 3)
         body += text(left + barw + 10, y + 13, "%d %s / %s files" % (item["alerts"], "alert" if item["alerts"] == 1 else "alerts", item["files"]),
                      10.5, TEXT2, mono=True)
-    body += text(28, height - 16, "source: eval/results.json suites[3], Nextron evtx-baseline (Apache-2.0)", 10.5, MUTED)
+    # The index is read from the results file rather than typed: the footer said
+    # suites[3] for as long as the benign suite sat at index 4, which sent a
+    # reader to the held-out ATT&CK suite for a Windows number.
+    body += text(28, height - 16, "source: eval/results.json suites[%d], Nextron evtx-baseline (Apache-2.0)" % index, 10.5, MUTED)
     return svg(width, height, body, "False positives on benign Windows activity")
 
 
