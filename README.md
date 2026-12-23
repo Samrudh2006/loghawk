@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**165 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**179 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
@@ -10,7 +10,7 @@
 
 No mock data, no generated events, no third-party runtime dependencies. Every number on this page comes from a file in this repository, and the table below names the file for each one.
 
-**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, running the same `loghawk/` and `rules/` files, shipped with the site as one generated `engine-bundle.json` so a load needs no other host). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close.
+**Live console:** <https://samrudh2006.github.io/loghawk/> - drop your own log file and the real engine runs in your browser (Pyodide, running the same `loghawk/` and `rules/` files, shipped with the site as one generated `engine-bundle.json` so a load needs no other host). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close. The rule lab at the bottom of the page writes a rule against the engine's own loader: it validates the JSON, runs the candidate over a capture, and reports events matched, alerts after the window and threshold, and the field values that matched. It has no button that commits and holds no token; it exports the rule as a file (`loghawk/lab.py`) and you commit it yourself.
 
 **Walkthrough film (1:59):** <https://samrudh2006.github.io/loghawk/video/loghawk-walkthrough.mp4> - the engine triaging a real log file, with the measured numbers on screen.
 
