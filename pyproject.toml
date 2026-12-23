@@ -39,4 +39,4 @@ packages = ["loghawk", "loghawk.parsers"]
 version = { attr = "loghawk.__version__" }
 
 [tool.setuptools.package-data]
-loghawk = ["rules/*.json"]
+loghawk = ["rules/*.json", "demo/*.txt"]

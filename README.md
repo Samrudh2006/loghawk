@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**229 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**232 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -100,6 +100,18 @@ What the comparison does not say:
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no environment filters.
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
+
+## Try it in one command
+
+```bash
+pip install loghawk
+loghawk demo
+```
+
+`demo` runs the whole pipeline on a bundled sample of 300 sshd lines: it triages,
+writes `run.json`, `queue.md` and the ticket files into `loghawk-demo/`, prints the
+queue, and tells you the one command to run next. No arguments, no data to fetch, and
+the sample ships inside the wheel so it works in a fresh virtualenv.
 
 ## Start here if you are new: [`docs/WALKTHROUGH.md`](docs/WALKTHROUGH.md)
 

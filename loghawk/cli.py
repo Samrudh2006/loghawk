@@ -216,6 +216,46 @@ def cmd_export(args: argparse.Namespace) -> int:
     return 0
 
 
+DEMO_NOTE = (
+    "This is the demo: one bundled sample, the real engine, and nothing else to "
+    "supply. Point `loghawk triage --input` at your own log when you have one."
+)
+
+
+def demo_sample() -> str:
+    """The bundled sample, whether this is a wheel, an sdist or a checkout."""
+    try:
+        from importlib.resources import files
+        return str(files("loghawk").joinpath("demo", "openssh-sample.txt"))
+    except (ImportError, FileNotFoundError):  # pragma: no cover - very old Python
+        return os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo",
+                            "openssh-sample.txt")
+
+
+def cmd_demo(args: argparse.Namespace) -> int:
+    """Run the whole pipeline on the bundled sample and say where it landed."""
+    sample = demo_sample()
+    if not os.path.exists(sample):
+        print("the demo sample is missing from this installation (%s)" % sample,
+              file=sys.stderr)
+        return 2
+    print(DEMO_NOTE)
+    print("sample: %s" % sample)
+    print()
+    triage_args = argparse.Namespace(
+        input=[sample], format="auto", rules=[DEFAULT_RULES], out=args.out,
+        config="", correlate_window=3600, assume_year=2024)
+    code = cmd_triage(triage_args)
+    if code != 0:
+        return code
+    print()
+    print("Now read the paragraph behind the top incident:")
+    print("  loghawk explain --input %s" % sample)
+    print("The ticket files are in %s/tickets/ - the .html one is what you attach."
+          % args.out)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="loghawk", description="SOC log triage engine")
     parser.add_argument("--version", action="version", version="loghawk %s" % __version__)
@@ -230,6 +270,10 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
     triage.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
     triage.set_defaults(func=cmd_triage)
+
+    demo = sub.add_parser("demo", help="run the bundled sample, no arguments needed")
+    demo.add_argument("--out", default="loghawk-demo", help="output directory")
+    demo.set_defaults(func=cmd_demo)
 
     explain_cmd = sub.add_parser("explain", help="say what a finding means, in plain language")
     explain_cmd.add_argument("--input", nargs="+", required=True, help="log files to triage first")
