@@ -1,0 +1,120 @@
+"""The command a user actually runs, and the run directory it leaves behind.
+
+These pin the queue contract: the counts printed are the counts in run.json,
+the threshold is reached at the number the rule names and not one earlier, and
+an empty rule directory is an error rather than a clean run.
+"""
+from __future__ import annotations
+
+import contextlib
+import io
+import json
+import os
+import tempfile
+import unittest
+
+from loghawk.cli import main
+
+FAILURE = "Dec 10 06:55:%02d h sshd[1]: Failed password for root from 1.2.3.4 port 22 ssh2\n"
+ROOT_OK = "Dec 10 07:00:00 h sshd[1]: Accepted password for root from 5.6.7.8 port 22 ssh2\n"
+
+
+class TriageCommandTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.log = os.path.join(self.tmp, "auth.log")
+        self.out = os.path.join(self.tmp, "run")
+
+    def triage(self, payload: str, *extra: str):
+        with open(self.log, "w", encoding="utf-8") as handle:
+            handle.write(payload)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["triage", "--input", self.log, "--format", "sshd", "--out", self.out, *extra])
+        return rc, buf.getvalue()
+
+    def run_json(self) -> dict:
+        with open(os.path.join(self.out, "run.json"), "r", encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def test_the_printed_counts_are_the_counts_in_the_run_file(self):
+        rc, printed = self.triage("".join(FAILURE % i for i in range(8)))
+        self.assertEqual(rc, 0)
+        stats = self.run_json()["stats"]
+        self.assertIn("events: %d" % stats["events"], printed)
+        self.assertIn("alerts: %d" % stats["alerts"], printed)
+        self.assertIn("incidents: %d" % stats["incidents"], printed)
+
+    def test_the_run_directory_holds_the_run_and_the_queue(self):
+        self.triage(FAILURE % 0)
+        for name in ("run.json", "queue.md"):
+            self.assertTrue(os.path.exists(os.path.join(self.out, name)), name)
+
+    def test_seven_failures_are_below_the_eight_the_rule_names(self):
+        self.triage("".join(FAILURE % i for i in range(7)))
+        self.assertEqual(self.run_json()["stats"]["alerts"], 0)
+
+    def test_eight_failures_reach_it(self):
+        self.triage("".join(FAILURE % i for i in range(8)))
+        self.assertEqual(self.run_json()["stats"]["alerts"], 1)
+
+    def test_a_direct_root_login_fires_on_the_one_event(self):
+        self.triage(ROOT_OK)
+        hits = self.run_json()["stats"]["rule_hits"]
+        self.assertIn("LH-AUTH-004", hits)
+
+    def test_an_incident_reaches_the_queue_with_its_id(self):
+        _, printed = self.triage("".join(FAILURE % i for i in range(8)))
+        run = self.run_json()
+        self.assertTrue(run["incidents"])
+        with open(os.path.join(self.out, "queue.md"), "r", encoding="utf-8") as handle:
+            queue = handle.read()
+        self.assertIn(run["incidents"][0]["incident_id"], queue)
+        self.assertIn(run["incidents"][0]["incident_id"], printed)
+
+    def test_an_empty_rule_directory_is_an_error_not_an_empty_run(self):
+        empty = os.path.join(self.tmp, "norules")
+        os.makedirs(empty)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            rc = main(["triage", "--input", self.log, "--format", "sshd",
+                       "--out", self.out, "--rules", empty])
+        self.assertEqual(rc, 2)
+        self.assertIn("no rules loaded", err.getvalue())
+
+    def test_two_inputs_are_both_parsed(self):
+        second = os.path.join(self.tmp, "auth2.log")
+        with open(self.log, "w", encoding="utf-8") as handle:
+            handle.write(FAILURE % 0)
+        with open(second, "w", encoding="utf-8") as handle:
+            handle.write(FAILURE % 1)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["triage", "--input", self.log, second, "--format", "sshd", "--out", self.out])
+        self.assertEqual(rc, 0)
+        self.assertEqual(self.run_json()["stats"]["events"], 2)
+        self.assertEqual(len(self.run_json()["stats"]["files"]), 2)
+
+
+class RulesListingTests(unittest.TestCase):
+    def test_the_listing_names_the_rules_that_shipped(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main(["rules", "--json"])
+        self.assertEqual(rc, 0)
+        listed = json.loads(buf.getvalue())
+        ids = {rule["id"] for rule in listed}
+        self.assertIn("LH-AUTH-001", ids)
+        self.assertIn("LH-AUTH-004", ids)
+
+    def test_every_listed_rule_carries_a_title_and_a_severity(self):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            main(["rules", "--json"])
+        for rule in json.loads(buf.getvalue()):
+            self.assertTrue(rule.get("title"), rule["id"])
+            self.assertTrue(rule.get("severity"), rule["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()
