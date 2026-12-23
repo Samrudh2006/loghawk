@@ -1,0 +1,31 @@
+{
+  "config": {
+    "max_alerts": 2000,
+    "max_groups": 4096,
+    "window_records_per_group": 8
+  },
+  "generated": "2026-12-23",
+  "input": {
+    "events": 2000000,
+    "hosts": 50000,
+    "note": "Events are generated in the benchmark loop, not read from a file, so this measures the engine's state and speed at volume and says nothing about detection quality.",
+    "synthetic": true
+  },
+  "machine": {
+    "cpu": "x86_64",
+    "platform": "Linux-7.3.4-x86_64-with-glibc2.35",
+    "python": "3.10.12"
+  },
+  "result": {
+    "alerts_not_retained": 0,
+    "alerts_retained": 0,
+    "bound_bytes": 31318400,
+    "events_per_second": 150048,
+    "groups_evicted": 1995904,
+    "groups_live": 4096,
+    "groups_swept": 0,
+    "peak_rss_mb": 6.9,
+    "seconds": 13.33,
+    "state_bytes": 3440640
+  }
+}

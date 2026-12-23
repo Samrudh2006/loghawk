@@ -100,9 +100,43 @@ What the comparison does not say:
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
 
+## The streaming core (24 December 2026)
+
+A capture is finite and a sensor is not, so the engine now has a streaming path:
+`loghawk stream --sensor name=/var/log/auth.log` follows a growing file (reopening
+on rotation, restarting when the file shrinks), tags every event with its sensor,
+and runs the same rules, scoring and correlation with **bounded state** - 4,096
+live host-and-rule groups, each window capped at its own rule's threshold, the
+last 2,000 alerts in memory and every alert written to `alerts.jsonl` as it fires.
+Worst case at those defaults is **31.3 MB**, and that bound is a test: two million
+events across fifty thousand hosts run at **150,048 events per second** with
+**6.9 MB** of resident growth and the live table held at its cap.
+
+The caps have a cost, and it is stated rather than hidden: when the table is full
+the least recently seen group is evicted with its window, so **a slow attack on an
+evicted host restarts its window from nothing**. Evictions are counted and printed
+in every status line. What it is not: a live EVTX reader. Windows event logs are a
+chunked binary container, and a chunk read while Windows writes it needs a native
+reader, so a Windows sensor here is a text stream of rendered events. Following
+several sensors at once is not implemented; one sensor per process, and the
+command says so.
+
+A second detection family - judge a host against its own history - is written,
+tested and **deliberately not shipped in `rules/`**. Measured before publication
+with its parameters fixed first: **0 alerts on 11,158 events of benign Windows
+activity**, and on 13 labelled attack captures it fires on 2, adds no coverage the
+match rules do not already have, and never warms up on 11 of them because a host
+needs 100 events of history before "never seen before" means anything. A
+behavioural baseline needs host-weeks of history, and no public labelled corpus has
+host-weeks. It is unproven on the traffic it is for, not waiting to be switched on.
+
+Everything above, with the formula and the per-capture table, is in
+[`docs/STREAMING.md`](docs/STREAMING.md), generated from `eval/stream.json` and
+`eval/baseline.json`.
+
 ## What it does not do
 
-* **No live collection.** LogHawk reads files. It does not tail, forward or query a SIEM.
+* **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP, does not read the EVTX binary while Windows is writing it, and follows one sensor per process.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
 * **Windows precision is measured on one benign corpus, not on your estate.** 31 of the 52 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 31 rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
 * **The ATT&CK 12 of 12 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
