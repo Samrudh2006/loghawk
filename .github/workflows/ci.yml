@@ -29,6 +29,8 @@ jobs:
         run: python scripts/stamp_facts.py --check
       - name: the README's test count is the collected count
         run: python scripts/check_test_count.py
+      - name: the ATT&CK matrix matches the rules and results
+        run: python scripts/build_attack_matrix.py --check
 
   gate:
     name: precision and recall gate
