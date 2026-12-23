@@ -1,0 +1,315 @@
+# Decisions
+
+Every choice in this repository that a reviewer might reasonably ask "why that
+way?" about, written the way it was actually made: what was decided, what else
+was on the table, why this one won, and what it cost. Decisions that were later
+reversed keep both entries, because a log that only records wins is not a log.
+
+Cite an entry as **LH-7**, for example in a review comment.
+
+---
+
+## LH-1 — Detection rules are data, not code
+
+**Decision.** A rule is a JSON object: a match spec plus optional `window`,
+`threshold`, `distinct` and `follows`. The engine interprets it.
+
+**Alternatives.** A Python function per rule, which is what most hand-rolled
+detectors do; or importing Sigma and its backend.
+
+**Why this one.** A rule you can read, diff and count is a rule a reviewer can
+argue with, and `docs/DETECTIONS.md` can be generated from the same objects the
+engine runs. Importing Sigma would have given breadth (2,349 rules) without any
+measurement of what those rules do on this data.
+
+**Cost.** The rule language cannot express stateful joins or multi-source
+correlation; anything past "success after five failures" has to become engine
+code. The Sigma import is still on the roadmap for that reason.
+
+---
+
+## LH-2 — The HDFS split is by SHA-1 of the block id, replacing Python's `hash()`
+
+**Decision.** Train, validation and test membership is
+`sha1(block_id) % 100`, in `eval/suites.py`.
+
+**Alternatives.** The obvious `hash(block_id) % 100`, which is what the first
+version used.
+
+**Why this one.** `hash()` on a string is salted per process, so the split moved
+on every run. Two runs of the same code on the same data produced different
+scores, which means neither number could be checked by anyone else.
+
+**Cost.** The reproducible split reports *worse* numbers than the lucky one it
+replaced: recall fell from 0.554 to 0.493. The old number was published before
+it was found to be unreproducible, and the README now carries the explanation
+next to the number rather than quietly swapping the value.
+
+---
+
+## LH-3 — The ATT&CK coverage figure is labelled circular, not removed
+
+**Decision.** 12 of 12 evaluable techniques is published, with the sentence that
+the rules were written while reading those captures, so the figure shows the
+rules fire on the data they were built from.
+
+**Alternatives.** Drop the figure entirely; or keep it and say nothing, which is
+what most detection repositories do.
+
+**Why this one.** It is still a real property of the library (it fires on the
+behaviour it targets) and it is the number a reviewer will ask for. Publishing
+it with its circularity named costs one sentence and keeps the reader's trust
+for the numbers that are not circular.
+
+**Cost.** The headline number looks weaker than a competitor's unqualified one.
+That is the intended trade.
+
+---
+
+## LH-4 — A held-out ATT&CK set that no rule is allowed to target
+
+**Decision.** Fifteen techniques from `splunk/attack_data` have no rule written
+for them, and `tests/test_holdout.py` fails if a rule starts targeting one. The
+published result is **0 of 15** on 103,153 events.
+
+**Alternatives.** Tune the library until the number moves, then publish the
+moved number; or publish only the circular 12 of 12.
+
+**Why this one.** The only way to know whether a detection library generalises
+is to keep something it has never seen and refuse to look at it. The test is
+what makes the refusal real: adding a rule for a held-out technique would
+improve the score by removing the benchmark, so the build stops instead.
+
+**Cost.** 0 of 15 is an unflattering number, and it grew worse as the set grew
+from eleven techniques to fifteen. It is the honest statement of the library's
+breadth: precision on the families it targets, almost no coverage outside them.
+
+---
+
+## LH-5 — A scenario with no usable event is "not evaluable", not a miss
+
+**Decision.** `T1543.003` (service install) ships no 7045 event in the capture,
+so it is excluded from the coverage denominator and reported as not evaluable.
+
+**Alternatives.** Count it as a miss, which is the conservative reading, or
+synthesise the missing event to make the capture usable.
+
+**Why this one.** Counting it as a miss would misstate what happened: there was
+nothing to detect. Synthesising the event would be inventing test data.
+
+**Cost.** The denominator is 12 rather than 13, which a hostile reader can call
+cherry-picking. The README states which scenario and why, so the reader can
+make that call themselves.
+
+---
+
+## LH-6 — Web recall is published twice: 25.2% overall, 51.2% on payload-bearing attacks
+
+**Decision.** The headline is precision 1.000 / recall 0.252 on 61,065 CSIC
+requests, with the payload-restricted recall and a per-family table beside it.
+
+**Alternatives.** Publish only the payload-restricted figure, which flatters the
+engine; or only the overall figure, which hides that the misses are a known,
+unfixable class.
+
+**Why this one.** The misses are parameter tampering (a price edited from 85 to
+3228) that is indistinguishable from legitimate traffic without application
+context. Both numbers are true and they answer different questions, so both are
+printed and the difference is explained.
+
+**Cost.** Two numbers where a reader wanted one. Every payload family the rules
+target is caught at 1.00, and that is only visible if the split is published.
+
+---
+
+## LH-7 — The Windows benign corpus is measured, and the weak rules are named
+
+**Decision.** All Windows rules run over 1,026,289 events of ordinary Windows
+activity: 31 alerts, 0.03 per 1,000, 10 of 27 rules firing. The per-rule
+trade-offs are published, including that `LH-WIN-021` (32-bit binary with a
+64-bit path) fires on ordinary WOW64 redirection.
+
+**Alternatives.** Report a single family-level rate and stop there; or delete
+the noisy rules to make the rate look better.
+
+**Why this one.** A family rate hides which rule is costing the analyst time.
+Deleting rules trades coverage for a cleaner number without saying so.
+
+**Cost.** The false positives are visible and attributable: service installs,
+local accounts, privileged group changes, LSASS handle opens, schtasks and
+explicit-credential logons all fire on things administrators legitimately do.
+The README says each of those is an alert someone has to close.
+
+---
+
+## LH-8 — Every rule must be pinned by a real sample or carry a written exception
+
+**Decision.** 32 of 48 rules are pinned by a fixture taken from the public
+captures; the other 16 have a reason in
+`tests/fixtures/coverage_exceptions.json`. CI fails when a rule arrives with
+neither.
+
+**Alternatives.** A coverage percentage target; or trusting that rules work
+because they were written carefully.
+
+**Why this one.** A rule that stops firing is invisible without a fixture, and a
+percentage target invites tests written to hit the target.
+
+**Cost.** Adding a rule now costs a fixture or a written justification, which
+slows rule work down. The 16 exceptions are a standing debt that the file makes
+visible instead of hiding.
+
+---
+
+## LH-9 — The Chainsaw comparison keeps both runs, including the one we lost
+
+**Decision.** The first comparison (38 rules: LogHawk 2 alerts / 2 techniques
+against Chainsaw's 20 / 9) is published next to the second (46 rules: 10 / 9),
+and the rules that closed the gap are named.
+
+**Alternatives.** Publish only the improved run, which is what a marketing page
+would do.
+
+**Why this one.** The first run is the evidence that the comparison was run
+honestly, and the delta is the most useful thing in the document: it shows what
+eight rules bought.
+
+**Cost.** A reader skimming sees a tool that was worse than Chainsaw until it
+was fixed. The caveats are printed with it: six files, 69 events, 2,349 Sigma
+rules against 48, attack-only captures so neither precision is measured.
+
+---
+
+## LH-10 — CI floors sit just under the published numbers
+
+**Decision.** `eval/gate.json` fails the build below precision 0.99, recall
+0.24, or a benign flag rate above 0.005.
+
+**Alternatives.** Pin the exact published numbers, which is stricter; or gate
+only on the unit tests.
+
+**Why this one.** Exact pinning makes every legitimate regeneration a red build
+and tempts someone to edit the floor instead of the rule. Floors just under the
+published values catch a regression without punishing a re-run.
+
+**Cost.** A slow slide (precision 1.000 to 0.991) passes the gate. The published
+number would move and nobody would be told, so the README has to stay the
+source of truth.
+
+---
+
+## LH-11 — Alerts correlate on a shared address, or account *and* host, never account alone
+
+**Decision.** Two alerts become one incident when they share a source address,
+or the same account on the same host, inside the window.
+
+**Alternatives.** Correlate on any shared entity, which is simpler and produces
+fewer, larger incidents.
+
+**Why this one.** Account alone merges every alert naming `Administrator` into
+one incident, which is exactly the wrong shape: unrelated hosts, one ticket.
+
+**Cost.** Related activity from one account across two hosts stays as two
+incidents. The analyst merges by hand; the engine does not invent a link.
+
+---
+
+## LH-12 — Scoring is a fixed formula, not a learned ranker
+
+**Decision.** `severity x confidence + volume bonus + distinct-entity bonus`,
+times an asset weight, capped at 100, banded P1-P4.
+
+**Alternatives.** Learn the weights from the labelled captures; or rank by raw
+alert count.
+
+**Why this one.** The labelled data is attack-only, so a learned ranker would be
+fitting the circular corpus. A fixed formula can be explained in a ticket line
+and argued with by an analyst.
+
+**Cost.** The weights are judgement, not measurement, and the README does not
+claim otherwise. A deployment with its own priorities has to edit them.
+
+---
+
+## LH-13 — Results record the commit, the rule-set hash and whether they are quotable
+
+**Decision.** `eval/results.json` carries the commit, a hash of the rule set and
+a `quotable` flag, written by the evaluation run.
+
+**Alternatives.** Timestamp the file and trust the reader to notice when it is
+stale.
+
+**Why this one.** A number is only useful if you can say which code produced it.
+The hash catches the case where results and rules drifted apart without a
+commit, and the flag keeps a run that was not clean out of the README.
+
+**Cost.** Every rule change now requires regenerating the results before the
+figures mean anything, which is the next entry.
+
+---
+
+## LH-14 — Charts and the console read the results file, never a literal
+
+**Decision.** `docs/build_charts.py`, the console and the facts page all read
+`eval/results.json`.
+
+**Alternatives.** Hand-written numbers in the page, which is how the first
+version was built.
+
+**Why this one.** A chart with a typed-in number is a claim nobody regenerates.
+This was not theoretical: a chart was found reading a literal after the results
+had moved (fixed in `c6342f1`), which is exactly the drift the generated path
+prevents.
+
+**Cost.** The build is slower and a broken results file breaks the whole page,
+which is the correct failure.
+
+---
+
+## LH-15 — No third-party runtime dependencies, and the browser engine is the same code
+
+**Decision.** The engine is standard library only. The console runs the same
+`loghawk/` and `rules/` files through Pyodide, shipped as one generated
+`engine-bundle.json` whose currency CI checks.
+
+**Alternatives.** A separate JavaScript re-implementation for the browser; or a
+server the console calls.
+
+**Why this one.** Two implementations of a detector is two sets of numbers. A
+server costs money and uploads the analyst's log.
+
+**Cost.** Roughly an order of magnitude slower in the browser, and the bundle
+has to be regenerated and checked on every rule change.
+
+---
+
+## LH-16 — Datasets are fetched from the publisher, never re-hosted
+
+**Decision.** `datasets/fetch.py` downloads from the original URLs and records a
+sha256 for each file in `datasets/manifest.json`.
+
+**Alternatives.** Commit the data, or mirror it for reproducibility.
+
+**Why this one.** Re-hosting other people's captures is a licence problem and a
+staleness problem, and a manifest with hashes gives the same reproducibility.
+
+**Cost.** A fresh clone cannot reproduce the numbers without network access, and
+a publisher who removes a file breaks the fetch. Both are stated in the README.
+
+---
+
+## LH-17 — CI fails when the committed results stop matching the code
+
+**Decision.** A CI job reruns the evaluation against the committed results and
+fails on a mismatch (`1917f1a`).
+
+**Alternatives.** Trust the author to regenerate; or only check that the results
+file parses.
+
+**Why this one.** Every failure mode in this list (a chart literal, a stale
+figure, a rule change without a re-run) ends the same way: the published number
+no longer describes the code. This job is the general defence against all of
+them.
+
+**Cost.** CI time, and a red build whenever someone changes a rule without
+regenerating. That is the point.
