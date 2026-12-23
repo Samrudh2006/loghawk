@@ -20,15 +20,21 @@ sys.path.insert(0, ROOT)
 
 from loghawk.rules import load_rules
 
-# Every shape a count is published in, in the files that publish one.
-PATTERNS = [
-    re.compile(r"\b(\d+) rules in JSON\b"),
-    re.compile(r"\b(\d+) detection rules\b"),
-    re.compile(r"\b(\d+) JSON detection rules\b"),
-    re.compile(r"\b(\d+) JSON rules\b"),
-    re.compile(r"\b(\d+) rules, each mapped\b"),
-    re.compile(r"\b(\d+) hand-written rules\b"),
-    re.compile(r"\| Rules loaded \| (\d+) \|"),
+# Every shape a count is published in. Each entry names the group that has to
+# equal a count, and which count: "total" is every rule, "windows" is the
+# LH-WIN family. A group that names a subset - "11 of the 31 rules" - is not a
+# total and is left alone; the total beside it is what has to be right.
+CHECKS = [
+    (re.compile(r"\b(\d+) rules in JSON\b"), 1, "total"),
+    (re.compile(r"\b(\d+) detection rules\b"), 1, "total"),
+    (re.compile(r"\b(\d+) JSON detection rules\b"), 1, "total"),
+    (re.compile(r"\b(\d+) JSON rules\b"), 1, "total"),
+    (re.compile(r"\b(\d+) rules, each mapped\b"), 1, "total"),
+    (re.compile(r"\b(\d+) hand-written rules\b"), 1, "total"),
+    (re.compile(r"\| Rules loaded \| (\d+) \|"), 1, "total"),
+    (re.compile(r"\b(\d+) Windows rules\b"), 1, "windows"),
+    (re.compile(r"\b(\d+) of the (\d+) Windows rules\b"), 2, "windows"),
+    (re.compile(r"\b(\d+) of the (\d+) rules\b"), 2, "total"),
 ]
 
 FILES = ["README.md", "llms.txt", "facts.html", "index.html", "docs/DETECTIONS.md",
@@ -37,7 +43,8 @@ FILES = ["README.md", "llms.txt", "facts.html", "index.html", "docs/DETECTIONS.m
 
 def main() -> int:
     rules = load_rules([os.path.join(ROOT, "rules")])
-    expected = len(rules)
+    counts = {"total": len(rules),
+              "windows": sum(1 for rule in rules if rule.id.startswith("LH-WIN-"))}
     problems = []
     for name in FILES:
         path = os.path.join(ROOT, name)
@@ -45,19 +52,20 @@ def main() -> int:
             continue
         with open(path, "r", encoding="utf-8") as handle:
             text = handle.read()
-        for pattern in PATTERNS:
+        for pattern, group, which in CHECKS:
             for match in pattern.finditer(text):
-                found = int(match.group(1))
-                if found != expected:
+                found = int(match.group(group))
+                if found != counts[which]:
                     line = text[:match.start()].count("\n") + 1
-                    problems.append("%s:%d says %d, the repository holds %d (%r)"
-                                    % (name, line, found, expected, match.group(0).strip()))
+                    problems.append("%s:%d says %d, the repository holds %d %s (%r)"
+                                    % (name, line, found, counts[which], which, match.group(0).strip()))
     if problems:
         for problem in problems:
             sys.stderr.write(problem + "\n")
         sys.stderr.write("\nRegenerate the generated pages, or fix the hand-written sentence.\n")
         return 1
-    print("every published rule count matches the %d rules in rules/" % expected)
+    print("every published rule count matches: %d rules, %d of them Windows"
+          % (counts["total"], counts["windows"]))
     return 0
 
 
