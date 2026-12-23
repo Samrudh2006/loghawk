@@ -324,6 +324,15 @@
       "label": "T1003.008",
       "bytes": 1366,
       "sha256": "b155bfd88abe3861db6fb7b6591f1c414e441327485f00a6621cc738c63607b3"
+    },
+    {
+      "name": "nasa-http-jul95",
+      "url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+      "path": "raw/nasa/NASA_access_log_Jul95.gz",
+      "format": "weblog",
+      "label": "",
+      "bytes": 20676672,
+      "sha256": "199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488"
     }
   ]
 }

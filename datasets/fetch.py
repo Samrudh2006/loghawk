@@ -54,6 +54,7 @@ CSIC_BASE = (
 )
 LOGLIZER_BASE = "https://raw.githubusercontent.com/logpai/loglizer/master/data/HDFS/"
 LOGHUB_OPENSSH = "https://raw.githubusercontent.com/logpai/loghub/master/OpenSSH/OpenSSH_2k.log"
+NASA_HTTP = "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz"
 ATTACK_BASE = (
     "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
 )
@@ -66,6 +67,8 @@ SOURCES = [
     ("hdfs-100k", LOGLIZER_BASE + "HDFS_100k.log_structured.csv", "raw/hdfs/HDFS_100k.log_structured.csv", "hdfs", ""),
     ("hdfs-labels", LOGLIZER_BASE + "anomaly_label.csv", "raw/hdfs/anomaly_label.csv", "hdfs", ""),
     ("openssh-sample", LOGHUB_OPENSSH, "raw/openssh/OpenSSH_2k.log", "sshd", ""),
+    # Unseen-data corpus: no rule in this repository was written against it.
+    ("nasa-http-jul95", NASA_HTTP, "raw/nasa/NASA_access_log_Jul95.gz", "weblog", ""),
 ]
 
 ATTACK_SCENARIOS = [
