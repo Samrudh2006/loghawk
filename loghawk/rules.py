@@ -130,6 +130,21 @@ def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
         raise ValueError("rule %s has invalid severity %r" % (payload.get("id"), severity))
     if "id" not in payload or "title" not in payload:
         raise ValueError("rule in %s is missing id or title" % path)
+    # A threshold of zero would fire on every event and bury the queue, and a
+    # negative window would expire an alert before its first event arrives. Both
+    # are silent floods rather than loud failures, so they are refused here.
+    threshold = payload.get("threshold")
+    if threshold is not None:
+        if int(threshold) < 1:
+            raise ValueError("rule %s has threshold %r; it must be at least 1"
+                             % (payload["id"], threshold))
+        threshold = int(threshold)
+    window = int(payload.get("window", 900))
+    if window < 0:
+        raise ValueError("rule %s has a negative window %r" % (payload["id"], window))
+    confidence = float(payload.get("confidence", 0.5))
+    if not 0.0 <= confidence <= 1.0:
+        raise ValueError("rule %s has confidence %r outside 0-1" % (payload["id"], confidence))
     return Rule(
         id=payload["id"],
         title=payload["title"],
@@ -137,13 +152,13 @@ def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
         sources=_as_list(payload.get("source", [])),
         match=payload.get("match", {}),
         group_by=_as_list(payload.get("group_by", [])),
-        window=int(payload.get("window", 900)),
-        threshold=payload.get("threshold"),
+        window=window,
+        threshold=threshold,
         distinct_field=payload.get("distinct_field"),
         follows=payload.get("follows"),
         mitre=payload.get("mitre", []),
         severity=severity,
-        confidence=float(payload.get("confidence", 0.5)),
+        confidence=confidence,
         entity=payload.get("entity"),
         false_positives=_as_list(payload.get("false_positives", [])),
         response=_as_list(payload.get("response", [])),
