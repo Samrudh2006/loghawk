@@ -28,6 +28,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./
+# rules/ is copied because setup.py puts it inside the package at build time; without
+# it the image builds fine and then refuses to run, which is what the first container
+# run in CI found: "no rules loaded from .../site-packages/rules".
+COPY rules ./rules
+COPY setup.py ./
 COPY loghawk ./loghawk
 RUN python -m pip install --no-cache-dir --no-input . \
  && useradd --uid 10001 --create-home --shell /usr/sbin/nologin analyst \
