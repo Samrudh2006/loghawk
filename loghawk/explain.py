@@ -1,0 +1,90 @@
+"""Plain language for a finding, generated from the finding itself.
+
+A queue row says "P2 66.0 SSH password guessing". A person on their first shift
+needs the sentence after it: what was seen, why it scored what it scored, what
+would make it a false positive, and what to do next.
+
+Every number here is read off the alert or incident it describes - the base
+severity, the confidence, the volume bonus, the asset weight, the band floor it
+crossed - so the paragraph cannot drift from the score. If the score changes the
+paragraph changes, and there is a test that says so.
+"""
+from __future__ import annotations
+
+from typing import List
+
+from . import scoring
+from .model import SEVERITY_BASE, PRIORITY_BANDS, Alert, Incident, priority_for
+
+
+def _band_line(risk: float) -> str:
+    """Which priority band the score landed in, and how close the next one is."""
+    band = priority_for(risk)
+    floors = [floor for floor, name in PRIORITY_BANDS if name == band]
+    floor = floors[0] if floors else 0
+    higher = [f for f, _ in PRIORITY_BANDS if f > risk]
+    if higher:
+        return ("%.1f puts it in %s (the band starts at %d); %.1f more would reach %s."
+                % (risk, band, floor, min(higher) - risk, priority_for(min(higher))))
+    return "%.1f puts it in %s, the top band." % (risk, band)
+
+
+def explain_alert(alert: Alert) -> str:
+    base = SEVERITY_BASE.get(alert.severity.lower(), 30)
+    volume = scoring.volume_bonus(alert.count)
+    implied_weight = 1.0
+    if alert.risk and base and alert.confidence:
+        raw = base * max(0.0, min(1.0, alert.confidence)) + volume
+        if raw:
+            implied_weight = round(alert.risk / raw, 2)
+    lines: List[str] = []
+    lines.append("%s (%s) fired on %d event(s)." % (alert.title, alert.rule_id, alert.count))
+    if alert.description:
+        lines.append(alert.description.strip())
+    lines.append(
+        "Why it scored %.1f: a %s rule starts at %d, confidence %.2f multiplies that to %.1f, "
+        "%d events add a volume bonus of %.1f, and the asset weight of %.2f takes it to %.1f."
+        % (alert.risk, alert.severity, base, alert.confidence,
+           base * max(0.0, min(1.0, alert.confidence)), alert.count, volume,
+           implied_weight, alert.risk))
+    lines.append(_band_line(alert.risk))
+    if alert.false_positives:
+        lines.append("What would make this benign: " + "; ".join(alert.false_positives) + ".")
+    else:
+        lines.append("The rule records no benign explanation, so a decision here needs the host's own history.")
+    if alert.response:
+        lines.append("What to do next: " + " ".join(alert.response))
+    return "\n".join(lines)
+
+
+def explain_incident(incident: Incident) -> str:
+    """The whole incident, with the arithmetic of its strongest alert."""
+    lines: List[str] = []
+    lines.append("%s - %s" % (incident.incident_id, incident.title))
+    lines.append(
+        "%d alert(s) over %d event(s), first at %s, last at %s, across %s."
+        % (len(incident.alerts), incident.event_count,
+           incident.first_seen.strftime("%Y-%m-%d %H:%M:%S") if incident.first_seen else "unknown",
+           incident.last_seen.strftime("%Y-%m-%d %H:%M:%S") if incident.last_seen else "unknown",
+           ", ".join(incident.data_sources) or "an unrecorded source"))
+    if incident.entities:
+        lines.append("What it touches: " + ", ".join(
+            "%s %s" % (name, value) for name, value in sorted(incident.entities.items())) + ".")
+    if incident.techniques:
+        lines.append("What behaviour it maps to: " + ", ".join(incident.techniques) + ".")
+    lines.append("")
+    strongest = max(incident.alerts, key=lambda a: a.risk) if incident.alerts else None
+    if strongest is not None:
+        lines.append("The strongest alert in it, in full:")
+        lines.append(explain_alert(strongest))
+        others = [a for a in incident.alerts if a is not strongest]
+        if others:
+            lines.append("")
+            lines.append("The rest of the incident: " + "; ".join(
+                "%s %s at %.1f" % (a.rule_id, a.title, a.risk) for a in others) + ".")
+    lines.append("")
+    lines.append(
+        "The incident's own risk is %.1f (%s), which is the strongest alert's score raised by the "
+        "incident's correlation: it is what the queue sorts on, not a second opinion about the alert."
+        % (incident.risk, incident.priority))
+    return "\n".join(lines)
