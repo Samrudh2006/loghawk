@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**159 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**165 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](LICENSE)
@@ -22,6 +22,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 **False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
 **Scale:** [`docs/SCALE.md`](docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 132,754 lines/s and 18.6 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 **Unseen data:** [`docs/UNSEEN.md`](docs/UNSEEN.md) - the same rules over a public log corpus they were never written against (1,000,000 NASA HTTP requests, 0.046 alerts per 1,000 events), the held-out ATT&CK set at 0 of 12 on a set frozen 23 Dec plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
+**Exports:** a rule leaves as Sigma or as a STIX 2.1 bundle, derived from the rule itself rather than written beside it - `loghawk export --rule LH-WIN-028 --format sigma`, and the STIX bundle can carry the alert that fired so it arrives with its evidence.
 
 <img src="docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 

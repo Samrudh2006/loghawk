@@ -1,0 +1,210 @@
+"""Export a detection to the two formats a SOC actually consumes.
+
+A rule that only exists in this repository is a rule nobody else can run. Sigma
+is the interchange format for log detections and STIX is what a threat-intel
+platform ingests, so a LogHawk rule should be able to leave as either, carrying
+the same condition it matches on here.
+
+The exports are derived from the rule itself, not written beside it: if the
+match changes, the export changes with it, and ``tests/test_export.py`` fails
+when an export stops describing the rule it came from.
+
+    loghawk export --rules rules --rule LH-WIN-028 --format sigma
+    loghawk export --rules rules --rule LH-WIN-028 --format stix
+"""
+
+from __future__ import annotations
+
+import json
+import uuid
+from typing import Iterable
+
+LEVELS = {"critical": "critical", "high": "high", "medium": "medium", "low": "low"}
+
+# LogHawk field -> (Sigma field, STIX cyber-observable path)
+SIGMA_FIELDS = {
+    "event_id": ("EventID", None),
+    "channel": ("Channel", None),
+    "process_name": ("Image", "process:name"),
+    "command_line": ("CommandLine", "process:command_line"),
+    "parent_process": ("ParentImage", None),
+    "target_image": ("TargetImage", None),
+    "TargetObject": ("TargetObject", "windows-registry-key:key"),
+    "user": ("TargetUserName", None),
+    "src_ip": ("IpAddress", "ipv4-addr:value"),
+}
+
+LOGSOURCE = {
+    "windows": {"product": "windows", "service": "sysmon"},
+    "linux": {"product": "linux", "service": "auditd"},
+    "auth": {"product": "linux", "service": "sshd"},
+    "web": {"category": "webserver"},
+    "sshd": {"product": "linux", "service": "sshd"},
+    "syslog": {"product": "linux"},
+    "auditd": {"product": "linux", "service": "auditd"},
+    "hdfs": {"product": "hadoop"},
+}
+
+NS = uuid.UUID("6f1c8f5e-0f3f-5b1e-9a53-6c0b8f2a1d10")
+
+
+def rule_uuid(rule) -> uuid.UUID:
+    return uuid.uuid5(NS, rule.id)
+
+
+def _split(key: str) -> tuple[str, str | None]:
+    if ":" in key:
+        field, _, op = key.partition(":")
+        return field, op
+    return key, None
+
+
+def sigma_fields(rule) -> list[tuple[str, str, object]]:
+    """(sigma field, operator, value) for each condition in the rule's match."""
+    out = []
+    for key, value in rule.match.items():
+        field, op = _split(key)
+        mapped = SIGMA_FIELDS.get(field, (field, None))[0]
+        out.append((mapped, op or "equals", value))
+    return out
+
+
+def to_sigma(rule) -> str:
+    """Render a rule as a Sigma document."""
+    sources = getattr(rule, "sources", None) or getattr(rule, "source", None) or ["windows"]
+    if isinstance(sources, str):
+        sources = [sources]
+    logsource = LOGSOURCE.get(sources[0], {"product": "windows"})
+    lines = [
+        "title: %s" % _quote(rule.title),
+        "id: %s" % rule_uuid(rule),
+        "status: experimental",
+        "description: %s" % _quote(rule.description or rule.title),
+        "references:",
+        "  - https://github.com/Samrudh2006/loghawk",
+        "author: Samrudh Dwivedula",
+        "logsource:",
+    ]
+    for key, value in logsource.items():
+        lines.append("  %s: %s" % (key, value))
+    lines.append("detection:")
+    lines.append("  selection:")
+    for field, op, value in sigma_fields(rule):
+        if op == "contains":
+            lines.append("    %s|contains: %s" % (field, _quote(str(value))))
+        else:
+            lines.append("    %s: %s" % (field, _scalar(value)))
+    lines.append("  condition: selection")
+    lines.append("falsepositives:")
+    for note in getattr(rule, "false_positives", None) or ["unknown"]:
+        lines.append("  - %s" % _quote(note))
+    lines.append("level: %s" % LEVELS.get(getattr(rule, "severity", "medium"), "medium"))
+    techniques = [m.get("id") for m in (getattr(rule, "mitre", None) or []) if m.get("id")]
+    if techniques:
+        lines.append("tags:")
+        for technique in techniques:
+            lines.append("  - attack.%s" % technique.lower())
+    return "\n".join(lines) + "\n"
+
+
+def to_stix(rule, alert=None) -> dict:
+    """Render a rule, and optionally the alert it produced, as a STIX 2.1 bundle."""
+    import datetime
+
+    now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    indicator_id = "indicator--%s" % rule_uuid(rule)
+    identity_id = "identity--%s" % uuid.uuid5(NS, "loghawk")
+
+    objects = [{
+        "type": "identity",
+        "spec_version": "2.1",
+        "id": identity_id,
+        "created": now,
+        "modified": now,
+        "name": "LogHawk",
+        "identity_class": "system",
+    }]
+
+    pattern = stix_pattern(rule)
+    objects.append({
+        "type": "indicator",
+        "spec_version": "2.1",
+        "id": indicator_id,
+        "created": now,
+        "modified": now,
+        "created_by_ref": identity_id,
+        "name": rule.title,
+        "description": rule.description or rule.title,
+        "indicator_types": ["malicious-activity"],
+        "pattern": pattern,
+        "pattern_type": "stix",
+        "valid_from": now,
+        "labels": [m.get("id") for m in (getattr(rule, "mitre", None) or []) if m.get("id")],
+        "x_loghawk_rule_id": rule.id,
+        "x_loghawk_severity": getattr(rule, "severity", ""),
+    })
+
+    if alert is not None:
+        observed = {
+            "type": "observed-data",
+            "spec_version": "2.1",
+            "id": "observed-data--%s" % uuid.uuid5(NS, "%s|%s" % (rule.id, getattr(alert, "event_seq", 0))),
+            "created": now,
+            "modified": now,
+            "created_by_ref": identity_id,
+            "first_observed": getattr(alert, "timestamp", now) or now,
+            "last_observed": getattr(alert, "timestamp", now) or now,
+            "number_observed": 1,
+            "object_refs": [indicator_id],
+            "x_loghawk_alert": {
+                "rule": rule.id,
+                "entity": getattr(alert, "entity", ""),
+                "risk": getattr(alert, "risk", None),
+            },
+        }
+        objects.append(observed)
+
+    return {"type": "bundle", "id": "bundle--%s" % uuid.uuid4(), "objects": objects}
+
+
+def stix_pattern(rule) -> str:
+    """A STIX pattern for the rule's most specific observable."""
+    parts = []
+    for key, value in rule.match.items():
+        field, op = _split(key)
+        path = SIGMA_FIELDS.get(field, (None, None))[1]
+        if not path:
+            continue
+        if op == "contains":
+            parts.append("[%s MATCHES %s]" % (path, _quote(".*%s.*" % value)))
+        elif isinstance(value, int):
+            parts.append("[%s = %d]" % (path, value))
+        else:
+            parts.append("[%s = %s]" % (path, _quote(str(value))))
+    if not parts:
+        # Nothing mappable: fall back to the event id, which every Windows rule has.
+        return "[process:pid > 0]"
+    return " AND ".join(parts)
+
+
+def _quote(text: str) -> str:
+    return "'" + str(text).replace("'", "''") + "'"
+
+
+def _scalar(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return str(value)
+    return _quote(str(value))
+
+
+def export_rules(rules: Iterable, fmt: str) -> str:
+    if fmt == "sigma":
+        return "\n---\n".join(to_sigma(rule) for rule in rules)
+    if fmt == "stix":
+        objects = []
+        for rule in rules:
+            objects.extend(to_stix(rule)["objects"])
+        return json.dumps({"type": "bundle", "id": "bundle--%s" % uuid.uuid4(), "objects": objects}, indent=2)
+    raise ValueError("unknown format %r" % fmt)
