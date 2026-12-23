@@ -1,0 +1,31 @@
+{
+  "lines": 1000000,
+  "bytes": 41010885,
+  "sha256": "c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c",
+  "input": "datasets/raw/csic: normalTrafficTest.txt then normalTrafficTraining.txt then anomalousTrafficTest.txt, truncated to 1,000,000 lines",
+  "format": "httpraw (CSIC 2010 HTTP requests)",
+  "events_parsed": 73128,
+  "alerts": 6,
+  "incidents": 1,
+  "rules_loaded": 48,
+  "runs": 3,
+  "parse_runs_seconds": [
+    0.68,
+    0.71,
+    0.7
+  ],
+  "triage_runs_seconds": [
+    7.51,
+    7.56,
+    7.53
+  ],
+  "parse_seconds": 0.7,
+  "parse_lines_per_second": 1432505,
+  "triage_seconds": 7.53,
+  "triage_lines_per_second": 132754,
+  "peak_rss_mb": 18.6,
+  "python": "3.10.12",
+  "cpu": "AMD EPYC 9655 96-Core Processor",
+  "vcpus": 1,
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35"
+}
