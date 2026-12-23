@@ -105,6 +105,28 @@ def cmd_triage(args: argparse.Namespace) -> int:
         correlate_window=args.correlate_window,
         assume_year=args.assume_year,
     )
+    stats = result.stats()
+    if not stats.get("events"):
+        # A file the parsers accepted but produced nothing from is the quietest
+        # wrong answer this tool can give: "0 alerts" over a non-empty log reads
+        # like clean traffic. The refusal path says this for an unknown shape; this
+        # says it for a shape that matched and then yielded nothing, which is what
+        # an unseen vendor format does (OpenStack's nova-api log, measured on
+        # 2,000 lines with the auto-detector).
+        lines = 0
+        for path in args.input:
+            try:
+                with open(path, encoding="utf-8", errors="replace") as handle:
+                    lines += sum(1 for line in handle if line.strip())
+            except OSError:
+                continue
+        if lines:
+            print("loghawk: %d non-empty line(s) in %s, and 0 events parsed: no parser "
+                  "understood this file, so a zero-alert result would mean nothing.\n"
+                  "pass --format <name> if you know what this file is."
+                  % (lines, ", ".join(args.input)), file=sys.stderr)
+            return 2
+
     meta = {
         "tool": "loghawk",
         "version": __version__,

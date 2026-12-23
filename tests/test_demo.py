@@ -52,3 +52,52 @@ class DemoTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ZeroParseTests(unittest.TestCase):
+    def test_a_file_that_parses_to_nothing_is_an_error_not_a_clean_run(self):
+        # Measured on LogHub's OpenStack sample: 2,000 non-empty lines, the auto
+        # detector matched a shape, and the run said "events: 0" with exit 0. A zero
+        # alert count over a non-empty log reads like clean traffic.
+        import io
+        from contextlib import redirect_stderr
+        from unittest import mock
+        from loghawk import engine as engine_mod
+
+        class Empty:
+            alerts = []
+            incidents = []
+
+            def stats(self):
+                return {"events": 0}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "nova.log")
+            with open(log, "w", encoding="utf-8") as handle:
+                for i in range(50):
+                    handle.write("nova-api %d INFO nova.osapi_compute.wsgi.server GET /v2/x\n" % i)
+            errors = io.StringIO()
+            with mock.patch.object(engine_mod, "triage_files", return_value=Empty()):
+                with redirect_stderr(errors):
+                    code = cli.main(["triage", "--input", log, "--out", os.path.join(tmp, "out")])
+            self.assertEqual(code, 2, errors.getvalue())
+            self.assertIn("0 events parsed", errors.getvalue())
+            self.assertFalse(os.path.exists(os.path.join(tmp, "out", "run.json")),
+                             "a run that parsed nothing must not be written")
+
+    def test_an_empty_file_is_not_the_same_failure(self):
+        # Nothing to parse is a different thing from failing to parse something, and
+        # the empty case must not claim 0 events parsed over non-empty input.
+        import io
+        from contextlib import redirect_stderr
+        with tempfile.TemporaryDirectory() as tmp:
+            log = os.path.join(tmp, "empty.log")
+            open(log, "w").close()
+            errors = io.StringIO()
+            with redirect_stderr(errors):
+                cli.main(["triage", "--input", log, "--out", os.path.join(tmp, "out")])
+            self.assertNotIn("0 events parsed", errors.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
