@@ -568,7 +568,7 @@ def parse_evtx(path: str, dataset: Optional[str] = None, **_: object) -> Iterato
     try:
         from Evtx.Evtx import Evtx  # type: ignore
     except ImportError:  # pragma: no cover - depends on the environment
-        raise RuntimeError(
+        raise ParseError(
             "reading .evtx needs an optional package: pip install evtx (fast) or python-evtx"
         )
     try:
