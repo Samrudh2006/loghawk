@@ -44,6 +44,14 @@ def get(name: str) -> Callable[..., Iterator[Event]]:
     return PARSERS[name]
 
 
+class ParseError(ValueError):
+    """Raised when a file matches a format but cannot be read as that format.
+
+    A truncated or corrupt capture is not a clean host: the reader failed, so
+    the run has to say that rather than report zero events.
+    """
+
+
 class UnknownFormat(ValueError):
     """Raised when a file matches no known shape and no format was given.
 
