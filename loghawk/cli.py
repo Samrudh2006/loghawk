@@ -14,7 +14,7 @@ import os
 import sys
 from typing import Dict, List
 
-from . import __version__, engine, parsers, report, rules as rules_mod, scoring, tickets
+from . import __version__, engine, export, parsers, report, rules as rules_mod, scoring, tickets
 from .model import SEVERITY_BASE
 
 def _default_rules_dir() -> str:
@@ -113,6 +113,20 @@ def cmd_rules(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_export(args: argparse.Namespace) -> int:
+    rules = rules_mod.load_rules(args.rules)
+    if not rules:
+        print("no rules loaded from %s" % args.rules, file=sys.stderr)
+        return 2
+    if args.rule:
+        rules = [rule for rule in rules if rule.id == args.rule]
+        if not rules:
+            print("no rule with id %s" % args.rule, file=sys.stderr)
+            return 2
+    sys.stdout.write(export.export_rules(rules, args.format))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="loghawk", description="SOC log triage engine")
     parser.add_argument("--version", action="version", version="loghawk %s" % __version__)
@@ -150,6 +164,12 @@ def build_parser() -> argparse.ArgumentParser:
     listing = sub.add_parser("rules", help="list rules and ATT&CK coverage")
     listing.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])
     listing.add_argument("--json", action="store_true")
+
+    exporting = sub.add_parser("export", help="export rules as Sigma or STIX")
+    exporting.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])
+    exporting.add_argument("--rule", default="", help="one rule id; every rule when empty")
+    exporting.add_argument("--format", default="sigma", choices=["sigma", "stix"])
+    exporting.set_defaults(func=cmd_export)
     listing.set_defaults(func=cmd_rules)
     return parser
 
