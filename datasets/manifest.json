@@ -74,139 +74,112 @@
       "sha256": "5f751c19cac61fa535293737e741d405f68cd650940e49913613f0b2e7e8e851"
     },
     {
-      "name": "holdout-T1003.003",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.003/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1003.003.log",
+      "name": "holdout-T1003.002",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1003.002/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1003.002.log",
       "format": "windows",
-      "label": "T1003.003",
-      "bytes": 12883992,
-      "sha256": "ee1c7cd9fa20013c82da17f8cb1998197c117ab4c209ab56203290bc90739fda"
+      "label": "T1003.002",
+      "bytes": 12789744,
+      "sha256": "ae66c083bde9f793ebaa7f15807a99645b15d6f958894349e5026ced597665ea"
     },
     {
-      "name": "holdout-T1018",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1018/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1018.log",
+      "name": "holdout-T1021.002",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1021.002/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1021.002.log",
       "format": "windows",
-      "label": "T1018",
-      "bytes": 51733783,
-      "sha256": "0eeaa25cc569a9a7b52e5775175e1d73605fc5848cf89e43c49d2fa93b669ba3"
+      "label": "T1021.002",
+      "bytes": 21361,
+      "sha256": "39685d672931f6da05918b8bbdd7f359c90feb73d6b02eb26a331aa60512f5d0"
     },
     {
-      "name": "holdout-T1027",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1027/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1027.log",
+      "name": "holdout-T1069.001",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1069.001/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1069.001.log",
       "format": "windows",
-      "label": "T1027",
-      "bytes": 11316256,
-      "sha256": "43562f5040d3c1ec604fe917d6aaec43c8a48c073a3c49e439326e28845e5c38"
+      "label": "T1069.001",
+      "bytes": 85029761,
+      "sha256": "ffee39348e7c01954c0b3689e2eaf309a395cd5aca7f1365a651f6fa4c99216c"
     },
     {
-      "name": "holdout-T1033",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1033/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1033.log",
+      "name": "holdout-T1087.001",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1087.001/AD_discovery/windows-sysmon.log",
+      "path": "holdout/T1087.001.log",
       "format": "windows",
-      "label": "T1033",
-      "bytes": 11994992,
-      "sha256": "7dc221cd808a62738dbe28d8eb1c3ba7d653d8098b82f745dfc18181148978b2"
+      "label": "T1087.001",
+      "bytes": 17229273,
+      "sha256": "c244d0b1fbb70fe5e76181fa490c46d8dea3716996243b2209de496fb5111eb5"
     },
     {
-      "name": "holdout-T1047",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1047/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1047.log",
+      "name": "holdout-T1197",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1197/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1197.log",
       "format": "windows",
-      "label": "T1047",
-      "bytes": 11815541,
-      "sha256": "64651720e10813aa57d0f25ce149005ab06039b1974dbc09818b1fb45fbbc196"
+      "label": "T1197",
+      "bytes": 262851,
+      "sha256": "814d5b4e9d6f76d90fc2f08c12427557596080813cf042de4adbcf97cf47a6ac"
     },
     {
-      "name": "holdout-T1082",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1082/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1082.log",
+      "name": "holdout-T1222.001",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1222.001/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1222.001.log",
       "format": "windows",
-      "label": "T1082",
-      "bytes": 11738807,
-      "sha256": "5de7771a04caafaef69d6b98a4079681c54b34129007445efbf0a8d0efcf0dad"
+      "label": "T1222.001",
+      "bytes": 12487008,
+      "sha256": "dc7c5de0eafe6620530e0746b37666cdac18ca2f4404b1611bc55f0340c20fe3"
     },
     {
-      "name": "holdout-T1112",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1112/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1112.log",
+      "name": "holdout-T1485",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1485/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1485.log",
       "format": "windows",
-      "label": "T1112",
-      "bytes": 11705774,
-      "sha256": "2a54ff252b3ca480f4c50bbc2708f63ceeaecfaaa3305bd53ff73b615fb23041"
+      "label": "T1485",
+      "bytes": 18296236,
+      "sha256": "341c57a42357b4e39cb4c3a1a990a598ef915ba0c53f10506d09aa25728a93a0"
     },
     {
-      "name": "holdout-T1482",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1482/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1482.log",
+      "name": "holdout-T1546.003",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1546.003/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1546.003.log",
       "format": "windows",
-      "label": "T1482",
-      "bytes": 910222,
-      "sha256": "e84ac5f6c9b1798ae2df464b8238179736c70f42306b02863cf4d3d79cfc5e3f"
+      "label": "T1546.003",
+      "bytes": 21708778,
+      "sha256": "9e2ca4e98779bafcf3e1904052794250e912494ec4e41983aa0940aa2d683fc0"
     },
     {
-      "name": "holdout-T1547.001",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1547.001/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1547.001.log",
+      "name": "holdout-T1548.002",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1548.002/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1548.002.log",
       "format": "windows",
-      "label": "T1547.001",
-      "bytes": 11357100,
-      "sha256": "11d8c6f7ca60994936ae9332ea67e5c220027ae1addad48203df6bdde9d46f5d"
+      "label": "T1548.002",
+      "bytes": 12143752,
+      "sha256": "9871d7c2b348af4d9af6cb48797509f6a9567b15ea6dbaf0b622c9ca0c9fac0a"
     },
     {
-      "name": "holdout-T1562.001",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1562.001/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1562.001.log",
+      "name": "holdout-T1550.002",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1550.002/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1550.002.log",
       "format": "windows",
-      "label": "T1562.001",
-      "bytes": 14504430,
-      "sha256": "696e1d2800d215e13c8f1ea5252cf2c2118e1018c1cacda82c041fdbeeac403d"
+      "label": "T1550.002",
+      "bytes": 19796940,
+      "sha256": "ae7bfafcd94f2e02f00b5e32b7aca5a9bdbf289340115824e564fd43a679e5c4"
     },
     {
-      "name": "holdout-T1204.002",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1204.002/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1204.002.log",
+      "name": "holdout-T1553.004",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1553.004/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1553.004.log",
       "format": "windows",
-      "label": "T1204.002",
-      "bytes": 978377,
-      "sha256": "d600880b46feede4788b7d1512d97e255a34f0a398af45975d51363627dcf5c5"
+      "label": "T1553.004",
+      "bytes": 11776841,
+      "sha256": "97f54c07c9acb630f9afee595d5cee889445ff66173c4a85e3fca128af688531"
     },
     {
-      "name": "holdout-T1218.010",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1218.010/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1218.010.log",
+      "name": "holdout-T1562.004",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1562.004/atomic_red_team/windows-sysmon.log",
+      "path": "holdout/T1562.004.log",
       "format": "windows",
-      "label": "T1218.010",
-      "bytes": 6329227,
-      "sha256": "b0d914a6318d8f6bb663430890ae71c1b3b462a5f698c0a3ff87552697dc40b7"
-    },
-    {
-      "name": "holdout-T1220",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1220/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1220.log",
-      "format": "windows",
-      "label": "T1220",
-      "bytes": 10259034,
-      "sha256": "3967fecd24928ec5f2ded2725b1088056a66060d1a6aa9ca93507c813ce63e90"
-    },
-    {
-      "name": "holdout-T1490",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1490/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1490.log",
-      "format": "windows",
-      "label": "T1490",
-      "bytes": 510708,
-      "sha256": "b2d2d3e6a15185fa73e7ace39dd57a3d499f65a462f7101b215161e1ccbb8e96"
-    },
-    {
-      "name": "holdout-T1569.002",
-      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1569.002/atomic_red_team/windows-sysmon.log",
-      "path": "holdout/T1569.002.log",
-      "format": "windows",
-      "label": "T1569.002",
-      "bytes": 13756037,
-      "sha256": "6864968926d7ef6b7fb97d6a5d8ee3478ca4c880d3f048a919f5a16d9e5d4982"
+      "label": "T1562.004",
+      "bytes": 25558185,
+      "sha256": "86117df08b0fc894d3442df8216f4d873ac55ee5ab05a01e912e167e3b968c99"
     },
     {
       "name": "attack-T1003.001",
