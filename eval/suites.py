@@ -436,6 +436,7 @@ def suite_attack_holdout(data_dir: str, rules: List[Rule]) -> Dict:
     rather than by adding a rule for the capture.
     """
     directory = os.path.join(data_dir, "holdout")
+    assert_pinned(directory, data_dir)
     rows = []
     totals = Counter()
     for path in sorted(glob.glob(os.path.join(directory, "*.log"))):
@@ -482,8 +483,51 @@ def suite_attack_holdout(data_dir: str, rules: List[Rule]) -> Dict:
     }
 
 
+def _pinned(data_dir: str) -> Optional[set]:
+    """The capture paths datasets/manifest.json pins, or None without one."""
+    path = os.path.join(data_dir, "manifest.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            manifest = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    return {entry.get("path") for entry in manifest.get("files", [])}
+
+
+def assert_pinned(directory: str, data_dir: str) -> None:
+    """Refuse a capture the manifest does not describe.
+
+    A corpus is what the manifest says it is. A capture that happens to be
+    sitting in the directory is not part of it: on 23 Dec 2026 three unpinned
+    captures left over from earlier work turned a clean re-run of the ATT&CK
+    suite into 16 scenarios and 15 evaluable instead of 13 and 12, which would
+    have republished "15 of 15" and 65 alerts from a corpus nobody had defined.
+    The failure is loud on purpose: the file is named, the manifest is named,
+    and the two ways out are named.
+    """
+    pinned = _pinned(data_dir)
+    if pinned is None:
+        return
+    kind = os.path.basename(directory.rstrip(os.sep))
+    stray = [
+        path
+        for path in sorted(glob.glob(os.path.join(directory, "*.log")))
+        if "%s/%s" % (kind, os.path.basename(path)) not in pinned
+    ]
+    if not stray:
+        return
+    names = ", ".join(os.path.basename(path) for path in stray)
+    raise ValueError(
+        "%s is not pinned in %s. A capture the manifest does not describe cannot "
+        "be scored as part of the corpus: either add it to the manifest with its "
+        "hash and its own measurement, or move it out of %s. Refusing to run."
+        % (names, os.path.join(data_dir, "manifest.json"), kind)
+    )
+
+
 def suite_attack(data_dir: str, rules: List[Rule]) -> Dict:
     directory = os.path.join(data_dir, "attack")
+    assert_pinned(directory, data_dir)
     rows = []
     totals = Counter()
     for path in sorted(glob.glob(os.path.join(directory, "*.log"))):
