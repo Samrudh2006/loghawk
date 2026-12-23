@@ -50,6 +50,7 @@ class Event:
     message: str = ""
     raw: str = ""
     dataset: str = ""
+    sensor: str = ""
     fields: Dict[str, Any] = field(default_factory=dict)
 
     def flat(self) -> Dict[str, Any]:
@@ -65,6 +66,7 @@ class Event:
             "status": self.status,
             "message": self.message,
             "dataset": self.dataset,
+            "sensor": self.sensor,
             "ts": self.ts.isoformat() if self.ts else None,
         }
         for key, value in self.fields.items():
@@ -87,6 +89,7 @@ class Event:
             "message": self.message,
             "raw": self.raw,
             "dataset": self.dataset,
+            "sensor": self.sensor,
             "fields": self.fields,
         }
 

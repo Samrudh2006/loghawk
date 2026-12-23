@@ -191,6 +191,30 @@ def sniff(path: str) -> Optional[str]:
     return None
 
 
+def parse_text(text: str, fmt: str = "auto", suffix: str = ".log", **kwargs) -> List[Event]:
+    """Parse records held in memory.
+
+    The parsers read files, and a live sensor hands over text. Rather than
+    duplicate five parsers, this writes the text to a temporary file with the
+    suffix the sniffer expects and parses that. It is meant for a record or a
+    small batch: the streaming runner batches records so the cost of the temp
+    file is paid once per batch, not once per line.
+    """
+    import tempfile
+
+    handle = tempfile.NamedTemporaryFile("w", suffix=suffix, delete=False,
+                                         encoding="utf-8", errors="replace")
+    try:
+        handle.write(text)
+        handle.close()
+        return list(parse_file(handle.name, fmt=fmt, **kwargs))
+    finally:
+        try:
+            os.unlink(handle.name)
+        except OSError:
+            pass
+
+
 def parse_file(path: str, fmt: str = "auto", **kwargs) -> Iterator[Event]:
     if fmt == "auto":
         detected = sniff(path)
