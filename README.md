@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**220 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**224 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -135,6 +135,38 @@ host-weeks. It is unproven on the traffic it is for, not waiting to be switched 
 Everything above, with the formula and the per-capture table, is in
 [`docs/STREAMING.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/STREAMING.md), generated from `eval/stream.json` and
 `eval/baseline.json`.
+
+## The printable ticket (24 December 2026)
+
+A queue entry is not something you hand to a person; a ticket is. `triage` writes
+one per incident under `runs/latest/tickets/`:
+
+```text
+I-7f3a.md      the markdown ticket, for a wiki or a chat
+I-7f3a.html    a single printable page - open it, print to PDF
+I-7f3a.json    the same incident as data, for a case store or a script
+```
+
+The page is one self-contained document: the stylesheet is inline, there is no
+font, image or script to fetch, and `@page` sets A4 with real margins, so
+"Print to PDF" from any browser produces the ticket rather than a screenshot of a
+web page. There is no server and no PDF library - the browser is the renderer,
+which is the only renderer every machine already has.
+
+Every field on it is escaped, quotes included, because a log message is
+attacker-controlled text and the page is meant to be opened from a file. It
+carries what a ticket needs and nothing it cannot support: priority, severity,
+risk, first and last seen, the entities, the ATT&CK techniques with the names
+from the alerts that mapped them, the alerts, the evidence timeline, and the
+response steps the rules name.
+
+**Verified:** the page was rendered to PDF with headless Chrome and looked at, not
+assumed - that is how the empty version string, the ATT&CK table falling back to
+"mapped by the rule" and a timestamp wrapping mid-value were caught before this
+shipped. Four tests hold the properties: the document is self-contained (no
+`<link>`, `<script>`, `<img>`, `@import` or `src=`), a `<script>` in a log
+message arrives as text, the fields a ticket needs are present, and a run writes
+page, JSON and markdown together.
 
 ## What it does not do
 
