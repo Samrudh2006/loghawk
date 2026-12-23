@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**245 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**247 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -157,6 +157,16 @@ loghawk demo
 writes `run.json`, `queue.md` and the ticket files into `loghawk-demo/`, prints the
 queue, and tells you the one command to run next. No arguments, no data to fetch, and
 the sample ships inside the wheel so it works in a fresh virtualenv.
+
+## On logs it has never seen
+
+[`docs/UNSEEN.md`](docs/UNSEEN.md) is the honest counterpart to the measured numbers: this
+engine run over nine public LogHub samples it was never tuned on. Three parsed (OpenSSH
+2,000 lines gave 16 alerts and 2 incidents, Linux and Mac gave none), one parsed to zero
+events from 2,000 non-empty lines - **a silent clean-looking zero that is now refused** -
+and five formats were refused by name because there is no parser for them. The full LogHub
+corpora are on Zenodo and the download is 403 from this environment, so this is a smoke
+set; labelled unseen logs are the next step, and the page says so.
 
 ## Model integrations that were measured and not shipped
 
