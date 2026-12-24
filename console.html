@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LogHawk - a SOC log triage engine">
+<meta property="og:description" content="Real logs in, ATT&CK-mapped detections out. Every number measured on labelled public data.">
+<meta property="og:url" content="https://samrudh2006.github.io/loghawk/">
+<meta property="og:image" content="https://samrudh2006.github.io/loghawk/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LogHawk - a SOC log triage engine">
+<meta name="twitter:description" content="Real logs in, ATT&CK-mapped detections out. Every number measured on labelled public data.">
+<meta name="twitter:image" content="https://samrudh2006.github.io/loghawk/og.png">
+<title>LogHawk console</title>
+<link rel="icon" type="image/svg+xml" href="./docs/brand/suite-mark.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="./docs/brand/suite-favicon-32.png">
+<link rel="apple-touch-icon" href="./docs/brand/suite-favicon-180.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./docs/brand/favicon-180.png">
+<style>
+:root {
+  --bg:#12100e; --bg-2:#171410; --panel:#1a1612; --panel-2:#201b15; --panel-3:#241f18;
+  --line:#2f2820; --line-2:#413729;
+  --text:#f5f0e7; --text-2:#d3c8b6; --muted:#b2a48e;
+  --accent:#f0a726; --accent-2:#c9820f; --accent-ink:#1a1206;
+  --crit:#e5484d; --high:#f2740b; --med:#e0b23c; --low:#a89c88; --ok:#63c184;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  --f-xs:11px; --f-sm:12px; --f-md:13px; --f-base:14px; --f-lg:16px; --f-xl:20px; --f-2xl:24px;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --lh-tight:1.25; --lh-body:1.55;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  font-size:var(--f-base); line-height:var(--lh-body); -webkit-font-smoothing:antialiased; }
+h1,h2,h3,h4 { line-height:var(--lh-tight); }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.top { display:flex; align-items:center; justify-content:space-between; gap:var(--s3);
+  padding:var(--s3) var(--s5); border-bottom:1px solid var(--line); background:var(--bg);
+  position:sticky; top:0; z-index:30; }
+.brand { display:flex; align-items:center; gap:var(--s3); min-width:0; }
+.logo { width:30px; height:30px; display:grid; place-items:center; flex:none; }
+h1 { font-size:var(--f-lg); margin:0; letter-spacing:.2px; }
+.tag { color:var(--muted); font-size:var(--f-sm); }
+.status { display:flex; align-items:center; gap:var(--s2); font-size:var(--f-sm); color:var(--muted); flex:none; }
+.dot { width:8px; height:8px; border-radius:50%; background:var(--med); flex:none; }
+.dot.ready { background:var(--ok); }
+.dot.error { background:var(--crit); }
+.dot.busy { background:var(--accent); animation:pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity:.35 } 50% { opacity:1 } }
+
+.wrap { padding:var(--s4) var(--s5) var(--s6); max-width:1560px; margin:0 auto; }
+.grid { display:grid; grid-template-columns:1.65fr 1fr; gap:var(--s4); align-items:start; }
+.input-grid { display:grid; grid-template-columns:1.4fr 1fr; gap:var(--s5); align-items:start; }
+.row { display:flex; gap:var(--s2); align-items:center; flex-wrap:wrap; }
+.row.between { justify-content:space-between; }
+.mt3 { margin-top:var(--s3); }
+.mt2 { margin-top:var(--s2); }
+.flush { margin:0; }
+.body-text { margin:0; line-height:var(--lh-body); }
+
+.panel { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md);
+  padding:var(--s4); margin-bottom:var(--s4); }
+.panel h3 { margin:0 0 var(--s3); font-size:var(--f-xs); letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); font-weight:650; }
+.panel h3 .hint { text-transform:none; letter-spacing:0; font-weight:400; }
+
+button { font:inherit; font-size:var(--f-sm); color:var(--text); background:var(--panel-3);
+  border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3);
+  min-height:34px; cursor:pointer; }
+button:hover { border-color:var(--line-2); background:#2b241b; }
+button:disabled { opacity:.45; cursor:not-allowed; }
+button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:650; }
+button.primary:hover:not(:disabled) { background:#ffb733; border-color:#ffb733; }
+button.ghost { background:transparent; }
+input[type=text], textarea, select { font:inherit; font-size:var(--f-md); color:var(--text);
+  background:#141109; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); width:100%; }
+select { cursor:pointer; }
+textarea { font-family:var(--mono); font-size:var(--f-sm); min-height:132px; resize:vertical; }
+.fmt-select { max-width:190px; }
+.search { max-width:280px; }
+.speed-select { width:88px; }
+
+.drop { border:1.5px dashed var(--line-2); border-radius:var(--r-md); padding:var(--s5) var(--s4);
+  text-align:center; color:var(--muted); cursor:pointer; transition:border-color .15s, background .15s; }
+.drop:hover { background:var(--panel-2); }
+.drop.hot { border-color:var(--accent); background:rgba(240,167,38,.08); color:var(--text); }
+.drop b { color:var(--text); }
+
+.state { border:1px dashed var(--line-2); border-radius:var(--r-md); padding:var(--s6) var(--s4);
+  text-align:center; color:var(--muted); background:var(--panel); margin-bottom:var(--s4); }
+.state h4 { margin:0 0 var(--s2); font-size:var(--f-base); color:var(--text); font-weight:600; }
+.state p { margin:0 auto; max-width:52ch; font-size:var(--f-md); }
+.state .row { justify-content:center; margin-top:var(--s4); }
+.state.ok h4 { color:var(--ok); }
+.banner { display:flex; gap:var(--s3); align-items:flex-start; border-radius:var(--r-md);
+  padding:var(--s3) var(--s4); font-size:var(--f-md); border:1px solid; margin-bottom:var(--s4); }
+.banner.error { background:rgba(229,72,77,.12); border-color:rgba(229,72,77,.55); color:#ffc0c2; }
+.banner .grow { flex:1; }
+.banner b { color:#fff; }
+.busy { display:flex; align-items:center; gap:var(--s3); color:var(--text-2); font-size:var(--f-md);
+  padding:var(--s3) var(--s4); border:1px solid var(--line); border-radius:var(--r-md);
+  background:var(--panel); margin-bottom:var(--s4); }
+.spinner { width:14px; height:14px; border:2px solid var(--line-2); border-top-color:var(--accent);
+  border-radius:50%; animation:spin .8s linear infinite; flex:none; }
+@keyframes spin { to { transform:rotate(360deg) } }
+
+.kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:var(--s3); margin-bottom:var(--s4); }
+.kpi { background:var(--panel); border:1px solid var(--line); border-radius:var(--r-md); padding:var(--s3) var(--s4); }
+.kpi .n { font-size:var(--f-2xl); font-weight:650; line-height:1.1; font-variant-numeric:tabular-nums; }
+.kpi .l { color:var(--muted); font-size:var(--f-xs); text-transform:uppercase; letter-spacing:.08em; margin-top:var(--s1); }
+
+.table-wrap { overflow-x:auto; }
+table { width:100%; border-collapse:collapse; }
+th { text-align:left; font-size:var(--f-xs); text-transform:uppercase; letter-spacing:.07em;
+  color:var(--muted); padding:var(--s2) var(--s3); border-bottom:1px solid var(--line); font-weight:650; white-space:nowrap; }
+td { padding:var(--s2) var(--s3); border-bottom:1px solid var(--line); vertical-align:middle; }
+tr.inc { cursor:pointer; border-left:2px solid transparent; }
+tr.inc:hover, tr.inc.sel { background:var(--panel-2); }
+tr.inc.done { opacity:.6; }
+tr.inc[data-pri="P1"] { border-left-color:var(--crit); }
+tr.inc[data-pri="P2"] { border-left-color:var(--high); }
+tr.inc[data-pri="P3"] { border-left-color:var(--med); }
+tr.inc[data-pri="P4"] { border-left-color:var(--low); }
+.mono { font-family:var(--mono); font-size:var(--f-sm); }
+#labPanel .grid > div { min-width:0; }
+#labOut { overflow-x:auto; }
+#labSamples { overflow-x:auto; }
+#labSamples table { font-size:var(--f-sm); }
+#labSamples td { vertical-align:top; }
+#labSamples td:first-child { white-space:nowrap; }
+#labSamples td.msg { color:var(--muted); }
+.lab-kpis { grid-template-columns:repeat(4,1fr); }
+.small { font-size:var(--f-sm); }
+.title { font-weight:550; }
+.sub { color:var(--muted); font-size:var(--f-sm); margin-top:2px; }
+.chip { display:inline-block; padding:2px var(--s2); border-radius:var(--r-sm); font-size:var(--f-xs);
+  font-weight:700; letter-spacing:.04em; }
+.pri-P1 { background:rgba(229,72,77,.18); color:#ff9a9d; border:1px solid rgba(229,72,77,.55); }
+.pri-P2 { background:rgba(242,116,11,.18); color:#ffb173; border:1px solid rgba(242,116,11,.5); }
+.pri-P3 { background:rgba(224,178,60,.16); color:#f0d07e; border:1px solid rgba(224,178,60,.45); }
+.pri-P4 { background:rgba(168,156,136,.16); color:#cfc3ae; border:1px solid rgba(168,156,136,.45); }
+.badge { font-size:var(--f-xs); padding:1px var(--s2); border-radius:var(--r-sm); border:1px solid var(--line-2);
+  color:var(--text-2); white-space:nowrap; }
+.badge.fp { color:#ffbe8a; border-color:rgba(255,138,61,.5); }
+.badge.closed { color:var(--ok); border-color:rgba(99,193,132,.5); }
+.riskbar { display:inline-block; width:56px; height:6px; border-radius:3px; background:var(--panel-3);
+  overflow:hidden; vertical-align:middle; }
+.riskfill { display:block; height:100%; }
+.tech { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3); border:1px solid var(--line-2);
+  color:var(--text-2); padding:1px var(--s1); border-radius:var(--r-sm); display:inline-block; margin:1px 2px 1px 0; }
+
+.barrow { display:flex; align-items:center; gap:var(--s3); margin:var(--s1) 0; font-size:var(--f-sm); }
+.barlabel { width:104px; flex:none; font-family:var(--mono); font-size:var(--f-xs); color:var(--text-2);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bar { flex:1; height:7px; background:var(--panel-3); border-radius:4px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--accent-2); }
+.barcount { width:34px; text-align:right; font-family:var(--mono); font-size:var(--f-xs); color:var(--muted); }
+.tactic-row { display:flex; align-items:flex-start; gap:var(--s3); padding:var(--s2) 0;
+  border-bottom:1px solid var(--line); }
+.tactic-row:last-child { border-bottom:0; }
+.tactic-name { width:132px; flex:none; color:var(--muted); font-size:var(--f-sm); }
+
+.filters { display:flex; gap:var(--s1); flex-wrap:wrap; margin-bottom:var(--s3); }
+.filters button { border-radius:var(--r-sm); padding:var(--s1) var(--s3); font-size:var(--f-sm); color:var(--text-2); }
+.filters button.active { color:var(--accent-ink); background:var(--accent); border-color:var(--accent); font-weight:700; }
+
+.replay { display:flex; align-items:center; gap:var(--s3); padding:var(--s2) var(--s3); background:var(--panel-2);
+  border:1px solid var(--line); border-radius:var(--r-md); margin-bottom:var(--s3); font-size:var(--f-sm); }
+.replay .track { flex:1; height:6px; background:var(--panel-3); border-radius:3px; overflow:hidden; }
+.replay .fill { display:block; height:100%; width:0%; background:var(--accent); }
+
+.evalrow { display:flex; gap:var(--s3); align-items:baseline; padding:var(--s2) 0;
+  border-bottom:1px solid var(--line); font-size:var(--f-sm); }
+.evalrow:last-of-type { border-bottom:0; }
+.evalname { flex:1; font-weight:600; }
+.evalnum { font-family:var(--mono); font-size:var(--f-xs); color:var(--text-2); white-space:nowrap; }
+
+.drawer { position:fixed; top:0; right:0; height:100%; width:min(720px,100vw); background:var(--bg-2);
+  border-left:1px solid var(--line-2); transform:translateX(102%); transition:transform .18s ease; z-index:40;
+  display:flex; flex-direction:column; }
+.drawer.open { transform:translateX(0); }
+.drawer header { padding:var(--s4); border-bottom:1px solid var(--line); }
+.drawer .body { padding:var(--s4) var(--s4) var(--s6); overflow:auto; }
+.drawer h2 { font-size:var(--f-lg); margin:0 0 var(--s1); }
+.drawer h4 { margin:var(--s5) 0 var(--s2); font-size:var(--f-xs); letter-spacing:.12em; text-transform:uppercase;
+  color:var(--muted); font-weight:650; }
+.drawer h4:first-child { margin-top:0; }
+pre { background:#0f0d0a; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s3);
+  font-family:var(--mono); font-size:var(--f-xs); white-space:pre-wrap; color:var(--text-2); margin:0 0 var(--s2); }
+.actions { display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s3); }
+.kv { display:flex; flex-wrap:wrap; gap:var(--s2); }
+.kvpair { background:var(--panel-2); border:1px solid var(--line); border-radius:var(--r-sm);
+  padding:2px var(--s2); font-size:var(--f-sm); }
+.kvpair b { color:var(--muted); font-weight:650; margin-right:var(--s1); }
+
+.hint { color:var(--muted); font-size:var(--f-sm); }
+.ico { width:14px; height:14px; flex:none; color:var(--accent); }
+.panel h3 { display:flex; align-items:center; gap:var(--s2); }
+.chartbox { margin-top:var(--s3); }
+.chartbox svg { width:100%; height:auto; display:block; }
+.chart { width:100%; height:auto; display:block; }
+.mixlegend { gap:var(--s3); margin-top:var(--s2); }
+.mixitem { display:inline-flex; align-items:center; gap:6px; font-size:var(--f-xs); color:var(--text-2); }
+.mixitem i { width:9px; height:9px; border-radius:2px; display:inline-block; }
+.muted { color:var(--muted); }
+.steps { font-family:var(--mono); font-size:var(--f-xs); line-height:1.7; color:var(--muted); }
+kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3); border:1px solid var(--line-2);
+  border-radius:var(--r-sm); padding:1px var(--s1); color:var(--text-2); }
+.toast { position:fixed; bottom:var(--s4); left:50%; transform:translateX(-50%); background:var(--panel-3);
+  border:1px solid var(--line-2); color:var(--text); padding:var(--s2) var(--s4); border-radius:var(--r-sm);
+  font-size:var(--f-md); opacity:0; transition:opacity .2s; z-index:60; pointer-events:none; max-width:92vw; }
+.toast.show { opacity:1; }
+.foot { border-top:1px solid var(--line); margin-top:var(--s6); padding:var(--s4) var(--s5) var(--s5);
+  color:var(--muted); font-size:var(--f-sm); display:flex; justify-content:space-between; gap:var(--s3); flex-wrap:wrap; }
+.foot b { color:var(--text); font-weight:650; }
+
+@media (max-width:1100px) {
+  .grid { grid-template-columns:1fr; }
+  .input-grid { grid-template-columns:1fr; }
+}
+@media (max-width:760px) {
+  .wrap { padding:var(--s3); }
+  .top { padding:var(--s2) var(--s3); flex-wrap:wrap; position:static; }
+  .tag { display:none; }
+  .kpis { grid-template-columns:repeat(2,1fr); }
+  .lab-kpis { grid-template-columns:repeat(2,1fr); }
+  button, select, input[type=text] { min-height:44px; }
+  .filters button { min-height:38px; }
+  .search { max-width:none; width:100%; }
+  .replay { flex-wrap:wrap; }
+  .replay .track { order:3; width:100%; flex:1 0 100%; }
+  .replay select { width:auto; }
+  .queue, .queue tbody, .queue tr, .queue td { display:block; width:100%; }
+  .queue thead { display:none; }
+  .queue tr.inc { border:1px solid var(--line); border-left-width:3px; border-radius:var(--r-sm);
+    padding:var(--s3); margin-bottom:var(--s2); background:var(--panel); }
+  .queue td { border:0; padding:0; }
+  .queue td.pri, .queue td.id, .queue td.state { display:inline-block; margin-right:var(--s2); }
+  .queue td.title { margin:var(--s1) 0; }
+  .queue td.tech, .queue td.risk, .queue td.time { display:inline-block; margin-right:var(--s3); }
+  .barlabel, .tactic-name { width:88px; }
+  .drawer { width:100vw; }
+  .foot { padding:var(--s4) var(--s3); }
+}
+
+
+</style>
+<link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "LogHawk",
+ "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 55 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+ "url": "https://samrudh2006.github.io/loghawk/",
+ "codeRepository": "https://github.com/Samrudh2006/loghawk",
+ "license": "https://opensource.org/licenses/MIT",
+ "programmingLanguage": "Python",
+ "applicationCategory": "SecurityApplication",
+ "applicationSubCategory": "SOC analyst tool",
+ "operatingSystem": "Linux, macOS, Windows",
+ "isAccessibleForFree": true,
+ "author": {
+  "@type": "Person",
+  "name": "Samrudh Dwivedula",
+  "url": "https://github.com/Samrudh2006"
+ },
+ "sameAs": [
+  "https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d",
+  "https://samrudh2006.github.io/soc-suite/"
+ ],
+ "additionalProperty": [
+  {
+   "@type": "PropertyValue",
+   "name": "Web requests evaluated",
+   "value": "61,065"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Web precision",
+   "value": "1.0000"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Web recall",
+   "value": "0.2521"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "HDFS test blocks",
+   "value": "1,561"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "HDFS F1",
+   "value": "0.6602"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "ATT&CK scenarios detected",
+   "value": "15 of 15 evaluable"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "ATT&CK alerts per 1,000 events",
+   "value": "2.0"
+  },
+  {
+   "@type": "PropertyValue",
+   "name": "Windows benign alerts per 1,000 events",
+   "value": "0.03"
+  }
+ ],
+ "subjectOf": {
+  "@type": "TechArticle",
+  "url": "https://samrudh2006.github.io/soc-suite/docs/reports/loghawk-technical-report.pdf",
+  "name": "LogHawk technical report (PDF)"
+ }
+}
+</script>
+</head>
+<body>
+<!-- icons:start -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="i-log" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h6 M10 16h6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z M9 12l2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-crosshair" viewBox="0 0 24 24"><path d="M12 3v4 M12 17v4 M3 12h4 M17 12h4 M12 8a4 4 0 100 8 4 4 0 000-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 17a8 8 0 1116 0 M12 17l4-5 M6.5 12.5l1.2 1.2 M17.5 12.5l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 8h16v3a2 2 0 000 4v3H4v-3a2 2 0 000-4z M9 8v10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 000-16 M12 8v4l3 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-funnel" viewBox="0 0 24 24"><path d="M4 5h16l-6 7v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 13l4 4 10-10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l8 15H4z M12 10v4 M12 16.5v.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+<!-- icons:end -->
+<div class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="30" height="30"><rect width="64" height="64" rx="14" fill="#1a1612"/><path d="M14 22 L32 38 L50 22 L50 31 L32 47 L14 31 Z" fill="#f0a726"/><rect x="16" y="52" width="32" height="6" rx="3" fill="#f0a726"/></svg>
+    </div>
+    <div><h1>LogHawk console</h1>
+      <div class="tag">drop a log, the engine runs here in your browser &middot; same parsers, same rules, same scoring &middot; <a href="./facts.html" style="color:inherit;text-decoration:underline">measured results and limits</a></div></div>
+  </div>
+  <div class="status">
+    <span class="dot" id="engineDot"></span><span id="engineStatus">engine loading</span>
+    <button class="ghost" id="btnShortcuts" title="keyboard shortcuts (?)">?</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <noscript><div class="banner error"><div class="grow"><b>This console runs the engine in your browser.</b>
+    JavaScript is off, so the console cannot start. The static report at <a href="./docs/report.html">docs/report.html</a>
+    shows a completed run.</div></div></noscript>
+  <div id="errorBanner" class="banner error" style="display:none" role="alert">
+    <div class="grow"><b id="errorTitle">Engine error.</b> <span id="errorText"></span></div>
+    <button class="ghost" id="errorRetry">Retry</button>
+  </div>
+
+  <!-- input -->
+  <div class="panel" id="inputPanel">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Input</h3>
+    <div class="input-grid">
+      <div>
+        <div class="drop" id="drop">
+          <b>Drop a log file</b> or click to choose &middot; sshd, auth.log, nginx/apache access, Windows Security XML, auditd, HDFS
+          <div class="hint mt2">runs locally, nothing is uploaded &middot; up to 6 MB</div>
+        </div>
+        <input type="file" id="file" style="display:none" multiple>
+        <div class="row mt3">
+          <select id="format" class="fmt-select">
+            <option value="auto">format: auto-detect</option>
+            <option value="sshd">sshd / auth.log</option>
+            <option value="syslog">syslog</option>
+            <option value="weblog">access.log</option>
+            <option value="httpraw">raw HTTP capture</option>
+            <option value="windows">Windows Security</option>
+            <option value="auditd">auditd</option>
+            <option value="hdfs">HDFS</option>
+          </select>
+          <button class="primary" id="btnRun" disabled>Run engine</button>
+          <button id="btnSample">Load sample capture</button>
+          <button id="btnPaste">Paste text instead</button>
+          <span class="hint" id="inputMeta"></span>
+        </div>
+        <div id="pasteWrap" class="mt3" style="display:none">
+          <textarea id="paste" placeholder="paste log lines here"></textarea>
+        </div>
+      </div>
+      <div>
+        <h3 class="flush"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>How this works</h3>
+        <p class="hint body-text">
+          The page runs the Python engine in the browser with Pyodide. The engine ships with the site as one
+          generated bundle (<span class="mono">engine-bundle.json</span>, built from <span class="mono">loghawk/</span>
+          and <span class="mono">rules/</span> by <span class="mono">scripts/bundle_engine.py</span>), so a load
+          needs one request to this site and nothing else. Nothing is uploaded and nothing is simulated: the
+          alerts you see come from the same <span class="mono">parsers/</span>, <span class="mono">rules/</span>
+          and <span class="mono">engine.py</span> that the evaluation uses.
+        </p>
+        <div id="loadSteps" class="steps mt3" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="emptyState" class="state">
+    <h4>No capture loaded yet</h4>
+    <p>The engine is ready in this tab. Drop a log file above, paste lines, or load a sample capture to see the queue fill in.</p>
+    <div class="row">
+      <button class="primary" id="emptySample">Load a sample capture</button>
+      <button class="ghost" id="emptyPaste">Paste lines instead</button>
+    </div>
+  </div>
+
+  <div id="runBusy" class="busy" style="display:none" role="status" aria-live="polite">
+    <span class="spinner" aria-hidden="true"></span><span id="busyText">running the engine</span>
+  </div>
+
+  <!-- results -->
+  <div id="results" style="display:none">
+    <div id="noAlerts" class="state ok" style="display:none">
+      <h4>No alerts in this capture</h4>
+      <p id="noAlertsText">The engine parsed the input and nothing matched a rule. That is the expected result for clean traffic, and it is the same answer the queue would give at any volume.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <div>
+        <div class="panel">
+          <div class="row between">
+            <h3 class="flush"><svg class="ico" aria-hidden="true"><use href="#i-funnel"/></svg>Triage queue <span class="hint" id="queueMeta"></span></h3>
+            <div class="row">
+              <input type="text" id="search" class="search" placeholder="search id, title, host, user, technique  (/)">
+            </div>
+          </div>
+          <div class="filters mt3" id="filters">
+            <button class="active" data-filter="all">all</button>
+            <button data-filter="open">open</button>
+            <button data-filter="P1">P1</button>
+            <button data-filter="P2">P2</button>
+            <button data-filter="P3">P3</button>
+            <button data-filter="P4">P4</button>
+            <button data-filter="fp">false positive</button>
+            <button data-filter="closed">closed</button>
+          </div>
+          <div class="replay" id="replayBar" style="display:none">
+            <button id="btnPlay">play</button>
+            <span class="mono small" id="replayClock">--</span>
+            <span class="track"><span class="fill" id="replayFill"></span></span>
+            <select id="speed" class="speed-select">
+              <option value="1">1x</option>
+              <option value="20" selected>20x</option>
+              <option value="200">200x</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+          <table id="queue" class="queue"><thead><tr>
+            <th>Pri</th><th>Incident</th><th>What happened</th><th>ATT&amp;CK</th><th>Risk</th><th>Last seen</th><th>State</th>
+          </tr></thead><tbody></tbody></table>
+          </div>
+          <div class="state" id="queueEmpty" style="display:none">
+            <h4>No incidents match this view</h4>
+            <p>The filters or the search box are hiding every incident in this run.</p>
+            <div class="row"><button id="clearView">Clear filters and search</button></div>
+          </div>
+        </div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Measured on labelled data</h3><div id="evalBlock" class="hint">reading eval/results.json</div><div id="evalChart" class="chartbox"></div></div>
+      </div>
+      <div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg>ATT&amp;CK coverage hit</h3><div id="techGrid"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Alert timeline</h3><div id="timelineChart" class="hint">no run yet</div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Priority mix</h3><div id="mixChart" class="hint">no run yet</div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Top detections</h3><div id="ruleBars"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Log sources</h3><div id="sourceBars"></div></div>
+      </div>
+    </div>
+  </div>
+  <!-- architecture, full width -->
+  <div class="panel" id="archPanel" style="display:none">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>How it is built</h3>
+    <div id="archChart" class="chartbox"></div>
+  </div>
+  <!-- rule lab -->
+  <div class="panel" id="labPanel">
+    <h3><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg>Rule lab &middot; write a rule, test it, export the file you commit</h3>
+    <p class="hint body-text">
+      A rule is JSON, the same shape as <span class="mono">rules/*.json</span>. This tab validates it with the
+      engine's own loader, runs it over a capture, and counts what the engine would count: events the condition
+      matched, alerts the window and threshold turned them into, and the field values that matched. The page
+      cannot commit for you and holds no token, so the save path is a file you export and commit yourself.
+    </p>
+    <div class="grid">
+      <div>
+        <div class="row mt2">
+          <select id="labPick"><option value="">load a shipped rule</option></select>
+          <button id="labTemplate">start from a template</button>
+          <span class="hint" id="labPickMeta"></span>
+        </div>
+        <textarea id="labRule" spellcheck="false" style="min-height:340px" aria-label="rule as JSON"></textarea>
+        <div class="row mt3">
+          <button class="primary" id="labTestCapture" disabled>Test on the capture above</button>
+          <button id="labTestSample" disabled>Test on a bundled sample</button>
+          <button id="labTestBenign" title="the repository ships one benign capture, HTTP traffic; a rule for another source matches nothing there by construction">Test on benign traffic</button>
+          <button id="labExport">Export rule file</button>
+        </div>
+        <div class="hint mt2" id="labNote">Export writes a JSON file to your downloads and prints the git command.
+          Nothing is committed from this page, and no token is held in it.</div>
+      </div>
+      <div id="labOut" class="hint">No rule tested yet. Write one, or load a shipped rule and change one condition
+        to see what the change does to the count.</div>
+    </div>
+    <div id="labSamples"></div>
+  </div>
+
+</div>
+
+<!-- incident drawer -->
+<div class="drawer" id="drawer">
+  <header>
+    <div class="row between">
+      <div><h2 id="dTitle">-</h2><div class="hint" id="dMeta"></div></div>
+      <button class="ghost" id="dClose">close (esc)</button>
+    </div>
+    <div class="actions">
+      <button id="dFP">Mark false positive (f)</button>
+      <button id="dAssign">Assign to me (a)</button>
+      <button id="dResolve">Close incident (c)</button>
+      <button id="dExport">Export ticket (e)</button>
+      <button id="dReopen" style="display:none">Reopen</button>
+    </div>
+    <div id="fpReason" class="mt3" style="display:none">
+      <input type="text" id="fpText" placeholder="why is this benign? (stored with the decision)">
+      <div class="row"><button class="primary" id="fpSave">Save decision</button>
+        <button id="fpCancel">cancel</button></div>
+    </div>
+  </header>
+  <div class="body" id="dBody"></div>
+</div>
+
+<div class="foot">
+  <div><b>LogHawk</b> &middot; SOC log triage engine &middot; built by <b>Samrudh Dwivedula</b></div>
+  <div>engine: Python in the browser via Pyodide &middot; rules and evaluation: <a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./docs/report.html">static report</a></div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const RULES_FILES = ["auth.json", "web.json", "windows.json", "linux.json"];
+const state = {
+  py: null, ready: false, run: null, selected: null, filter: "all", search: "",
+  lastInput: null, rules: [],
+  decisions: JSON.parse(localStorage.getItem("loghawk.decisions.v1") || "{}"),
+  replay: { active: false, timer: null, cursor: 0, min: 0, max: 0, speed: 20 },
+};
+
+const $ = (id) => document.getElementById(id);
+const toast = (msg) => { const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); };
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (ts) => { if (!ts) return "-"; const d = new Date(ts); if (isNaN(d)) return ts;
+  return d.toISOString().slice(0, 16).replace("T", " "); };
+
+function step(text) { const el = $("loadSteps"); el.innerHTML += esc(text) + "<br>"; }
+
+function showError(title, text) {
+  $("errorTitle").textContent = title;
+  $("errorText").textContent = text;
+  $("errorBanner").style.display = "";
+}
+function clearError() { $("errorBanner").style.display = "none"; }
+function setEngine(kind, text) {
+  $("engineDot").className = "dot" + (kind ? " " + kind : "");
+  $("engineStatus").textContent = text;
+}
+
+async function boot() {
+  clearError();
+  $("loadSteps").innerHTML = "";
+  setEngine("busy", "engine loading");
+  $("btnRun").disabled = true;
+  try {
+    step("1/4 loading Pyodide runtime");
+    const script = document.createElement("script");
+    script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+    document.head.appendChild(script);
+    await new Promise((res, rej) => { script.onload = res; script.onerror = rej; });
+    const py = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/" });
+    state.py = py;
+    step("2/4 loading the engine from this site's bundle");
+    const { files, count, source } = await fetchSources();
+    for (const [path, text] of Object.entries(files)) {
+      const parts = path.split("/");
+      let dir = "";
+      for (const part of parts.slice(0, -1)) { dir += "/" + part; try { py.FS.mkdir(dir); } catch (e) {} }
+      py.FS.writeFile(path, text);
+    }
+    step("3/4 installing the runner");
+    py.runPython(HARNESS);
+    step("4/4 ready - " + count + " files from the " + source + ", engine importable");
+    state.ready = true;
+    labBoot(files);
+    setEngine("ready", "engine ready");
+    $("btnRun").disabled = false;
+    clearError();
+  } catch (err) {
+    setEngine("error", "engine failed to load");
+    step("error: " + err.message);
+    $("emptyState").querySelector("p").textContent =
+      "The engine did not load in this browser, so a capture cannot run here yet. The static report shows a completed run, and the repository has the same engine and rules to run locally.";
+    $("emptySample").disabled = true;
+    $("btnSample").disabled = true;
+    showError("The engine did not load.",
+      "The Python runtime or this site's engine bundle could not be loaded (" + err.message + "). " +
+      "Nothing is sent anywhere: the engine runs here or not at all. Retry, or read the static report in the meantime.");
+  }
+}
+
+const ENGINE_FILES = ["__init__.py", "model.py", "rules.py", "scoring.py", "engine.py", "tickets.py",
+                      "baseline.py", "lab.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
+                      "parsers/weblog.py", "parsers/windows.py", "parsers/auditd.py", "parsers/hdfs.py"];
+
+async function fetchSources() {
+  // The engine ships with the site as one generated bundle (scripts/bundle_engine.py),
+  // so a cold load needs a single same-origin request and cannot lose a module to a
+  // hand-maintained list. The per-file fetch stays as a fallback for a site built
+  // without the bundle.
+  const out = {};
+  try {
+    const res = await fetch("./engine-bundle.json", { cache: "no-cache" });
+    if (!res.ok) throw new Error("engine-bundle.json " + res.status);
+    const bundle = await res.json();
+    const entries = Object.entries(bundle.files || {});
+    if (!entries.length) throw new Error("engine-bundle.json carries no files");
+    for (const [path, text] of entries) out["/app/" + path] = text;
+    return { files: out, count: entries.length, source: "bundle" };
+  } catch (bundleError) {
+    let count = 0;
+    for (const f of ENGINE_FILES) {
+      const res = await fetch("./loghawk/" + f);
+      if (!res.ok) throw new Error("cannot load loghawk/" + f + " (" + res.status + ") after the bundle failed: " + bundleError.message);
+      out["/app/loghawk/" + f] = await res.text(); count++;
+    }
+    for (const f of RULES_FILES) {
+      const res = await fetch("./rules/" + f);
+      if (!res.ok) throw new Error("cannot load rules/" + f + " (" + res.status + ")");
+      out["/app/rules/" + f] = await res.text(); count++;
+    }
+    return { files: out, count, source: "files" };
+  }
+}
+
+const HARNESS = `
+import json, sys, traceback
+sys.path.insert(0, "/app")
+
+def loghawk_run(text, fmt, filename):
+    from loghawk.parsers import parse_file
+    from loghawk.rules import load_rules
+    from loghawk.engine import Engine
+    from loghawk import tickets
+    path = "/tmp/" + (filename or "upload.log")
+    with open(path, "w", encoding="utf-8", errors="replace") as fh:
+        fh.write(text)
+    rules = load_rules(["/app/rules"])
+    engine = Engine(rules)
+    for event in parse_file(path, fmt=fmt):
+        engine.process(event)
+    result = engine.run([])
+    incidents = []
+    for incident in result.incidents:
+        payload = incident.to_dict()
+        payload["ticket_md"] = tickets.render_markdown(incident)
+        incidents.append(payload)
+    return json.dumps({
+        "stats": result.stats(),
+        "alerts": [a.to_dict() for a in result.alerts],
+        "incidents": incidents,
+        "rules": len(rules),
+    })
+
+def loghawk_lab(rule_json, text, fmt, name):
+    from loghawk.lab import run_on_text
+    from loghawk.rules import load_rules
+    try:
+        payload = json.loads(rule_json)
+    except Exception as exc:
+        return json.dumps({"ok": False, "warnings": [],
+                           "error": "the editor does not hold JSON: " + str(exc)})
+    known = [r.id for r in load_rules(["/app/rules"])]
+    return json.dumps(run_on_text(payload, text, fmt=fmt, name=name, known_ids=known))
+
+def loghawk_export(rule_json):
+    from loghawk.lab import export_rule
+    try:
+        payload = json.loads(rule_json)
+    except Exception as exc:
+        return json.dumps({"ok": False, "error": "the editor does not hold JSON: " + str(exc)})
+    return json.dumps(export_rule(payload))
+`;
+
+async function runEngine(text, filename) {
+  if (!state.ready) { toast("engine still loading"); return; }
+  const fmt = $("format").value;
+  state.lastInput = { text: text || "", fmt, name: filename || "the pasted lines" };
+  clearError();
+  $("btnRun").disabled = true;
+  $("btnRun").textContent = "running";
+  const lines = text ? text.split("\n").length : 0;
+  $("busyText").textContent = "running the engine on " + lines.toLocaleString() + " lines" +
+    (filename ? " from " + filename : "");
+  $("runBusy").style.display = "";
+  $("emptyState").style.display = "none";
+  try {
+    state.py.globals.set("INPUT_TEXT", text);
+    state.py.globals.set("INPUT_FMT", fmt);
+    state.py.globals.set("INPUT_NAME", filename || "upload.log");
+    const started = performance.now();
+    const raw = state.py.runPython("loghawk_run(INPUT_TEXT, INPUT_FMT, INPUT_NAME)");
+    const payload = JSON.parse(raw);
+    payload.elapsed = ((performance.now() - started) / 1000).toFixed(2);
+    payload.filename = filename || "pasted input";
+    payload.format = fmt;
+    if (!payload.incidents.length && !payload.alerts.length) {
+      toast("no detections in this input - " + payload.stats.events + " events parsed");
+    }
+    state.run = payload;
+    state.selected = null;
+    setupReplay();
+    render();
+    $("results").style.display = "";
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (err) {
+    showError("The engine could not read that input.",
+      err.message + " Check the format selector: auto-detect works for sshd, syslog, access logs and Windows XML, " +
+      "and the other formats need to be chosen by hand.");
+    $("emptyState").style.display = "";
+    console.error(err);
+  } finally {
+    $("runBusy").style.display = "none";
+    $("btnRun").disabled = false;
+    $("btnRun").textContent = "Run engine";
+  }
+}
+
+/* ---------------------------------------------------------------- rendering */
+function decision(id) { return state.decisions[id] || {}; }
+
+function visibleIncidents() {
+  if (!state.run) return [];
+  let list = state.run.incidents.slice();
+  if (state.replay.active) {
+    list = list.filter((i) => new Date(i.last_seen || 0).getTime() <= state.replay.cursor);
+  }
+  const f = state.filter;
+  if (f === "open") list = list.filter((i) => decision(i.incident_id).status !== "closed" && !decision(i.incident_id).fp);
+  else if (f === "fp") list = list.filter((i) => decision(i.incident_id).fp);
+  else if (f === "closed") list = list.filter((i) => decision(i.incident_id).status === "closed");
+  else if (["P1", "P2", "P3", "P4"].includes(f)) list = list.filter((i) => i.priority === f);
+  const q = state.search.trim().toLowerCase();
+  if (q) {
+    list = list.filter((i) => JSON.stringify([i.incident_id, i.title, i.entities, i.techniques,
+      i.alerts.map((a) => a.title + " " + a.rule_id)]).toLowerCase().includes(q));
+  }
+  return list;
+}
+
+function render() {
+  const run = state.run;
+  $("emptyState").style.display = run ? "none" : "";
+  if (!run) return;
+  $("noAlerts").style.display = run.alerts.length ? "none" : "";
+  if (!run.alerts.length) {
+    $("noAlertsText").textContent = "The engine parsed " + run.stats.events.toLocaleString() +
+      " events from " + run.filename + " and nothing matched a rule. That is the expected result for clean traffic, " +
+      "and it is the same answer the queue gives at any volume.";
+  }
+  const incidents = run.incidents;
+  const fpCount = incidents.filter((i) => decision(i.incident_id).fp).length;
+  const closed = incidents.filter((i) => decision(i.incident_id).status === "closed").length;
+  const p1 = incidents.filter((i) => i.priority === "P1" && !decision(i.incident_id).fp).length;
+  $("kpis").innerHTML = [
+    [run.stats.events, "events parsed"],
+    [run.alerts.length, "alerts"],
+    [incidents.length, "incidents"],
+    [p1, "P1 open"],
+    [new Set(incidents.flatMap((i) => i.techniques)).size, "ATT&CK techniques"],
+  ].map(([n, l]) => '<div class="kpi"><div class="n">' + n + '</div><div class="l">' + l + "</div></div>").join("");
+
+  const rows = visibleIncidents().map((i) => {
+    const d = decision(i.incident_id);
+    const stateBadge = d.fp ? '<span class="badge fp">false positive</span>'
+      : d.status === "closed" ? '<span class="badge closed">closed</span>'
+      : d.assignee ? '<span class="badge">' + esc(d.assignee) + "</span>" : "";
+    const entities = Object.entries(i.entities).slice(0, 2)
+      .map(([k, v]) => k + "=" + (String(v).length > 30 ? String(v).slice(0, 28) + "..." : v)).join(", ");
+    return '<tr class="inc' + (state.selected === i.incident_id ? " sel" : "") + (d.status === "closed" || d.fp ? " done" : "") +
+      '" data-id="' + esc(i.incident_id) + '" data-pri="' + esc(i.priority) + '">' +
+      '<td class="pri"><span class="chip pri-' + esc(i.priority) + '">' + esc(i.priority) + "</span></td>" +
+      '<td class="id mono">' + esc(i.incident_id) + "</td>" +
+      '<td class="title">' + esc(i.title) + '<div class="sub">' + esc(entities) + " &middot; " + i.alerts.length + " alert" + (i.alerts.length === 1 ? "" : "s") + "</div></td>" +
+      '<td class="tech mono small">' + esc(i.techniques.slice(0, 4).join(", ")) + "</td>" +
+      '<td class="risk"><span class="riskbar"><span class="riskfill" style="width:' + Math.min(100, i.risk) + "%;background:" +
+        (i.risk >= 80 ? "var(--critical)" : i.risk >= 60 ? "var(--high)" : i.risk >= 40 ? "var(--medium)" : "var(--low)") + '"></span></span>' +
+        '<span class="mono small muted"> ' + Math.round(i.risk) + "</span></td>" +
+      '<td class="time mono small">' + esc(fmt(i.last_seen)) + "</td>" +
+      '<td class="state">' + stateBadge + "</td></tr>";
+  }).join("");
+  $("queue").querySelector("tbody").innerHTML = rows;
+  $("queueEmpty").style.display = rows || !incidents.length ? "none" : "";
+  $("queueMeta").textContent = "(" + visibleIncidents().length + " shown, " + fpCount + " false positive, " + closed + " closed)";
+
+  // technique grid
+  const byTactic = {};
+  incidents.forEach((i) => i.alerts.forEach((a) => a.mitre.forEach((m) => {
+    const t = m.tactic || "Other";
+    byTactic[t] = byTactic[t] || {};
+    byTactic[t][m.id] = (byTactic[t][m.id] || 0) + 1;
+  })));
+  const order = ["Reconnaissance", "Initial Access", "Execution", "Persistence", "Privilege Escalation",
+    "Defense Evasion", "Credential Access", "Discovery", "Lateral Movement", "Collection", "Command and Control"];
+  $("techGrid").innerHTML = Object.keys(byTactic).sort((a, b) => order.indexOf(a) - order.indexOf(b)).map((tactic) =>
+    '<div class="tactic-row">' +
+    '<span class="tactic-name">' + esc(tactic) + "</span><span>" +
+    Object.entries(byTactic[tactic]).map(([t, c]) => '<span class="tech" title="' + c + ' hits">' + esc(t) + "</span>").join("") +
+    "</span></div>").join("") || '<div class="muted small">no techniques</div>';
+
+  const ruleCounts = {};
+  run.alerts.forEach((a) => { ruleCounts[a.rule_id] = (ruleCounts[a.rule_id] || 0) + 1; });
+  const ruleEntries = Object.entries(ruleCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  const rulePeak = Math.max(1, ...ruleEntries.map((e) => e[1]));
+  $("ruleBars").innerHTML = ruleEntries.map(([id, n]) =>
+    '<div class="barrow"><span class="barlabel">' + esc(id) + '</span><span class="bar"><span style="width:' +
+    (100 * n / rulePeak) + '%"></span></span><span class="barcount">' + n + "</span></div>").join("") ||
+    '<div class="muted small">no alerts</div>';
+
+  const sources = run.stats.by_source || {};
+  const total = Object.values(sources).reduce((a, b) => a + b, 0) || 1;
+  $("sourceBars").innerHTML = Object.entries(sources).sort((a, b) => b[1] - a[1]).map(([s, n]) =>
+    '<div class="barrow"><span class="barlabel">' + esc(s) + '</span><span class="bar"><span style="width:' +
+    (100 * n / total) + '%"></span></span><span class="barcount">' + n + "</span></div>").join("");
+
+  $("replayBar").style.display = incidents.length ? "" : "none";
+  renderTimeline();
+  renderMix();
+  if (state.selected) openIncident(state.selected, true);
+}
+
+/* --------------------------------------------------------------- charts */
+function renderTimeline() {
+  const el = $("timelineChart");
+  if (!el) return;
+  const stamps = (state.run.alerts || [])
+    .map((a) => new Date(a.first_seen).getTime())
+    .filter((t) => isFinite(t));
+  if (stamps.length < 2) {
+    el.innerHTML = '<div class="hint">This capture carries fewer than two timestamped alerts, so there is no timeline to draw. The queue is still complete.</div>';
+    return;
+  }
+  const min = Math.min(...stamps), max = Math.max(...stamps);
+  const span = Math.max(max - min, 1);
+  const when = (t) => new Date(t).toISOString().slice(5, 16).replace("T", " ");
+  const w = 300, h = 92;
+  if (span <= 3600000) {
+    // a short capture reads better as ticks than as a histogram of empty slices
+    const ticks = stamps.map((t) => '<rect x="' + ((t - min) / span * (w - 4)).toFixed(1) +
+      '" y="18" width="3" height="' + (h - 34) + '" rx="1.5" fill="var(--accent)"></rect>').join("");
+    el.innerHTML = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" aria-label="alerts over time">' + ticks +
+      '<line x1="0" y1="' + (h - 16) + '" x2="' + w + '" y2="' + (h - 16) + '" stroke="var(--line)"></line></svg>' +
+      '<div class="row between hint"><span>' + esc(when(min)) + '</span><span>' + esc(when(max)) + '</span></div>' +
+      '<div class="hint">' + stamps.length + ' alerts inside ' + Math.round(span / 60000) + (Math.round(span / 60000) === 1 ? ' minute' : ' minutes') + '</div>';
+    return;
+  }
+  const bins = 18, counts = new Array(bins).fill(0);
+  stamps.forEach((t) => { counts[Math.min(bins - 1, Math.floor((t - min) / span * bins))]++; });
+  const peak = Math.max(...counts) || 1;
+  const bw = w / bins;
+  let bars = "";
+  counts.forEach((c, i) => {
+    const bh = c ? Math.max(2, Math.round(c / peak * (h - 24))) : 0;
+    if (!bh) return;
+    bars += '<rect x="' + (i * bw + 1).toFixed(1) + '" y="' + (h - 16 - bh) + '" width="' + (bw - 2).toFixed(1) +
+      '" height="' + bh + '" rx="2" fill="var(--accent)"></rect>';
+  });
+  el.innerHTML = '<svg class="chart" viewBox="0 0 ' + w + ' ' + h + '" aria-label="alerts over time">' + bars +
+    '<line x1="0" y1="' + (h - 16) + '" x2="' + w + '" y2="' + (h - 16) + '" stroke="var(--line)"></line></svg>' +
+    '<div class="row between hint"><span>' + esc(when(min)) + '</span><span>' + esc(when(max)) + '</span></div>' +
+    '<div class="hint">' + stamps.length + ' alerts in ' + bins + ' equal slices of the capture window</div>';
+}
+
+function renderMix() {
+  const el = $("mixChart");
+  if (!el) return;
+  const incidents = state.run.incidents || [];
+  const colors = { P1: "var(--crit)", P2: "var(--high)", P3: "var(--med)", P4: "var(--low)" };
+  const counts = {};
+  incidents.forEach((i) => { counts[i.priority] = (counts[i.priority] || 0) + 1; });
+  const total = incidents.length || 1;
+  if (!incidents.length) {
+    el.innerHTML = '<div class="hint">No incidents in this run, so there is no priority mix to show.</div>';
+    return;
+  }
+  let x = 0, bars = "";
+  ["P1", "P2", "P3", "P4"].forEach((p) => {
+    const n = counts[p] || 0;
+    if (!n) return;
+    const share = 100 * n / total;
+    bars += '<rect x="' + x.toFixed(2) + '" y="0" width="' + share.toFixed(2) + '" height="12" fill="' + colors[p] + '"></rect>';
+    x += share;
+  });
+  el.innerHTML = '<svg class="chart" viewBox="0 0 100 12" preserveAspectRatio="none" style="height:12px" aria-label="incidents by priority">' +
+    bars + '</svg><div class="row mixlegend">' +
+    ["P1", "P2", "P3", "P4"].map((p) => '<span class="mixitem"><i style="background:' + colors[p] + '"></i>' + p + " " + (counts[p] || 0) + "</span>").join("") +
+    '</div><div class="hint">' + incidents.length + (incidents.length === 1 ? ' incident' : ' incidents') + ' by priority</div>';
+}
+
+/* ------------------------------------------------------------------- drawer */
+function openIncident(id, keep) {
+  const inc = state.run.incidents.find((i) => i.incident_id === id);
+  if (!inc) return;
+  state.selected = id;
+  const d = decision(id);
+  $("dTitle").textContent = inc.title + "  ";
+  $("dTitle").innerHTML = esc(inc.title) + ' <span class="chip pri-' + esc(inc.priority) + '">' + esc(inc.priority) + "</span>";
+  $("dMeta").innerHTML = esc(inc.incident_id) + " &middot; " + esc(fmt(inc.first_seen)) + " &rarr; " + esc(fmt(inc.last_seen)) +
+    " &middot; " + inc.event_count + " events &middot; risk " + Math.round(inc.risk) +
+    (d.fp ? ' &middot; <span class="badge fp">false positive' + (d.reason ? ": " + esc(d.reason) : "") + "</span>" : "") +
+    (d.assignee ? ' &middot; <span class="badge">' + esc(d.assignee) + "</span>" : "") +
+    (d.status === "closed" ? ' &middot; <span class="badge closed">closed</span>' : "");
+
+  const seen = new Set();
+  const timeline = [];
+  inc.alerts.forEach((a) => a.evidence.forEach((e) => {
+    const k = (e.ts || "") + (e.message || "").slice(0, 80);
+    if (!seen.has(k)) { seen.add(k); timeline.push(e); }
+  }));
+  timeline.sort((a, b) => String(a.ts || "").localeCompare(String(b.ts || "")));
+  const actions = [...new Set(inc.alerts.flatMap((a) => a.response || []))];
+
+  $("dBody").innerHTML =
+    "<h4>Summary</h4><div>" + esc(inc.alerts[0] ? inc.alerts[0].description : "") + "</div>" +
+    "<h4>Entities</h4><div class='kv'>" + Object.entries(inc.entities).map(([k, v]) =>
+      "<span class='kvpair'><b>" + esc(k) + "</b>" + esc(v) + "</span>").join("") + "</div>" +
+    "<h4>ATT&amp;CK</h4><div>" + inc.techniques.map((t) => "<span class='tech'>" + esc(t) + "</span>").join("") + "</div>" +
+    "<h4>Alerts</h4><table><thead><tr><th>Rule</th><th>Detection</th><th>Events</th><th>Risk</th></tr></thead><tbody>" +
+    inc.alerts.map((a) => "<tr><td class='mono small'>" + esc(a.rule_id) + "</td><td>" + esc(a.title) +
+      "</td><td class='mono small'>" + a.count + "</td><td class='mono small'>" + Math.round(a.risk) + "</td></tr>").join("") +
+    "</tbody></table>" +
+    "<h4>Timeline</h4><table><thead><tr><th>Time</th><th>Source</th><th>Host</th><th>Event</th></tr></thead><tbody>" +
+    timeline.slice(0, 14).map((e) => "<tr><td class='mono small'>" + esc(fmt(e.ts)) + "</td><td class='mono small'>" +
+      esc(e.source) + "</td><td class='mono small'>" + esc(e.host) + "</td><td class='small'>" +
+      esc((e.message || "").slice(0, 200)) + "</td></tr>").join("") + "</tbody></table>" +
+    "<h4>Evidence</h4>" + timeline.slice(0, 2).map((e) => "<pre>" + esc((e.raw || e.message || "").slice(0, 700)) + "</pre>").join("") +
+    "<h4>Recommended actions</h4><ul>" + actions.map((a) => "<li>" + esc(a) + "</li>").join("") + "</ul>";
+
+  $("drawer").classList.add("open");
+  $("dReopen").style.display = (d.status === "closed" || d.fp) ? "" : "none";
+  if (!keep) render();
+}
+
+function saveDecision(id, patch) {
+  state.decisions[id] = Object.assign({}, decision(id), patch);
+  localStorage.setItem("loghawk.decisions.v1", JSON.stringify(state.decisions));
+  render();
+  if (state.selected) openIncident(state.selected, true);
+}
+
+/* ------------------------------------------------------------------- replay */
+function setupReplay() {
+  const stamps = state.run.incidents.map((i) => new Date(i.last_seen || i.first_seen || 0).getTime()).filter((t) => t > 0);
+  if (state.replay.timer) { clearInterval(state.replay.timer); state.replay.timer = null; }
+  state.replay.active = false;
+  $("btnPlay").textContent = "play";
+  if (!stamps.length) {
+    state.replay.min = 0; state.replay.max = 0; state.replay.cursor = 0;
+    $("replayFill").style.width = "0%";
+    $("replayClock").textContent = "no timestamps";
+    return;
+  }
+  state.replay.min = Math.min(...stamps);
+  state.replay.max = Math.max(...stamps);
+  state.replay.cursor = state.replay.max;
+  $("replayFill").style.width = "100%";
+  $("replayClock").textContent = fmt(new Date(state.replay.max).toISOString());
+}
+
+function toggleReplay() {
+  const r = state.replay;
+  if (!state.run || !isFinite(r.min) || r.max <= r.min) { toast("this input has no timestamps to replay"); return; }
+  if (r.active) {
+    r.active = false; clearInterval(r.timer); r.timer = null; $("btnPlay").textContent = "play";
+    return;
+  }
+  r.active = true; r.cursor = r.min; $("btnPlay").textContent = "pause";
+  const tick = 250;
+  r.timer = setInterval(() => {
+    r.cursor += (r.max - r.min) / 160 * (r.speed / 20);
+    if (r.cursor >= r.max) { r.cursor = r.max; r.active = false; clearInterval(r.timer); r.timer = null; $("btnPlay").textContent = "play"; }
+    const pct = 100 * (r.cursor - r.min) / Math.max(1, r.max - r.min);
+    $("replayFill").style.width = pct + "%";
+    $("replayClock").textContent = fmt(new Date(r.cursor).toISOString());
+    render();
+  }, tick);
+}
+
+/* ------------------------------------------------------------------ actions */
+function markFP() {
+  if (!state.selected) return;
+  $("fpReason").style.display = "";
+  $("fpText").value = decision(state.selected).reason || "";
+  $("fpText").focus();
+}
+
+function exportTicket() {
+  if (!state.selected) return;
+  const inc = state.run.incidents.find((i) => i.incident_id === state.selected);
+  const d = decision(inc.incident_id);
+  let md = inc.ticket_md;
+  if (d.fp) md += "\n## Analyst decision\n\nMarked false positive" + (d.reason ? ": " + d.reason : "") + "\n";
+  if (d.assignee) md += "\nAssigned to " + d.assignee + "\n";
+  if (d.status === "closed") md += "\nStatus: closed\n";
+  const blob = new Blob([md], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = inc.incident_id + "-" + inc.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase().slice(0, 40) + ".md";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast("ticket exported");
+}
+
+/* -------------------------------------------------------------------- input */
+let pendingText = null, pendingName = "";
+
+async function readFile(file) {
+  if (file.size > 6 * 1024 * 1024) { toast("file larger than 6 MB - trim it first"); return; }
+  const text = await file.text();
+  pendingText = text; pendingName = file.name;
+  $("inputMeta").textContent = file.name + " · " + (file.size / 1024).toFixed(1) + " KB";
+  runEngine(text, file.name);
+}
+
+const SAMPLES = [
+  { name: "OpenSSH auth log (300 real lines)", path: "samples/openssh-sample.txt", fmt: "sshd" },
+  { name: "Windows: rundll32 and schtasks (50 real events)", path: "samples/evtx/rundll32_cmd_schtask.evtx.xml", fmt: "windows" },
+  { name: "Windows: process creation and logons, clean (73 real events)", path: "samples/windows-security-sample.txt", fmt: "windows" },
+  { name: "Linux auditd (/etc/shadow read)", path: "samples/auditd-sample.txt", fmt: "auditd" },
+  { name: "HTTP capture (CSIC attack requests)", path: "samples/http-capture-sample.txt", fmt: "httpraw" },
+];
+let sampleIndex = 0;
+
+async function loadSample() {
+  const sample = SAMPLES[sampleIndex % SAMPLES.length];
+  sampleIndex++;
+  const res = await fetch("./" + sample.path);
+  if (!res.ok) { toast("sample not found: " + sample.path); return; }
+  const text = await res.text();
+  $("inputMeta").textContent = sample.name;
+  $("format").value = sample.fmt;
+  runEngine(text, sample.path.split("/").pop());
+}
+
+async function loadEval() {
+  try {
+    const res = await fetch("./eval/results.json");
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    $("evalBlock").innerHTML = data.suites.map((s) => {
+      const p = s.precision == null ? "P n/a" : "P " + s.precision.toFixed(3);
+      const r = s.recall == null ? "R n/a" : "R " + s.recall.toFixed(3);
+      const f = s.f1 == null ? "F1 n/a" : "F1 " + s.f1.toFixed(3);
+      return '<div class="evalrow"><span class="evalname">' + esc(s.name) + "</span>" +
+        '<span class="evalnum">' + p + '</span><span class="evalnum">' + r + '</span><span class="evalnum">' + f + "</span></div>";
+    }).join("") + '<div class="hint mt3">' + esc(data.note || "") + "</div>";
+    const chart = await fetch("./docs/charts/precision-recall.svg");
+    if (chart.ok) $("evalChart").innerHTML = await chart.text();
+  } catch (e) {
+    $("evalBlock").innerHTML = '<div class="hint">Measured numbers are not reachable from here ' +
+      '(eval/results.json did not load). They are in the README and in eval/RESULTS.md in the repository.</div>';
+  }
+}
+
+/* -------------------------------------------------------------------- wiring */
+$("drop").addEventListener("click", () => $("file").click());
+$("drop").addEventListener("dragover", (e) => { e.preventDefault(); $("drop").classList.add("hot"); });
+$("drop").addEventListener("dragleave", () => $("drop").classList.remove("hot"));
+$("drop").addEventListener("drop", (e) => {
+  e.preventDefault(); $("drop").classList.remove("hot");
+  const file = e.dataTransfer.files[0]; if (file) readFile(file);
+});
+$("file").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readFile(f); });
+$("btnPaste").addEventListener("click", () => {
+  const w = $("pasteWrap"); w.style.display = w.style.display === "none" ? "" : "none"; $("paste").focus();
+});
+$("btnSample").addEventListener("click", loadSample);
+$("emptySample").addEventListener("click", loadSample);
+$("emptyPaste").addEventListener("click", () => {
+  $("pasteWrap").style.display = "";
+  $("paste").focus();
+  $("pasteWrap").scrollIntoView({ behavior: "smooth", block: "center" });
+});
+$("clearView").addEventListener("click", () => {
+  state.search = ""; state.filter = "all"; $("search").value = "";
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("active", b.dataset.filter === "all"));
+  render();
+});
+$("errorRetry").addEventListener("click", () => {
+  if (state.ready) { clearError(); return; }
+  boot().then(() => { if (state.ready) clearError(); });
+});
+$("btnRun").addEventListener("click", () => {
+  const text = $("pasteWrap").style.display === "none" ? pendingText : $("paste").value;
+  if (!text) { toast("drop a file or paste some lines first"); return; }
+  runEngine(text, pendingName || "pasted.log");
+});
+$("filters").addEventListener("click", (e) => {
+  const btn = e.target.closest("button"); if (!btn) return;
+  document.querySelectorAll("#filters button").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active"); state.filter = btn.dataset.filter; render();
+});
+$("search").addEventListener("input", (e) => { state.search = e.target.value; render(); });
+$("queue").addEventListener("click", (e) => {
+  const row = e.target.closest("tr.inc"); if (row) openIncident(row.dataset.id);
+});
+$("dClose").addEventListener("click", () => { $("drawer").classList.remove("open"); state.selected = null; render(); });
+$("dFP").addEventListener("click", markFP);
+$("fpCancel").addEventListener("click", () => { $("fpReason").style.display = "none"; });
+$("fpSave").addEventListener("click", () => {
+  const reason = $("fpText").value.trim();
+  saveDecision(state.selected, { fp: true, reason, status: "closed", decided_at: new Date().toISOString() });
+  $("fpReason").style.display = "none"; toast("marked false positive");
+});
+$("dAssign").addEventListener("click", () => {
+  saveDecision(state.selected, { assignee: "me", assigned_at: new Date().toISOString() });
+  toast("assigned to you");
+});
+$("dResolve").addEventListener("click", () => {
+  saveDecision(state.selected, { status: "closed", closed_at: new Date().toISOString() });
+  toast("incident closed");
+});
+$("dReopen").addEventListener("click", () => {
+  saveDecision(state.selected, { status: "open", fp: false, reason: "" });
+  toast("reopened");
+});
+$("dExport").addEventListener("click", exportTicket);
+$("btnPlay").addEventListener("click", toggleReplay);
+$("speed").addEventListener("change", (e) => { state.replay.speed = Number(e.target.value); });
+$("btnShortcuts").addEventListener("click", () => toast("/ search · j/k move · enter open · f false positive · a assign · c close · e export · r replay · esc close"));
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, textarea, select")) {
+    if (e.key === "Escape") e.target.blur();
+    return;
+  }
+  const list = visibleIncidents();
+  const idx = list.findIndex((i) => i.incident_id === state.selected);
+  if (e.key === "/") { e.preventDefault(); $("search").focus(); }
+  else if (e.key === "j" || e.key === "ArrowDown") {
+    e.preventDefault(); const next = list[Math.min(list.length - 1, idx + 1)]; if (next) openIncident(next.incident_id);
+  } else if (e.key === "k" || e.key === "ArrowUp") {
+    e.preventDefault(); const prev = list[Math.max(0, idx - 1)]; if (prev) openIncident(prev.incident_id);
+  } else if (e.key === "Enter" && state.selected) { openIncident(state.selected); }
+  else if (e.key === "Escape") { $("drawer").classList.remove("open"); state.selected = null; render(); }
+  else if (e.key === "f" && state.selected) markFP();
+  else if (e.key === "a" && state.selected) $("dAssign").click();
+  else if (e.key === "c" && state.selected) $("dResolve").click();
+  else if (e.key === "e" && state.selected) exportTicket();
+  else if (e.key === "r") toggleReplay();
+  else if (e.key === "?") $("btnShortcuts").click();
+});
+
+async function loadArchitecture() {
+  try {
+    const res = await fetch("./docs/charts/architecture.svg");
+    if (!res.ok) return;
+    $("archChart").innerHTML = await res.text();
+    $("archPanel").style.display = "";
+  } catch (e) { /* the diagram is optional; the page still works without it */ }
+}
+
+loadEval();
+loadArchitecture();
+boot().then(async () => {
+  const params = new URLSearchParams(location.search);
+  if (params.has("sample")) {
+    const which = params.get("sample");
+    const found = SAMPLES.findIndex((s) => s.path.includes(which));
+    if (found >= 0) sampleIndex = found;
+    await loadSample();
+    if (params.has("open") && state.run && state.run.incidents.length) {
+      openIncident(params.get("open") || state.run.incidents[0].incident_id);
+    }
+  }
+});
+
+/* ------------------------------------------------------------------ rule lab */
+const LAB_BENIGN = { path: "samples/benign/http-normal-sample.txt", fmt: "httpraw",
+                     name: "benign HTTP traffic" };
+const LAB_FORMAT_FOR = { sshd: "sshd", syslog: "syslog", weblog: "httpraw", windows: "windows",
+                         auditd: "auditd", hdfs: "hdfs" };
+const LAB_TEMPLATE = {
+  id: "LH-LAB-001",
+  title: "One address, many accounts, one password",
+  description: "A single source address tried the same password against several accounts in a short window.",
+  source: ["sshd"],
+  match: { event_type: "auth_failure", service: "ssh" },
+  group_by: ["src_ip"],
+  window: 300,
+  threshold: 8,
+  mitre: [{ id: "T1110.001", tactic: "Credential Access", name: "Brute Force: Password Guessing" }],
+  severity: "medium",
+  confidence: 0.6,
+  entity: "src_ip",
+  false_positives: ["a provisioning script that reuses a bootstrap password"],
+  response: ["Check whether any attempted account exists and is in use."],
+};
+
+function labBoot(files) {
+  const rules = [];
+  for (const [path, text] of Object.entries(files || {})) {
+    if (path.indexOf("/app/rules/") !== 0) continue;
+    try {
+      const parsed = JSON.parse(text);
+      (Array.isArray(parsed) ? parsed : [parsed]).forEach((rule) => { if (rule && rule.id) rules.push(rule); });
+    } catch (e) { /* a rule file that does not parse fails the engine load above, not here */ }
+  }
+  rules.sort((a, b) => (a.id < b.id ? -1 : 1));
+  state.rules = rules;
+  const pick = $("labPick");
+  pick.innerHTML = '<option value="">load a shipped rule (' + rules.length + ')</option>' +
+    rules.map((r, i) => '<option value="' + i + '">' + esc(r.id + " · " + r.title) + "</option>").join("");
+  pick.addEventListener("change", () => {
+    const index = pick.value === "" ? -1 : Number(pick.value);
+    if (index < 0) { $("labPickMeta").textContent = ""; return; }
+    $("labRule").value = JSON.stringify(rules[index], null, 2);
+    $("labPickMeta").textContent = "loaded " + rules[index].id + " · change a condition and test it";
+    labEnable();
+  });
+  $("labTemplate").addEventListener("click", () => {
+    $("labRule").value = JSON.stringify(LAB_TEMPLATE, null, 2);
+    $("labPickMeta").textContent = "template loaded";
+    labEnable();
+  });
+  $("labRule").addEventListener("input", labEnable);
+  $("labTestCapture").addEventListener("click", () => labTest("capture"));
+  $("labTestSample").addEventListener("click", () => labTest("sample"));
+  $("labTestBenign").addEventListener("click", () => labTest("benign"));
+  $("labExport").addEventListener("click", labExport);
+  labEnable();
+}
+
+function labEnable() {
+  if (!$("labTestCapture")) return;
+  $("labTestCapture").disabled = !state.ready || !state.lastInput;
+  $("labTestCapture").title = state.lastInput ? "test the rule on the capture loaded in this tab"
+    : "load a capture above first, or use the bundled sample";
+  $("labTestSample").disabled = !state.ready;
+  $("labTestSample").title = "test the rule on the capture this repository ships for its source";
+}
+
+function labRulePayload() {
+  const text = $("labRule").value.trim();
+  if (!text) { labShowError("The editor is empty.", "Start from a template or load a shipped rule."); return null; }
+  try {
+    const rule = JSON.parse(text);
+    if (!rule || typeof rule !== "object" || Array.isArray(rule)) {
+      labShowError("One rule, please.", "The editor has to hold one JSON object, the shape of an entry in rules/*.json.");
+      return null;
+    }
+    return rule;
+  } catch (err) {
+    labShowError("The editor does not hold JSON.", err.message);
+    return null;
+  }
+}
+
+async function labInput(mode, rule) {
+  if (mode === "capture") {
+    if (!state.lastInput) throw new Error("no capture is loaded in this tab yet - drop a log above, or test on the bundled sample");
+    return state.lastInput;
+  }
+  if (mode === "benign") {
+    const res = await fetch("./" + LAB_BENIGN.path);
+    if (!res.ok) throw new Error("cannot load " + LAB_BENIGN.path + " (" + res.status + ")");
+    return { text: await res.text(), fmt: LAB_BENIGN.fmt, name: LAB_BENIGN.name };
+  }
+  const sources = Array.isArray(rule.source) ? rule.source : (rule.source ? [rule.source] : []);
+  const wanted = sources.map((s) => LAB_FORMAT_FOR[s]).filter(Boolean);
+  const sample = SAMPLES.find((s) => wanted.indexOf(s.fmt) >= 0);
+  if (!sample) throw new Error("this repository ships no capture for " + (sources.join(", ") || "that source") +
+    " - load one above and test on that instead");
+  const res = await fetch("./" + sample.path);
+  if (!res.ok) throw new Error("cannot load " + sample.path + " (" + res.status + ")");
+  return { text: await res.text(), fmt: sample.fmt, name: sample.name };
+}
+
+async function labTest(mode) {
+  if (!state.ready) { toast("engine still loading"); return; }
+  const rule = labRulePayload();
+  if (!rule) return;
+  let input;
+  try {
+    input = await labInput(mode, rule);
+  } catch (err) {
+    labShowError("Nothing to test against.", err.message);
+    return;
+  }
+  $("labOut").className = "hint";
+  $("labOut").textContent = "testing " + (rule.id || "the rule") + " on " + input.name + " ...";
+  try {
+    state.py.globals.set("LAB_RULE", JSON.stringify(rule));
+    state.py.globals.set("LAB_TEXT", input.text);
+    state.py.globals.set("LAB_FMT", input.fmt);
+    state.py.globals.set("LAB_NAME", input.name);
+    const report = JSON.parse(state.py.runPython("loghawk_lab(LAB_RULE, LAB_TEXT, LAB_FMT, LAB_NAME)"));
+    labRender(report, input.name);
+  } catch (err) {
+    labShowError("The lab could not run that rule.", err.message);
+    console.error(err);
+  }
+}
+
+function labShowError(title, text) {
+  $("labSamples").innerHTML = "";
+  $("labOut").className = "";
+  $("labOut").innerHTML = '<div class="banner error"><div class="grow"><b>' + esc(title) + "</b> " +
+    esc(text) + "</div></div>";
+}
+
+function labRender(report, label) {
+  if (!report.ok) { labShowError("The rule was not run.", report.error || "unknown error"); return; }
+  const r = report.rule;
+  const cards = [
+    [report.events, "events parsed"],
+    [report.matched, "events matched"],
+    [report.alerts, "alerts"],
+    [report.per_1000.toFixed(1), "alerts per 1,000 events"],
+  ].map(([n, l]) => '<div class="kpi"><div class="n">' + esc(n) + '</div><div class="l">' + esc(l) + "</div></div>").join("");
+  const warnings = (report.warnings || []).length
+    ? '<div class="mt3"><b>Before you commit it</b><ul class="hint">' +
+      report.warnings.map((w) => "<li>" + esc(w) + "</li>").join("") + "</ul></div>"
+    : "";
+  const rows = report.samples.map((sample) => {
+    const message = sample.message.length > 120 ? sample.message.slice(0, 118) + "..." : sample.message;
+    return "<tr><td>" + esc(fmt(sample.ts)) + "</td><td>" + esc(sample.host || "-") + "</td><td>" +
+      esc(sample.user || "-") + "</td><td>" +
+      esc(Object.keys(sample.values).map((k) => k + "=" + (sample.values[k] == null ? "-" : sample.values[k])).join(" · ")) +
+      '</td><td class="msg">' + esc(message) + "</td></tr>";
+  }).join("");
+  const table = rows
+    ? '<table class="mt3"><thead><tr><th>time</th><th>host</th><th>user</th><th>matched values</th><th>message</th></tr></thead><tbody>' +
+      rows + "</tbody></table>"
+    : '<p class="hint mt3">Nothing in ' + esc(label) + " matched this condition. That is a measurement on this capture only: " +
+      "a rule that matches nothing here may still be right for traffic this capture does not carry.</p>";
+  $("labOut").className = "";
+  $("labOut").innerHTML =
+    '<div class="row between"><h3 class="flush">' + esc(r.id) + " · " + esc(r.title) + "</h3>" +
+    '<span class="hint">' + esc(label) + "</span></div>" +
+    '<div class="hint mt2">source ' + esc(r.source.join(", ") || "any") + " · severity " + esc(r.severity) +
+    " · " + (r.threshold == null ? "no threshold" : "threshold " + esc(r.threshold) + " in " + esc(r.window) + "s") +
+    " · ATT&CK " + esc(r.mitre.join(", ") || "none") + "</div>" +
+    '<div class="kpis mt3 lab-kpis">' + cards + "</div>" +
+    warnings +
+    '<p class="hint mt3">Counted by the same matcher, window and threshold the engine runs, on this one capture. ' +
+    "It is not the repository's evaluation: that is measured on labelled corpora and published in the facts page.</p>";
+  $("labSamples").innerHTML = table;
+}
+
+function labExport() {
+  if (!state.ready) { toast("engine still loading"); return; }
+  const rule = labRulePayload();
+  if (!rule) return;
+  try {
+    state.py.globals.set("LAB_RULE", JSON.stringify(rule));
+    const out = JSON.parse(state.py.runPython("loghawk_export(LAB_RULE)"));
+    if (!out.ok) { labShowError("That rule cannot be exported yet.", out.error); return; }
+    const blob = new Blob([out.text], { type: "application/json" });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = out.filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    $("labNote").innerHTML = "Downloaded <span class=\"mono\">" + esc(out.filename) + "</span>. Drop it in " +
+      "<span class=\"mono\">rules/</span> in your clone and commit it yourself: <span class=\"mono\">" +
+      esc(out.command) + "</span>. " + esc(out.note);
+    toast("exported " + out.filename);
+  } catch (err) {
+    labShowError("The lab could not export that rule.", err.message);
+    console.error(err);
+  }
+}
+</script>
+</body>
+</html>
