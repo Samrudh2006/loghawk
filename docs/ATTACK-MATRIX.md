@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 37 techniques across 52 rules
+## Covered: 40 techniques across 55 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -49,6 +49,7 @@ makes no claim about data sources it cannot parse.
 | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) | Credential Access | LH-WIN-017 | yes |
 | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | Persistence | LH-LNX-005, LH-WIN-004 | yes |
 | [T1190](https://attack.mitre.org/techniques/T1190/) | Initial Access | LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010 | not in the tuned set |
+| [T1197](https://attack.mitre.org/techniques/T1197/) | Persistence | LH-WIN-033 | yes |
 | [T1218.004](https://attack.mitre.org/techniques/T1218/004/) | Defense Evasion | LH-WIN-027 | not in the tuned set |
 | [T1218.005](https://attack.mitre.org/techniques/T1218/005/) | Defense Evasion | LH-WIN-012 | yes |
 | [T1218.010](https://attack.mitre.org/techniques/T1218/010/) | Defense Evasion | LH-WIN-028 | not in the tuned set |
@@ -56,7 +57,9 @@ makes no claim about data sources it cannot parse.
 | [T1490](https://attack.mitre.org/techniques/T1490/) | Impact | LH-WIN-029, LH-WIN-030 | not in the tuned set |
 | [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | Persistence | LH-WIN-007 | no |
 | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Persistence | LH-WIN-031 | not in the tuned set |
+| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | Privilege Escalation | LH-WIN-034 | yes |
 | [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Privilege Escalation | LH-LNX-002 | not in the tuned set |
+| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | Defense Evasion | LH-WIN-032 | yes |
 | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | Credential Access | LH-WIN-014 | yes |
 | [T1564.003](https://attack.mitre.org/techniques/T1564/003/) | Defense Evasion | LH-WIN-016 | not in the tuned set |
 | [T1564.004](https://attack.mitre.org/techniques/T1564/004/) | Defense Evasion | LH-WIN-025 | not in the tuned set |
@@ -73,15 +76,15 @@ column says whether any rule attributed an alert to that technique.
 | --- | --- | --- |
 | [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 3 | no |
 | [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | 1 | no |
+| [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 3 | no |
 | [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 4 | no |
 | [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 2 | no |
-| [T1197](https://attack.mitre.org/techniques/T1197/) | 4 | no |
+| [T1218.001](https://attack.mitre.org/techniques/T1218/001/) | 2 | no |
+| [T1218.007](https://attack.mitre.org/techniques/T1218/007/) | 0 | no |
 | [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 3 | no |
 | [T1485](https://attack.mitre.org/techniques/T1485/) | 4 | no |
 | [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 4 | no |
-| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | 3 | no |
 | [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | 1 | no |
-| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | 3 | no |
 | [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 5 | no |
 
 ## Techniques a rule targets but the tuned suite does not replay

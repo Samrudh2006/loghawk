@@ -1007,5 +1007,109 @@
     "response": [
       "Read the written value: the command it starts is the thing to judge, not the key."
     ]
+  },
+  {
+    "id": "LH-WIN-032",
+    "title": "Root certificate installed through certutil",
+    "description": "Sysmon 1 / Security 4688 running certutil with -addstore, which installs a certificate into a local store. It is how an operator makes a forged TLS certificate trusted on the host, and it is not something a workstation does unattended.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "command_line:regex": "certutil(\\.exe)?[^\\n]*\\s-addstore\\b"
+    },
+    "severity": "high",
+    "confidence": 0.8,
+    "entity": "host",
+    "mitre": [
+      {
+        "id": "T1553.004",
+        "tactic": "Defense Evasion",
+        "name": "Subvert Trust Controls: Install Root Certificate"
+      }
+    ],
+    "false_positives": [
+      "an enterprise PKI enrolment script that pushes an internal CA into the store",
+      "a help-desk procedure that installs a corporate interception certificate"
+    ],
+    "response": [
+      "Check which store the certificate went into and read its thumbprint.",
+      "Compare the certificate subject with the organisation's own PKI.",
+      "Remove the certificate and check for a proxy or interception tool on the host."
+    ]
+  },
+  {
+    "id": "LH-WIN-033",
+    "title": "BITS job created or repurposed from the command line",
+    "description": "bitsadmin creating a job, setting its notify command line or resuming one. A transfer through BITS is ordinary, but a job whose notify command line is set, or one created by hand and resumed later, is how BITS is used to persist and to relaunch a payload outside the process tree that started it.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1
+      ],
+      "process_name:regex": "bitsadmin(\\.exe)?$",
+      "command_line:regex": "/(create|setnotifycmdline|resume|setminretrydelay|addfile)\\b"
+    },
+    "severity": "medium",
+    "confidence": 0.7,
+    "entity": "host",
+    "mitre": [
+      {
+        "id": "T1197",
+        "tactic": "Persistence",
+        "name": "BITS Jobs"
+      }
+    ],
+    "false_positives": [
+      "a software deployment tool that stages installers with bitsadmin",
+      "an administrator resuming a large download by hand"
+    ],
+    "response": [
+      "Read the job with bitsadmin /list /allusers /verbose and check its notify command line.",
+      "Check whether the notify command line points at a user-writable path.",
+      "Cancel the job and look for the payload it references."
+    ]
+  },
+  {
+    "id": "LH-WIN-034",
+    "title": "UAC bypass through a shell open command hijack",
+    "description": "A registry write that repoints the shell open command of an auto-elevated binary (ms-settings or mscfile) at another program. That is the durable half of the fodhelper and eventvwr UAC bypasses: an unelevated process plants the command, then starts the elevated binary and it runs the planted command. The write is the marker; the launch of eventvwr or fodhelper on its own is ordinary administration and is deliberately not matched.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_id:in": [
+        4688,
+        1,
+        13
+      ],
+      "command_line:regex": "reg(\\.exe)?\\s+add[^\\n]*(ms-settings|mscfile)\\\\shell\\\\open\\\\command"
+    },
+    "severity": "high",
+    "confidence": 0.8,
+    "entity": "host",
+    "mitre": [
+      {
+        "id": "T1548.002",
+        "tactic": "Privilege Escalation",
+        "name": "Abuse Elevation Control Mechanism: Bypass User Account Control"
+      }
+    ],
+    "false_positives": [
+      "an installer that registers a file association under HKCU",
+      "an enterprise script that sets a DelegateExecute handler for ms-settings"
+    ],
+    "response": [
+      "Read the registry value that was written and its data.",
+      "Check the parent process that ran reg add and its user context.",
+      "Look for the child process the elevated binary launched straight afterwards."
+    ]
   }
 ]

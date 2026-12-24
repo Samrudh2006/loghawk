@@ -15,7 +15,6 @@
     "LH-WEB-009": "the CSIC attack set contains no LDAP or XPath payload",
     "LH-WEB-010": "the CSIC attack set contains no format-string or oversized-parameter probe",
     "LH-WIN-002": "no 4625 to 4624 pair for the same account inside the window appears in the downloaded captures",
-    "LH-WIN-007": "no capture in the set contains event 7045 (service install)",
-    "LH-WIN-011": "no 4688 with a certutil or bitsadmin download appears in the downloaded captures"
+    "LH-WIN-007": "no capture in the set contains event 7045 (service install)"
   }
 }

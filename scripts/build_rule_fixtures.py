@@ -34,7 +34,10 @@ CORPORA = [
               # Re-added 24 Dec 2026: rules were written against these after the
               # first held-out set stopped being blind, so their captures belong
               # in the fixture corpus rather than in a held-out set.
-              "T1218.010", "T1490", "T1547.001")
+              "T1218.010", "T1490", "T1547.001",
+              # Promoted from the held-out set on 24 Dec 2026, when LH-WIN-032..034
+              # were written against them.
+              "T1197", "T1548.002", "T1553.004")
 ] + [
     # Captures kept for a single rule: they are in datasets/external/ rather than
     # in the ATT&CK suite, and a fixture taken from one has to be reproducible

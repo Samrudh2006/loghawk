@@ -175,7 +175,7 @@ README = os.path.join(ROOT, "README.md")
 
 def update_readme(m: dict) -> None:
     """The README line is generated from the measurement, never typed by hand."""
-    line = ("**Scale:** [`docs/SCALE.md`](docs/SCALE.md) - {lines:,} real log lines through parsing, "
+    line = ("**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - {lines:,} real log lines through parsing, "
             "the full rule set, scoring and correlation: {rate:,} lines/s and {rss} MB peak on "
             "{cpu}, measured by `scripts/bench_scale.py`, which is committed with its input hash."
             ).format(lines=m["lines"], rate=m["triage_lines_per_second"],
@@ -183,7 +183,7 @@ def update_readme(m: dict) -> None:
     with open(README, encoding="utf-8") as fh:
         text = fh.read()
     import re as _re
-    new, n = _re.subn(r"\*\*Scale:\*\* \[`docs/SCALE\.md`\]\(docs/SCALE\.md\)[^\n]*", line, text)
+    new, n = _re.subn(r"\*\*Scale:\*\* \[`docs/SCALE\.md`\]\([^)]*\)[^\n]*", line, text)
     if n != 1:
         raise SystemExit("README has no scale line to update")
     with open(README, "w", encoding="utf-8") as fh:

@@ -30,6 +30,7 @@ def build() -> str:
     results = json.load(open(RESULTS, encoding="utf-8"))
     held = next(s for s in results["suites"] if s["name"].startswith("Held-out"))
     win = next(s for s in results["suites"] if s["name"].startswith("Windows false positives"))
+    tuned = next(s for s in results["suites"] if s["name"].startswith("MITRE ATT&CK"))
 
     lines = [f"""# LogHawk on data it was never tuned on
 
@@ -88,7 +89,14 @@ that do fire are listed by rule in `eval/unseen.json`.
     lines.append("a new set of 12 techniques that no rule targets was frozen the same day and")
     lines.append("is the number above. Nothing here replaced anything silently.")
     lines.append("")
-    lines.append("Coverage on this set is **0 of %d**. The tuned set's 12 of 12 is a different" % len(held["scenarios"]))
+    lines.append("On 24 Dec 2026 three of that set - T1197, T1548.002 and T1553.004 - got")
+    lines.append("rules (LH-WIN-033, LH-WIN-034, LH-WIN-032). They moved into the tuned set,")
+    lines.append("where the matrix now reports whether each rule fires on the capture it was")
+    lines.append("written on, and three techniques no rule targets - T1036.003, T1218.001 and")
+    lines.append("T1218.007 - were measured and added so the held-out set stays at twelve.")
+    lines.append("")
+    lines.append("Coverage on this set is **0 of %d**. The tuned set's %d of %d is a different"
+                 % (len(held["scenarios"]), tuned["counts"]["detected"], tuned["counts"]["evaluable"]))
     lines.append("measurement on data the rules were written against, and the two belong side")
     lines.append("by side; the full matrix, including what is out of scope, is in")
     lines.append("[`ATTACK-MATRIX.md`](ATTACK-MATRIX.md).")

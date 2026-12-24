@@ -89,6 +89,12 @@ ATTACK_SCENARIOS = [
     ("T1558.003", "rubeus/windows-security.log", "windows"),
     ("T1105", "atomic_red_team/windows-security.log", "windows"),
     ("T1003.008", "linux_auditd_access_credential/linux_auditd_access_credential.log", "auditd"),
+    # Moved here on 24 Dec 2026: these three were held out until rules were
+    # written for them (LH-WIN-032..034). They now belong to the tuned set, where
+    # the matrix reports whether the rule fires on the capture it was written on.
+    ("T1197", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1548.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1553.004", "atomic_red_team/windows-sysmon.log", "windows"),
 ]
 
 
@@ -125,16 +131,16 @@ PREVIOUSLY_HELDOUT = [
 HELDOUT_SCENARIOS = [
     ("T1003.002", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1021.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1036.003", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1069.001", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1087.001", "AD_discovery/windows-sysmon.log", "windows"),
-    ("T1197", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1222.001", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1485", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1546.003", "atomic_red_team/windows-sysmon.log", "windows"),
-    ("T1548.002", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1550.002", "atomic_red_team/windows-sysmon.log", "windows"),
-    ("T1553.004", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1562.004", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1218.001", "atomic_red_team/windows-sysmon.log", "windows"),
+    ("T1218.007", "atomic_red_team/windows-sysmon.log", "windows"),
 ]
 
 
@@ -157,6 +163,33 @@ EXTERNAL_SOURCES = [
         "external/T1218.004.log",
         "windows",
         "T1218.004",
+    ),
+    # Three captures that four rules were written against (LH-WIN-028..031). They
+    # are not in the coverage suite, so they are fetched here and a rule fixture
+    # points at a real line in them.
+    (
+        "external-T1218.010",
+        "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+        "attack_techniques/T1218.010/atomic_red_team/windows-sysmon.log",
+        "external/T1218.010.log",
+        "windows",
+        "T1218.010",
+    ),
+    (
+        "external-T1490",
+        "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+        "attack_techniques/T1490/atomic_red_team/windows-sysmon.log",
+        "external/T1490.log",
+        "windows",
+        "T1490",
+    ),
+    (
+        "external-T1547.001",
+        "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+        "attack_techniques/T1547.001/atomic_red_team/windows-sysmon.log",
+        "external/T1547.001.log",
+        "windows",
+        "T1547.001",
     ),
 ]
 
