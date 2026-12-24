@@ -442,7 +442,7 @@ Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](h
 
 ```
 loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs), rules, engine, scoring, tickets, report, baseline, cli, serve
-rules/       55 detection rules as JSON
+rules/       57 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)
 tests/       parsers, rules, engine, tickets, report, rule regression fixtures
@@ -485,7 +485,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 
 ## Roadmap
 
-* Import SigmaHQ rules into the rule model so the 55 hand-written rules and the community set can be scored on the same captures.
+* Import SigmaHQ rules into the rule model so the 57 hand-written rules and the community set can be scored on the same captures.
 * Read EVTX directly, instead of requiring a conversion step.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.
