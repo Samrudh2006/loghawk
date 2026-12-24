@@ -48,13 +48,21 @@ LogHawk rule groups on, the `frequency` and `timeframe` for its burst threshold,
 its ATT&CK id, and the LogHawk id in the description so a ticket can be traced
 back.
 
+The burst threshold goes where Wazuh puts it: `frequency` and `timeframe` are
+attributes on `<rule>` (`<rule id="100000" level="12" frequency="10"
+timeframe="300">`), not child elements. Written as elements they load and are
+ignored, and the rule fires on a single event instead of a burst; the check below
+is what caught that, and it now validates element and attribute names against
+Wazuh's own rules as well as field names.
+
 **19 of 34 Windows rules export** (34 in `rules/windows.json`, 19 carry a Windows
 event id; the other 15 are behaviour rules with no single event id, and they are
 listed by id in `interop/wazuh/wazuh-summary.json` rather than guessed at). Every
 emitted rule parses, every rule id is inside Wazuh's reserved local range, the
 parent rule 60001 exists in Wazuh's shipped ruleset, and all three field names
 the file uses (`win.system.eventID`, `win.eventdata.targetUserName`,
-`win.eventdata.ipAddress`) appear in Wazuh's own Windows rules. The two ruleset
+`win.eventdata.ipAddress`) appear in Wazuh's own Windows rules, and so do all 8
+element names and all 5 rule attributes the file emits. The two ruleset
 files it is checked against are pinned by sha256, so an upstream change fails the
 check instead of quietly passing it.
 

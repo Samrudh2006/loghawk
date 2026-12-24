@@ -25,6 +25,23 @@
     "win.eventdata.targetUserName",
     "win.system.eventID"
   ],
+  "elements_checked": [
+    "description",
+    "field",
+    "group",
+    "id",
+    "if_sid",
+    "mitre",
+    "rule",
+    "same_field"
+  ],
+  "attributes_checked": [
+    "frequency",
+    "id",
+    "level",
+    "name",
+    "timeframe"
+  ],
   "upstream_sha256": {
     "0575-win-base_rules.xml": "8dade6bd635f7b701878c6b31bc07d1b99169bdd66f106d665252309bd67843f",
     "0580-win-security_rules.xml": "7d2d9b004f8cae7f6f3b36ffc805db12044ad9e8c712c5184b60182ebd94aa37"
