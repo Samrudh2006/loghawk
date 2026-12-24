@@ -103,3 +103,5 @@ jobs:
         run: python -m eval.check_results --data datasets
       - name: every suite is inside its published floor
         run: python -m eval.check_floors
+      - name: the Wazuh rules parse and resolve against Wazuh's shipped ruleset
+        run: python scripts/build_wazuh.py --check
