@@ -31,6 +31,27 @@ SENTENCE = re.compile(
     r")\.", re.S)
 
 
+def assert_quotable() -> None:
+    """Refuse to stamp a page whose numbers the harness marked unquotable.
+
+    eval/results.json records whether it was measured from a clean tree. A run
+    with uncommitted rules writes ``quotable: false`` and a note saying not to
+    publish the figures. Stamping the page anyway is how an unquotable number
+    ends up on a page with a commit citation beside it, so this stops first.
+    """
+    import json
+
+    path = os.path.join(ROOT, RESULTS[0])
+    if not os.path.exists(path):
+        raise SystemExit("%s is missing; nothing to stamp" % RESULTS[0])
+    with open(path, encoding="utf-8") as fh:
+        data = json.load(fh)
+    if data.get("quotable") is False:
+        raise SystemExit(
+            "%s says quotable: false (%s). Re-run the evaluation from a clean tree "
+            "before stamping the page." % (RESULTS[0], data.get("quotable_note") or data.get("source_dirty_note") or "no note"))
+
+
 def results_commit() -> tuple[str, str]:
     shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
                              capture_output=True, text=True).stdout.strip()
@@ -61,6 +82,7 @@ def main() -> int:
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 
+    assert_quotable()
     sha, day = results_commit()
     with open(PAGE, encoding="utf-8") as fh:
         text = fh.read()
