@@ -6,7 +6,7 @@ Page: https://samrudh2006.github.io/LogHawk/
 
 | run | performance | accessibility | best practices | SEO | CLS |
 |---|---|---|---|---|---|
-| before the July fixes | 100 | 97 | 96 | 100 | not recorded |
+| before this pass | 100 | 97 | 96 | 100 | not recorded |
 | current | 100 | 100 | 100 | 100 | 0 |
 
 Largest Contentful Paint 1.06s, Total Blocking Time 0ms, Cumulative Layout Shift 0.000.
