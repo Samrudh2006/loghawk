@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**254 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**255 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
