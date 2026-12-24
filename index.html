@@ -197,7 +197,15 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
  .strip div:nth-child(2){border-right:none}
  .side,.cards3{grid-template-columns:1fr}
 }
-@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}}@media(min-width:901px){h1{font-size:48px}}@media(max-width:900px){.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%%}.panel thead{display:none}.panel tr{border-bottom:1px solid var(--rule);padding:9px 0}.panel tr:last-child{border-bottom:none}.panel td{border:none;padding:3px 14px;font-size:13.5px}.panel td:before{content:attr(data-l);display:inline-block;min-width:132px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}}</style>
+@media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}}@media(min-width:901px){h1{font-size:48px}}@media(max-width:900px){.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%%}.panel thead{display:none}.panel tr{border-bottom:1px solid var(--rule);padding:9px 0}.panel tr:last-child{border-bottom:none}.panel td{border:none;padding:3px 14px;font-size:13.5px}.panel td:before{content:attr(data-l);display:inline-block;min-width:132px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}}
+/* --- shared motion: one reveal per section, hero words, reduced-motion safe --- */
+@media (prefers-reduced-motion: no-preference){
+  .mo{opacity:0;transform:translateY(10px);transition:opacity .3s ease-out,transform .3s ease-out}
+  .mo.in{opacity:1;transform:none}
+  .mo-w{display:inline-block;opacity:0;transform:translateY(6px);transition:opacity .28s ease-out,transform .28s ease-out}
+  .mo-w.in{opacity:1;transform:none}
+}
+</style>
 </head>
 <body>
 <header><div class="wrap hrow">
@@ -287,5 +295,38 @@ python -m eval.run_eval --suite windows-benign \
   <span>LogHawk 1.0.1 &middot; MIT &middot; Python 3.9+ &middot; 55 rules &middot; eval/results.json</span>
   <span><a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/loghawk/">pypi</a></span>
 </div></footer>
-</body>
+<script>
+(function(){
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  var h1 = document.querySelector('h1');
+  if (h1 && h1.innerHTML.indexOf('<') < 0) {
+    var words = h1.textContent.split(/(\s+)/), out = '', n = 0;
+    for (var i = 0; i < words.length; i++) {
+      if (/^\s+$/.test(words[i]) || !words[i]) { out += words[i]; continue; }
+      out += '<span class="mo-w" style="transition-delay:' + Math.min(n * 24, 260) + 'ms">' + words[i] + '</span>';
+      n++;
+    }
+    h1.innerHTML = out;
+    requestAnimationFrame(function(){
+      var ws = h1.querySelectorAll('.mo-w');
+      for (var j = 0; j < ws.length; j++) ws[j].classList.add('in');
+    });
+  }
+  var secs = document.querySelectorAll('section');
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    });
+  }, {rootMargin: '0px 0px -8% 0px', threshold: 0.06});
+  for (var k = 0; k < secs.length; k++) {
+    var s = secs[k];
+    if (s.classList.contains('hero') || s.classList.contains('mo')) continue;
+    s.classList.add('mo');
+    io.observe(s);
+  }
+})();
+</script></body>
 </html>
