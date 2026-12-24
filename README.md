@@ -58,6 +58,10 @@ the file uses (`win.system.eventID`, `win.eventdata.targetUserName`,
 files it is checked against are pinned by sha256, so an upstream change fails the
 check instead of quietly passing it.
 
+The check runs in CI on every push (`ci.yml`, step "the Wazuh rules parse and
+resolve against Wazuh's shipped ruleset"), so a field name that stops existing
+upstream, or a parent rule that moves, fails the build rather than the reader.
+
 What this is not: an import. No Wazuh manager ran here, and the summary file says
 so in its own field. Validation against the shipped ruleset is what is measured;
 a live `wazuh-logtest` against a manager is the next step and this paragraph
