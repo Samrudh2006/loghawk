@@ -1,96 +1,96 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 442" width="940" height="442" role="img" aria-label="LogHawk architecture" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <title>LogHawk architecture</title>
-<rect width="940" height="442" rx="12" fill="#12100e"/>
-<text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">How LogHawk is built</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">one path from a log line to a ticket, and the evaluation loop that measures it</text>
-<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#2f2820"/></marker></defs>
-<rect x="28" y="86" width="168" height="92" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="40" y="107" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Parsers</text>
-<text x="40" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sshd  syslog  weblog</text>
-<text x="40" y="138" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">windows  auditd  hdfs</text>
-<text x="40" y="152" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">format sniffing on auto</text>
-<rect x="28" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>
-<rect x="228" y="86" width="150" height="92" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="240" y="107" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Event model</text>
-<text x="240" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">ts, host, user,</text>
-<text x="240" y="138" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">src_ip, event_type,</text>
-<text x="240" y="152" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fields, raw line</text>
-<rect x="228" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>
-<rect x="410" y="86" width="150" height="92" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="422" y="107" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Rules</text>
-<text x="422" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">55 JSON rules</text>
-<text x="422" y="138" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">match + window +</text>
-<text x="422" y="152" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">threshold + follows</text>
-<rect x="410" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>
-<rect x="592" y="86" width="150" height="92" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="604" y="107" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Engine</text>
-<text x="604" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sliding windows</text>
-<text x="604" y="138" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">distinct counts</text>
-<text x="604" y="152" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">alert per rule hit</text>
-<rect x="592" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>
-<rect x="774" y="86" width="138" height="92" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="786" y="107" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Score</text>
-<text x="786" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">severity x conf</text>
-<text x="786" y="138" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">+ volume + entity</text>
-<text x="786" y="152" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">x asset, cap 100</text>
-<rect x="774" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>
-<path d="M196 132 H226" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<path d="M378 132 H408" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<path d="M560 132 H590" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<path d="M742 132 H772" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<rect x="28" y="214" width="540" height="88" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="40" y="235" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">What an alert carries into the ticket</text>
-<text x="40" y="252" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">rule id, technique, tactic, entity, risk, hit count, first and last seen</text>
-<text x="40" y="266" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">evidence lines kept from the raw log, and the response steps written into the rule</text>
-<text x="40" y="280" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">score inputs: severity x confidence + volume bonus + entity bonus, x asset weight</text>
-<rect x="28" y="222" width="3" height="72" rx="1.5" fill="#63c184"/>
-<rect x="592" y="214" width="150" height="88" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="604" y="235" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Correlate</text>
-<text x="604" y="252" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">union-find on src_ip</text>
-<text x="604" y="266" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">or user+host inside</text>
-<text x="604" y="280" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">the 1 hour window</text>
-<rect x="592" y="222" width="3" height="72" rx="1.5" fill="#63c184"/>
-<rect x="774" y="214" width="138" height="88" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="786" y="235" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Tickets</text>
-<text x="786" y="252" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">markdown ticket,</text>
-<text x="786" y="266" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">queue.md,</text>
-<text x="786" y="280" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">HTML dashboard</text>
-<rect x="774" y="222" width="3" height="72" rx="1.5" fill="#63c184"/>
-<path d="M843 178 V190 H667 V214" stroke="#2f2820" stroke-width="1.2" fill="none" marker-end="url(#a)"/>
-<path d="M742 258 H772" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<rect x="28" y="330" width="168" height="76" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="40" y="351" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Public datasets</text>
-<text x="40" y="368" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">CSIC 2010, LogHub HDFS,</text>
-<text x="40" y="382" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">attack_data, EVTX samples</text>
-<text x="40" y="396" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sha256 in manifest</text>
-<rect x="28" y="338" width="3" height="60" rx="1.5" fill="#b2a48e"/>
-<rect x="228" y="330" width="150" height="76" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="240" y="351" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">eval/run_eval</text>
-<text x="240" y="368" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">labelled suites</text>
-<text x="240" y="382" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">results.json</text>
-<text x="240" y="396" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">RESULTS.md</text>
-<rect x="228" y="338" width="3" height="60" rx="1.5" fill="#b2a48e"/>
-<rect x="410" y="330" width="150" height="76" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="422" y="351" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">eval/gate</text>
-<text x="422" y="368" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">precision floor</text>
-<text x="422" y="382" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">recall floor</text>
-<text x="422" y="396" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">benign ceiling</text>
-<rect x="410" y="338" width="3" height="60" rx="1.5" fill="#b2a48e"/>
-<rect x="592" y="330" width="150" height="76" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="604" y="351" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">CI</text>
-<text x="604" y="368" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">unit + rule fixtures</text>
-<text x="604" y="382" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">gate on every push</text>
-<text x="604" y="396" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Pages deploy</text>
-<rect x="592" y="338" width="3" height="60" rx="1.5" fill="#b2a48e"/>
-<rect x="774" y="330" width="138" height="76" rx="8" fill="#1a1612" stroke="#2f2820"/>
-<text x="786" y="351" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Console</text>
-<text x="786" y="368" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">same rules and</text>
-<text x="786" y="382" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">engine via Pyodide</text>
-<text x="786" y="396" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">in the browser</text>
-<rect x="774" y="338" width="3" height="60" rx="1.5" fill="#b2a48e"/>
-<path d="M196 368 H226" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<path d="M378 368 H408" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<path d="M560 368 H590" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<path d="M742 368 H772" stroke="#2f2820" stroke-width="1.2" marker-end="url(#a)"/>
-<text x="28" y="430" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">generated by docs/build_charts.py from the repository, not drawn by hand</text>
+<rect width="940" height="442" rx="12" fill="#e8f0ea"/>
+<text x="28" y="34" font-size="15" fill="#0d2620" text-anchor="start" font-weight="600">How LogHawk is built</text>
+<text x="28" y="54" font-size="11.5" fill="#3f5f55" text-anchor="start" font-weight="400">one path from a log line to a ticket, and the evaluation loop that measures it</text>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#a8bdb2"/></marker></defs>
+<rect x="28" y="86" width="168" height="92" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="40" y="107" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Parsers</text>
+<text x="40" y="124" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sshd  syslog  weblog</text>
+<text x="40" y="138" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">windows  auditd  hdfs</text>
+<text x="40" y="152" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">format sniffing on auto</text>
+<rect x="28" y="94" width="3" height="76" rx="1.5" fill="#0a4a45"/>
+<rect x="228" y="86" width="150" height="92" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="240" y="107" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Event model</text>
+<text x="240" y="124" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">ts, host, user,</text>
+<text x="240" y="138" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">src_ip, event_type,</text>
+<text x="240" y="152" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">fields, raw line</text>
+<rect x="228" y="94" width="3" height="76" rx="1.5" fill="#0a4a45"/>
+<rect x="410" y="86" width="150" height="92" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="422" y="107" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Rules</text>
+<text x="422" y="124" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">55 JSON rules</text>
+<text x="422" y="138" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">match + window +</text>
+<text x="422" y="152" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">threshold + follows</text>
+<rect x="410" y="94" width="3" height="76" rx="1.5" fill="#0a4a45"/>
+<rect x="592" y="86" width="150" height="92" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="604" y="107" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Engine</text>
+<text x="604" y="124" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sliding windows</text>
+<text x="604" y="138" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">distinct counts</text>
+<text x="604" y="152" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">alert per rule hit</text>
+<rect x="592" y="94" width="3" height="76" rx="1.5" fill="#0a4a45"/>
+<rect x="774" y="86" width="138" height="92" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="786" y="107" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Score</text>
+<text x="786" y="124" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">severity x conf</text>
+<text x="786" y="138" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">+ volume + entity</text>
+<text x="786" y="152" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">x asset, cap 100</text>
+<rect x="774" y="94" width="3" height="76" rx="1.5" fill="#0a4a45"/>
+<path d="M196 132 H226" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M378 132 H408" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M560 132 H590" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M742 132 H772" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="28" y="214" width="540" height="88" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="40" y="235" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">What an alert carries into the ticket</text>
+<text x="40" y="252" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">rule id, technique, tactic, entity, risk, hit count, first and last seen</text>
+<text x="40" y="266" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">evidence lines kept from the raw log, and the response steps written into the rule</text>
+<text x="40" y="280" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">score inputs: severity x confidence + volume bonus + entity bonus, x asset weight</text>
+<rect x="28" y="222" width="3" height="72" rx="1.5" fill="#1f6b45"/>
+<rect x="592" y="214" width="150" height="88" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="604" y="235" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Correlate</text>
+<text x="604" y="252" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">union-find on src_ip</text>
+<text x="604" y="266" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">or user+host inside</text>
+<text x="604" y="280" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">the 1 hour window</text>
+<rect x="592" y="222" width="3" height="72" rx="1.5" fill="#1f6b45"/>
+<rect x="774" y="214" width="138" height="88" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="786" y="235" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Tickets</text>
+<text x="786" y="252" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">markdown ticket,</text>
+<text x="786" y="266" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">queue.md,</text>
+<text x="786" y="280" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">HTML dashboard</text>
+<rect x="774" y="222" width="3" height="72" rx="1.5" fill="#1f6b45"/>
+<path d="M843 178 V190 H667 V214" stroke="#a8bdb2" stroke-width="1.2" fill="none" marker-end="url(#a)"/>
+<path d="M742 258 H772" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="28" y="330" width="168" height="76" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="40" y="351" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Public datasets</text>
+<text x="40" y="368" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">CSIC 2010, LogHub HDFS,</text>
+<text x="40" y="382" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">attack_data, EVTX samples</text>
+<text x="40" y="396" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sha256 in manifest</text>
+<rect x="28" y="338" width="3" height="60" rx="1.5" fill="#3f5f55"/>
+<rect x="228" y="330" width="150" height="76" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="240" y="351" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">eval/run_eval</text>
+<text x="240" y="368" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">labelled suites</text>
+<text x="240" y="382" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">results.json</text>
+<text x="240" y="396" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">RESULTS.md</text>
+<rect x="228" y="338" width="3" height="60" rx="1.5" fill="#3f5f55"/>
+<rect x="410" y="330" width="150" height="76" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="422" y="351" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">eval/gate</text>
+<text x="422" y="368" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">precision floor</text>
+<text x="422" y="382" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">recall floor</text>
+<text x="422" y="396" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">benign ceiling</text>
+<rect x="410" y="338" width="3" height="60" rx="1.5" fill="#3f5f55"/>
+<rect x="592" y="330" width="150" height="76" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="604" y="351" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">CI</text>
+<text x="604" y="368" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">unit + rule fixtures</text>
+<text x="604" y="382" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">gate on every push</text>
+<text x="604" y="396" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">Pages deploy</text>
+<rect x="592" y="338" width="3" height="60" rx="1.5" fill="#3f5f55"/>
+<rect x="774" y="330" width="138" height="76" rx="8" fill="#f4f9f5" stroke="#a8bdb2"/>
+<text x="786" y="351" font-size="11.5" fill="#0d2620" text-anchor="start" font-weight="650">Console</text>
+<text x="786" y="368" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">same rules and</text>
+<text x="786" y="382" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">engine via Pyodide</text>
+<text x="786" y="396" font-size="9.8" fill="#3f5f55" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">in the browser</text>
+<rect x="774" y="338" width="3" height="60" rx="1.5" fill="#3f5f55"/>
+<path d="M196 368 H226" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M378 368 H408" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M560 368 H590" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<path d="M742 368 H772" stroke="#a8bdb2" stroke-width="1.2" marker-end="url(#a)"/>
+<text x="28" y="430" font-size="10.5" fill="#3f5f55" text-anchor="start" font-weight="400">generated by docs/build_charts.py from the repository, not drawn by hand</text>
 </svg>

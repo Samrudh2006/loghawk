@@ -13,7 +13,7 @@
 :root{
  --bg:#faf7f0; --bg2:#f4f0e6; --panel:#fffdf8; --fg:#14140e; --soft:rgba(20,20,14,.78);
  --muted:rgba(20,20,14,.68); --rule:rgba(20,20,14,.13); --rule2:rgba(20,20,14,.26);
- --accent:#E2542B; --amber:#E9B23C; --ok:#63B08A;
+ --accent:#E2542B; --amber:#E9B23C; --ok:#1f4f38;
  --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 html{scroll-behavior:smooth}
@@ -22,7 +22,7 @@ body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:1
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
 .mono{font-family:var(--mono)}
-.k{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.k{font-family:var(--display);font-size:12px;font-weight:600;letter-spacing:.02em;color:var(--accent)}
 header{position:sticky;top:0;z-index:20;background:var(--bg);
  border-bottom:1px solid var(--rule)}
 .hrow{height:64px;display:flex;align-items:center;justify-content:space-between}
@@ -145,7 +145,7 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 @media(min-width:901px){ .narrow-only{display:none} }
 
 :root{--accent:#0f5c58}
-:root{--bg:#f8f3e6;--bg2:#f1ead7;--panel:#fffdf7;--fg:#122420;--soft:rgba(18,36,32,.78);--muted:rgba(18,36,32,.72);--rule:rgba(18,36,32,.13);--rule2:rgba(18,36,32,.26);--accent:#0d5c56;--amber:#6b4f16;--ok:#1a5c42}
+:root{--bg:#cfdfd5;--bg2:#c4d7cc;--panel:#e8f0ea;--fg:#0d2620;--soft:rgba(13,38,32,.88);--muted:rgba(13,38,32,.78);--rule:rgba(13,38,32,.16);--rule2:rgba(13,38,32,.32);--accent:#0a4a45;--amber:#5c4310;--ok:#1a5c42}
 
 /* shared structural pieces for the layout variants */
 .hero-band{position:relative;border-bottom:1px solid var(--rule)}
@@ -196,7 +196,7 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 <main id="top">
 <div class="hero-band"><div class="stmt">
   <p class="k">offline evidence layer &middot; runs in the tab</p>
-  <h1>Every alert carries the number of times <span style="color:var(--accent)">it was wrong.</span></h1>
+  <h1>Every alert carries the number of times it was wrong.</h1>
   <p class="lede">LogHawk reads a directory of real logs &mdash; sshd, syslog, web access, Windows Security XML,
     auditd, HDFS &mdash; and returns ATT&amp;CK-mapped alerts, correlated incidents and a ticket an analyst can work.
     Each of the 55 rules ships with its false-positive count measured on 1,026,289 benign events.</p>

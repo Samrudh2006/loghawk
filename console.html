@@ -22,11 +22,11 @@
 <link rel="apple-touch-icon" sizes="180x180" href="./docs/brand/favicon-180.png">
 <style>
 :root {
-  --bg:#12100e; --bg-2:#171410; --panel:#1a1612; --panel-2:#201b15; --panel-3:#241f18;
-  --line:#2f2820; --line-2:#413729;
-  --text:#f5f0e7; --text-2:#d3c8b6; --muted:#b2a48e;
-  --accent:#f0a726; --accent-2:#c9820f; --accent-ink:#1a1206;
-  --crit:#e5484d; --high:#f2740b; --med:#e0b23c; --low:#a89c88; --ok:#63c184;
+  --bg: #cfdfd5; --bg-2: #c4d7cc; --panel: #e8f0ea; --panel-2: #dde8df; --panel-3: #f2f7f3;
+  --line: rgba(13,38,32,.16); --line-2: rgba(13,38,32,.32);
+  --text: #0d2620; --text-2: #22443a; --muted: rgba(13,38,32,.72);
+  --accent: #0a4a45; --accent-2: #08322e; --accent-ink: #f4fbf6;
+  --crit: #8f1d1d; --high:#f2740b; --med:#e0b23c; --low:#a89c88; --ok:#63c184;
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
   --f-xs:11px; --f-sm:12px; --f-md:13px; --f-base:14px; --f-lg:16px; --f-xl:20px; --f-2xl:24px;
   --r-sm:6px; --r-md:10px; --r-lg:14px;
@@ -75,13 +75,13 @@ h1 { font-size:var(--f-lg); margin:0; letter-spacing:.2px; }
 button { font:inherit; font-size:var(--f-sm); color:var(--text); background:var(--panel-3);
   border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3);
   min-height:34px; cursor:pointer; }
-button:hover { border-color:var(--line-2); background:#2b241b; }
+button:hover { border-color:var(--line-2); background:#dde8df; }
 button:disabled { opacity:.45; cursor:not-allowed; }
 button.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:650; }
 button.primary:hover:not(:disabled) { background:#ffb733; border-color:#ffb733; }
 button.ghost { background:transparent; }
 input[type=text], textarea, select { font:inherit; font-size:var(--f-md); color:var(--text);
-  background:#141109; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); width:100%; }
+  background:#e8f0ea; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s2) var(--s3); width:100%; }
 select { cursor:pointer; }
 textarea { font-family:var(--mono); font-size:var(--f-sm); min-height:132px; resize:vertical; }
 .fmt-select { max-width:190px; }
@@ -193,7 +193,7 @@ tr.inc[data-pri="P4"] { border-left-color:var(--low); }
 .drawer h4 { margin:var(--s5) 0 var(--s2); font-size:var(--f-xs); letter-spacing:.12em; text-transform:uppercase;
   color:var(--muted); font-weight:650; }
 .drawer h4:first-child { margin-top:0; }
-pre { background:#0f0d0a; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s3);
+pre { background:#f2f7f3; border:1px solid var(--line); border-radius:var(--r-sm); padding:var(--s3);
   font-family:var(--mono); font-size:var(--f-xs); white-space:pre-wrap; color:var(--text-2); margin:0 0 var(--s2); }
 .actions { display:flex; gap:var(--s2); flex-wrap:wrap; margin-top:var(--s3); }
 .kv { display:flex; flex-wrap:wrap; gap:var(--s2); }
@@ -511,7 +511,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
 
 <!-- incident drawer -->
 <div class="drawer" id="drawer">
-  <header>
+  <header><a href="./index.html" style="font:12px/1 var(--mono);color:var(--accent);margin-right:14px">back to the page</a>
     <div class="row between">
       <div><h2 id="dTitle">-</h2><div class="hint" id="dMeta"></div></div>
       <button class="ghost" id="dClose">close (esc)</button>
