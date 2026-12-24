@@ -73,6 +73,8 @@ corpus.
 | LH-WEB-008 | CRLF injection in request | 0 | 932 | 1.0000 |
 | LH-WEB-009 | LDAP or XPath injection attempt | 0 | 0 | - |
 | LH-WEB-010 | Oversized or format-string parameter | 0 | 0 | - |
+| LH-WEB-011 | Server-side include directive in request | 0 | 724 | 1.0000 |
+| LH-WEB-012 | Null byte in a request parameter | 0 | 180 | 1.0000 |
 
 ## Not measured here: 11 rules with no benign corpus
 

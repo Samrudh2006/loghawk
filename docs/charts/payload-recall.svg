@@ -2,7 +2,7 @@
 <title>CSIC 2010 recall by payload family</title>
 <rect width="820" height="296" rx="12" fill="#12100e"/>
 <text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">Recall by payload family, CSIC 2010</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">2503 of 4890 payload-bearing attacks detected; the misses are parameter tampering with no payload to match</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">3033 of 4890 payload-bearing attacks detected; the misses are parameter tampering with no payload to match</text>
 <text x="186" y="91" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">Cross-site scripting</text>
 <rect x="200" y="78" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="78" width="460.0" height="16" rx="3" fill="#f0a726"/>
