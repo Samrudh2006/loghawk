@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-24 06:39 UTC",
+  "generated_at": "2026-12-24 18:55 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 55,
+  "rules_loaded": 57,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
       "detail": "61065 labelled requests (25065 attack, 36000 normal), request-level detection",
-      "tp": 6318,
+      "tp": 7028,
       "fp": 0,
-      "fn": 18747,
+      "fn": 18037,
       "tn": 36000,
       "precision": 1.0,
-      "recall": 0.2521,
-      "f1": 0.4026,
+      "recall": 0.2804,
+      "f1": 0.438,
       "counts": {
         "requests": 61065,
         "attack": 25065,
-        "tp": 6318,
-        "fn": 18747,
+        "tp": 7028,
+        "fn": 18037,
         "payload_bearing": 4890,
-        "payload_bearing_detected": 2503,
+        "payload_bearing_detected": 3033,
         "normal": 36000,
         "fp": 0,
         "tn": 36000
@@ -63,6 +63,18 @@
           "attack_requests": 932,
           "normal_requests": 0,
           "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-011",
+          "attack_requests": 724,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-012",
+          "attack_requests": 180,
+          "normal_requests": 0,
+          "precision": 1.0
         }
       ],
       "families": [
@@ -104,8 +116,8 @@
         }
       ],
       "payload_bearing_attacks": 4890,
-      "payload_bearing_detected": 2503,
-      "payload_bearing_recall": 0.5119
+      "payload_bearing_detected": 3033,
+      "payload_bearing_recall": 0.6202
     },
     {
       "name": "HDFS 100k (log anomaly baseline)",
@@ -1294,8 +1306,8 @@
       ]
     }
   ],
-  "source_commit": "ddbde847195011fbb0fe5170fd1ef28438ca5ef5",
+  "source_commit": "dc746eb9de3f4dbd50f00007202cc47aece34372",
   "quotable": true,
-  "rules_sha256": "365c994123012ded82bf164f3a1b1a13eebc7eebdd937dcec7772f4371dfa092",
+  "rules_sha256": "6be60041d8e0c3f831b012a5b392b1f3b60f20783794351237b1c2c02c9c4919",
   "rules_files": 4
 }
