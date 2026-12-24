@@ -41,6 +41,18 @@
     "line": "GET http://localhost:8080/tienda1/publico/registro.jsp?modo=registro&login=armand&password=prusiato&nombre=any%250D%250ASet-cookie%253A%2BTamper%253D5765205567234876235&apellidos=Catalayud+Mirabet&email=balademas.mareuil6%40enlanzarote.com.vc&dni=28178710F&direccion=C%2F+Cala%2C+9%2C+&ciudad=Mutxamel&cp=25332&provincia=Zaragoza&ntc=8608089924764976&B1=Registrar",
     "source": "weblog"
   },
+  "LH-WEB-011": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/publico/entrar.jsp?errorMsg=%22%3E%3C%21--%23EXEC+cmd%3D%22dir+%22--%3E%3C",
+    "source": "weblog"
+  },
+  "LH-WEB-012": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/miembros/editar.jsp?modo=registro&login=thyagara&password=fUeRTe&nombre=Sol&apellidos=Gorgone+Oteo&email=tissier%40b-sign.cg&dni=%2500&direccion=Calle+Alboran+39%2C+&ciudad=Millanes&cp=49731&provincia=Tarragona&ntc=4096797311989091&B1=Registrar",
+    "source": "weblog"
+  },
   "LH-WIN-003": {
     "dataset": "datasets/attack/T1070.001.log",
     "format": "windows",
