@@ -20,6 +20,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
 LINE = re.compile(r"\*\*(\d+) tests\*\*, CI green")
+# The landing page prints the same number in its stats strip, and it is the copy
+# most people see first. It went stale once, so it is checked here too.
+INDEX = os.path.join(ROOT, "index.html")
+INDEX_LINE = re.compile(r"<b>(\d+)</b><span>tests, count checked in CI</span>")
 COLLECTED = re.compile(r"(\d+) tests? collected")
 
 
@@ -46,6 +50,20 @@ def main() -> int:
     if not match:
         raise SystemExit("README has no '**N tests**, CI green' line to check")
     stated = int(match.group(1))
+    index_stated = None
+    if os.path.exists(INDEX):
+        index_match = INDEX_LINE.search(open(INDEX, encoding="utf-8").read())
+        if index_match:
+            index_stated = int(index_match.group(1))
+    if index_stated is not None and index_stated != count and not args.write:
+        print("index.html says %d tests, the suite collects %d; run scripts/check_test_count.py --write"
+              % (index_stated, count))
+        return 1
+    if args.write and index_stated is not None and index_stated != count:
+        html = open(INDEX, encoding="utf-8").read()
+        open(INDEX, "w", encoding="utf-8").write(
+            INDEX_LINE.sub("<b>%d</b><span>tests, count checked in CI</span>" % count, html, count=1))
+        print("index.html updated: %d -> %d tests" % (index_stated, count))
     if stated == count:
         print("README says %d tests, the suite collects %d" % (stated, count))
         return 0

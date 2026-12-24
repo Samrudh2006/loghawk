@@ -41,10 +41,18 @@ class EngineBundleTests(unittest.TestCase):
         self.assertTrue(json.loads(files["rules/windows.json"]))
 
     def test_console_loads_the_bundle_before_any_per_file_fetch(self):
-        with open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8") as handle:
+        # The console lives on its own page; the landing page links to it. This
+        # checked index.html until the console moved, which made the test assert
+        # something about a page that no longer carries the bootstrap.
+        with open(os.path.join(ROOT, "console.html"), "r", encoding="utf-8") as handle:
             page = handle.read()
         self.assertIn('fetch("./engine-bundle.json"', page)
         self.assertLess(page.index('fetch("./engine-bundle.json"'), page.index('fetch("./loghawk/"'))
+
+    def test_the_landing_page_links_to_the_console(self):
+        with open(os.path.join(ROOT, "index.html"), "r", encoding="utf-8") as handle:
+            landing = handle.read()
+        self.assertIn('href="./console.html"', landing)
 
 
 if __name__ == "__main__":
