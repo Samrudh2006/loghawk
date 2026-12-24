@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**247 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**251 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -31,6 +31,37 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 Wazuh, Suricata and Splunk ES already do log detection, and this does not replace any of them. LogHawk is the offline evidence layer: one Python file tree with no agent, no server, no database and no runtime dependency, which takes a directory of real logs (sshd, syslog, web, Windows EVTX, Sysmon, auditd) and produces ATT&CK-mapped alerts, correlated incidents and a ticket an analyst can work, with the number that says how often each rule is wrong on benign traffic. What it does that they do not: it runs on a laptop with no install, it publishes a per-rule false-positive count measured on 1,026,289 events, and every rule leaves as Sigma the reference parser accepts, so a detection written here can be handed to the SIEM that already runs in the estate.
 
 <img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
+
+## Wazuh rules, checked against Wazuh's own ruleset
+
+LogHawk's Windows detections also leave as Wazuh rules, because that is where a
+lot of Windows telemetry already lands:
+
+```bash
+python scripts/build_wazuh.py          # writes interop/wazuh/loghawk_rules.xml
+python scripts/build_wazuh.py --check  # verifies it, and the pins, without writing
+```
+
+Each rule is a Wazuh rule in the local id range: the Security-channel parent
+(`if_sid` 60001), a `win.system.eventID` match, the `same_field` correlation the
+LogHawk rule groups on, the `frequency` and `timeframe` for its burst threshold,
+its ATT&CK id, and the LogHawk id in the description so a ticket can be traced
+back.
+
+**19 of 34 Windows rules export** (34 in `rules/windows.json`, 19 carry a Windows
+event id; the other 15 are behaviour rules with no single event id, and they are
+listed by id in `interop/wazuh/wazuh-summary.json` rather than guessed at). Every
+emitted rule parses, every rule id is inside Wazuh's reserved local range, the
+parent rule 60001 exists in Wazuh's shipped ruleset, and all three field names
+the file uses (`win.system.eventID`, `win.eventdata.targetUserName`,
+`win.eventdata.ipAddress`) appear in Wazuh's own Windows rules. The two ruleset
+files it is checked against are pinned by sha256, so an upstream change fails the
+check instead of quietly passing it.
+
+What this is not: an import. No Wazuh manager ran here, and the summary file says
+so in its own field. Validation against the shipped ruleset is what is measured;
+a live `wazuh-logtest` against a manager is the next step and this paragraph
+changes with it.
 
 ## Screenshots
 
