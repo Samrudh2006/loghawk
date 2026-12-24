@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<group name="loghawk,windows,">
+  <rule id="100000" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4625$</field>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <frequency>10</frequency>
+    <timeframe>300</timeframe>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <description>LH-WIN-001: Windows failed logon burst against one account</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100001" level="14">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4624$</field>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <frequency>5</frequency>
+    <timeframe>1800</timeframe>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <description>LH-WIN-002: Successful Windows logon after a failure burst</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100002" level="14">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^1102$</field>
+    <mitre>
+      <id>T1070.001</id>
+    </mitre>
+    <description>LH-WIN-003: Windows security log cleared</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100003" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4720$</field>
+    <mitre>
+      <id>T1136.001</id>
+    </mitre>
+    <description>LH-WIN-004: Local user account created</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100004" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4698$</field>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <description>LH-WIN-006: Scheduled task created</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100005" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^7045$</field>
+    <mitre>
+      <id>T1543.003</id>
+    </mitre>
+    <description>LH-WIN-007: New Windows service installed</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100006" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4648$</field>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
+    <description>LH-WIN-008: Logon with explicit credentials</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100007" level="14">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^10$</field>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <description>LH-WIN-009: Process opened a handle to LSASS</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100008" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4740$</field>
+    <same_field>win.eventdata.targetUserName</same_field>
+    <frequency>3</frequency>
+    <timeframe>900</timeframe>
+    <mitre>
+      <id>T1110.001</id>
+    </mitre>
+    <description>LH-WIN-013: Account lockout burst</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100009" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4769$</field>
+    <mitre>
+      <id>T1558.003</id>
+    </mitre>
+    <description>LH-WIN-014: Kerberos service ticket requested with RC4</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100010" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4625$</field>
+    <same_field>win.eventdata.ipAddress</same_field>
+    <frequency>5</frequency>
+    <timeframe>900</timeframe>
+    <mitre>
+      <id>T1110.003</id>
+    </mitre>
+    <description>LH-WIN-017: Password spray across many accounts from one address</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100011" level="14">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4662$</field>
+    <mitre>
+      <id>T1003.006</id>
+    </mitre>
+    <description>LH-WIN-018: Directory replication request from a non-machine account</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100012" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^4794$</field>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <description>LH-WIN-023: Directory Services Restore Mode password changed</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100013" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^8$</field>
+    <mitre>
+      <id>T1055</id>
+    </mitre>
+    <description>LH-WIN-026: Remote thread created inside another process</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100014" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^1$</field>
+    <mitre>
+      <id>T1218.004</id>
+    </mitre>
+    <description>LH-WIN-027: InstallUtil loading an assembly from outside the .NET directory</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100015" level="14">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^1$</field>
+    <mitre>
+      <id>T1218.010</id>
+    </mitre>
+    <description>LH-WIN-028: regsvr32 loading a remote scriptlet</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100016" level="14">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^1$</field>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <description>LH-WIN-029: Volume shadow copies deleted or recovery disabled</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100017" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^1$</field>
+    <mitre>
+      <id>T1490</id>
+    </mitre>
+    <description>LH-WIN-030: Recovery disabled through bcdedit</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100018" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^13$</field>
+    <mitre>
+      <id>T1547.001</id>
+    </mitre>
+    <description>LH-WIN-031: Run key written to start a program at logon</description>
+    <group>loghawk,windows,</group>
+  </rule>
+</group>

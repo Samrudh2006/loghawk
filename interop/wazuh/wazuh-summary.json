@@ -1,0 +1,35 @@
+{
+  "rules_in_loghawk_windows": 34,
+  "rules_exported": 19,
+  "rules_skipped_no_event_id": [
+    "LH-WIN-005",
+    "LH-WIN-010",
+    "LH-WIN-011",
+    "LH-WIN-012",
+    "LH-WIN-015",
+    "LH-WIN-016",
+    "LH-WIN-019",
+    "LH-WIN-020",
+    "LH-WIN-021",
+    "LH-WIN-022",
+    "LH-WIN-024",
+    "LH-WIN-025",
+    "LH-WIN-032",
+    "LH-WIN-033",
+    "LH-WIN-034"
+  ],
+  "parent_sid": 60001,
+  "parent_sid_in_wazuh": true,
+  "field_names_checked": [
+    "win.eventdata.ipAddress",
+    "win.eventdata.targetUserName",
+    "win.system.eventID"
+  ],
+  "upstream_sha256": {
+    "0575-win-base_rules.xml": "8dade6bd635f7b701878c6b31bc07d1b99169bdd66f106d665252309bd67843f",
+    "0580-win-security_rules.xml": "7d2d9b004f8cae7f6f3b36ffc805db12044ad9e8c712c5184b60182ebd94aa37"
+  },
+  "problems": [],
+  "validated_against": "wazuh master ruleset/rules 0575-win-base and 0580-win-security, pinned by sha256",
+  "not_an_import": "no Wazuh manager ran here; this is validation against the shipped ruleset"
+}
