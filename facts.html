@@ -145,6 +145,13 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
       <li>No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.</li>
 </ul>
 
+<h2>Interoperability status</h2>
+<ul>
+  <li><strong>Sigma: measured, enforced in CI.</strong> 55 of 55 rules go through pySigma and convert to Splunk; the check uses <code>--require</code>, so a missing dependency fails instead of passing.</li>
+  <li><strong>Wazuh: measured, enforced in CI.</strong> 19 of 34 Windows rules export as Wazuh rules (the other 15 are behaviour rules with no single event id and are listed by id, not guessed at). CI verifies every rule parses, every id is in Wazuh's local range, parent rule 60001 exists in Wazuh's shipped ruleset, every field name appears in Wazuh's own Windows rules, and the two ruleset files still match their sha256 pins.</li>
+  <li><strong>Not done:</strong> an import into a live Wazuh manager or a live MISP/Splunk instance. None of those runs in this environment, and no claim here says an import happened.</li>
+</ul>
+
 <h2>How to reproduce</h2>
 <pre><code>git clone https://github.com/Samrudh2006/loghawk &amp;&amp; cd loghawk
 python datasets/fetch.py --data datasets --update-manifest
