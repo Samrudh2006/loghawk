@@ -19,8 +19,10 @@ def test_a_rule_with_an_event_id_becomes_a_wazuh_rule():
     assert exported == ["LH-WIN-001"] and skipped == []
     assert node.findtext("if_sid") == str(PARENT_SID)
     assert node.findtext("field") == "^4625$"
-    assert node.findtext("frequency") == "10"
-    assert node.findtext("timeframe") == "300"
+    # Wazuh carries the burst threshold as attributes, not child elements
+    assert node.get("frequency") == "10"
+    assert node.get("timeframe") == "300"
+    assert node.find("frequency") is None
     assert [f.text for f in node.findall("same_field")] == [GROUP_FIELD["target_user"], GROUP_FIELD["src_ip"]]
     assert node.findtext("mitre/id") == "T1110.001"
 

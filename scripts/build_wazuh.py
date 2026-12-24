@@ -52,16 +52,21 @@ def load_rules() -> list[dict]:
 
 def to_rule_xml(rule: dict, index: int) -> ET.Element:
     event_id = (rule.get("match") or {}).get("event_id")
-    node = ET.Element("rule", {"id": str(100000 + index), "level": str(SEVERITY_LEVEL.get(rule.get("severity"), 8))})
+    attrs = {"id": str(100000 + index), "level": str(SEVERITY_LEVEL.get(rule.get("severity"), 8))}
+    # Wazuh carries the burst threshold as attributes on <rule>, not as child
+    # elements: <rule id="3151" level="10" frequency="8" timeframe="120">. Written
+    # as elements they would load and be ignored, and the rule would fire on one
+    # event instead of a burst.
+    if rule.get("threshold") and rule.get("window"):
+        attrs["frequency"] = str(rule["threshold"])
+        attrs["timeframe"] = str(rule["window"])
+    node = ET.Element("rule", attrs)
     ET.SubElement(node, "if_sid").text = str(PARENT_SID)
     ET.SubElement(node, "field", {"name": "win.system.eventID"}).text = "^%s$" % event_id
     for key in rule.get("group_by") or []:
         field = GROUP_FIELD.get(key)
         if field:
             ET.SubElement(node, "same_field").text = field
-    if rule.get("threshold") and rule.get("window"):
-        ET.SubElement(node, "frequency").text = str(rule["threshold"])
-        ET.SubElement(node, "timeframe").text = str(rule["window"])
     for mitre in rule.get("mitre") or []:
         ET.SubElement(ET.SubElement(node, "mitre"), "id").text = mitre["id"]
     ET.SubElement(node, "description").text = "%s: %s" % (rule["id"], rule["title"])
@@ -136,6 +141,18 @@ def main() -> int:
         if field not in shipped:
             problems.append("field %s is not used by Wazuh's own Windows rules" % field)
 
+    # 4. every element and every rule attribute this file emits is one Wazuh's own
+    #    rules use. A rule that is well formed XML but spells an element the engine
+    #    does not read would load and never fire, which is the failure this catches.
+    elements = {node.tag for node in root.iter() if node is not root}
+    for element in sorted(elements):
+        if "<%s>" % element not in shipped and "<%s " % element not in shipped:
+            problems.append("element <%s> does not appear in Wazuh's own Windows rules" % element)
+    attributes = {"id", "level"} | {key for node in root.iter() for key in node.keys()}
+    for name in sorted(attributes):
+        if ' %s="' % name not in shipped:
+            problems.append("attribute %s is not used by Wazuh's own Windows rules" % name)
+
     summary = {
         "rules_in_loghawk_windows": len(rules),
         "rules_exported": len(exported),
@@ -143,6 +160,8 @@ def main() -> int:
         "parent_sid": PARENT_SID,
         "parent_sid_in_wazuh": str(PARENT_SID) in shipped_ids,
         "field_names_checked": sorted(fields),
+        "elements_checked": sorted(elements),
+        "attributes_checked": sorted(attributes),
         "upstream_sha256": hashes,
         "problems": problems,
         "validated_against": "wazuh master ruleset/rules 0575-win-base and 0580-win-security, pinned by sha256",
@@ -152,9 +171,10 @@ def main() -> int:
         with open(SUMMARY, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)
             fh.write("\n")
-    print("rules exported %d of %d (%d have no Windows event id), parent %s in Wazuh: %s, field names %d, problems %d"
+    print("rules exported %d of %d (%d have no Windows event id), parent %s in Wazuh: %s, "
+          "field names %d, elements %d, attributes %d, problems %d"
           % (len(exported), len(rules), len(skipped), PARENT_SID, summary["parent_sid_in_wazuh"],
-             len(fields), len(problems)))
+             len(fields), len(elements), len(attributes), len(problems)))
     for problem in problems:
         print("  - " + problem)
     return 1 if problems else 0

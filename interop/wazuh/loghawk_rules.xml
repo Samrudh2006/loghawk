@@ -1,24 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <group name="loghawk,windows,">
-  <rule id="100000" level="12">
+  <rule id="100000" level="12" frequency="10" timeframe="300">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4625$</field>
     <same_field>win.eventdata.targetUserName</same_field>
     <same_field>win.eventdata.ipAddress</same_field>
-    <frequency>10</frequency>
-    <timeframe>300</timeframe>
     <mitre>
       <id>T1110.001</id>
     </mitre>
     <description>LH-WIN-001: Windows failed logon burst against one account</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100001" level="14">
+  <rule id="100001" level="14" frequency="5" timeframe="1800">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4624$</field>
     <same_field>win.eventdata.targetUserName</same_field>
-    <frequency>5</frequency>
-    <timeframe>1800</timeframe>
     <mitre>
       <id>T1110.001</id>
     </mitre>
@@ -82,12 +78,10 @@
     <description>LH-WIN-009: Process opened a handle to LSASS</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100008" level="8">
+  <rule id="100008" level="8" frequency="3" timeframe="900">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4740$</field>
     <same_field>win.eventdata.targetUserName</same_field>
-    <frequency>3</frequency>
-    <timeframe>900</timeframe>
     <mitre>
       <id>T1110.001</id>
     </mitre>
@@ -103,12 +97,10 @@
     <description>LH-WIN-014: Kerberos service ticket requested with RC4</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100010" level="12">
+  <rule id="100010" level="12" frequency="5" timeframe="900">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4625$</field>
     <same_field>win.eventdata.ipAddress</same_field>
-    <frequency>5</frequency>
-    <timeframe>900</timeframe>
     <mitre>
       <id>T1110.003</id>
     </mitre>
