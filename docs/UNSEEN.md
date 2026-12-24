@@ -19,10 +19,10 @@ on unseen real traffic**, not detection quality.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 998,027 |
-| Rules loaded | 52 |
+| Rules loaded | 55 |
 | Alerts | 46 |
 | **Alerts per 1,000 events** | **0.046** |
-| Wall time | 63.5 s |
+| Wall time | 68.9 s |
 | Input sha256 | `ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa` |
 
 That is roughly one alert per 20,000 requests on a 1995 web server's ordinary
@@ -39,15 +39,15 @@ technique the capture exercises:
 | --- | ---: | ---: | --- |
 | [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 7016 | 3 | no |
 | [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | 10 | 1 | no |
+| [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 6951 | 3 | no |
 | [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 67509 | 4 | no |
 | [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 11090 | 2 | no |
-| [T1197](https://attack.mitre.org/techniques/T1197/) | 130 | 4 | no |
+| [T1218.001](https://attack.mitre.org/techniques/T1218/001/) | 6858 | 2 | no |
+| [T1218.007](https://attack.mitre.org/techniques/T1218/007/) | 1760 | 0 | no |
 | [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 6868 | 3 | no |
 | [T1485](https://attack.mitre.org/techniques/T1485/) | 9721 | 4 | no |
 | [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 11867 | 4 | no |
-| [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | 6715 | 3 | no |
 | [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | 10000 | 1 | no |
-| [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | 6561 | 3 | no |
 | [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 14184 | 5 | no |
 
 ## What this page said before, and why it changed
@@ -61,7 +61,13 @@ it is no longer used as the benchmark: the 15 stay in the code as
 a new set of 12 techniques that no rule targets was frozen the same day and
 is the number above. Nothing here replaced anything silently.
 
-Coverage on this set is **0 of 12**. The tuned set's 12 of 12 is a different
+On 24 Dec 2026 three of that set - T1197, T1548.002 and T1553.004 - got
+rules (LH-WIN-033, LH-WIN-034, LH-WIN-032). They moved into the tuned set,
+where the matrix now reports whether each rule fires on the capture it was
+written on, and three techniques no rule targets - T1036.003, T1218.001 and
+T1218.007 - were measured and added so the held-out set stays at twelve.
+
+Coverage on this set is **0 of 12**. The tuned set's 15 of 15 is a different
 measurement on data the rules were written against, and the two belong side
 by side; the full matrix, including what is out of scope, is in
 [`ATTACK-MATRIX.md`](ATTACK-MATRIX.md).
@@ -74,7 +80,7 @@ by side; the full matrix, including what is out of scope, is in
 | Events | 1,026,289 |
 | Alerts | 34 |
 | Alerts per 1,000 events | 0.03 |
-| Rules in the family | 31 |
+| Rules in the family | 34 |
 | Rules that fired | 11 |
 
 Per-rule counts, with the note each rule carries about what would make it fire

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 471" width="880" height="471" role="img" aria-label="Alerts per ATT&amp;CK capture" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 552" width="880" height="552" role="img" aria-label="Alerts per ATT&amp;CK capture" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <title>Alerts per ATT&amp;CK capture</title>
-<rect width="880" height="471" rx="12" fill="#12100e"/>
+<rect width="880" height="552" rx="12" fill="#12100e"/>
 <text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">Alerts per ATT&amp;CK capture</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">13 captures, 25,921 events, 51 alerts, 2.0 per 1,000 events; ordered by first event, bar split by priority</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">16 captures, 39,327 events, 64 alerts, 1.6 per 1,000 events; ordered by first event, bar split by priority</text>
 <rect x="560" y="62" width="9" height="9" rx="2" fill="#e5484d"/>
 <text x="574" y="71" font-size="10" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">P1</text>
 <rect x="616" y="62" width="9" height="9" rx="2" fill="#f2740b"/>
@@ -58,16 +58,33 @@
 <rect x="220" y="325" width="182.8" height="15" rx="0" fill="#e0b23c"/>
 <rect x="402.77777777777777" y="325" width="104.4" height="15" rx="0" fill="#a89c88"/>
 <text x="700" y="338" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">11 alerts / 5,494 events</text>
-<text x="206" y="365" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1218.005</text>
+<text x="206" y="365" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1197</text>
 <rect x="220" y="352" width="470" height="15" rx="3" fill="#1a1612"/>
-<rect x="220" y="352" width="78.3" height="15" rx="0" fill="#e0b23c"/>
-<text x="700" y="365" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">3 alerts / 44 events</text>
-<text x="206" y="392" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1543.003</text>
+<rect x="220" y="352" width="104.4" height="15" rx="0" fill="#e0b23c"/>
+<rect x="324.44444444444446" y="352" width="26.1" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="365" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">5 alerts / 130 events</text>
+<text x="206" y="392" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1218.005</text>
 <rect x="220" y="379" width="470" height="15" rx="3" fill="#1a1612"/>
-<text x="700" y="392" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">0 alerts / 459 events</text>
-<text x="206" y="419" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
+<rect x="220" y="379" width="78.3" height="15" rx="0" fill="#e0b23c"/>
+<text x="700" y="392" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">3 alerts / 44 events</text>
+<text x="206" y="419" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1543.003</text>
 <rect x="220" y="406" width="470" height="15" rx="3" fill="#1a1612"/>
-<rect x="220" y="406" width="26.1" height="15" rx="0" fill="#a89c88"/>
-<text x="700" y="419" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 458 events</text>
-<text x="28" y="455" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: docs/data/alert-timeline.json, engine run over datasets/attack</text>
+<text x="700" y="419" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">0 alerts / 459 events</text>
+<text x="206" y="446" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1548.002</text>
+<rect x="220" y="433" width="470" height="15" rx="3" fill="#1a1612"/>
+<rect x="220" y="433" width="26.1" height="15" rx="0" fill="#f2740b"/>
+<rect x="246.11111111111111" y="433" width="26.1" height="15" rx="0" fill="#e0b23c"/>
+<rect x="272.22222222222223" y="433" width="52.2" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="446" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4 alerts / 6,715 events</text>
+<text x="206" y="473" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1553.004</text>
+<rect x="220" y="460" width="470" height="15" rx="3" fill="#1a1612"/>
+<rect x="220" y="460" width="26.1" height="15" rx="0" fill="#f2740b"/>
+<rect x="246.11111111111111" y="460" width="26.1" height="15" rx="0" fill="#e0b23c"/>
+<rect x="272.22222222222223" y="460" width="52.2" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="473" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4 alerts / 6,561 events</text>
+<text x="206" y="500" font-size="10.5" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
+<rect x="220" y="487" width="470" height="15" rx="3" fill="#1a1612"/>
+<rect x="220" y="487" width="26.1" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="500" font-size="10.5" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1 alert / 458 events</text>
+<text x="28" y="536" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: docs/data/alert-timeline.json, engine run over datasets/attack</text>
 </svg>

@@ -10,8 +10,8 @@
   "alerts": 46,
   "incidents": 46,
   "alerts_per_1000_events": 0.046,
-  "seconds": 63.5,
-  "rules_loaded": 52,
+  "seconds": 68.9,
+  "rules_loaded": 55,
   "per_rule": [
     {
       "rule": "LH-WEB-006",
