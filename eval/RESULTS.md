@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-24 06:39 UTC by `python -m eval.run_eval`.
+Generated 2026-12-24 18:55 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -8,7 +8,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 
 | Suite | Data | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- |
-| CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.252 | 0.403 |
+| CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.280 | 0.438 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
 | MITRE ATT&CK captures (technique coverage) | 16 scenarios, 15 evaluable, 39327 events, 64 alerts | not measurable | 1.000 | n/a |
 | Held-out ATT&CK techniques (no rule written for them) | 12 techniques, 153834 events, 32 alerts, coverage 0/12 | not measurable | 0.000 | n/a |
@@ -18,7 +18,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 
 61065 labelled requests (25065 attack, 36000 normal), request-level detection
 
-Confusion: TP 6318, FP 0, FN 18747, TN 36000
+Confusion: TP 7028, FP 0, FN 18037, TN 36000
 
 ### Per-rule
 
@@ -30,6 +30,8 @@ Confusion: TP 6318, FP 0, FN 18747, TN 36000
 | LH-WEB-004 | 194 | 0 | 1.000 |
 | LH-WEB-006 | 2445 | 0 | 1.000 |
 | LH-WEB-008 | 932 | 0 | 1.000 |
+| LH-WEB-011 | 724 | 0 | 1.000 |
+| LH-WEB-012 | 180 | 0 | 1.000 |
 
 Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%).
 
