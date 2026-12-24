@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>LogHawk - every alert carries the number of times it was wrong</title>
 <meta name="description" content="LogHawk reads real logs, produces ATT&CK-mapped alerts and incident tickets, and publishes each rule's false-positive count measured on 1,026,289 benign events. Runs in the browser.">
-<meta name="theme-color" content="#cfdfd5">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#cfdfd5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1412" media="(prefers-color-scheme: dark)">
+<script>try{if(localStorage.getItem("theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
 <link rel="canonical" href="https://samrudh2006.github.io/loghawk/">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
@@ -42,7 +44,7 @@ h1{font-size:58px;line-height:1.02;letter-spacing:-.032em;font-weight:700;margin
 .lede{font-size:17px;line-height:1.62;color:var(--soft);max-width:46ch}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{font-family:var(--mono);font-size:12.5px;font-weight:600;padding:13px 18px;border-radius:2px;
- background:var(--accent);color:#fffdf8;letter-spacing:.01em}
+ background:var(--accent);color:var(--bg);letter-spacing:.01em}
 .btn.alt{background:transparent;border:1px solid var(--rule2);color:var(--fg)}
 .inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
  justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:11.5px;color:var(--soft)}
@@ -83,7 +85,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
 .cell{padding:20px;border-right:1px solid var(--rule);background:var(--bg2)}
 .cell:last-child{border-right:none}
-.cell h4{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.cell h3,.cell h4{margin-top:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .cell p{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
 .cell code{font-family:var(--mono);font-size:12px;color:var(--fg)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
@@ -137,16 +139,6 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
  .tscroll table{min-width:560px}
  .tscroll.wrap table{min-width:0}
  .tscroll.wrap td{overflow-wrap:anywhere}
- .tscroll.fit table{display:block;table-layout:auto;width:100%;max-width:100%;min-width:0}
- .tscroll.fit thead{display:none}
- .tscroll.fit tbody,.tscroll.fit tr{display:block;width:100%}
- .tscroll.fit tr+tr{border-top:1px solid var(--rule);padding:12px 0}
- .tscroll.fit td{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:14px;
-   border:0;padding:2px 0;text-align:right;white-space:normal;overflow-wrap:anywhere;word-break:break-word;min-width:0}
- .tscroll.fit td::before{content:attr(data-l);flex:0 0 auto;font:500 9.5px/1.6 var(--mono);letter-spacing:.14em;
-   text-transform:uppercase;color:var(--accent);text-align:left}
- .tscroll.fit td:first-child{font-family:var(--sans);font-size:14px;padding-bottom:4px;justify-content:flex-start;text-align:left}
- .tscroll.fit td:first-child::before{content:"";width:0}
  pre{font-size:10px}
  .formula{font-size:11.5px}
  .wide-only{display:none}
@@ -155,7 +147,7 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
 }
 @media(min-width:901px){ .narrow-only{display:none} }
 
-:root{--accent:#0a4a45}
+:root{--accent:#0f5c58}
 :root{--bg:#cfdfd5;--bg2:#c4d7cc;--panel:#e8f0ea;--fg:#0d2620;--soft:rgba(13,38,32,.88);--muted:rgba(13,38,32,.78);--rule:rgba(13,38,32,.16);--rule2:rgba(13,38,32,.32);--accent:#0a4a45;--amber:#5c4310;--ok:#1f4f38}
 
 /* shared structural pieces for the layout variants */
@@ -198,6 +190,29 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
  .side,.cards3{grid-template-columns:1fr}
 }
 @media(min-width:901px){.shead{grid-template-columns:262px minmax(0,1fr)}.shead h2{font-size:29px;max-width:26ch}}@media(min-width:901px){h1{font-size:48px}}@media(max-width:900px){.panel table,.panel tbody,.panel tr,.panel td{display:block;width:100%%}.panel thead{display:none}.panel tr{border-bottom:1px solid var(--rule);padding:9px 0}.panel tr:last-child{border-bottom:none}.panel td{border:none;padding:3px 14px;font-size:13.5px}.panel td:before{content:attr(data-l);display:inline-block;min-width:132px;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase}}
+.sys-skip{position:absolute;left:-9999px;top:8px;z-index:90;background:var(--panel);color:var(--fg);border:1px solid var(--rule2);padding:10px 16px;font-family:var(--mono);font-size:12px}
+.sys-skip:focus{left:12px}
+.sys-prog{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:60;pointer-events:none}
+.sys-top{position:fixed;right:20px;bottom:20px;z-index:55;width:42px;height:42px;display:none;align-items:center;justify-content:center;cursor:pointer;font-family:var(--mono);font-size:15px;background:var(--panel);color:var(--fg);border:1px solid var(--rule2)}
+.sys-top[data-show="1"]{display:flex}
+.sys-theme,.searchbtn{margin-left:18px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--rule2);color:var(--fg);cursor:pointer;font-family:var(--mono);font-size:15px}
+.sys-theme:focus-visible,.searchbtn:focus-visible,.sys-top:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.syssearch{position:fixed;inset:0;z-index:80;background:rgba(10,20,18,.55);display:none;padding:14vh 16px 0}
+.syssearch[open]{display:block}
+.syssearch .box{max-width:620px;margin:0 auto;background:var(--panel);border:1px solid var(--rule2);padding:14px}
+.syssearch input{width:100%;box-sizing:border-box;font-family:var(--display);font-size:15px;padding:11px 12px;border:1px solid var(--rule2);background:var(--bg);color:var(--fg)}
+.syssearch input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.syssearch ul{list-style:none;margin:10px 0 0;padding:0;max-height:52vh;overflow:auto}
+.syssearch li a{display:block;padding:9px 10px;border-bottom:1px solid var(--rule);color:var(--fg)}
+.syssearch li a:hover{background:var(--bg2)}
+.syssearch li a b{display:block;font-size:13.5px;font-weight:600}
+.syssearch li a span{display:block;font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px}
+.syssearch .hint{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.06em;margin:10px 0 0}
+html[data-theme="dark"]{--bg:#0c1412;--bg2:#121c19;--panel:#16211d;--fg:#eef5f1;
+  --soft:rgba(238,245,241,.82);--muted:rgba(238,245,241,.72);--rule:rgba(238,245,241,.15);--rule2:rgba(238,245,241,.30);
+  --accent:#5FC0B4;--amber:#C9A45F;--ok:#7FC9A8}
+@media (max-width:720px){.sys-theme,.searchbtn{width:30px;height:30px;margin-left:10px}.syssearch{padding-top:9vh}}
+
 /* --- shared motion: one reveal per section, hero words, reduced-motion safe --- */
 @media (prefers-reduced-motion: no-preference){
   .mo{opacity:0;transform:translateY(10px);transition:opacity .3s ease-out,transform .3s ease-out}
@@ -205,17 +220,57 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--
   .mo-w{display:inline-block;opacity:0;transform:translateY(6px);transition:opacity .28s ease-out,transform .28s ease-out}
   .mo-w.in{opacity:1;transform:none}
 }
+
+/* --- loghawk's own layout language: terminal-first, one column, mono ledger, no cards --- */
+body{font-family:var(--mono);font-size:14.5px;line-height:1.72}
+h1,h2,h3,.brand{font-family:var(--mono);letter-spacing:-.01em}
+.stmt,.hero-band .stmt{text-align:left;max-width:1080px}
+.stmt h1,.hero-band .stmt h1{font-size:34px;line-height:1.22;margin:10px 0 14px;max-width:22ch}
+
+.hero-band .stmt .lede{text-align:left;max-width:62ch;margin:0 0 18px;font-size:14px}
+.hero-band .stmt .cta{display:flex;gap:12px;justify-content:flex-start;text-align:left}
+.hero-band .stmt .note{text-align:left;max-width:70ch;margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.hero-band .stmt .k{text-align:left}
+
+.prompt{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:0 0 6px}
+.prompt b{color:var(--accent);font-weight:500}
+.prompt:after{content:"\2588";color:var(--accent);margin-left:2px}
+.inset{max-width:1080px}
+.panel{border:none;border-radius:0;box-shadow:none;background:transparent;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2)}
+.panel table{font-family:var(--mono);font-size:12.5px}
+.shead{display:block;border-top:1px solid var(--rule2);padding-top:12px;margin-bottom:18px}
+.shead .k{display:block;margin:0 0 8px}
+.shead h2{font-size:24px;max-width:none;line-height:1.3}
+.strip{display:block;font-family:var(--mono);font-size:12.5px;padding:11px 0;background:transparent;border-top:1px solid var(--rule2);border-bottom:1px solid var(--rule2)}
+.strip>div{display:inline}
+.strip>div+div:before{content:"  \00b7  ";color:var(--muted)}
+.strip b{font-weight:700}
+.strip span{color:var(--muted);margin-left:6px}
+.grid3,.grid2{display:block}
+.cell{border:none;border-top:1px solid var(--rule);padding:12px 0;background:transparent;border-radius:0}
+.cell h3{font-size:13px;margin-bottom:3px}
+.cell p{color:var(--soft);font-size:13px}
+.limits{border:none;border-left:2px solid var(--amber);background:transparent;border-radius:0;padding:4px 0 4px 14px}
+.limits h3{font-size:13px;color:var(--amber);margin-bottom:6px}
+.limits ul{list-style:none;margin:0;padding:0}
+.limits li{padding-left:18px;position:relative;font-size:13px;margin-bottom:7px}
+.limits li:before{content:"!";position:absolute;left:0;color:var(--amber);font-weight:700}
+section{border-top:1px solid var(--rule);padding-top:22px}
+footer{border-top:1px solid var(--rule2);font-family:var(--mono)}
+html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !important;transition:none !important}
 </style>
 </head>
 <body>
-<header><div class="wrap hrow">
+<a class="sys-skip" href="#top">Skip to content</a>
+<header class="topbar"><div class="wrap hrow sys-wrap">
   <a class="brand" href="#top"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h12M3 18h7"/><circle cx="18.5" cy="16.5" r="3.2"/><path d="M20.8 18.8l2 2"/></svg>LogHawk</a>
   <nav><a href="#tool">use now</a><a href="#measured">measured</a><a href="#limits">limits</a><a href="#install">install</a><a class="ghost" href="https://github.com/Samrudh2006/loghawk">github</a></nav>
 </div></header>
-<main id="top">
+<main id="top" tabindex="-1">
 <div class="hero-band"><div class="stmt">
   <p class="k">offline evidence layer &middot; runs in the tab</p>
-  <h1>Every alert carries the number of times it was wrong.</h1>
+  <p class="prompt"><b>$</b> loghawk detect ./logs --rules rules/ --errors --ticket</p>
+  <h1>Every alert carries the number of times <span style="color:var(--accent)">it was wrong.</span></h1>
   <p class="lede">LogHawk reads a directory of real logs &mdash; sshd, syslog, web access, Windows Security XML,
     auditd, HDFS &mdash; and returns ATT&amp;CK-mapped alerts, correlated incidents and a ticket an analyst can work.
     Each of the 55 rules ships with its false-positive count measured on 1,026,289 benign events.</p>
@@ -294,39 +349,60 @@ python -m eval.run_eval --suite windows-benign \
 <footer><div class="wrap frow">
   <span>LogHawk 1.0.1 &middot; MIT &middot; Python 3.9+ &middot; 55 rules &middot; eval/results.json</span>
   <span><a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/loghawk/">pypi</a></span>
+  <span><a href="privacy.html">privacy</a> &middot; <a href="terms.html">terms</a> &middot; <a href="sitemap.xml">sitemap</a></span>
 </div></footer>
+<div class="syssearch" id="syssearch" role="dialog" aria-modal="true" aria-label="Search this page">
+  <div class="box">
+    <input type="search" id="sysq" placeholder="Search this page: rules, false positives, limits, install..." aria-label="Search this page" autocomplete="off">
+    <ul id="syslist"></ul>
+    <p class="hint">ESC closes &middot; ENTER opens the first match &middot; / or Cmd-K opens this</p>
+  </div>
+</div>
 <script>
 (function(){
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !('IntersectionObserver' in window)) return;
-  var h1 = document.querySelector('h1');
-  if (h1 && h1.innerHTML.indexOf('<') < 0) {
-    var words = h1.textContent.split(/(\s+)/), out = '', n = 0;
-    for (var i = 0; i < words.length; i++) {
-      if (/^\s+$/.test(words[i]) || !words[i]) { out += words[i]; continue; }
-      out += '<span class="mo-w" style="transition-delay:' + Math.min(n * 24, 260) + 'ms">' + words[i] + '</span>';
-      n++;
-    }
-    h1.innerHTML = out;
-    requestAnimationFrame(function(){
-      var ws = h1.querySelectorAll('.mo-w');
-      for (var j = 0; j < ws.length; j++) ws[j].classList.add('in');
-    });
+  var panel=document.getElementById('syssearch'),q=document.getElementById('sysq'),list=document.getElementById('syslist');
+  if(!panel||!q) return;
+  var items=[];
+  document.querySelectorAll('main section[id]').forEach(function(sec){
+    var h=sec.querySelector('h2'),p=sec.querySelector('p');
+    if(!h) return;
+    items.push({id:sec.id,title:h.textContent.trim().replace(/\s+/g,' '),
+      blurb:(p?p.textContent:'').trim().replace(/\s+/g,' ').slice(0,110),
+      hay:sec.textContent.toLowerCase().replace(/\s+/g,' ')});
+  });
+  var btn=document.createElement('button');
+  btn.type='button'; btn.className='searchbtn'; btn.setAttribute('aria-label','search this page');
+  btn.innerHTML='<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+  var bar=document.querySelector('.topbar .sys-wrap');
+  var nv=bar&&bar.querySelector('nav'); if(nv){bar.insertBefore(btn,nv.nextSibling);} else if(bar){bar.appendChild(btn);}
+  function render(v){
+    var t=v.trim().toLowerCase(); list.innerHTML='';
+    items.filter(function(it){return !t||it.title.toLowerCase().indexOf(t)>-1||it.hay.indexOf(t)>-1;})
+      .forEach(function(it){
+        var li=document.createElement('li'),a=document.createElement('a');
+        a.href='#'+it.id; var b=document.createElement('b'); b.textContent=it.title;
+        var sp=document.createElement('span'); sp.textContent=it.blurb;
+        a.appendChild(b); a.appendChild(sp); li.appendChild(a); list.appendChild(li);
+      });
+    if(!list.children.length){var li=document.createElement('li');li.innerHTML='<a><b>No section matches</b><span>try a word from a heading</span></a>';list.appendChild(li);}
   }
-  var secs = document.querySelectorAll('section');
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-    });
-  }, {rootMargin: '0px 0px -8% 0px', threshold: 0.06});
-  for (var k = 0; k < secs.length; k++) {
-    var s = secs[k];
-    if (s.classList.contains('hero') || s.classList.contains('mo')) continue;
-    s.classList.add('mo');
-    io.observe(s);
-  }
+  function open(){panel.setAttribute('open','');render('');q.value='';q.focus();}
+  function close(){panel.removeAttribute('open');btn.focus();}
+  btn.addEventListener('click',open);
+  q.addEventListener('input',function(){render(q.value);});
+  q.addEventListener('keydown',function(e){
+    if(e.key==='Escape'){close();return;}
+    if(e.key==='Enter'){var a=list.querySelector('a');if(a){a.click();close();}}
+  });
+  panel.addEventListener('click',function(e){if(e.target===panel)close();});
+  list.addEventListener('click',function(e){var a=e.target.closest('a');if(a)close();});
+  document.addEventListener('keydown',function(e){
+    if((e.key==='/'||((e.metaKey||e.ctrlKey)&&e.key==='k'))&&!panel.hasAttribute('open')){e.preventDefault();open();}
+  });
 })();
-</script></body>
+</script>
+
+<script src="system.js" defer></script>
+<script>setTimeout(function(){document.documentElement.classList.add("mo-done")},600)</script>
+</body>
 </html>
