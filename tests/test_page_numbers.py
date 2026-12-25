@@ -1,0 +1,71 @@
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+
+
+class PageNumberTests(unittest.TestCase):
+    def setUp(self):
+        self.root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.page_path = os.path.join(self.root, "index.html")
+        self.page = open(self.page_path, encoding="utf-8").read()
+
+    def guard(self, page=None):
+        cmd = [sys.executable, os.path.join(self.root, "scripts", "check_page.py")]
+        if page:
+            cmd += ["--page", page]
+        return subprocess.run(cmd, cwd=self.root, capture_output=True, text=True)
+
+    def broken_page(self, broken):
+        """Run the guard against a copy of the page, so a real page is never edited."""
+        self.assertNotEqual(broken, self.page, "the break changed nothing: the check is untested")
+        handle = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+        with handle:
+            handle.write(broken)
+        try:
+            return self.guard(handle.name)
+        finally:
+            os.unlink(handle.name)
+
+    def assert_fails(self, broken, expected):
+        result = self.broken_page(broken)
+        self.assertNotEqual(result.returncode, 0, "a broken page passed: " + expected)
+        self.assertIn(expected, result.stdout + result.stderr)
+
+    def test_the_page_numbers_match_the_committed_run(self):
+        result = self.guard()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_guard_fails_when_the_test_count_is_stale(self):
+        """The page said 251 while the suite collected 256."""
+        collected = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
+                                   cwd=self.root, capture_output=True, text=True)
+        self.assertIn(str(self.count()), collected.stdout + collected.stderr)
+        self.assert_fails(self.page.replace(f"<b>{self.count()}</b>", "<b>251</b>", 1), "tests")
+
+    def count(self):
+        import re
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
+                             cwd=self.root, capture_output=True, text=True)
+        match = re.search(r"(\d+) tests? collected", out.stdout) or re.search(r"collected (\d+) items", out.stdout)
+        return int(match.group(1))
+
+    def test_the_guard_fails_when_the_wazuh_pair_moves(self):
+        self.assertIn("19 of 34", self.page)
+        self.assert_fails(self.page.replace("19 of 34", "20 of 34", 1), "Wazuh")
+
+    def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
+        self.assert_fails(self.page.replace("Use now", "Use now 412", 1), "412")
+
+
+    def test_the_guard_fails_when_the_alert_total_moves(self):
+        self.assertIn("34 alerts in total", self.page)
+        self.assert_fails(self.page.replace("34 alerts in total", "35 alerts in total", 1),
+                          "alert total")
+
+    def test_the_guard_fails_when_the_alert_rate_moves(self):
+        self.assert_fails(self.page.replace("0.03 per 1,000", "0.04 per 1,000", 1), "alert rate")
+
+if __name__ == "__main__":
+    unittest.main()
