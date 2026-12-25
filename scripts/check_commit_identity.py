@@ -28,6 +28,17 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
 
+# Other names that are still him, each valid only with EMAIL below - the name check
+# is separate from the email check, and the email check is unconditional, so a
+# commit that uses one of these with any other address still fails.
+#   Samrudh2006  the GitHub handle, which the web editor writes as the author name
+#   Samrudh      his first name alone; seven commits on 25 Dec between 01:27 and
+#                02:08 used it as the committer, in the same hours the sandbox was
+#                committing under an identity nobody had set. It is his name and his
+#                address, so it passes; it is here rather than widened further,
+#                because the next variant after a first name is somebody else.
+ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
+
 # GitHub's own web-flow identity, which is the committer on every pull-request
 # merge made in the browser. It is the forge recording a merge, not a person or
 # a tool taking credit for the work, and rewriting merge history to remove it
@@ -56,10 +67,10 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
             "%s name%s is %r, which names an agent or a bot; it must be %r"
             % (role, where, name, NAME)
         )
-    if (name or "").strip() != NAME and not FORBIDDEN_NAME.search(name or ""):
+    if (name or "").strip() not in (NAME,) + ALSO_HIS_NAMES and not FORBIDDEN_NAME.search(name or ""):
         problems.append(
-            "%s name%s is %r, and every commit on this repository must be %r"
-            % (role, where, name, NAME)
+            "%s name%s is %r, and every commit on this repository must be %r or %s"
+            % (role, where, name, NAME, " or ".join(repr(n) for n in ALSO_HIS_NAMES))
         )
     return problems
 
@@ -93,11 +104,22 @@ def check_history(limit: int = 50) -> List[str]:
 
 
 def staged_identity() -> List[str]:
-    """What the next commit would record, before it is made."""
+    """What the next commit would record, before it is made.
+
+    A clone where git cannot resolve an identity at all is the case that produced
+    the first bad commit, so it is a problem rather than a reason to skip: git
+    falls back to whatever the environment offers, and that fallback is what put
+    a tool name on the author line. CI therefore sets the identity before it runs
+    this, instead of this passing because nothing could be read.
+    """
     problems = []
     for role, var in (("author", "GIT_AUTHOR_IDENT"), ("committer", "GIT_COMMITTER_IDENT")):
         out = subprocess.run(["git", "-C", ROOT, "var", var], capture_output=True, text=True)
         if out.returncode != 0:
+            problems.append(
+                "%s identity: git cannot resolve one in this clone, so a commit here would "
+                "record whatever the environment falls back to. Set user.name and user.email "
+                "to %s <%s>." % (role, NAME, EMAIL))
             continue
         # "Name <email> 1700000000 +0000"
         text = out.stdout.strip()

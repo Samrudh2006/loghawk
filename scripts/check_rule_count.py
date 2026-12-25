@@ -37,8 +37,14 @@ CHECKS = [
     (re.compile(r"\b(\d+) of the (\d+) rules\b"), 2, "total"),
 ]
 
-FILES = ["README.md", "llms.txt", "facts.html", "index.html", "docs/DETECTIONS.md",
-         "docs/SCALE.md", "docs/UNSEEN.md", "docs/STREAMING.md"]
+FILES = ("README.md",
+         "llms.txt",
+         "facts.html",
+         "index.html",
+         "docs/DETECTIONS.md",
+         "docs/SCALE.md",
+         "docs/UNSEEN.md",
+         "docs/STREAMING.md")
 
 
 def main() -> int:
@@ -49,6 +55,9 @@ def main() -> int:
     for name in FILES:
         path = os.path.join(ROOT, name)
         if not os.path.exists(path):
+            problems.append(
+                "%s is listed in FILES but the repository does not carry it; a page that was "
+                "renamed or never written would otherwise shrink this check silently" % name)
             continue
         with open(path, "r", encoding="utf-8") as handle:
             text = handle.read()
