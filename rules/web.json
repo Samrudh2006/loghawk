@@ -445,5 +445,98 @@
    "Check what the parameter is used for and whether the value is truncated downstream.",
    "Look for a file read or an include that resolves to a different name."
   ]
+ },
+ {
+  "id": "LH-WEB-013",
+  "title": "Parameter name tampered with (hidden field renamed)",
+  "description": "A parameter name the application never receives, one character away from a name it does receive. Renaming a form field is how a client sends a value the form was not supposed to send, and the value itself can be perfectly ordinary, so no content rule sees it.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_param_renamed:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "src_ip",
+  "false_positives": [
+   "a field added by a deploy after the request profile was trained; retrain the profile on recent benign traffic",
+   "a partner integration that sends a documented field the training window did not cover"
+  ],
+  "response": [
+   "Compare the request with the form the application serves and see which field was renamed.",
+   "Check whether the renamed field reached the handler that reads the original name.",
+   "Retrain the request profile if the name is legitimate and new."
+  ]
+ },
+ {
+  "id": "LH-WEB-014",
+  "title": "Injection metacharacter in a field that never carries one",
+  "description": "A parameter carries a character that no benign value of that same parameter has ever carried, and that character is one an interpreter acts on. A price field is digits; a slash in it is not a price. This is the value-tampering counterpart to the payload rules, which need a recognisable payload to fire.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_value_metachar:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.6,
+  "entity": "src_ip",
+  "false_positives": [
+   "a free-text field where a customer types an apostrophe or a slash on an application whose benign traffic never contained one",
+   "a field whose value domain legitimately widened after the profile was trained"
+  ],
+  "response": [
+   "Read the field and the character: a separator in a numeric field is tampering, an apostrophe in a name field may be a surname.",
+   "Check whether the parameter reaches a query, a path or a template.",
+   "Retrain the request profile if the character is legitimate for that field."
+  ]
+ },
+ {
+  "id": "LH-WEB-015",
+  "title": "Request for a path the application does not serve",
+  "description": "The request asks for a path that is neither one the application served in benign traffic nor under a directory it serves. A single such request is weak; in sequence it is a scanner walking a wordlist, and the paths it asks for say which product it thinks it is attacking.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_path_unseen:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1083",
+    "tactic": "Discovery",
+    "name": "File and Directory Discovery"
+   }
+  ],
+  "severity": "low",
+  "confidence": 0.45,
+  "entity": "src_ip",
+  "false_positives": [
+   "a page or asset added after the request profile was trained",
+   "a crawler following a stale link to a path that used to exist"
+  ],
+  "response": [
+   "Look at the paths the same address asked for in the surrounding minute.",
+   "Confirm the path returned 404 rather than content.",
+   "Retrain the request profile after a deploy that adds pages."
+  ]
  }
 ]

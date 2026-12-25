@@ -19,7 +19,7 @@ on unseen real traffic**, not detection quality.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 998,027 |
-| Rules loaded | 57 |
+| Rules loaded | 60 |
 | Alerts | 46 |
 | **Alerts per 1,000 events** | **0.046** |
 | Wall time | 71.9 s |

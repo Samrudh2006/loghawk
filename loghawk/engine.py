@@ -10,6 +10,7 @@ from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import scoring
 from .baseline import PROFILE_BYTES, VALUE_BYTES, HostProfile
+from .profile import RequestProfile, load_beside
 from .model import Alert, Event, Incident
 from .parsers import parse_file
 from .rules import Rule, matches
@@ -108,6 +109,7 @@ class Engine:
         max_alerts: Optional[int] = None,
         alert_sink: Optional[Any] = None,
         sweep_every: int = 4096,
+        profile: Optional[RequestProfile] = None,
     ) -> None:
         # Bounds are opt-in so a batch run over a finite capture behaves exactly
         # as it always has. The streaming path sets them, and ``bounds()``
@@ -132,6 +134,11 @@ class Engine:
         for rule in self.rules:
             for source in rule.sources or ["any"]:
                 self.by_source[source].append(rule)
+        # A request profile annotates web requests with "does this look like
+        # traffic this application receives". It is loaded from beside the rule
+        # set so a rule directory carries its own vocabulary, and passed
+        # explicitly when a caller trains one in memory.
+        self.profile = profile if profile is not None else load_beside(self.rules)
         self.asset_weights = asset_weights or {}
         self.correlate_window = correlate_window
         self.result = RunResult()
@@ -384,6 +391,8 @@ class Engine:
         self.result.by_event_type[event.event_type] = (
             self.result.by_event_type.get(event.event_type, 0) + 1
         )
+        if self.profile is not None:
+            self.profile.annotate_event(event)
         flat = event.flat()
         key = sort_key(event, self._counter)
 
@@ -568,8 +577,10 @@ def triage_files(
     asset_weights: Optional[Dict[str, float]] = None,
     correlate_window: int = 3600,
     assume_year: int = 2024,
+    profile: Optional[RequestProfile] = None,
 ) -> RunResult:
-    engine = Engine(rules, asset_weights=asset_weights, correlate_window=correlate_window)
+    engine = Engine(rules, asset_weights=asset_weights, correlate_window=correlate_window,
+                    profile=profile)
 
     def stream() -> Iterator[Event]:
         for path in paths:

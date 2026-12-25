@@ -23,10 +23,10 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 **Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
 **ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
 **False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
-**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 120,040 lines/s and 18.9 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
+**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,186 lines/s and 18.7 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 **Unseen data:** [`docs/UNSEEN.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/UNSEEN.md) - the same rules over a public log corpus they were never written against (1,000,000 NASA HTTP requests, 0.046 alerts per 1,000 events), the held-out ATT&CK set at 0 of 12 (twelve techniques no rule targets, refreshed on 24 Dec when three of them got rules) plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
 **Exports:** a rule leaves as Sigma or as a STIX 2.1 bundle, derived from the rule itself rather than written beside it - `loghawk export --rule LH-WIN-028 --format sigma`, and the STIX bundle can carry the alert that fired so it arrives with its evidence.
-**Interoperability, measured:** all 57 rules export as Sigma, and every one parses with pySigma (the reference implementation the SIEM backends use) and converts to a Splunk query: `scripts/check_sigma_interop.py --require` prints 57 rules, 57 documents, 57 parsed, 57 converted, and CI fails when any rule stops doing that. A self-check of our own YAML would prove nothing; this is the parser the target tools actually use.
+**Interoperability, measured:** all 60 rules export as Sigma, and every one parses with pySigma (the reference implementation the SIEM backends use) and converts to a Splunk query: `scripts/check_sigma_interop.py --require` prints 60 rules, 60 documents, 60 parsed, 60 converted, and CI fails when any rule stops doing that. A self-check of our own YAML would prove nothing; this is the parser the target tools actually use.
 
 ## Where this sits beside the incumbents
 
@@ -93,12 +93,12 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 
 | Suite | Corpus | Measured | Result | Source |
 | --- | --- | --- | --- | --- |
-| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks | precision, recall on labelled requests | precision **1.000**, recall **0.280**, F1 0.438 | `eval/results.json` → `suites[0].precision`, `.recall`, `.f1` |
+| CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks, 13,144 held out | precision, recall on labelled requests | precision **1.000**, recall **0.871**, F1 0.931 on the held-out half | `eval/results.json` → `suites[0].precision`, `.recall`, `.f1`, `.split` |
 | LogHub HDFS baseline | 7,940 labelled blocks from the 100k-line sample, 1,561 held out for test | precision, recall on labelled blocks | precision **1.000**, recall **0.493**, F1 **0.660** | `eval/results.json` → `suites[1].precision`, `.recall`, `.f1` |
 | MITRE ATT&CK captures | 16 scenarios, 39,327 events, 15 evaluable techniques | technique coverage and alert volume, not precision | coverage **15/15**, **1.6 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
 | Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 34 Windows rules fired | `eval/results.json` → `suites[4].alerts_per_1000_events`, `.per_rule` |
 | Held-out ATT&CK techniques | 12 techniques frozen 23 Dec 2026, none of them used to write a rule (the first set of 15 measured 0/15 before rules targeted it) | technique coverage | coverage **0/12** | `eval/results.json` → `suites[3].coverage` |
-| Rule regression suite | 57 rules | rules pinned by a real sample from the public captures | **42 of 57** pinned, 15 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
+| Rule regression suite | 60 rules | rules pinned by a real sample from the public captures | **42 of 57** pinned, 15 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
 ![Measured precision, recall and coverage](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 
@@ -110,16 +110,18 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 
 Read the recall numbers carefully, because they say different things:
 
-* **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**, and on a second, separate 36,000-request benign capture also **0**. Recall is 28.0% of the whole attack set, and that set includes parameter tampering (a price changed from 85 to 3228, a form field renamed `cantidad` to `cantidadA`) which is indistinguishable from normal traffic without application context. Restricted to attacks that carry a payload, recall is **62.0%**, and every payload family the rules target is caught completely.
+* **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**. The attack set is split by a hash of the request: the dev half (11,921 requests) is what the rules and the request profile were developed and tuned on, and every figure quoted here is measured on the other 13,144, which no change was written against. Recall is **0.871** on that held-out half (0.843 on the dev half, 0.858 over all 25,065), and it was 0.280 before the request profile below existed. Restricted to attacks that carry a payload it is **0.986** (2,441 of 2,477).
 
-  | Payload family | Attacks | Recall |
+  Most of what used to be missed was not a parser problem or a threshold problem. The parser keeps all 25,065 attack requests. 36.7% of the misses renamed a legitimate form field (`remember` to `rememberA`, `precio` to `precioA`), 13.4% put a character in a field whose real values never carry one (`id=2/`), and 17.6% asked for a path the application does not serve. None of those has an attack signature to match, so three rules now read a request profile learned from benign traffic: a parameter name one edit from a known one, an injection metacharacter in a field that never carries one, and a path outside the application's vocabulary. `docs/REQUEST-PROFILE.md` has the method, the ablation and what is still missed.
+
+  | Payload family | Attacks (held-out half) | Recall |
   | --- | --- | --- |
-  | Cross-site scripting | 736 | 1.00 |
-  | CRLF injection | 548 | 1.00 |
-  | SQL injection | 286 | 1.00 |
-  | Path traversal | 194 | 1.00 |
-  | Command injection | 194 | 1.00 |
-  | File / backup probe | 34 | 1.00 |
+  | Cross-site scripting | 390 | 1.00 |
+  | CRLF injection | 285 | 1.00 |
+  | SQL injection | 157 | 1.00 |
+  | Path traversal | 107 | 1.00 |
+  | Command injection | 107 | 1.00 |
+  | File or backup probe | 18 | 1.00 |
 
 * **HDFS.** Blocks are split by SHA-1 of the block id into train (60%), validation (20%) and test (20%), so the split is the same on every run and on every machine. The template model is trained on normal training blocks only, the threshold is the 99th percentile of training-normal surprise, and the number is on the untouched test split: 34 of 69 anomalous blocks found with 0 false positives. Validation F1 was 0.674 and test F1 0.660, so the split is not flattering the result. This number moved when the split became deterministic: the earlier 0.554 recall came from a split that Python reseeded on every process, so it could not be reproduced. 0.493 is the reproducible number.
 
@@ -360,12 +362,12 @@ what it explains is what the rules do now.
 
 * **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP and does not read the EVTX binary while Windows is writing it.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
-* **Windows precision is measured on one benign corpus, not on your estate.** 34 of the 57 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 34 Windows rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. The three rules added on 24 Dec (certutil -addstore, bitsadmin job, the ms-settings shell open write) cost none: the first version of the UAC rule also matched Event Viewer opening through mmc.exe, one false positive, and that branch was removed rather than kept. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
+* **Windows precision is measured on one benign corpus, not on your estate.** 34 of the 60 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 34 Windows rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. The three rules added on 24 Dec (certutil -addstore, bitsadmin job, the ms-settings shell open write) cost none: the first version of the UAC rule also matched Event Viewer opening through mmc.exe, one false positive, and that branch was removed rather than kept. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
 * **The ATT&CK 15 of 15 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
 
   **The honest number is 0 of 12, and it was 0 of 15 before that.** Fifteen techniques were held out first; measured on 23 Dec 2026 before any rule targeted them, the engine raised 42 alerts across 103,153 events and not one mapped to the technique its capture exercises, so coverage was **0 of 15**. Four rules were then written against captures from that set (T1218.010, T1490, T1547.001), which is what makes a set stop being blind, so it is kept as `PREVIOUSLY_HELDOUT` and a new set of 12 techniques that no rule targets was frozen the same day. On 24 Dec three of those twelve got rules (T1197, T1548.002, T1553.004), so they moved into the tuned set, where the matrix reports whether each rule fires on the capture it was written against, and three techniques no rule targets were measured and added in their place (T1036.003, T1218.001, T1218.007). The held-out set is still twelve: T1003.002, T1021.002, T1036.003, T1069.001, T1087.001, T1218.001, T1218.007, T1222.001, T1485, T1546.003, T1550.002, T1562.004. On it the engine raises alerts but maps none of them to the technique, so coverage is **0 of 12**. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score. What this says is that the library has precision on the families it targets and almost no breadth, which is the next thing to fix.
-* **Rule coverage is a subset.** 57 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
-* **42 of 57 rules are pinned by a real fixture.** The other 15 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
+* **Rule coverage is a subset.** 60 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
+* **45 of 60 rules are pinned by a real fixture.** The other 15 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.
 
 ## Install
@@ -433,7 +435,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 ![LogHawk architecture](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/architecture.svg)
 
 1. **Parse.** Six parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines.
-2. **Detect.** 57 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
+2. **Detect.** 60 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
 3. **Score.** `severity x confidence + volume bonus + distinct-entity bonus`, multiplied by an asset weight, capped at 100, banded into P1-P4.
 4. **Correlate.** Alerts merge into one incident when they share a source address, or the same account on the same host, inside the window. Account alone is deliberately not enough, or every alert naming `Administrator` becomes one incident.
 5. **Ticket.** Each incident gets a markdown ticket with entities, ATT&CK mapping, alert table, timeline, raw evidence and the response steps for the techniques involved. The queue is written as `queue.md` and as a self-contained HTML dashboard.
@@ -442,7 +444,7 @@ Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](h
 
 ```
 loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs), rules, engine, scoring, tickets, report, baseline, cli, serve
-rules/       57 detection rules as JSON
+rules/       60 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)
 tests/       parsers, rules, engine, tickets, report, rule regression fixtures
@@ -485,7 +487,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 
 ## Roadmap
 
-* Import SigmaHQ rules into the rule model so the 57 hand-written rules and the community set can be scored on the same captures.
+* Import SigmaHQ rules into the rule model so the 60 hand-written rules and the community set can be scored on the same captures.
 * Read EVTX directly, instead of requiring a conversion step.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.

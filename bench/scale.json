@@ -5,25 +5,25 @@
   "input": "datasets/raw/csic: normalTrafficTest.txt then normalTrafficTraining.txt then anomalousTrafficTest.txt, truncated to 1,000,000 lines",
   "format": "httpraw (CSIC 2010 HTTP requests)",
   "events_parsed": 73128,
-  "alerts": 6,
-  "incidents": 1,
-  "rules_loaded": 55,
+  "alerts": 12,
+  "incidents": 2,
+  "rules_loaded": 60,
   "runs": 3,
   "parse_runs_seconds": [
-    0.77,
     0.73,
-    0.74
+    0.72,
+    0.72
   ],
   "triage_runs_seconds": [
-    8.23,
-    8.33,
-    8.4
+    9.79,
+    9.66,
+    9.83
   ],
-  "parse_seconds": 0.74,
-  "parse_lines_per_second": 1354972,
-  "triage_seconds": 8.33,
-  "triage_lines_per_second": 120040,
-  "peak_rss_mb": 18.9,
+  "parse_seconds": 0.72,
+  "parse_lines_per_second": 1383377,
+  "triage_seconds": 9.79,
+  "triage_lines_per_second": 102186,
+  "peak_rss_mb": 18.7,
   "python": "3.10.12",
   "cpu": "AMD EPYC 9655 96-Core Processor",
   "vcpus": 1,

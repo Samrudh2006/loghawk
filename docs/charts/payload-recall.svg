@@ -2,30 +2,30 @@
 <title>CSIC 2010 recall by payload family</title>
 <rect width="820" height="296" rx="12" fill="#12100e"/>
 <text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">Recall by payload family, CSIC 2010</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">3033 of 4890 payload-bearing attacks detected; the misses are parameter tampering with no payload to match</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">2441 of 2477 payload-bearing attacks detected; the misses are parameter tampering with no payload to match</text>
 <text x="186" y="91" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">Cross-site scripting</text>
 <rect x="200" y="78" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="78" width="460.0" height="16" rx="3" fill="#f0a726"/>
-<text x="672" y="91" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">736 / 736  (100%)</text>
+<text x="672" y="91" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">390 / 390  (100%)</text>
 <text x="186" y="121" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">CRLF injection</text>
 <rect x="200" y="108" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="108" width="460.0" height="16" rx="3" fill="#f0a726"/>
-<text x="672" y="121" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">548 / 548  (100%)</text>
+<text x="672" y="121" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">285 / 285  (100%)</text>
 <text x="186" y="151" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">SQL injection</text>
 <rect x="200" y="138" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="138" width="460.0" height="16" rx="3" fill="#f0a726"/>
-<text x="672" y="151" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">286 / 286  (100%)</text>
+<text x="672" y="151" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">157 / 157  (100%)</text>
 <text x="186" y="181" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">Path traversal</text>
 <rect x="200" y="168" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="168" width="460.0" height="16" rx="3" fill="#f0a726"/>
-<text x="672" y="181" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">194 / 194  (100%)</text>
+<text x="672" y="181" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">107 / 107  (100%)</text>
 <text x="186" y="211" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">Command injection</text>
 <rect x="200" y="198" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="198" width="460.0" height="16" rx="3" fill="#f0a726"/>
-<text x="672" y="211" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">194 / 194  (100%)</text>
+<text x="672" y="211" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">107 / 107  (100%)</text>
 <text x="186" y="241" font-size="11.5" fill="#d3c8b6" text-anchor="end" font-weight="400">File or backup probe</text>
 <rect x="200" y="228" width="460" height="16" rx="3" fill="#1a1612"/>
 <rect x="200" y="228" width="460.0" height="16" rx="3" fill="#f0a726"/>
-<text x="672" y="241" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">34 / 34  (100%)</text>
+<text x="672" y="241" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">18 / 18  (100%)</text>
 <text x="28" y="282" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json families, same run as the table</text>
 </svg>

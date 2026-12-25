@@ -4,14 +4,14 @@
 <text x="28" y="36" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">Measured on labelled public data</text>
 <text x="28" y="56" font-size="12" fill="#b2a48e" text-anchor="start" font-weight="400">precision and recall, the two numbers that decide whether a queue is usable</text>
 <text x="220" y="94" font-size="12.5" fill="#f5f0e7" text-anchor="end" font-weight="600">CSIC 2010 web</text>
-<text x="220" y="111" font-size="10.5" fill="#b2a48e" text-anchor="end" font-weight="400">61,065 requests, 25,065 attacks</text>
+<text x="220" y="111" font-size="10.5" fill="#b2a48e" text-anchor="end" font-weight="400">49,144 requests, 13,144 attacks</text>
 <rect x="236" y="78" width="260.4" height="14" rx="3" fill="#1a1612"/>
 <rect x="236" y="78" width="260.4" height="14" rx="3" fill="#f0a726"/>
 <text x="506.4" y="90" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">precision 1.000</text>
 <rect x="236" y="97" width="260.4" height="14" rx="3" fill="#1a1612"/>
-<rect x="236" y="97" width="73.0" height="14" rx="3" fill="#c9820f"/>
-<text x="506.4" y="109" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">recall 0.280</text>
-<text x="608.4" y="104" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">F1 0.438</text>
+<rect x="236" y="97" width="226.9" height="14" rx="3" fill="#c9820f"/>
+<text x="506.4" y="109" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">recall 0.871</text>
+<text x="608.4" y="104" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">F1 0.931</text>
 <text x="220" y="156" font-size="12.5" fill="#f5f0e7" text-anchor="end" font-weight="600">HDFS baseline</text>
 <text x="220" y="173" font-size="10.5" fill="#b2a48e" text-anchor="end" font-weight="400">1,561 test blocks, 69 anomalous</text>
 <rect x="236" y="140" width="260.4" height="14" rx="3" fill="#1a1612"/>

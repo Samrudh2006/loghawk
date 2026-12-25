@@ -63,18 +63,21 @@ corpus.
 
 | Rule | What it detects | Normal requests flagged | Attack requests caught | Precision |
 | --- | --- | --- | --- | --- |
-| LH-WEB-001 | SQL injection attempt in request | 0 | 1243 | 1.0000 |
-| LH-WEB-002 | Cross-site scripting payload in request | 0 | 1504 | 1.0000 |
-| LH-WEB-003 | Path traversal attempt in request | 0 | 194 | 1.0000 |
-| LH-WEB-004 | OS command injection attempt in request | 0 | 194 | 1.0000 |
+| LH-WEB-001 | SQL injection attempt in request | 0 | 642 | 1.0000 |
+| LH-WEB-002 | Cross-site scripting payload in request | 0 | 792 | 1.0000 |
+| LH-WEB-003 | Path traversal attempt in request | 0 | 107 | 1.0000 |
+| LH-WEB-004 | OS command injection attempt in request | 0 | 107 | 1.0000 |
 | LH-WEB-005 | Vulnerability scanner user agent | 0 | 0 | - |
-| LH-WEB-006 | Probe for sensitive files or admin paths | 0 | 2445 | 1.0000 |
+| LH-WEB-006 | Probe for sensitive files or admin paths | 0 | 1202 | 1.0000 |
 | LH-WEB-007 | Automated request flood from one address | 0 | 0 | - |
-| LH-WEB-008 | CRLF injection in request | 0 | 932 | 1.0000 |
+| LH-WEB-008 | CRLF injection in request | 0 | 472 | 1.0000 |
 | LH-WEB-009 | LDAP or XPath injection attempt | 0 | 0 | - |
 | LH-WEB-010 | Oversized or format-string parameter | 0 | 0 | - |
-| LH-WEB-011 | Server-side include directive in request | 0 | 724 | 1.0000 |
-| LH-WEB-012 | Null byte in a request parameter | 0 | 180 | 1.0000 |
+| LH-WEB-011 | Server-side include directive in request | 0 | 377 | 1.0000 |
+| LH-WEB-012 | Null byte in a request parameter | 0 | 75 | 1.0000 |
+| LH-WEB-013 | Parameter name tampered with (hidden field renamed) | 0 | 4028 | 1.0000 |
+| LH-WEB-014 | Injection metacharacter in a field that never carries one | 0 | 5280 | 1.0000 |
+| LH-WEB-015 | Request for a path the application does not serve | 0 | 1254 | 1.0000 |
 
 ## Not measured here: 11 rules with no benign corpus
 

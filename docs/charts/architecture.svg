@@ -18,7 +18,7 @@
 <rect x="228" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>
 <rect x="410" y="86" width="150" height="92" rx="8" fill="#1a1612" stroke="#2f2820"/>
 <text x="422" y="107" font-size="11.5" fill="#f5f0e7" text-anchor="start" font-weight="650">Rules</text>
-<text x="422" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">57 JSON rules</text>
+<text x="422" y="124" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">69 JSON rules</text>
 <text x="422" y="138" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">match + window +</text>
 <text x="422" y="152" font-size="9.8" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">threshold + follows</text>
 <rect x="410" y="94" width="3" height="76" rx="1.5" fill="#f0a726"/>

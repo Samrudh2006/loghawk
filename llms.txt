@@ -1,19 +1,19 @@
 # LogHawk
 
-> Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 57 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.
+> Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 60 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.
 
 Part of the SOC analyst suite: https://samrudh2006.github.io/soc-suite/
 
 ## What it does
 
 - Reads log files offline. Five source families through six parsers: sshd, syslog, raw HTTP access logs, Windows Security/Sysmon EVTX and Linux auditd.
-- 57 JSON detection rules (auth, Linux, web and 34 Windows rules), immediate, rolling-window and sequence matches.
+- 60 rules in JSON (auth, Linux, web and 34 Windows rules), immediate, rolling-window and sequence matches.
 - Alerts carry a MITRE ATT&CK technique, a risk score and the evidence lines; alerts close in time and sharing source IP, account plus host are correlated into one incident.
 - Writes a ticket per incident, and a triage report as JSON, Markdown or HTML.
 
 ## Measured results
 
-- CSIC 2010 web requests: 61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file. Precision 1.0000, recall 0.2804, F1 0.4380; 0 flags on the 36,000 normal requests; payload-bearing recall 0.6202.
+- CSIC 2010 web requests: 61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file. Precision 1.0000, recall 0.8712, F1 0.9312 on the 13,144 held-out attack requests (dev half 0.843); 0 flags on the 36,000 normal requests; payload-bearing recall 0.9855.
 - HDFS 100k block baseline: 7,940 labelled blocks in the sample; 1,561 held out for test, 69 of them anomalous. Precision 1.0000, recall 0.4928, F1 0.6602 (34 TP, 0 FP, 35 FN).
 - MITRE ATT&CK captures, internal: 16 scenarios, 15 evaluable, 39,327 events; rules were written against these captures. 15 of 15 evaluable scenarios detected, 64 alerts, 1.6 alerts per 1,000 events. Coverage only, not precision, and circular by construction. Three of the sixteen (T1197, T1548.002, T1553.004) were held out until rules were written for them on 24 Dec 2026.
 - Held-out ATT&CK techniques, external, frozen 23 Dec 2026: 12 techniques with no rule written for them. 0 of 12 techniques detected: the engine raises alerts on those captures and maps none of them to the technique. The set this replaced, 15 techniques measured before any rule targeted them, stays published at 0 of 15 (42 alerts over 103,153 events) and is kept as PREVIOUSLY_HELDOUT because four rules were written against it afterwards.
@@ -23,7 +23,7 @@ Part of the SOC analyst suite: https://samrudh2006.github.io/soc-suite/
 
 - Windows precision is not measured. The ATT&CK captures contain attacks only, so 15 of 15 is technique coverage, not precision, and the benign run measures alert burden, not precision.
 - The ATT&CK rules were written while reading those captures, so 15 of 15 is not a blind test. The held-out suite is the counterweight: 0 of 12, with the earlier 0 of 15 kept published.
-- Web recall is low by design: 0.2804 at precision 1.0000 on a 2010 corpus that predates modern application traffic.
+- Web recall was 0.2804 at precision 1.0000 before the request profile; it is 0.8712 on the held-out half now, because most misses were a renamed form field or an unseen metacharacter in a field, which no payload rule can see.
 - The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
 - The service-installation ATT&CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.
 - No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.

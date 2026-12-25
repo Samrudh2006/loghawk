@@ -1,78 +1,126 @@
 {
-  "generated_at": "2026-12-24 18:55 UTC",
+  "generated_at": "2026-12-25 12:44 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 57,
+  "rules_loaded": 60,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
-      "detail": "61065 labelled requests (25065 attack, 36000 normal), request-level detection",
-      "tp": 7028,
+      "detail": "61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on",
+      "tp": 11451,
       "fp": 0,
-      "fn": 18037,
+      "fn": 1693,
       "tn": 36000,
       "precision": 1.0,
-      "recall": 0.2804,
-      "f1": 0.438,
+      "recall": 0.8712,
+      "f1": 0.9312,
       "counts": {
-        "requests": 61065,
-        "attack": 25065,
-        "tp": 7028,
-        "fn": 18037,
-        "payload_bearing": 4890,
-        "payload_bearing_detected": 3033,
+        "requests": 49144,
+        "attack": 13144,
+        "tp": 11451,
+        "fn": 1693,
+        "payload_bearing": 2477,
+        "payload_bearing_detected": 2441,
         "normal": 36000,
         "fp": 0,
         "tn": 36000
       },
+      "split": {
+        "key": "sha1(method + target + body) mod 100; below 50 is dev",
+        "dev": {
+          "requests": 11921,
+          "detected": 10045,
+          "recall": 0.8426
+        },
+        "test": {
+          "requests": 13144,
+          "detected": 11451,
+          "recall": 0.8712
+        },
+        "all": {
+          "requests": 25065,
+          "detected": 21496,
+          "recall": 0.8576
+        },
+        "note": "Attack-side figures are on the test half. The rules and the request profile were developed and tuned on the dev half only, and the profile was trained on benign traffic alone."
+      },
+      "profile": {
+        "file": "request-profile.json",
+        "fingerprint": "574dd7d52769a527",
+        "trained_on": "CSIC 2010 HTTP dataset, benign training capture (normalTrafficTraining.txt)",
+        "trained_requests": 36000,
+        "parameter_names": 20,
+        "paths": 28
+      },
       "extra_normal_requests": 36000,
       "extra_normal_flagged": 0,
       "extra_normal_flag_rate": 0.0,
+      "normal_test_requests": 36000,
+      "normal_test_flagged": 0,
+      "normal_test_flag_rate": 0.0,
       "per_rule": [
         {
           "rule": "LH-WEB-001",
-          "attack_requests": 1243,
+          "attack_requests": 642,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-002",
-          "attack_requests": 1504,
+          "attack_requests": 792,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-003",
-          "attack_requests": 194,
+          "attack_requests": 107,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-004",
-          "attack_requests": 194,
+          "attack_requests": 107,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-006",
-          "attack_requests": 2445,
+          "attack_requests": 1202,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-008",
-          "attack_requests": 932,
+          "attack_requests": 472,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-011",
-          "attack_requests": 724,
+          "attack_requests": 377,
           "normal_requests": 0,
           "precision": 1.0
         },
         {
           "rule": "LH-WEB-012",
-          "attack_requests": 180,
+          "attack_requests": 75,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-013",
+          "attack_requests": 4028,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-014",
+          "attack_requests": 5280,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-015",
+          "attack_requests": 1254,
           "normal_requests": 0,
           "precision": 1.0
         }
@@ -80,44 +128,44 @@
       "families": [
         {
           "family": "Cross-site scripting",
-          "attacks": 736,
-          "detected": 736,
+          "attacks": 390,
+          "detected": 390,
           "recall": 1.0
         },
         {
           "family": "CRLF injection",
-          "attacks": 548,
-          "detected": 548,
+          "attacks": 285,
+          "detected": 285,
           "recall": 1.0
         },
         {
           "family": "SQL injection",
-          "attacks": 286,
-          "detected": 286,
+          "attacks": 157,
+          "detected": 157,
           "recall": 1.0
         },
         {
           "family": "Path traversal",
-          "attacks": 194,
-          "detected": 194,
+          "attacks": 107,
+          "detected": 107,
           "recall": 1.0
         },
         {
           "family": "Command injection",
-          "attacks": 194,
-          "detected": 194,
+          "attacks": 107,
+          "detected": 107,
           "recall": 1.0
         },
         {
           "family": "File or backup probe",
-          "attacks": 34,
-          "detected": 34,
+          "attacks": 18,
+          "detected": 18,
           "recall": 1.0
         }
       ],
-      "payload_bearing_attacks": 4890,
-      "payload_bearing_detected": 3033,
-      "payload_bearing_recall": 0.6202
+      "payload_bearing_attacks": 2477,
+      "payload_bearing_detected": 2441,
+      "payload_bearing_recall": 0.9855
     },
     {
       "name": "HDFS 100k (log anomaly baseline)",
@@ -1306,8 +1354,11 @@
       ]
     }
   ],
-  "source_commit": "dc746eb9de3f4dbd50f00007202cc47aece34372",
-  "quotable": true,
-  "rules_sha256": "6be60041d8e0c3f831b012a5b392b1f3b60f20783794351237b1c2c02c9c4919",
-  "rules_files": 4
+  "source_commit": "cc7072937612d79dd78ddc623d5cf27fc9caf9c1",
+  "quotable": false,
+  "source_dirty": true,
+  "source_dirty_note": "uncommitted changes to: eval/run_eval.py, eval/suites.py, loghawk/engine.py, loghawk/rules.py, rules/web.json",
+  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "rules_sha256": "30ffa723256ce9c416e6b1bbd5ac80208329a9f182716a0fd4cd7fdd7cb8b07a",
+  "rules_files": 5
 }

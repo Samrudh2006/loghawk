@@ -197,6 +197,56 @@ def render_markdown(payload: Dict) -> str:
             ]
             lines.append(_md_table(["Rule", "Attack requests hit", "Normal requests hit", "Precision"], rows))
             lines.append("")
+        if suite.get("split"):
+            split = suite["split"]
+            lines.append("### Split")
+            lines.append("")
+            lines.append(
+                "Attack-side figures are measured on the held-out half. The split key is %s. "
+                "The dev half was used to develop and tune the rules; the test half was not."
+                % split["key"]
+            )
+            lines.append("")
+            rows = [
+                [
+                    name,
+                    row["requests"],
+                    row["detected"],
+                    "%.4f" % row["recall"],
+                ]
+                for name, row in (("dev", split["dev"]), ("test (held out)", split["test"]), ("all", split["all"]))
+            ]
+            lines.append(_md_table(["Half", "Attack requests", "Detected", "Recall"], rows))
+            lines.append("")
+            lines.append(split["note"])
+            lines.append("")
+        if suite.get("profile"):
+            profile = suite["profile"]
+            lines.append("### Request profile")
+            lines.append("")
+            lines.append(
+                "The rules that catch parameter renaming, unseen metacharacters and unseen paths read a "
+                "profile learned from benign traffic: %s, %d requests, %d parameter names, %d paths, "
+                "fingerprint `%s`."
+                % (
+                    profile["trained_on"],
+                    profile["trained_requests"],
+                    profile["parameter_names"],
+                    profile["paths"],
+                    profile["fingerprint"],
+                )
+            )
+            lines.append("")
+        if suite.get("normal_test_requests"):
+            lines.append(
+                "Benign test capture: %d requests, %d flagged (%.4f)."
+                % (
+                    suite["normal_test_requests"],
+                    suite["normal_test_flagged"],
+                    suite["normal_test_flag_rate"],
+                )
+            )
+            lines.append("")
         if suite.get("extra_normal_requests"):
             lines.append(
                 "Second benign capture (normalTrafficTraining): %d requests, %d flagged (%.2f%%)."

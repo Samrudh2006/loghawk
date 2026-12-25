@@ -1,0 +1,111 @@
+# The request profile: what a request profile is, and what it bought
+
+Most of the attacks the rule set used to miss had nothing for a payload rule to
+match. This page is the measurement behind that claim, the mechanism that
+answers it, and what it still does not catch.
+
+## What was missed, and why
+
+The published CSIC 2010 recall was 0.280. The parser is not the problem: it
+keeps 25,065 of 25,065 attack requests and 36,000 of 36,000 benign ones, so no
+request disappears before a rule sees it. Classifying every miss:
+
+| What the miss looks like | Share of the 18,037 misses |
+| --- | --- |
+| A legitimate form field renamed by one character (`remember` to `rememberA`, `precio` to `precioA`, `B1` to `B1A`) | 36.7% |
+| A character in a field whose real values never carry one (`id=2/`, `B2=Vaciar+carrito\|`) | 13.4% |
+| A path the application does not serve (`/asf-logo-wide.gif~`, `_vti_bin/`, `CFIDE/administrator/login.cfm`) | 17.6% |
+| A long digit run (mostly an ordinary field with a long value, which is why numeric ranges are the wrong lever: they explain 5 cases) | 26.3% |
+| Malformed email, extra `@` | 1.1% |
+
+None of those is a threshold that could be moved. They are three separate gaps:
+no rule knows which parameter names the application has, which characters its
+fields carry, or which paths it serves.
+
+## What the profile is
+
+`loghawk/profile.py` learns exactly those three things from benign traffic:
+
+* `names` - the parameter names the application receives, with counts.
+* `chars` and `values` - for each parameter, the characters its benign values
+  have carried, and how many values that is (a field seen twice is not a
+  vocabulary).
+* `paths` and `directories` - the paths served, and the directories they sit in.
+
+Three rules read the annotated fields:
+
+| Rule | Signal | Field |
+| --- | --- | --- |
+| `LH-WEB-013` | a parameter name not in the vocabulary but one edit from a name in it | `profile_param_renamed` |
+| `LH-WEB-014` | an injection metacharacter in a field that has never carried one | `profile_value_metachar` |
+| `LH-WEB-015` | a path neither served nor under a served directory | `profile_path_unseen` |
+
+The profile ships as `rules/request-profile.json`, learned from the benign
+training capture of CSIC 2010 (36,000 requests, 20 parameter names, 28 paths) by
+`python scripts/build_request_profile.py`. **Retrain it on your own application's
+benign traffic**; a vocabulary learned from someone else's application is a
+vocabulary for someone else's application. `loghawk triage --profile FILE`
+loads one explicitly, and the engine loads the one committed beside the rules by
+default.
+
+## What it bought, on a split the change never saw
+
+The attack capture is split by `sha1(method + target + body) mod 100`: below 50
+is the dev half, where the rules and the character set were developed; the rest
+is the held-out half, which every published figure is measured on.
+
+| | Dev half (11,921) | Held-out half (13,144) |
+| --- | --- | --- |
+| Content rules alone | 0.2909 | 0.2708 |
+| With the request profile | 0.8426 | 0.8712 |
+
+Precision stays 1.000: 0 of 36,000 benign test requests are flagged. The
+payload-bearing recall moves from 0.620 to 0.9855. `eval/results.json` carries
+these numbers, `eval/RESULTS.md` renders them, and the README and the landing
+page quote the same file.
+
+## The character set, and why `&` is not in it
+
+`INJECTION_METACHARS` is `' " < > | ; \` ? ~ \ ( ) [ ] { } * % space tab cr lf /`.
+Two exclusions are deliberate:
+
+* `&` and `=` are absent because parameters are split before values are decoded,
+  so an `&` in a decoded value is data - a username like `dpnq&a` - not a
+  separator. Including them flagged exactly two benign requests and gained
+  nothing.
+* `%` is present because after one decode a remaining percent sign means the
+  value was encoded twice to slip past a filter that decodes once.
+
+`/` is present because a path separator in a field that never carries one is
+path injection, while a field that legitimately holds an address keeps working:
+`direccion` carries `/` in benign traffic. Measured on the dev half, the set
+above catches 77.8% of misses against 70.8% for the wider first attempt, with no
+benign flag either way (`scripts/ablate_metachars.py`).
+
+## What it still misses
+
+On the held-out half, 1,693 attacks (12.9%) are still missed:
+
+* **57.0%** use only legitimate parameter names, and the tampering is in the
+  value or the method - a `PUT` where the application only ever receives `GET`
+  and `POST`, or a plausible value substituted for another plausible value
+  (`precio=3228` for `precio=85`). The next lever is the method and the value
+  domain, not the payload.
+* **43.0%** carry no parameters and ask for a served path followed by extra
+  segments (`/tienda1/global/estilos.css/6909030637832563290.jsp`). The directory
+  check is what lets them through; a stricter path rule would cost false
+  positives on ordinary assets.
+* **5.7%** are malformed email addresses, and **1.5%** are quotes or angle
+  brackets in a field whose benign values already contain them.
+
+Those rules were not added in this change: the held-out half had already been
+measured when they were identified, and a rule written after seeing that half is
+not a held-out result.
+
+## A profile on an application it was not trained on
+
+The path signal is the one most likely to fire on ordinary traffic, so it was
+measured on a second application: NASA HTTP, July 1995, unlabelled. A profile
+trained on the first half of the month flagged 354 of 738,670 requests (0.05%)
+in the second half. That is the number that says the profile is a vocabulary,
+not a fingerprint of one capture.

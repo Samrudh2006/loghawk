@@ -28,6 +28,7 @@ from typing import Dict, Iterable, List, Optional
 from loghawk import baseline, template_baseline
 from loghawk.engine import Engine
 from loghawk.parsers import parse_file
+from loghawk.profile import PROFILE_NAME, fingerprint, load_beside
 from loghawk.rules import Rule, matches
 
 # Event IDs that carry the technique's own signal. When a capture does not
@@ -98,7 +99,28 @@ def _per_event_rules(rules: Iterable[Rule], source: str) -> List[Rule]:
     return [rule for rule in rules if rule.applies_to(source) and not rule.threshold]
 
 
+def csic_split(flat: Dict) -> str:
+    """Which half of the attack set one request belongs to.
+
+    The rule set that scores this capture was developed while looking at the
+    dev half only, so the number that gets published is the one measured on the
+    half no change was written against. The key is the request itself, so the
+    split is the same on every machine and in every process; ``hash()`` would
+    not be, which is the mistake the HDFS split already made once.
+    """
+    blob = "%s %s %s" % (flat.get("http_method"), flat.get("url"), flat.get("body") or "")
+    bucket = int(hashlib.sha1(blob.encode("utf-8")).hexdigest()[:8], 16) % 100
+    return "dev" if bucket < 50 else "test"
+
+
 def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
+    """Request-level precision and recall on CSIC 2010, on a held-out half.
+
+    The attack capture is split in two by a hash of the request. Every published
+    attack-side figure here is measured on the held-out (test) half; the dev half
+    is reported beside it only so a reader can see the two agree. The benign
+    capture is scored whole, because nothing is tuned on it.
+    """
     base = os.path.join(data_dir, "raw", "csic")
     files = [
         (os.path.join(base, "anomalousTrafficTest.txt"), "attack"),
@@ -107,15 +129,30 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
     extra = (os.path.join(base, "normalTrafficTraining.txt"), "normal")
     active = _per_event_rules(rules, "weblog")
 
+    # The request profile the web rules rely on ships beside them. If it is
+    # missing, three rules can never fire and recall would silently mean
+    # something else, so this refuses rather than reports a lower number.
+    profile = load_beside(rules)
+    if profile is None:
+        raise RuntimeError(
+            "no %s beside the rules: run `python scripts/build_request_profile.py` first, "
+            "because the web rules that read a request profile cannot fire without it"
+            % PROFILE_NAME
+        )
+
     per_rule: Dict[str, Counter] = defaultdict(Counter)
     families: Dict[str, Counter] = defaultdict(Counter)
     totals = Counter()
+    by_split: Dict[str, Counter] = defaultdict(Counter)
     extra_fp = 0
     extra_total = 0
+    normal_fp = 0
+    normal_total = 0
 
     def scan(path: str, label: str, count_extra: bool = False) -> None:
-        nonlocal extra_fp, extra_total
+        nonlocal extra_fp, extra_total, normal_fp, normal_total
         for event in parse_file(path, fmt="httpraw"):
+            event.fields.update(profile.annotate(event.flat()))
             flat = event.flat()
             fired = [rule for rule in active if matches(flat, rule.match)]
             if count_extra:
@@ -123,6 +160,17 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
                 if fired:
                     extra_fp += 1
                 continue
+            if label == "attack":
+                split = csic_split(flat)
+                by_split[split]["requests"] += 1
+                by_split[split]["detected"] += 1 if fired else 0
+                if split != "test":
+                    # The dev half exists to show the two halves agree. It is not
+                    # part of any published figure, so it stops here.
+                    continue
+            else:
+                normal_total += 1
+                normal_fp += 1 if fired else 0
             totals["requests"] += 1
             totals["attack" if label == "attack" else "normal"] += 1
             if label == "attack":
@@ -160,15 +208,51 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
                 "precision": round(attack_hits / (attack_hits + normal_hits), 4) if attack_hits + normal_hits else 0.0,
             }
         )
+    split_rows = {}
+    for name in ("dev", "test"):
+        row = by_split[name]
+        split_rows[name] = {
+            "requests": row["requests"],
+            "detected": row["detected"],
+            "recall": round(row["detected"] / row["requests"], 4) if row["requests"] else 0.0,
+        }
     return {
         "name": "CSIC 2010 (web requests)",
-        "detail": "%d labelled requests (%d attack, %d normal), request-level detection"
-        % (totals["requests"], totals["attack"], totals["normal"]),
+        "detail": "%d labelled requests: %d benign, and %d attack requests of which %d are the "
+                  "held-out half every attack figure below is measured on"
+        % (totals["requests"] + by_split["dev"]["requests"], normal_total,
+           by_split["test"]["requests"] + by_split["dev"]["requests"], by_split["test"]["requests"]),
         **headline,
         "counts": dict(totals),
+        "split": {
+            "key": "sha1(method + target + body) mod 100; below 50 is dev",
+            "dev": split_rows["dev"],
+            "test": split_rows["test"],
+            "all": {
+                "requests": by_split["dev"]["requests"] + by_split["test"]["requests"],
+                "detected": by_split["dev"]["detected"] + by_split["test"]["detected"],
+                "recall": round(
+                    (by_split["dev"]["detected"] + by_split["test"]["detected"])
+                    / max(1, by_split["dev"]["requests"] + by_split["test"]["requests"]), 4),
+            },
+            "note": "Attack-side figures are on the test half. The rules and the request profile were "
+                    "developed and tuned on the dev half only, and the profile was trained on benign "
+                    "traffic alone.",
+        },
+        "profile": {
+            "file": PROFILE_NAME,
+            "fingerprint": fingerprint(profile),
+            "trained_on": profile.source.get("name", ""),
+            "trained_requests": profile.source.get("requests", 0),
+            "parameter_names": len(profile.names),
+            "paths": len(profile.paths),
+        },
         "extra_normal_requests": extra_total,
         "extra_normal_flagged": extra_fp,
         "extra_normal_flag_rate": round(extra_fp / extra_total, 4) if extra_total else 0.0,
+        "normal_test_requests": normal_total,
+        "normal_test_flagged": normal_fp,
+        "normal_test_flag_rate": round(normal_fp / normal_total, 4) if normal_total else 0.0,
         "per_rule": rows,
         "families": [
             {

@@ -34,6 +34,10 @@ import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional
 
+# The marker a request profile file carries, so loading a rule directory can
+# tell the two apart instead of reading a profile as a malformed rule.
+PROFILE_KIND = "request-profile"
+
 VALID_SEVERITIES = {"critical", "high", "medium", "low", "info"}
 
 
@@ -213,6 +217,11 @@ def load_rules(paths: Iterable[str]) -> List[Rule]:
     for path in files:
         with open(path, "r", encoding="utf-8") as handle:
             payload = json.load(handle)
+        if isinstance(payload, dict) and payload.get("kind") == PROFILE_KIND:
+            # A request profile lives beside the rules that read it. It is data
+            # for the engine, not a rule, and it says so in its own file, so a
+            # rule directory can hold both without a naming convention.
+            continue
         entries = payload if isinstance(payload, list) else [payload]
         for entry in entries:
             rule = load_rule(entry, path)

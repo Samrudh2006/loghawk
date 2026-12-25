@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-24 18:55 UTC by `python -m eval.run_eval`.
+Generated 2026-12-25 12:44 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -8,7 +8,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 
 | Suite | Data | Precision | Recall | F1 |
 | --- | --- | --- | --- | --- |
-| CSIC 2010 (web requests) | 61065 labelled requests (25065 attack, 36000 normal), request-level detection | 1.000 | 0.280 | 0.438 |
+| CSIC 2010 (web requests) | 61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on | 1.000 | 0.871 | 0.931 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
 | MITRE ATT&CK captures (technique coverage) | 16 scenarios, 15 evaluable, 39327 events, 64 alerts | not measurable | 1.000 | n/a |
 | Held-out ATT&CK techniques (no rule written for them) | 12 techniques, 153834 events, 32 alerts, coverage 0/12 | not measurable | 0.000 | n/a |
@@ -16,22 +16,43 @@ Precision and recall are computed only where the dataset ships per-record labels
 
 ## CSIC 2010 (web requests)
 
-61065 labelled requests (25065 attack, 36000 normal), request-level detection
+61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on
 
-Confusion: TP 7028, FP 0, FN 18037, TN 36000
+Confusion: TP 11451, FP 0, FN 1693, TN 36000
 
 ### Per-rule
 
 | Rule | Attack requests hit | Normal requests hit | Precision |
 | --- | --- | --- | --- |
-| LH-WEB-001 | 1243 | 0 | 1.000 |
-| LH-WEB-002 | 1504 | 0 | 1.000 |
-| LH-WEB-003 | 194 | 0 | 1.000 |
-| LH-WEB-004 | 194 | 0 | 1.000 |
-| LH-WEB-006 | 2445 | 0 | 1.000 |
-| LH-WEB-008 | 932 | 0 | 1.000 |
-| LH-WEB-011 | 724 | 0 | 1.000 |
-| LH-WEB-012 | 180 | 0 | 1.000 |
+| LH-WEB-001 | 642 | 0 | 1.000 |
+| LH-WEB-002 | 792 | 0 | 1.000 |
+| LH-WEB-003 | 107 | 0 | 1.000 |
+| LH-WEB-004 | 107 | 0 | 1.000 |
+| LH-WEB-006 | 1202 | 0 | 1.000 |
+| LH-WEB-008 | 472 | 0 | 1.000 |
+| LH-WEB-011 | 377 | 0 | 1.000 |
+| LH-WEB-012 | 75 | 0 | 1.000 |
+| LH-WEB-013 | 4028 | 0 | 1.000 |
+| LH-WEB-014 | 5280 | 0 | 1.000 |
+| LH-WEB-015 | 1254 | 0 | 1.000 |
+
+### Split
+
+Attack-side figures are measured on the held-out half. The split key is sha1(method + target + body) mod 100; below 50 is dev. The dev half was used to develop and tune the rules; the test half was not.
+
+| Half | Attack requests | Detected | Recall |
+| --- | --- | --- | --- |
+| dev | 11921 | 10045 | 0.8426 |
+| test (held out) | 13144 | 11451 | 0.8712 |
+| all | 25065 | 21496 | 0.8576 |
+
+Attack-side figures are on the test half. The rules and the request profile were developed and tuned on the dev half only, and the profile was trained on benign traffic alone.
+
+### Request profile
+
+The rules that catch parameter renaming, unseen metacharacters and unseen paths read a profile learned from benign traffic: CSIC 2010 HTTP dataset, benign training capture (normalTrafficTraining.txt), 36000 requests, 20 parameter names, 28 paths, fingerprint `574dd7d52769a527`.
+
+Benign test capture: 36000 requests, 0 flagged (0.0000).
 
 Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%).
 
