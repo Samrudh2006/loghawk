@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25 12:44 UTC",
+  "generated_at": "2026-12-25 12:48 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 60,
   "suites": [
@@ -1354,11 +1354,8 @@
       ]
     }
   ],
-  "source_commit": "cc7072937612d79dd78ddc623d5cf27fc9caf9c1",
-  "quotable": false,
-  "source_dirty": true,
-  "source_dirty_note": "uncommitted changes to: eval/run_eval.py, eval/suites.py, loghawk/engine.py, loghawk/rules.py, rules/web.json",
-  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "source_commit": "ff47c441263f1db9ad06e45a15625a05dcda9625",
+  "quotable": true,
   "rules_sha256": "30ffa723256ce9c416e6b1bbd5ac80208329a9f182716a0fd4cd7fdd7cb8b07a",
   "rules_files": 5
 }
