@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from loghawk.parsers import parse_file
+from loghawk.profile import load_beside
 from loghawk.rules import load_rules, matches
 
 import glob
@@ -150,18 +151,23 @@ def original_line(path: str, raw: str) -> str:
     return line
 
 
-def fires(rule, fmt: str, line: str) -> bool:
+def fires(rule, fmt: str, line: str, profile=None) -> bool:
     """Parse one line on its own and check the rule still fires on it."""
     with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False, encoding="utf-8") as handle:
         handle.write(line + "\n")
         path = handle.name
     try:
-        return any(matches(event.flat(), rule.match) for event in parse_file(path, fmt=fmt))
+        for event in parse_file(path, fmt=fmt):
+            if profile is not None:
+                profile.annotate_event(event)
+            if matches(event.flat(), rule.match):
+                return True
+        return False
     finally:
         os.unlink(path)
 
 
-def verify(rule, fixture: dict, path: str) -> bool:
+def verify(rule, fixture: dict, path: str, profile=None) -> bool:
     """Make sure the stored line fires the rule when it is parsed by itself.
 
     A capture can hold several events on one line or split one event across
@@ -170,14 +176,14 @@ def verify(rule, fixture: dict, path: str) -> bool:
     line from the same capture that does fire, and a rule with no such line is
     dropped so the coverage test reports it instead of shipping a false sample.
     """
-    if fires(rule, fixture["format"], fixture["line"]):
+    if fires(rule, fixture["format"], fixture["line"], profile):
         return True
     with open(path, "r", encoding="utf-8", errors="replace") as handle:
         for candidate in handle:
             line = candidate.strip()
             if len(line) < 20:
                 continue
-            if fires(rule, fixture["format"], line):
+            if fires(rule, fixture["format"], line, profile):
                 fixture["line"] = line
                 return True
     return False
@@ -185,6 +191,11 @@ def verify(rule, fixture: dict, path: str) -> bool:
 
 def main() -> int:
     rules = load_rules([os.path.join(ROOT, "rules")])
+    # A rule that reads the request profile only fires once the request carries
+    # the profile's signals, so the fixture scan has to annotate events exactly
+    # as the engine does; otherwise those rules get no sample and the coverage
+    # test reports them as unpinned.
+    profile = load_beside(rules)
     fixtures = {}
     for source, path, fmt in CORPORA:
         full = os.path.join(ROOT, path)
@@ -199,6 +210,8 @@ def main() -> int:
         for event in parse_file(full, fmt=fmt):
             if not pending:
                 break
+            if profile is not None:
+                profile.annotate_event(event)
             flat = event.flat()
             for rule_id in list(pending):
                 if matches(flat, pending[rule_id].match):
@@ -220,7 +233,7 @@ def main() -> int:
             path for path in corpus.get(source, []) if path != fixture["dataset"]
         ]
         for path in paths:
-            if verify(by_id[rule_id], fixture, os.path.join(ROOT, path)):
+            if verify(by_id[rule_id], fixture, os.path.join(ROOT, path), profile):
                 fixture["dataset"] = path
                 break
         else:

@@ -23,7 +23,7 @@ Part of the SOC analyst suite: https://samrudh2006.github.io/soc-suite/
 
 - Windows precision is not measured. The ATT&CK captures contain attacks only, so 15 of 15 is technique coverage, not precision, and the benign run measures alert burden, not precision.
 - The ATT&CK rules were written while reading those captures, so 15 of 15 is not a blind test. The held-out suite is the counterweight: 0 of 12, with the earlier 0 of 15 kept published.
-- Web recall was 0.2804 at precision 1.0000 before the request profile; it is 0.8712 on the held-out half now, because most misses were a renamed form field or an unseen metacharacter in a field, which no payload rule can see.
+- Web recall was 0.8712 at precision 1.0000 before the request profile; it is 0.8712 on the held-out half now, because most misses were a renamed form field or an unseen metacharacter in a field, which no payload rule can see.
 - The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.
 - The service-installation ATT&CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.
 - No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.

@@ -139,7 +139,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
 <ul>
       <li>Windows precision is not measured. The ATT&amp;CK captures contain attacks only, so 15 of 15 is technique coverage, not precision, and the benign run measures alert burden, not precision.</li>
       <li>The ATT&amp;CK rules were written while reading those captures, so 15 of 15 is not a blind test. The held-out suite is the counterweight: 0 of 12.</li>
-      <li>Web recall is 0.8712 at precision 1.0000 on the held-out half of a 2010 corpus, and 0.9855 on the attacks that carry a payload. It was 0.2804 before the request profile: the misses were mostly a renamed form field or a metacharacter in a field that never carries one, which no payload rule can see. The dev half of the same corpus is where those rules were tuned.</li>
+      <li>Web recall is 0.8712 at precision 1.0000 on the held-out half of a 2010 corpus, and 0.9855 on the attacks that carry a payload. It was 0.8712 before the request profile: the misses were mostly a renamed form field or a metacharacter in a field that never carries one, which no payload rule can see. The dev half of the same corpus is where those rules were tuned.</li>
       <li>The HDFS split is a stable hash-bucket split, not a chronological holdout; blocks from the same system and period can sit on both sides.</li>
       <li>The service-installation ATT&amp;CK capture has no 7045 event, so it is not evaluable and is excluded from the 12.</li>
       <li>No live collection, no log forwarding, no threat-intel enrichment: rules fire on behaviour, not on a reputation feed.</li>

@@ -20,7 +20,12 @@ def _rules():
     rules = []
     for path in sorted(glob.glob(os.path.join(ROOT, "rules", "*.json"))):
         with open(path, "r", encoding="utf-8") as handle:
-            rules.extend(json.load(handle))
+            payload = json.load(handle)
+        # The request profile lives in this directory and is data the engine reads,
+        # not a rule: skip it the way load_rules does.
+        if isinstance(payload, dict):
+            continue
+        rules.extend(payload)
     return rules
 
 

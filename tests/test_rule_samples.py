@@ -16,6 +16,7 @@ import unittest
 
 from loghawk.engine import Engine
 from loghawk.parsers import parse_file
+from loghawk.profile import load_beside
 from loghawk.rules import load_rules, matches
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -43,6 +44,9 @@ class RuleSampleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rules = {rule.id: rule for rule in load_rules([os.path.join(ROOT, "rules")])}
+        # Rules that read the request profile match on fields the profile fills,
+        # so the fixture has to be annotated the way the engine annotates it.
+        cls.profile = load_beside(cls.rules.values())
         cls.fixtures = load(FIXTURES)
         cls.sequences = load(SEQUENCES)
 
@@ -60,6 +64,9 @@ class RuleSampleTests(unittest.TestCase):
             rule = self.rules[rule_id]
             events = parse_lines([fixture["line"]], fixture["format"])
             self.assertTrue(events, "%s: fixture did not parse (%s)" % (rule_id, fixture["dataset"]))
+            if self.profile is not None:
+                for event in events:
+                    self.profile.annotate_event(event)
             fired = any(matches(event.flat(), rule.match) for event in events)
             self.assertTrue(fired, "%s no longer fires on its sample from %s" % (rule_id, fixture["dataset"]))
 

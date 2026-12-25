@@ -103,22 +103,24 @@ make that call themselves.
 
 ---
 
-## LH-6 — Web recall is published twice: 28.0% overall, 62.0% on payload-bearing attacks
+## LH-6 — Web recall is published twice: overall, and on payload-bearing attacks
 
-**Decision.** The headline is precision 1.000 / recall 0.2804 on 61,065 CSIC
-requests, with the payload-restricted recall and a per-family table beside it.
+**Decision.** The headline is the CSIC precision and recall on the held-out half of
+the attack set, with the payload-restricted recall and a per-family table beside it.
 
 **Alternatives.** Publish only the payload-restricted figure, which flatters the
-engine; or only the overall figure, which hides that the misses are a known,
-unfixable class.
+engine; or only the overall figure, which hides what is missed.
 
-**Why this one.** The misses are parameter tampering (a price edited from 85 to
-3228) that is indistinguishable from legitimate traffic without application
-context. Both numbers are true and they answer different questions, so both are
-printed and the difference is explained.
+**Why this one.** The two numbers answer different questions, and the split between
+them is only visible if both are printed.
 
-**Cost.** Two numbers where a reader wanted one. Every payload family the rules
-target is caught at 1.00, and that is only visible if the split is published.
+**Cost.** Two numbers where a reader wanted one.
+
+**Partly superseded, 25 Dec 2026.** This entry treated the misses as unfixable
+without application context. They were mostly a rule gap: a form field renamed by
+one character, or a character in a field that never carries one. Three rules reading
+a request profile learned from benign traffic lift recall to 0.8712 on the held-out
+half at precision 1.000. See LH-25.
 
 ---
 
@@ -455,3 +457,36 @@ and produces a ticket with evidence" is a claim that survives being tested.
 **Cost.** A reviewer comparing against a SIEM will find the tool narrow, and the
 roadmap has to say so: tail mode is listed as future work, not as a gap that was
 missed.
+
+---
+
+## LH-25 — Web detection reads a request profile learned from benign traffic
+
+**Decision.** Three rules (`LH-WEB-013/014/015`) match on fields computed from a
+profile of the application's benign traffic: a parameter name one edit from a name
+the application receives, an injection metacharacter in a field that has never
+carried one, and a path outside the served vocabulary. The profile ships as
+`rules/request-profile.json`, learned from the CSIC benign training capture, and
+`loghawk triage --profile` loads one for another application.
+
+**Alternatives.** Leave recall at what the payload rules reach and call the misses a
+property of the corpus (the position LH-6 took); or add application-specific rules
+naming this shop's fields, which would be a rule set for one website rather than a
+detector.
+
+**Why this one.** The profile is learned from benign traffic, so it needs no labels,
+and it answers the question a payload rule cannot: does this request look like
+something this application ever receives. Measured on a held-out half of the attack
+set that no change was written against, recall is 0.8712 at precision 1.000, with 0
+of 36,000 benign test requests flagged.
+
+**Cost.** The shipped profile is CSIC's vocabulary and is wrong for any other
+application until it is retrained, which is one command but is a step a user must
+know to take. The rules fire nothing without a profile, so the engine loads the one
+beside the rules by default and says so in the README.
+
+**Not done, deliberately.** The two remaining classes (a tampered value or method
+under legitimate parameter names, and segments appended to a served path) were
+identified by inspecting the held-out half after it was measured. Rules written
+against that half would make the published number stop being held out, so they are
+written down in `NEXT.md` with their counts and the split the next measurement needs.

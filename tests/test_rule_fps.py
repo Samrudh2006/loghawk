@@ -30,7 +30,10 @@ class RuleFalsePositiveTests(unittest.TestCase):
         for path in glob.glob(os.path.join(ROOT, "rules", "*.json")):
             with open(path, encoding="utf-8") as fh:
                 data = json.load(fh)
-            ids += [rule["id"] for rule in (data if isinstance(data, list) else data["rules"])]
+            if isinstance(data, dict):
+                # request-profile.json is data the rules read, not a rule.
+                continue
+            ids += [rule["id"] for rule in data]
         missing = [rid for rid in ids if rid not in page]
         self.assertEqual(missing, [], "rules missing from the false-positive page")
 

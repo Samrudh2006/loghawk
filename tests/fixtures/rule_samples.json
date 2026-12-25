@@ -53,6 +53,24 @@
     "line": "GET http://localhost:8080/tienda1/miembros/editar.jsp?modo=registro&login=thyagara&password=fUeRTe&nombre=Sol&apellidos=Gorgone+Oteo&email=tissier%40b-sign.cg&dni=%2500&direccion=Calle+Alboran+39%2C+&ciudad=Millanes&cp=49731&provincia=Tarragona&ntc=4096797311989091&B1=Registrar",
     "source": "weblog"
   },
+  "LH-WEB-013": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/publico/autenticar.jsp?modo=entrar&login=grimshaw&pwd=84m3ri156&rememberA=on&B1=Entrar",
+    "source": "weblog"
+  },
+  "LH-WEB-014": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/publico/anadir.jsp?id=2&nombre=Jam%F3n+Ib%E9rico&precio=85&cantidad=%27%3B+DROP+TABLE+usuarios%3B+SELECT+*+FROM+datos+WHERE+nombre+LIKE+%27%25&B1=A%F1adir+al+carrito",
+    "source": "weblog"
+  },
+  "LH-WEB-015": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/asf-logo-wide.gif~",
+    "source": "weblog"
+  },
   "LH-WIN-003": {
     "dataset": "datasets/attack/T1070.001.log",
     "format": "windows",
