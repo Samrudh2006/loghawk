@@ -1,6 +1,7 @@
 {
-  "note": "Floors sit just under the numbers published in the README (precision 1.000, recall 0.252, benign flag rate 0.000). A rule that regresses fails the build; unrelated changes do not.",
+  "note": "Floors sit just under the numbers published in the README (precision 1.000, recall 0.871 on the held-out half, 0 benign flags in 36,000). A rule that regresses fails the build; unrelated changes do not. The benign ceiling is checked on the benign test capture, not on the capture the request profile was trained on, because a profile cannot flag the traffic it learned.",
   "precision_min": 0.99,
-  "recall_min": 0.24,
-  "benign_flag_rate_max": 0.005
+  "recall_min": 0.85,
+  "benign_flag_rate_max": 0.005,
+  "normal_test_flag_rate_max": 0.001
 }

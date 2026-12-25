@@ -259,7 +259,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
  "@context": "https://schema.org",
  "@type": "SoftwareApplication",
  "name": "LogHawk",
- "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 55 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
+ "description": "Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 60 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.",
  "url": "https://samrudh2006.github.io/loghawk/",
  "codeRepository": "https://github.com/Samrudh2006/loghawk",
  "license": "https://opensource.org/licenses/MIT",
@@ -551,7 +551,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
 <div class="toast" id="toast"></div>
 
 <script>
-const RULES_FILES = ["auth.json", "web.json", "windows.json", "linux.json"];
+const RULES_FILES = ["auth.json", "web.json", "windows.json", "linux.json", "request-profile.json"];
 const state = {
   py: null, ready: false, run: null, selected: null, filter: "all", search: "",
   lastInput: null, rules: [],
@@ -622,7 +622,7 @@ async function boot() {
 }
 
 const ENGINE_FILES = ["__init__.py", "model.py", "rules.py", "scoring.py", "engine.py", "tickets.py",
-                      "baseline.py", "lab.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
+                      "baseline.py", "profile.py", "lab.py", "parsers/__init__.py", "parsers/sshd.py", "parsers/syslog.py",
                       "parsers/weblog.py", "parsers/windows.py", "parsers/auditd.py", "parsers/hdfs.py"];
 
 async function fetchSources() {

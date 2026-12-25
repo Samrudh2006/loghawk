@@ -36,6 +36,10 @@ def main(argv=None) -> int:
     precision = result["precision"]
     recall = result["recall"]
     benign_rate = result["extra_normal_flag_rate"]
+    # The benign test capture is the honest one: the request profile is trained
+    # on the benign training capture, so that capture cannot flag anything and a
+    # ceiling there would pass for the wrong reason.
+    benign_test_rate = result.get("normal_test_flag_rate", 0.0)
 
     failures = []
     if precision < floors["precision_min"]:
@@ -44,10 +48,17 @@ def main(argv=None) -> int:
         failures.append("recall %.4f < floor %.4f" % (recall, floors["recall_min"]))
     if benign_rate > floors["benign_flag_rate_max"]:
         failures.append("benign flag rate %.4f > ceiling %.4f" % (benign_rate, floors["benign_flag_rate_max"]))
+    ceiling = floors.get("normal_test_flag_rate_max")
+    if ceiling is not None and benign_test_rate > ceiling:
+        failures.append(
+            "benign test flag rate %.4f > ceiling %.4f" % (benign_test_rate, ceiling)
+        )
 
     print("precision %.4f (floor %.4f)" % (precision, floors["precision_min"]))
     print("recall    %.4f (floor %.4f)" % (recall, floors["recall_min"]))
     print("benign    %.4f (ceiling %.4f)" % (benign_rate, floors["benign_flag_rate_max"]))
+    if ceiling is not None:
+        print("benign    %.4f on the test capture (ceiling %.4f)" % (benign_test_rate, ceiling))
     if failures:
         for failure in failures:
             print("FAIL: %s" % failure, file=sys.stderr)
