@@ -11,23 +11,24 @@ flattering.
 
 ## 1. A public log corpus the rules have never seen
 
-NASA Kennedy Space Center HTTP access logs, July 1995 - 1,000,000 requests from a public web server, in
+NASA Kennedy Space Center HTTP access logs, July 1995 - 100,000 requests from a public web server, in
 common log format. The corpus ships no labels, so this measures **alert volume
 on unseen real traffic**, not detection quality.
 
 | | |
 | --- | --- |
-| Lines | 1,000,000 |
-| Events parsed | 998,027 |
+| Lines | 100,000 |
+| Events parsed | 99,777 |
 | Rules loaded | 60 |
-| Alerts | 46 |
-| **Alerts per 1,000 events** | **0.046** |
-| Wall time | 71.9 s |
-| Input sha256 | `ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa` |
+| Alerts | 9499 |
+| **Alerts per 1,000 events** | **95.202** |
+| Wall time | 49.5 s |
+| Input sha256 | `e090efe93520b8302a8635e9f836032d887700f1f29bed100ef38cbf1744a8ec` |
 
-That is roughly one alert per 20,000 requests on a 1995 web server's ordinary
-traffic, from the same rules that score 1.0000 precision on CSIC. The alerts
-that do fire are listed by rule in `eval/unseen.json`.
+That is roughly one alert per 11 requests on a 1995 web server's ordinary
+traffic, from the same rules that score 1.0000 precision on CSIC.  9498 of the 9499 alerts (100.0%) are LH-WEB-015, the rule that flags a path outside the request profile's vocabulary, and this corpus is a different application from the one that profile was learned on. That is the honest cost of shipping a profile: it is a vocabulary for one application, and on another application's traffic it fires on ordinary requests. Retrain it (`scripts/build_request_profile.py`) before pointing the engine at your own logs.
+
+The alerts that do fire are listed by rule in `eval/unseen.json`.
 
 ## 2. Attacks held out on purpose: the honest number is zero
 
