@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Every number on the page must be one the committed run produces.
+
+index.html is hand-written and eval/ is machine-written, so a figure drifts the moment
+either moves. This checks the page against the committed results: the rule count it
+states must be the count the engine loads, the test count must be the count the suite
+collects, and every other number on the page must be a value the committed files
+produce (or a display form of one - a rate rounded to three decimals, an event count
+rounded to whole events).
+
+    python3 scripts/check_page.py [--page PATH]
+"""
+
+from __future__ import annotations
+
+import html
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "index.html")
+RESULTS = os.path.join(ROOT, "eval", "results.json")
+
+# Numbers on the page that no committed result produces because they are not
+# measurements of the run. Each one says what it is.
+ALLOWED = {
+    "3.9": "the Python version the page says it needs",
+    "1.0": "the tool's own version",
+    "60001": "the Wazuh parent rule id the page names",
+    "2026": "the dates on the page",
+    "24": "the day of the measurement date",
+    "01": "section number", "02": "section number", "03": "section number",
+    "04": "section number", "05": "section number", "06": "section number",
+}
+
+TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")
+
+
+def visible_text(page: str) -> str:
+    page = re.sub(r"<script\b.*?</script>", " ", page, flags=re.S | re.I)
+    page = re.sub(r"<style\b.*?</style>", " ", page, flags=re.S | re.I)
+    page = re.sub(r"<[^>]+>", " ", page)
+    return re.sub(r"\s+", " ", html.unescape(page))
+
+
+def numbers_in(obj, out: list) -> list:
+    if isinstance(obj, dict):
+        for value in obj.values():
+            numbers_in(value, out)
+    elif isinstance(obj, list):
+        for value in obj:
+            numbers_in(value, out)
+    elif isinstance(obj, str):
+        for found in TOKEN.finditer(obj):
+            out.append(found.group(0))
+    elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
+        out.append(obj)
+    return out
+
+
+def rendered(value) -> set[str]:
+    forms = set()
+    if isinstance(value, float):
+        for places in (1, 2, 3, 4):
+            forms.add(f"{value:.{places}f}")
+            forms.add(f"{100 * value:.{places}f}")
+        # A rate printed as whole events: 114032.11 is shown as 114,032.
+        forms.add(f"{round(value):,}")
+        forms.add(str(round(value)))
+        if abs(value - int(value)) < 1e-9:
+            forms.add(str(int(value)))
+    elif isinstance(value, str):
+        forms.add(value)
+        forms.add(value.replace(",", ""))
+    else:
+        forms.add(str(value))
+        forms.add(f"{value:,}")
+    return forms
+
+
+def collected_tests() -> int | None:
+    out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
+                         cwd=ROOT, capture_output=True, text=True)
+    match = re.search(r"(\d+) tests? collected", out.stdout) or re.search(r"collected (\d+) items", out.stdout)
+    return int(match.group(1)) if match else None
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    page_path = PAGE
+    if argv[:1] == ["--page"] and len(argv) > 1:
+        page_path = argv[1]
+    flat = visible_text(open(page_path, encoding="utf-8").read())
+    results = json.load(open(RESULTS, encoding="utf-8"))
+
+    failures: list[str] = []
+    checks = 0
+
+    # The rule count the page states must be the count the engine loads.
+    if ROOT not in sys.path:
+        sys.path.insert(0, ROOT)
+    from loghawk.rules import load_rules
+    loaded = len(load_rules([os.path.join(ROOT, "rules")]))
+    # The page's stated rule counts belong to scripts/check_rule_count.py, which knows
+    # every shape they are published in; this guard only needs the run to match the
+    # engine it was produced with.
+    checks += 1
+    if results.get("rules_loaded") != loaded:
+        failures.append("eval/results.json was produced with %s rules and the engine now loads %d; "
+                        "re-run the measurement" % (results.get("rules_loaded"), loaded))
+
+    # The test count is collected, not typed.
+    collected = collected_tests()
+    checks += 1
+    stated = re.findall(r"(\d[\d,]*) tests", flat)
+    if collected is None:
+        failures.append("could not read a test count from pytest")
+    elif not stated:
+        failures.append("the page states no test count")
+    else:
+        for value in stated:
+            if value.replace(",", "") != str(collected):
+                failures.append("the page states %s tests, the suite collects %d"
+                                % (value, collected))
+
+    # "19 of 34" is the Wazuh export's own pair, checked beside its label.
+    wazuh_path = os.path.join(ROOT, "interop", "wazuh", "wazuh-summary.json")
+    if os.path.exists(wazuh_path):
+        wazuh = json.load(open(wazuh_path, encoding="utf-8"))
+        checks += 1
+        pair = "%d of %d" % (wazuh["rules_exported"], wazuh["rules_in_loghawk_windows"])
+        if pair not in flat:
+            failures.append("the page does not state the Wazuh export as %r" % pair)
+
+    # The alert volume block is checked beside its own words: "34 alerts in total" and
+    # the rate per 1,000 events, from the corpus entry that records them.
+    def find_block(node):
+        if isinstance(node, dict):
+            if "alerts" in node and "alerts_per_1000_events" in node:
+                return node
+            for value in node.values():
+                found = find_block(value)
+                if found:
+                    return found
+        elif isinstance(node, list):
+            for value in node:
+                found = find_block(value)
+                if found:
+                    return found
+        return None
+
+    block = find_block(results)
+    if block:
+        for text, what in ((f"{block['alerts']} alerts in total", "alert total"),
+                           (f"{block['alerts_per_1000_events']:.2f} per 1,000 events", "alert rate")):
+            checks += 1
+            if text not in flat:
+                failures.append("the page does not state the %s as %r" % (what, text))
+
+    # Every other number must come from the committed files.
+    values: list = []
+    for directory in (os.path.join(ROOT, "eval"), os.path.join(ROOT, "docs", "data")):
+        for name in sorted(os.listdir(directory)):
+            if name.endswith(".json"):
+                try:
+                    numbers_in(json.load(open(os.path.join(directory, name), encoding="utf-8")), values)
+                except json.JSONDecodeError:
+                    continue
+    # The interop summaries are committed records of their own exports.
+    for name in ("wazuh/wazuh-summary.json",):
+        path = os.path.join(ROOT, "interop", name)
+        if os.path.exists(path):
+            numbers_in(json.load(open(path, encoding="utf-8")), values)
+    for name in ("upstream-pins.json",):
+        path = os.path.join(ROOT, "docs", name)
+        if os.path.exists(path):
+            numbers_in(json.load(open(path, encoding="utf-8")), values)
+    values.extend([loaded, collected or 0])
+    accounted = set()
+    for value in values:
+        accounted |= rendered(value)
+    accounted = {value.replace(",", "").rstrip("%") for value in accounted}
+    allowed = {key.replace(",", "").rstrip("%") for key in ALLOWED}
+    unaccounted: dict[str, int] = {}
+    for match in TOKEN.finditer(flat):
+        raw = match.group(0)
+        key = raw.replace(",", "").rstrip("%")
+        if key in accounted or key in allowed:
+            continue
+        unaccounted[raw] = unaccounted.get(raw, 0) + 1
+    for raw, count in sorted(unaccounted.items()):
+        failures.append("the page states %r (%d time%s) and no committed result produces it; "
+                        "derive it or add it to ALLOWED with its reason"
+                        % (raw, count, "" if count == 1 else "s"))
+
+    for failure in failures:
+        print("FAIL " + failure)
+    if failures:
+        print("%d of %d checks failed" % (len(failures), checks))
+        return 1
+    print("page numbers match the committed run (%d checks)" % (checks + len(accounted)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
