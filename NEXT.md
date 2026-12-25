@@ -1,5 +1,26 @@
 # Next on the web-detection recall work
 
+## 0. A profile is a vocabulary for one application, and it now has to be named
+
+`docs/UNSEEN.md` measures what an implicit profile costs: pointed at NASA's July
+1995 web logs, the engine raised **95.2 alerts per 1,000 events**, and **9,498 of
+the 9,499 alerts were `LH-WEB-015`**, the unseen-path rule, because the profile it
+read was CSIC's vocabulary. That is the gain and its cost in one place.
+
+Fixed on 25 Dec: the engine no longer loads a profile implicitly.
+`LH-WEB-013/014/015` are off unless the caller passes `--profile`, the CLI says so
+on stderr and records it in the run metadata, and the eval and the console load the
+CSIC profile explicitly so the published 0.871 stays a CSIC measurement.
+
+What is left of this thread:
+
+* A profile per application, and a file name that says which. The shipped
+  `rules/request-profile.json` is CSIC's; a second one from a different
+  application would make the point by example.
+* `LH-WEB-015` on its own is a weak signal in any application: consider requiring
+  corroboration (a run of unseen paths from one address, or a 404), so one unseen
+  path is not an alert.
+
 The request profile took CSIC 2010 recall from 0.280 to 0.8712 on a held-out half
 of the attack set at precision 1.000 (`docs/REQUEST-PROFILE.md`). This file is the
 next step written down so it starts from measurement instead of being re-derived.

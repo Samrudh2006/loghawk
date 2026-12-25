@@ -15,6 +15,7 @@ import sys
 from typing import Dict, List
 
 from . import __version__, engine, explain, export, ionout, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
+from . import profile as profile_mod
 from .model import SEVERITY_BASE
 
 def _default_rules_dir() -> str:
@@ -97,6 +98,15 @@ def cmd_triage(args: argparse.Namespace) -> int:
     if not rules:
         print("no rules loaded from %s" % args.rules, file=sys.stderr)
         return 2
+    profile = None
+    profile_path = getattr(args, "profile", "") or ""
+    if profile_path:
+        try:
+            profile = profile_mod.RequestProfile.load(profile_path)
+        except (OSError, ValueError) as exc:
+            print("loghawk: cannot read the request profile at %s (%s)" % (profile_path, exc),
+                  file=sys.stderr)
+            return 2
     result = engine.triage_files(
         args.input,
         rules,
@@ -104,7 +114,15 @@ def cmd_triage(args: argparse.Namespace) -> int:
         asset_weights=_load_assets(args.config),
         correlate_window=args.correlate_window,
         assume_year=args.assume_year,
+        profile=profile,
     )
+    # A rule that reads a request profile cannot fire without one, and a silent
+    # zero is the wrong answer: say which rules are off and what turns them on.
+    off = [rule.id for rule in rules if profile_mod.profile_fields(rule.match)] if profile is None else []
+    if off:
+        print("loghawk: no request profile loaded, so %s are off. Pass --profile "
+              "<file> to turn them on; train one on your own benign traffic with "
+              "scripts/build_request_profile.py." % ", ".join(off), file=sys.stderr)
     stats = result.stats()
     if not stats.get("events"):
         # A file the parsers accepted but produced nothing from is the quietest
@@ -133,6 +151,8 @@ def cmd_triage(args: argparse.Namespace) -> int:
         "format": args.format,
         "rules": len(rules),
         "inputs": args.input,
+        "profile": profile_path or None,
+        "rules_without_profile": off,
     }
     path = engine.write_run(result, args.out, meta=meta)
     ion_path = getattr(args, "ion", None)
@@ -273,9 +293,11 @@ def cmd_demo(args: argparse.Namespace) -> int:
     print(DEMO_NOTE)
     print("sample: %s" % sample)
     print()
+    shipped = os.path.join(os.path.dirname(DEFAULT_RULES), "request-profile.json")
     triage_args = argparse.Namespace(
         input=[sample], format="auto", rules=[DEFAULT_RULES], out=args.out,
-        config="", correlate_window=3600, assume_year=2024)
+        config="", correlate_window=3600, assume_year=2024,
+        profile=shipped if os.path.exists(shipped) else "")
     code = cmd_triage(triage_args)
     if code != 0:
         return code
@@ -300,6 +322,8 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--config", default="", help="JSON file with asset weights")
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
     triage.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
+    triage.add_argument("--profile", default="",
+                        help="request profile JSON; without it the rules that read one are off")
     triage.add_argument("--ion", metavar="PATH",
                         help="also write the run as Amazon Ion (needs loghawk[ion])")
     triage.set_defaults(func=cmd_triage)

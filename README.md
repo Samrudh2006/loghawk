@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**267 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**273 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -113,6 +113,8 @@ Read the recall numbers carefully, because they say different things:
 * **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**. The attack set is split by a hash of the request: the dev half (11,921 requests) is what the rules and the request profile were developed and tuned on, and every figure quoted here is measured on the other 13,144, which no change was written against. Recall is **0.871** on that held-out half (0.843 on the dev half, 0.858 over all 25,065), Restricted to attacks that carry a payload it is **0.986** (2,441 of 2,477).
 
   Most of what used to be missed was not a parser problem or a threshold problem. The parser keeps all 25,065 attack requests. The misses were three classes: a legitimate form field renamed by one character (`remember` to `rememberA`, `precio` to `precioA`), a character in a field whose real values never carry one (`id=2/`), and a path the application does not serve. None of those has an attack signature to match, so three rules now read a request profile learned from benign traffic: a parameter name one edit from a known one, an injection metacharacter in a field that never carries one, and a path outside the application's vocabulary. `docs/REQUEST-PROFILE.md` has the method, the ablation and what is still missed, and `NEXT.md` carries the two levers this change deliberately left and the split the next measurement needs.
+
+  Two things about that number. It is measured **with the CSIC request profile loaded**, and those three rules are off unless you pass `--profile`: a profile learned from one application fires on ordinary requests in another, and the same rules produce **95.2 alerts per 1,000 events** on a different application's traffic (9,498 of the 9,499 from the unseen-path rule, measured in `docs/UNSEEN.md`). Retrain the profile on your own benign traffic before pointing the engine at your logs.
 
   | Payload family | Attacks (held-out half) | Recall |
   | --- | --- | --- |
@@ -392,6 +394,10 @@ publish workflow regenerates the file and attaches it to the release.
 
 ```bash
 git clone https://github.com/Samrudh2006/loghawk && cd loghawk
+# commits on this repository carry one identity; the hook refuses anything else
+git config core.hooksPath .githooks
+git config user.name "Venkata Satya Samrudh Dwivedula"
+git config user.email samrudhdwivedula12@gmail.com
 ```
 
 ```bash

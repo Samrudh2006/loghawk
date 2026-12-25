@@ -1,0 +1,11 @@
+#!/bin/sh
+# Refuse a commit that would record a name other than his.
+#
+# A fresh clone has no identity configured, and that is how a commit authored by
+# "Instinct Agent" landed once. Enable this hook in your clone with:
+#
+#     git config core.hooksPath .githooks
+#
+# The same check runs in CI and in the test suite, so a clone that skipped this
+# still cannot push one.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/check_commit_identity.py" --staged-identity

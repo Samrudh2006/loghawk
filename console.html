@@ -663,12 +663,20 @@ def loghawk_run(text, fmt, filename):
     from loghawk.parsers import parse_file
     from loghawk.rules import load_rules
     from loghawk.engine import Engine
+    from loghawk.profile import RequestProfile
     from loghawk import tickets
     path = "/tmp/" + (filename or "upload.log")
     with open(path, "w", encoding="utf-8", errors="replace") as fh:
         fh.write(text)
     rules = load_rules(["/app/rules"])
-    engine = Engine(rules)
+    # The profile is loaded here rather than implicitly: it is a vocabulary for
+    # one application, and on another application's traffic the rules that read
+    # it fire on ordinary requests. Loading it by name is the whole point.
+    try:
+        profile = RequestProfile.load("/app/rules/request-profile.json")
+    except OSError:
+        profile = None
+    engine = Engine(rules, profile=profile)
     for event in parse_file(path, fmt=fmt):
         engine.process(event)
     result = engine.run([])

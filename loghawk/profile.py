@@ -254,8 +254,14 @@ class RequestProfile:
         event.fields.update(self.annotate(event.flat()))
 
 
-def find_beside(rules: Iterable[Any]) -> Optional[str]:
-    """The profile that belongs to a rule set, if one is committed beside it."""
+def default_path(rules: Iterable[Any]) -> Optional[str]:
+    """Where a rule set's own profile would live, whether or not it exists.
+
+    A profile is no longer loaded implicitly. One learned from a single
+    application floods any other application's traffic - measured at 95.2 alerts
+    per 1,000 events on NASA's logs, 9,498 of them from the unseen-path rule - so
+    the caller has to name it. This only says where to look.
+    """
     seen = set()
     for rule in rules:
         path = getattr(rule, "path", "") or ""
@@ -270,8 +276,22 @@ def find_beside(rules: Iterable[Any]) -> Optional[str]:
 
 
 def load_beside(rules: Iterable[Any]) -> Optional["RequestProfile"]:
-    path = find_beside(rules)
+    """Load the profile beside a rule set, for the caller that has decided to."""
+    path = default_path(rules)
     return RequestProfile.load(path) if path else None
+
+
+def profile_fields(spec: Dict[str, Any]) -> bool:
+    """True when a match spec reads a field only a request profile fills."""
+    for key, value in spec.items():
+        if isinstance(key, str) and key.startswith("profile_"):
+            return True
+        if key in ("any_of", "none_of"):
+            if any(profile_fields(sub) for sub in value):
+                return True
+        elif isinstance(value, dict) and profile_fields(value):
+            return True
+    return False
 
 
 def fingerprint(profile: "RequestProfile") -> str:

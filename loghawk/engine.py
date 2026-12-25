@@ -10,7 +10,7 @@ from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 
 from . import scoring
 from .baseline import PROFILE_BYTES, VALUE_BYTES, HostProfile
-from .profile import RequestProfile, load_beside
+from .profile import RequestProfile, profile_fields
 from .model import Alert, Event, Incident
 from .parsers import parse_file
 from .rules import Rule, matches
@@ -135,10 +135,15 @@ class Engine:
             for source in rule.sources or ["any"]:
                 self.by_source[source].append(rule)
         # A request profile annotates web requests with "does this look like
-        # traffic this application receives". It is loaded from beside the rule
-        # set so a rule directory carries its own vocabulary, and passed
-        # explicitly when a caller trains one in memory.
-        self.profile = profile if profile is not None else load_beside(self.rules)
+        # traffic this application receives". It is never loaded implicitly: a
+        # profile learned from one application fires on ordinary requests in
+        # another, so the caller names it, and the rules that read it are off
+        # until it does.
+        self.profile = profile
+        self.rules_without_profile = [
+            rule.id for rule in self.rules
+            if self.profile is None and profile_fields(rule.match)
+        ]
         self.asset_weights = asset_weights or {}
         self.correlate_window = correlate_window
         self.result = RunResult()

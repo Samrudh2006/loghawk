@@ -87,7 +87,9 @@ class RuleSampleTests(unittest.TestCase):
 class BenignCorpusTests(unittest.TestCase):
     def test_benign_web_capture_raises_nothing(self):
         rules = [r for r in load_rules([os.path.join(ROOT, "rules")]) if "weblog" in r.sources]
-        engine = Engine(rules)
+        # With the profile loaded, because the three rules that read one are off
+        # without it and a benign capture that never runs them proves less.
+        engine = Engine(rules, profile=load_beside(rules))
         for event in parse_file(BENIGN, fmt="httpraw"):
             engine.process(event)
         result = engine.run([])

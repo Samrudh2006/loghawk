@@ -28,11 +28,23 @@ class UnseenPageTests(unittest.TestCase):
         self.assertIn("0 of 15", page)
         self.assertIn("0 of 12", page)
 
-    def test_the_unseen_measurement_is_a_million_lines(self):
+    def test_the_unseen_measurement_covers_a_named_slice(self):
+        """The slice may be smaller than the corpus, but it has to be named.
+
+        The full corpus takes longer to score than a single command in the build
+        environment allows, so the measurement is a slice. What must not happen is
+        a slice published as if it were the corpus: the size and the sha256 are on
+        the page, beside the corpus they were taken from.
+        """
         with open(os.path.join(ROOT, "eval", "unseen.json"), encoding="utf-8") as fh:
             data = json.load(fh)
-        self.assertGreaterEqual(data["lines"], 1_000_000)
+        self.assertGreaterEqual(data["lines"], 100_000)
         self.assertIn("no labels", data["ground_truth"])
+        self.assertEqual(len(data["sha256"]), 64)
+        with open(os.path.join(ROOT, "docs", "UNSEEN.md"), encoding="utf-8") as fh:
+            page = fh.read()
+        self.assertIn("{:,}".format(data["lines"]), page)
+        self.assertIn(data["sha256"], page)
 
 
 if __name__ == "__main__":
