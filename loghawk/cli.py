@@ -14,7 +14,7 @@ import os
 import sys
 from typing import Dict, List
 
-from . import __version__, engine, explain, export, ionout, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
+from . import __version__, engine, explain, export, ingest, ionout, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
 from . import profile as profile_mod
 from .model import SEVERITY_BASE
 
@@ -174,6 +174,24 @@ def cmd_triage(args: argparse.Namespace) -> int:
     for incident in result.incidents[:10]:
         print("  %s  %-3s  %5.1f  %s" % (incident.incident_id, incident.priority, incident.risk, incident.title))
     print("run written to %s" % path)
+    post_url = getattr(args, "post", "") or ""
+    if post_url:
+        # Off unless asked. The run is already written, so a refused post loses no work;
+        # it only changes the exit code and says why.
+        try:
+            alert_id = getattr(args, "post_alert_id", "") or ingest.input_alert_id(args.input)
+            revision = ingest.engine_revision(getattr(args, "post_revision", ""))
+        except (OSError, ValueError) as exc:
+            print("loghawk: %s" % exc, file=sys.stderr)
+            return 2
+        with open(path, encoding="utf-8") as handle:
+            report = json.load(handle)
+        label = os.path.basename(args.input[0]) if args.input else "run"
+        if len(args.input) > 1:
+            label += " +%d more" % (len(args.input) - 1)
+        return ingest.deliver(post_url, report, alert_id=alert_id, revision=revision,
+                              title=("LogHawk: %s" % label)[:200],
+                              token_var=getattr(args, "post_token_env", ingest.TOKEN_VAR))
     return 0
 
 
@@ -326,6 +344,15 @@ def build_parser() -> argparse.ArgumentParser:
                         help="request profile JSON; without it the rules that read one are off")
     triage.add_argument("--ion", metavar="PATH",
                         help="also write the run as Amazon Ion (needs loghawk[ion])")
+    triage.add_argument("--post", default="", metavar="URL",
+                        help="post the finished run to a case queue at this URL (off by default)")
+    triage.add_argument("--post-token-env", default=ingest.TOKEN_VAR, metavar="VAR",
+                        help="environment variable holding the workspace token (default %(default)s)")
+    triage.add_argument("--post-revision", default="", metavar="SHA",
+                        help="40-hex commit of the engine that produced this run; defaults to "
+                             "%s or the checkout's HEAD" % ingest.REVISION_VAR)
+    triage.add_argument("--post-alert-id", default="", metavar="ID",
+                        help="alert id for this run; defaults to a hash of the input files")
     triage.set_defaults(func=cmd_triage)
 
     demo = sub.add_parser("demo", help="run the bundled sample, no arguments needed")
