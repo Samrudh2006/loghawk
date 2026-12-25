@@ -408,8 +408,15 @@ def main():
     check_consistency(results, timeline, comparison)
     rules = 0
     for name in sorted(os.listdir(os.path.join(ROOT, "rules"))):
-        if name.endswith(".json"):
-            rules += len(load(os.path.join("rules", name)))
+        if not name.endswith(".json"):
+            continue
+        payload = load(os.path.join("rules", name))
+        # A rule file is a list of rules. request-profile.json is a dict of
+        # learned vocabulary that lives beside them, and counting its keys as
+        # rules is how this chart came to draw a number no other page agreed
+        # with.
+        if isinstance(payload, list):
+            rules += len(payload)
 
     outputs = {
         "precision-recall.svg": chart_precision_recall(results),
