@@ -1,5 +1,9 @@
 """The comparison counts rule files, and refuses to count what is not there."""
+import glob
+import json
 import os
+import re
+import subprocess
 import sys
 import unittest
 
@@ -47,6 +51,36 @@ class CompareCoverageTests(unittest.TestCase):
                               "--zeek", "/nonexistent"], capture_output=True, text=True)
         self.assertEqual(run.returncode, 2)
         self.assertIn("is not a directory", run.stderr)
+
+    def test_the_page_matches_this_tree_without_the_upstream_clones(self):
+        """A rule change must not need 400 MB of clones to keep the page honest.
+
+        The workflow reddened on every rules/ change because the only check compared
+        the whole page against three freshly cloned repositories. The upstream side
+        is now committed as docs/data/upstream-techniques.json, so the page can be
+        rebuilt and verified here, with no network.
+        """
+        result = subprocess.run(
+            [sys.executable, os.path.join(cmp.ROOT, "scripts", "compare_coverage.py"), "--check-local"],
+            capture_output=True, text=True, cwd=cmp.ROOT,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_page_counts_rules_not_rule_technique_pairs(self):
+        with open(cmp.OUT, encoding="utf-8") as handle:
+            page = handle.read()
+        row = [line for line in page.splitlines() if line.startswith("| Samrudh2006/loghawk")][0]
+        stated = int(re.search(r"\|\s*(\d+) rule\(s\)", row).group(1))
+        # Counted here from the rule files themselves, not through the script's own
+        # counter, so a counting bug cannot agree with itself.
+        total = 0
+        for path in glob.glob(os.path.join(ROOT, "rules", "*.json")):
+            with open(path, encoding="utf-8") as handle:
+                payload = json.load(handle)
+            if isinstance(payload, list):
+                total += len(payload)
+        self.assertEqual(stated, total,
+                         "the page states %d rules and the tree holds %d" % (stated, total))
 
     def test_the_page_states_what_it_did_not_measure(self):
         with open(cmp.OUT, encoding="utf-8") as handle:

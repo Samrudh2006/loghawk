@@ -33,6 +33,7 @@ if ROOT not in sys.path:
 
 OUT = os.path.join(ROOT, "docs", "COMPARISON-COVERAGE.md")
 PINS = os.path.join(ROOT, "docs", "upstream-pins.json")
+ARTIFACT = os.path.join(ROOT, "docs", "data", "upstream-techniques.json")
 RULES = os.path.join(ROOT, "rules")
 
 TECHNIQUE = re.compile(r"\b[Tt](\d{4})(?:\.(\d{3}))?\b")
@@ -111,11 +112,52 @@ def zeek_scripts(root: str) -> tuple:
     return len(scripts), mapped
 
 
-def build(args) -> str:
-    mine = loghawk_techniques()
+def sources_from_trees(args) -> dict:
+    """Count the three upstream trees, for the CI check and for a refresh."""
     sigma, sigma_files = sigma_techniques(args.sigma)
     splunk, splunk_files = splunk_techniques(args.splunk)
     zeek_scripts_count, zeek_mapped = zeek_scripts(args.zeek)
+    return {
+        "sigma": sigma,
+        "sigma_files": sigma_files,
+        "splunk": splunk,
+        "splunk_files": splunk_files,
+        "zeek_scripts": zeek_scripts_count,
+        "zeek_mapped": zeek_mapped,
+        "commits": {
+            "sigma": commit_of(args.sigma)[:7],
+            "splunk": commit_of(args.splunk)[:7],
+            "zeek": commit_of(args.zeek)[:7],
+        },
+    }
+
+
+def sources_from_artifact() -> dict:
+    """The upstream side as last verified against the pins, with no clones needed."""
+    with open(ARTIFACT, encoding="utf-8") as handle:
+        data = json.load(handle)
+    return {
+        "sigma": data["sigma"],
+        "sigma_files": data["sigma_files"],
+        "splunk": data["splunk"],
+        "splunk_files": data["splunk_files"],
+        "zeek_scripts": data["zeek_scripts"],
+        "zeek_mapped": data["zeek_mapped"],
+        "commits": data["commits"],
+    }
+
+
+def _count(container, technique) -> int:
+    """A technique's count, whether the container holds sets (trees) or ints (artifact)."""
+    value = container.get(technique)
+    return len(value) if isinstance(value, (set, list, tuple)) else int(value or 0)
+
+
+def build(upstream) -> str:
+    mine = loghawk_techniques()
+    sigma, sigma_files = upstream["sigma"], upstream["sigma_files"]
+    splunk, splunk_files = upstream["splunk"], upstream["splunk_files"]
+    zeek_scripts_count, zeek_mapped = upstream["zeek_scripts"], upstream["zeek_mapped"]
 
     universe = set(mine) | set(sigma) | set(splunk)
     only_mine = sorted(set(mine) - set(sigma) - set(splunk))
@@ -133,13 +175,15 @@ def build(args) -> str:
     add("| Source | Commit | Shape counted |")
     add("| --- | --- | --- |")
     add("| SigmaHQ/sigma | `%s` | %d rule file(s) with `attack.tNNNN` tags |"
-        % (commit_of(args.sigma)[:7], sigma_files))
+        % (upstream["commits"]["sigma"], sigma_files))
     add("| splunk/security_content | `%s` | %d analytic(s) with `mitre_attack_id` |"
-        % (commit_of(args.splunk)[:7], splunk_files))
+        % (upstream["commits"]["splunk"], splunk_files))
     add("| zeek/zeek | `%s` | %d `.zeek` script(s), %d carrying an ATT&CK id |"
-        % (commit_of(args.zeek)[:7], zeek_scripts_count, zeek_mapped))
+        % (upstream["commits"]["zeek"], zeek_scripts_count, zeek_mapped))
+    # Distinct rules, not (rule, technique) pairs: a rule mapped to two techniques
+    # was counted twice, so the row said 64 rules for a 60-rule set.
     add("| Samrudh2006/loghawk | this tree | %d rule(s) across %d technique(s) |"
-        % (sum(len(v) for v in mine.values()), len(mine)))
+        % (len({rule for rules in mine.values() for rule in rules}), len(mine)))
     add("")
     add("## What the numbers are, and what they are not")
     add("")
@@ -162,8 +206,8 @@ def build(args) -> str:
         add("| %s | %s | %s | %s |"
             % (technique,
                "%d rule(s)" % len(mine[technique]) if technique in mine else "-",
-               "%d rule(s)" % len(sigma[technique]) if technique in sigma else "-",
-               "%d analytic(s)" % len(splunk[technique]) if technique in splunk else "-"))
+               "%d rule(s)" % _count(sigma, technique) if technique in sigma else "-",
+               "%d analytic(s)" % _count(splunk, technique) if technique in splunk else "-"))
     add("")
     add("## The gaps, both ways")
     add("")
@@ -204,20 +248,55 @@ def build(args) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--sigma", required=True)
-    parser.add_argument("--splunk", required=True)
-    parser.add_argument("--zeek", required=True)
-    parser.add_argument("--check", action="store_true")
+    parser = argparse.ArgumentParser(
+        description="compare detection coverage with the pinned upstream rule sets")
+    parser.add_argument("--sigma", default="")
+    parser.add_argument("--splunk", default="")
+    parser.add_argument("--zeek", default="")
+    parser.add_argument("--check", action="store_true",
+                        help="fail when the page does not match the trees given")
+    parser.add_argument("--check-local", action="store_true",
+                        help="fail when the page does not match the artifact and rules/, no network")
+    parser.add_argument("--write-artifact", action="store_true",
+                        help="also rewrite docs/data/upstream-techniques.json from the trees")
     args = parser.parse_args()
 
-    for path in (args.sigma, args.splunk, args.zeek):
-        if not os.path.isdir(path):
-            print("cannot count: %s is not a directory" % path, file=sys.stderr)
+    if args.sigma or args.splunk or args.zeek:
+        for path in (args.sigma, args.splunk, args.zeek):
+            if not os.path.isdir(path):
+                print("cannot count: %r is not a directory" % path, file=sys.stderr)
+                return 2
+        upstream = sources_from_trees(args)
+        if args.write_artifact:
+            with open(ARTIFACT, "w", encoding="utf-8") as handle:
+                json.dump({
+                    "note": (
+                        "The upstream side of docs/COMPARISON-COVERAGE.md, counted from the "
+                        "commits below. scripts/compare_coverage.py rebuilds the page from this "
+                        "file and rules/ with no network; regenerate both together when the pins "
+                        "move."
+                    ),
+                    "verified_at": __import__("datetime").date.today().isoformat(),
+                    "commits": upstream["commits"],
+                    "zeek_scripts": upstream["zeek_scripts"],
+                    "zeek_mapped": upstream["zeek_mapped"],
+                    "sigma_files": upstream["sigma_files"],
+                    "splunk_files": upstream["splunk_files"],
+                    "sigma": upstream["sigma"],
+                    "splunk": upstream["splunk"],
+                    "loghawk_when_read": {},
+                }, handle, indent=1, sort_keys=True)
+                handle.write("\n")
+            print("wrote %s" % ARTIFACT)
+    else:
+        if not os.path.exists(ARTIFACT):
+            print("no upstream artifact at %s and no trees given; pass --sigma --splunk --zeek"
+                  % ARTIFACT, file=sys.stderr)
             return 2
+        upstream = sources_from_artifact()
 
-    page = build(args)
-    if args.check:
+    page = build(upstream)
+    if args.check or args.check_local:
         try:
             with open(OUT, encoding="utf-8") as handle:
                 current = handle.read()
@@ -229,15 +308,12 @@ def main() -> int:
             print("docs/COMPARISON-COVERAGE.md is stale; run scripts/compare_coverage.py",
                   file=sys.stderr)
             return 1
-        print("COMPARISON-COVERAGE.md matches the three upstream trees")
+        print("COMPARISON-COVERAGE.md matches %s" % (
+            "the three upstream trees" if args.check else "the pinned artifact and rules/"))
         return 0
 
     with open(OUT, "w", encoding="utf-8") as handle:
         handle.write(page)
-    with open(PINS, "w", encoding="utf-8") as handle:
-        json.dump({"sigma": commit_of(args.sigma), "splunk": commit_of(args.splunk),
-                   "zeek": commit_of(args.zeek)}, handle, indent=2)
-        handle.write("\n")
     print("wrote docs/COMPARISON-COVERAGE.md")
     return 0
 

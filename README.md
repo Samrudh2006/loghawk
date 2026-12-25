@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**273 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**275 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -24,7 +24,7 @@ No mock data, no generated events, no third-party runtime dependencies. Every nu
 **ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
 **False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,186 lines/s and 18.7 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
-**Unseen data:** [`docs/UNSEEN.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/UNSEEN.md) - the same rules over a public log corpus they were never written against (1,000,000 NASA HTTP requests, 0.046 alerts per 1,000 events), the held-out ATT&CK set at 0 of 12 (twelve techniques no rule targets, refreshed on 24 Dec when three of them got rules) plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
+**Unseen data:** [`docs/UNSEEN.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/UNSEEN.md) - the same rules over a public log corpus they were never written against: 100,000 NASA HTTP requests, **95.202 alerts per 1,000 events with the CSIC request profile loaded**, because a profile is a vocabulary for one application and that corpus is another. The page names the slice it was measured on and its hash. It also carries the held-out ATT&CK set at 0 of 12 (twelve techniques no rule targets, refreshed on 24 Dec when three of them got rules) plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
 **Exports:** a rule leaves as Sigma or as a STIX 2.1 bundle, derived from the rule itself rather than written beside it - `loghawk export --rule LH-WIN-028 --format sigma`, and the STIX bundle can carry the alert that fired so it arrives with its evidence.
 **Interoperability, measured:** all 60 rules export as Sigma, and every one parses with pySigma (the reference implementation the SIEM backends use) and converts to a Splunk query: `scripts/check_sigma_interop.py --require` prints 60 rules, 60 documents, 60 parsed, 60 converted, and CI fails when any rule stops doing that. A self-check of our own YAML would prove nothing; this is the parser the target tools actually use.
 
