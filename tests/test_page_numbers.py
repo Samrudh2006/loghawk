@@ -66,6 +66,40 @@ class PageNumberTests(unittest.TestCase):
 
     def test_the_guard_fails_when_the_alert_rate_moves(self):
         self.assert_fails(self.page.replace("0.03 per 1,000", "0.04 per 1,000", 1), "alert rate")
+    # --- the published files beside the page -----------------------------------------
+
+    def broken_file(self, rel, old, new, expected):
+        """Break one published file, run the guard, restore the file, assert it failed."""
+        path = os.path.join(self.root, rel)
+        original = open(path, encoding="utf-8").read()
+        self.assertIn(old, original, "the break target is not in " + rel)
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(original.replace(old, new, 1))
+            result = self.guard()
+        finally:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(original)
+        self.assertNotEqual(result.returncode, 0, "a stale figure in %s passed" % rel)
+        self.assertIn(expected, result.stdout + result.stderr)
+
+    def test_the_guard_fails_when_llms_txt_keeps_the_old_recall(self):
+        """0.2521 was the recall before the run moved to 0.2804."""
+        self.broken_file("llms.txt", "recall 0.2804", "recall 0.2521", "no committed result produces")
+
+    def test_the_guard_fails_when_the_console_keeps_the_old_recall(self):
+        self.broken_file("console.html", '"value": "0.2804"', '"value": "0.2521"',
+                         "no committed result produces")
+
+    def test_the_guard_fails_when_the_readme_keeps_the_old_payload_recall(self):
+        self.broken_file("README.md", "recall is **62.0%**", "recall is **51.2%**", "no committed result produces")
+
+    def test_the_guard_fails_when_a_decision_record_keeps_the_old_recall(self):
+        self.broken_file("DECISIONS.md", "recall 0.2804", "recall 0.2521", "no committed result produces")
+
+    def test_the_guard_fails_when_a_published_figure_is_dropped(self):
+        self.broken_file("llms.txt", "F1 0.4380", "F1 0.438", "does not state 0.4380")
+
 
 if __name__ == "__main__":
     unittest.main()
