@@ -103,9 +103,9 @@ make that call themselves.
 
 ---
 
-## LH-6 — Web recall is published twice: 25.2% overall, 51.2% on payload-bearing attacks
+## LH-6 — Web recall is published twice: 28.0% overall, 62.0% on payload-bearing attacks
 
-**Decision.** The headline is precision 1.000 / recall 0.252 on 61,065 CSIC
+**Decision.** The headline is precision 1.000 / recall 0.2804 on 61,065 CSIC
 requests, with the payload-restricted recall and a per-family table beside it.
 
 **Alternatives.** Publish only the payload-restricted figure, which flatters the

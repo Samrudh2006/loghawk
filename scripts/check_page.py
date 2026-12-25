@@ -32,6 +32,8 @@ ALLOWED = {
     "60001": "the Wazuh parent rule id the page names",
     "2026": "the dates on the page",
     "24": "the day of the measurement date",
+    "90.0": "a quantile threshold used as a table row label in eval/RESULTS.md, not a measurement",
+    "95.0": "a quantile threshold used as a table row label in eval/RESULTS.md, not a measurement",
     "01": "section number", "02": "section number", "03": "section number",
     "04": "section number", "05": "section number", "06": "section number",
 }
@@ -195,6 +197,43 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("the page states %r (%d time%s) and no committed result produces it; "
                         "derive it or add it to ALLOWED with its reason"
                         % (raw, count, "" if count == 1 else "s"))
+
+
+    # A published rate lives in more places than index.html: the README, llms.txt, the
+    # decision record, the console's structured data and eval/RESULTS.md all restate the
+    # CSIC figures. Sweeping only the page let 0.2521 and 0.5119 survive in three of
+    # those files after the run behind them had moved to 0.2804 and 0.6202. Every
+    # four-decimal rate in a published file must be a value the committed run produces.
+    PUBLISHED = ["index.html", "facts.html", "console.html", "llms.txt", "README.md",
+                 "DECISIONS.md", os.path.join("eval", "RESULTS.md")]
+    RATE = re.compile(r"(?<![\w.])(\d\.\d{4})(?![\w])|(?<![\w.])(\d{1,3}\.\d)%")
+    for rel in PUBLISHED:
+        path = os.path.join(ROOT, rel)
+        checks += 1
+        if not os.path.exists(path):
+            failures.append("the published file %s is missing" % rel)
+            continue
+        # The raw file, not the rendered text: the console and facts pages carry their
+        # figures in structured data inside a <script>, which visible_text() strips.
+        body = open(path, encoding="utf-8").read()
+        for found in RATE.finditer(body):
+            value = found.group(1) or found.group(2)
+            if value not in accounted and value not in allowed:
+                failures.append("%s states the rate %s and no committed result produces it; "
+                                "regenerate it from eval/results.json" % (rel, value))
+
+    # The CSIC figures are the ones that were wrong, so they are checked by name in the
+    # two files a reader or a model reads first.
+    csic = next((s for s in results["suites"] if s["name"].startswith("CSIC")), None)
+    if csic:
+        payload_rate = csic["counts"]["payload_bearing_detected"] / csic["counts"]["payload_bearing"]
+        wanted = ["%.4f" % csic["recall"], "%.4f" % csic["f1"], "%.4f" % payload_rate]
+        for rel in ("llms.txt", "console.html"):
+            body = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+            for value in wanted:
+                checks += 1
+                if value not in body:
+                    failures.append("%s does not state %s, which eval/results.json produces" % (rel, value))
 
     for failure in failures:
         print("FAIL " + failure)

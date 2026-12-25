@@ -2,7 +2,7 @@
 
 **A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
 
-**262 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**267 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 [![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
@@ -110,7 +110,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 
 Read the recall numbers carefully, because they say different things:
 
-* **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**, and on a second, separate 36,000-request benign capture also **0**. Recall is 25.2% of the whole attack set, and that set includes parameter tampering (a price changed from 85 to 3228, a form field renamed `cantidad` to `cantidadA`) which is indistinguishable from normal traffic without application context. Restricted to attacks that carry a payload, recall is **51.2%**, and every payload family the rules target is caught completely.
+* **Web (CSIC 2010).** On 36,000 normal test requests the rules raised **0 false positives**, and on a second, separate 36,000-request benign capture also **0**. Recall is 28.0% of the whole attack set, and that set includes parameter tampering (a price changed from 85 to 3228, a form field renamed `cantidad` to `cantidadA`) which is indistinguishable from normal traffic without application context. Restricted to attacks that carry a payload, recall is **62.0%**, and every payload family the rules target is caught completely.
 
   | Payload family | Attacks | Recall |
   | --- | --- | --- |
