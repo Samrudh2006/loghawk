@@ -360,6 +360,26 @@ survive a score change would be a template that lies about the finding.
 It re-runs the engine on the files you name rather than reading a stale run, so
 what it explains is what the rules do now.
 
+## Filing a run in a case queue (26 December 2026)
+
+A run is only evidence once an analyst's queue has it. `--post <url>` sends the run the
+command just wrote to a case queue, with the engine's own alert id (a hash of the input
+files, so re-posting the same evidence is the same alert and the queue keeps one case for
+it) and the 40-hex commit that produced it. It is off unless you pass it.
+
+```console
+$ export LOGHAWK_INGEST_TOKEN=...      # the workspace token, never on the command line
+$ loghawk triage --input auth.log --out runs/latest --post https://your-queue/api/ingest
+posted to the queue: case 0b0d...
+```
+
+The token is read from the environment variable `--post-token-env` names, so it does not
+land in a shell history or a process list, and nothing prints it. A post the queue refuses
+prints the queue's own reason and exits 3; a queue that cannot be reached exits 4. The run
+is written before the post either way, so a refusal costs no work - but it does change the
+exit code, because an alert that never reached the queue has to be visible in whatever ran
+the engine.
+
 ## What it does not do
 
 * **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP and does not read the EVTX binary while Windows is writing it.
