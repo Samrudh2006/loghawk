@@ -20,6 +20,23 @@ three signals, so ordinary rules can match them:
 ``profile_path_unseen``
     A path that is neither a known path nor under a known directory. The shape
     of a scanner walking a wordlist.
+``profile_method_unseen``
+    A request method the application never received in benign traffic. An
+    application that only ever answers ``GET`` and ``POST`` and is handed a
+    ``PUT`` is being asked something it does not implement.
+``profile_path_appended``
+    A served path with path segments appended after it
+    (``/tienda1/global/menum.jsp/4861362529278789730``): the route to reach a
+    handler with input it was not written for.
+``profile_path_unserved``
+    A path in a directory the application serves, naming a file it does not
+    (``/tienda1/asf-logo-wide``, ``/tienda1/miembros/imagenes.BAK``). Stricter
+    than ``profile_path_unseen``, which stops at the directory.
+``profile_value_domain``
+    A value outside the domain benign traffic showed for its field: an unseen
+    value for a field that only ever takes a few, a non-number where the field
+    is always a number, or a value that is not one address where the field
+    always holds one.
 
 A profile is only as good as the traffic it was trained on: train it on benign
 traffic from the application you are watching. Nothing here is tuned against a
@@ -37,7 +54,7 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, unquote_plus
 
-VERSION = 1
+VERSION = 2
 
 # Characters that only mean something to an interpreter. A value carrying one of
 # these, in a field that has never carried it in benign traffic, is the shape of
@@ -55,9 +72,23 @@ INJECTION_METACHARS = frozenset("'\"<>;|`?~\\()[]{}*% \t\r\n/")
 # trusting; below it, "never carried a slash" may only mean "was seen twice".
 MIN_FIELD_VALUES = 20
 
+# A field only counts as an enumeration when benign traffic shows more than one
+# value for it. A field with a single observed value is a sample, not a
+# vocabulary: a new error message or a new label is ordinary application life,
+# and treating one value as the whole domain would fire on it.
+MIN_DOMAIN_VALUES = 2
+
+# How many distinct values a field can hold and still be treated as an
+# enumeration. Above this it is free text, and only its shape is learned.
+MAX_DOMAIN_VALUES = 32
+
 FIELD_RENAMED = "profile_param_renamed"
 FIELD_METACHAR = "profile_value_metachar"
 FIELD_PATH = "profile_path_unseen"
+FIELD_METHOD = "profile_method_unseen"
+FIELD_PATH_APPENDED = "profile_path_appended"
+FIELD_PATH_UNSERVED = "profile_path_unserved"
+FIELD_DOMAIN = "profile_value_domain"
 FIELD_APPLIED = "profile_applied"
 
 PROFILE_NAME = "request-profile.json"
@@ -124,6 +155,9 @@ class RequestProfile:
     values: Dict[str, int] = field(default_factory=dict)
     paths: Dict[str, int] = field(default_factory=dict)
     directories: List[str] = field(default_factory=list)
+    methods: Dict[str, int] = field(default_factory=dict)
+    domains: Dict[str, List[str]] = field(default_factory=dict)
+    shapes: Dict[str, str] = field(default_factory=dict)
     source: Dict[str, Any] = field(default_factory=dict)
     version: int = VERSION
 
@@ -135,8 +169,13 @@ class RequestProfile:
         values: Dict[str, int] = {}
         paths: Dict[str, int] = {}
         directories: set = set()
+        methods: Dict[str, int] = {}
+        domains: Dict[str, set] = {}
         for event in events:
             flat = event.flat() if hasattr(event, "flat") else event
+            method = flat.get("http_method") or ""
+            if method:
+                methods[method] = methods.get(method, 0) + 1
             path = request_path(flat)
             if path:
                 paths[path] = paths.get(path, 0) + 1
@@ -147,12 +186,30 @@ class RequestProfile:
                 names[name] = names.get(name, 0) + 1
                 values[name] = values.get(name, 0) + 1
                 chars.setdefault(name, set()).update(value)
+                domains.setdefault(name, set()).add(value)
+        shapes: Dict[str, str] = {}
+        kept_domains: Dict[str, List[str]] = {}
+        for name, seen in domains.items():
+            if values.get(name, 0) < MIN_FIELD_VALUES:
+                continue
+            shape = ""
+            if seen and all(value.isdigit() for value in seen):
+                shape = "numeric"
+            elif seen and all(value.count("@") == 1 for value in seen):
+                shape = "email"
+            if shape:
+                shapes[name] = shape
+            if MIN_DOMAIN_VALUES <= len(seen) <= MAX_DOMAIN_VALUES:
+                kept_domains[name] = sorted(seen)
         return cls(
             names=dict(sorted(names.items())),
             chars={name: "".join(sorted(chars[name])) for name in sorted(chars)},
             values=dict(sorted(values.items())),
             paths=dict(sorted(paths.items())),
             directories=sorted(directories),
+            methods=dict(sorted(methods.items())),
+            domains=dict(sorted(kept_domains.items())),
+            shapes=dict(sorted(shapes.items())),
             source=dict(source or {}),
         )
 
@@ -172,6 +229,9 @@ class RequestProfile:
             "chars": self.chars,
             "paths": self.paths,
             "directories": self.directories,
+            "methods": self.methods,
+            "domains": self.domains,
+            "shapes": self.shapes,
         }
 
     @classmethod
@@ -188,6 +248,9 @@ class RequestProfile:
             values={str(k): int(v) for k, v in (payload.get("values") or {}).items()},
             paths={str(k): int(v) for k, v in (payload.get("paths") or {}).items()},
             directories=[str(item) for item in (payload.get("directories") or [])],
+            methods={str(k): int(v) for k, v in (payload.get("methods") or {}).items()},
+            domains={str(k): [str(item) for item in v] for k, v in (payload.get("domains") or {}).items()},
+            shapes={str(k): str(v) for k, v in (payload.get("shapes") or {}).items()},
             source=dict(payload.get("source") or {}),
             version=version,
         )
@@ -233,6 +296,73 @@ class RequestProfile:
             return ""
         return path
 
+    def unseen_method(self, method: str) -> str:
+        """The method, when the application has never received it in benign traffic."""
+        if not method or not self.methods or method in self.methods:
+            return ""
+        return method
+
+    def appended_path(self, path: str) -> str:
+        """A served path with more path segments appended after it.
+
+        ``/tienda1/global/menum.jsp/4861362529278789730`` is the served page plus
+        a segment no browser appends to a file name. Path parameters after a
+        file are a known route to reach a handler with attacker-controlled
+        input, and ordinary traffic to a served file never carries them.
+        """
+        if not path:
+            return ""
+        for served in self.paths:
+            if path.startswith(served + "/"):
+                return path
+        return ""
+
+    def unserved_path(self, path: str) -> str:
+        """A path in a directory the application serves, naming a file it does not.
+
+        Stricter than :meth:`unseen_path`, which stops at the directory: a
+        scanner asking for ``/tienda1/asf-logo-wide`` or ``/tienda1/miembros/
+        imagenes.BAK`` walks a directory the application really has, so only the
+        exact path set can tell that the file was never served. Retrain the
+        profile when the application gains pages, or this fires on them.
+        """
+        if not path or path in self.paths:
+            return ""
+        if self.appended_path(path):
+            return ""
+        if not any(path.startswith(directory) for directory in self.directories):
+            return ""
+        # A path that is the beginning of a path the application does serve is a
+        # truncated request, not a request for a new file: capture files cut long
+        # targets, and the repository's own benign sample carries
+        # /tienda1/publico/miembro, the first characters of miembros.jsp.
+        if any(served.startswith(path) for served in self.paths):
+            return ""
+        return path
+
+    def value_violations(self, pairs: List[Tuple[str, str]]) -> List[str]:
+        """Values outside the domain benign traffic showed for that field.
+
+        Three questions, each learned rather than written by hand: is this field
+        an enumeration (so is this value one of the ones it takes), is it a
+        number (so does this value parse as one), does it hold one address (so
+        does this value carry exactly one ``@``).
+        """
+        out: List[str] = []
+        for name, value in pairs:
+            if self.values.get(name, 0) < MIN_FIELD_VALUES:
+                continue
+            domain = self.domains.get(name)
+            if domain and value not in domain:
+                out.append("%s:unseen" % name)
+                continue
+            shape = self.shapes.get(name, "")
+            if shape == "numeric" and not value.isdigit():
+                out.append("%s:not-a-number" % name)
+            elif shape == "email" and value.count("@") != 1:
+                out.append("%s:not-one-address" % name)
+        return out
+
     def annotate(self, flat: Dict[str, Any]) -> Dict[str, str]:
         """Signals for one request, as fields a rule can match.
 
@@ -241,11 +371,16 @@ class RequestProfile:
         that was never checked.
         """
         pairs = request_params(flat)
+        path = request_path(flat)
         return {
             FIELD_APPLIED: "1",
             FIELD_RENAMED: ",".join(self.renamed_parameters(pairs)),
             FIELD_METACHAR: ",".join(self.metacharacter_fields(pairs)),
-            FIELD_PATH: self.unseen_path(request_path(flat)),
+            FIELD_PATH: self.unseen_path(path),
+            FIELD_METHOD: self.unseen_method(flat.get("http_method") or ""),
+            FIELD_PATH_APPENDED: self.appended_path(path),
+            FIELD_PATH_UNSERVED: self.unserved_path(path),
+            FIELD_DOMAIN: ",".join(self.value_violations(pairs)),
         }
 
     def annotate_event(self, event: Any) -> None:

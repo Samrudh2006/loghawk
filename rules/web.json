@@ -538,5 +538,130 @@
    "Confirm the path returned 404 rather than content.",
    "Retrain the request profile after a deploy that adds pages."
   ]
+ },
+ {
+  "id": "LH-WEB-016",
+  "title": "Request method the application never uses",
+  "description": "The application answered only the methods benign traffic used, and this request uses another one. A storefront that only ever answers GET and POST and is handed a PUT is being asked to run a handler it never exposes to a browser: the request body still looks like an ordinary form, which is what makes it worth flagging on the method alone.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_method_unseen:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.6,
+  "entity": "src_ip",
+  "false_positives": [
+   "an API client or mobile app that legitimately uses a method browsers do not, after the profile was trained on browser traffic only",
+   "a webdav or REST endpoint added after the request profile was trained"
+  ],
+  "response": [
+   "Check whether the method is one the application implements at that path.",
+   "Look for other requests from the same address using methods outside the vocabulary.",
+   "Retrain the request profile on traffic from every client the application serves."
+  ]
+ },
+ {
+  "id": "LH-WEB-017",
+  "title": "Path segments appended after a served file",
+  "description": "The request asks for a file the application serves and then appends more path segments to it (/tienda1/global/menum.jsp/4861362529278789730). Ordinary traffic to a served page or asset does not carry a path parameter after the file name; it is the shape used to reach a handler with input it was not written for, and to walk a served path with junk.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_path_appended:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.55,
+  "entity": "src_ip",
+  "false_positives": [
+   "a framework that routes path parameters after a script name on purpose (index.php/controller/action)",
+   "a content-addressed asset path that repeats the file name"
+  ],
+  "response": [
+   "Compare the appended segment with the values the page accepts.",
+   "Check the status code: a served page with junk appended usually answers 200 from the handler, which is the exposure.",
+   "Fix the routing so path parameters are rejected after a static file."
+  ]
+ },
+ {
+  "id": "LH-WEB-018",
+  "title": "Request for a file the application does not serve",
+  "description": "The request names a file in a directory the application serves, but a file that never appears in benign traffic: a backup of a real image (imagenes.BAK), a source-disclosure variant (index.jsp.INC), a bare name with no extension, or a long number where a page name belongs. The directory exists, so this is not a scanner walking a wordlist; it is a request that knows the application's layout.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_path_unserved:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1083",
+    "tactic": "Discovery",
+    "name": "File and Directory Discovery"
+   }
+  ],
+  "severity": "low",
+  "confidence": 0.45,
+  "entity": "src_ip",
+  "false_positives": [
+   "a page or asset added after the request profile was trained",
+   "a user following a stale link to a file that used to exist"
+  ],
+  "response": [
+   "Confirm the file was never served: 404 on every request, not content.",
+   "Retrain the request profile after a deploy that adds pages.",
+   "If the path is a backup or source variant, remove the file from the document root."
+  ]
+ },
+ {
+  "id": "LH-WEB-019",
+  "title": "Parameter value outside the domain its field takes",
+  "description": "A parameter carries a value the field never carried in benign traffic: an unseen value for a field that only takes a few (a mode, an id, a button label), a value that is not a number in a field that is always a number (a price, a quantity, a postcode), or a value that is not one address in a field that always holds one. The request carries no injection signature; what is wrong is the value's relationship to the field.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "profile_value_domain:regex": "\\S"
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.55,
+  "entity": "src_ip",
+  "false_positives": [
+   "a new value added to an enumeration after the request profile was trained (a new country, a new button label)",
+   "a free-text field that has not yet seen the characters a legitimate value carries",
+   "a client that sends a value the browser normally sends encoded"
+  ],
+  "response": [
+   "Read the field's benign domain in the request profile and compare it with this value.",
+   "Check whether the application validates the field server-side; a value that reaches a query is the exposure.",
+   "Retrain the request profile when an enumeration legitimately grows."
+  ]
  }
 ]

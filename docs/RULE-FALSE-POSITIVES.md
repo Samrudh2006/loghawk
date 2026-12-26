@@ -78,6 +78,10 @@ corpus.
 | LH-WEB-013 | Parameter name tampered with (hidden field renamed) | 0 | 4028 | 1.0000 |
 | LH-WEB-014 | Injection metacharacter in a field that never carries one | 0 | 5280 | 1.0000 |
 | LH-WEB-015 | Request for a path the application does not serve | 0 | 1254 | 1.0000 |
+| LH-WEB-016 | Request method the application never uses | 0 | 264 | 1.0000 |
+| LH-WEB-017 | Path segments appended after a served file | 0 | 749 | 1.0000 |
+| LH-WEB-018 | Request for a file the application does not serve | 0 | 763 | 1.0000 |
+| LH-WEB-019 | Parameter value outside the domain its field takes | 0 | 3066 | 1.0000 |
 
 ## Not measured here: 11 rules with no benign corpus
 

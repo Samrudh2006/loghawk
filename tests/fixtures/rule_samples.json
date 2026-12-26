@@ -71,6 +71,30 @@
     "line": "GET http://localhost:8080/asf-logo-wide.gif~",
     "source": "weblog"
   },
+  "LH-WEB-016": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "PUT http://localhost:8080/tienda1/publico/registro.jsp",
+    "source": "weblog"
+  },
+  "LH-WEB-017": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/global/menum.jsp/4861362529278789730",
+    "source": "weblog"
+  },
+  "LH-WEB-018": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/miembros/imagenes.BAK",
+    "source": "weblog"
+  },
+  "LH-WEB-019": {
+    "dataset": "datasets/raw/csic/anomalousTrafficTest.txt",
+    "format": "httpraw",
+    "line": "GET http://localhost:8080/tienda1/publico/anadir.jsp?id=2&nombre=Jam%F3n+Ib%E9rico&precio=85&cantidad=%27%3B+DROP+TABLE+usuarios%3B+SELECT+*+FROM+datos+WHERE+nombre+LIKE+%27%25&B1=A%F1adir+al+carrito",
+    "source": "weblog"
+  },
   "LH-WIN-003": {
     "dataset": "datasets/attack/T1070.001.log",
     "format": "windows",

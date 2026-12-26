@@ -29,7 +29,34 @@
   "http://localhost:8080/tienda1/miembros/imagenes/",
   "http://localhost:8080/tienda1/publico/"
  ],
+ "domains": {
+  "B1": [
+   "A\ufffdadir al carrito",
+   "Confirmar",
+   "Entrar",
+   "Pasar por caja",
+   "Registrar"
+  ],
+  "id": [
+   "1",
+   "2",
+   "3"
+  ],
+  "modo": [
+   "entrar",
+   "insertar",
+   "registro"
+  ],
+  "remember": [
+   "off",
+   "on"
+  ]
+ },
  "kind": "request-profile",
+ "methods": {
+  "GET": 28000,
+  "POST": 8000
+ },
  "names": {
   "B1": 10000,
   "B2": 2000,
@@ -83,6 +110,14 @@
   "http://localhost:8080/tienda1/publico/registro.jsp": 2000,
   "http://localhost:8080/tienda1/publico/vaciar.jsp": 2000
  },
+ "shapes": {
+  "cantidad": "numeric",
+  "cp": "numeric",
+  "email": "email",
+  "id": "numeric",
+  "ntc": "numeric",
+  "precio": "numeric"
+ },
  "source": {
   "generated_by": "python scripts/build_request_profile.py",
   "labelled": "benign only",
@@ -113,5 +148,5 @@
   "pwd": 2000,
   "remember": 2000
  },
- "version": 1
+ "version": 2
 }

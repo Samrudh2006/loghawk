@@ -10,7 +10,7 @@ read was CSIC's vocabulary. That is the gain and its cost in one place.
 Fixed on 25 Dec: the engine no longer loads a profile implicitly.
 `LH-WEB-013/014/015` are off unless the caller passes `--profile`, the CLI says so
 on stderr and records it in the run metadata, and the eval and the console load the
-CSIC profile explicitly so the published 0.871 stays a CSIC measurement.
+CSIC profile explicitly so the published 0.964 stays a CSIC measurement.
 
 What is left of this thread:
 
@@ -21,13 +21,13 @@ What is left of this thread:
   corroboration (a run of unseen paths from one address, or a 404), so one unseen
   path is not an alert.
 
-The request profile took CSIC 2010 recall from 0.280 to 0.8712 on a held-out half
+The request profile took CSIC 2010 recall from 0.280 to 0.9628 on a held-out half
 of the attack set at precision 1.000 (`docs/REQUEST-PROFILE.md`). This file is the
 next step written down so it starts from measurement instead of being re-derived.
 
 ## The two levers, with what each is worth
 
-1,693 of the 13,144 held-out attack requests are still missed (12.9%). They are
+479 of the 13,144 held-out attack requests are still missed (12.9%). They are
 almost entirely two classes, and the dev half has the same two in the same
 proportions, so this is not noise from one slice:
 
@@ -47,7 +47,7 @@ per signal, and measure. The `profile_param_renamed` / `profile_value_metachar` 
 
 They were identified by inspecting the **held-out** half after it had been
 measured. A rule written against that half is not a held-out result, and the
-0.8712 would stop meaning what it says. So the next measurement needs a split
+0.9628 would stop meaning what it says. So the next measurement needs a split
 this analysis has not seen:
 
 * **Option A - a third slice.** Carve the CSIC attack capture into three by

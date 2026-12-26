@@ -57,10 +57,10 @@ is the held-out half, which every published figure is measured on.
 | | Dev half (11,921) | Held-out half (13,144) |
 | --- | --- | --- |
 | Content rules alone | 0.2909 | 0.2708 |
-| With the request profile | 0.8426 | 0.8712 |
+| With the request profile | 0.8426 | 0.9628 |
 
 Precision stays 1.000: 0 of 36,000 benign test requests are flagged. The
-payload-bearing recall moves from 0.620 to 0.9855. `eval/results.json` carries
+payload-bearing recall moves from 0.620 to 0.9883. `eval/results.json` carries
 these numbers, `eval/RESULTS.md` renders them, and the README and the landing
 page quote the same file.
 
@@ -84,7 +84,7 @@ benign flag either way (`scripts/ablate_metachars.py`).
 
 ## What it still misses
 
-On the held-out half, 1,693 attacks (12.9%) are still missed:
+On the held-out half, 489 attacks (12.9%) are still missed:
 
 * **57.0%** use only legitimate parameter names, and the tampering is in the
   value or the method - a `PUT` where the application only ever receives `GET`

@@ -84,25 +84,25 @@ class PageNumberTests(unittest.TestCase):
         self.assertIn(expected, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_llms_txt_keeps_the_old_recall(self):
-        """0.2804 was the recall before the request profile moved it to 0.8712."""
-        self.broken_file("llms.txt", "recall 0.8712", "recall 0.2804", "no committed result produces")
+        """0.2804 was the recall before the request profile moved it to 0.9628."""
+        self.broken_file("llms.txt", "recall 0.9628", "recall 0.2804", "no committed result produces")
 
     def test_the_guard_fails_when_the_console_keeps_the_old_recall(self):
-        self.broken_file("console.html", '"value": "0.8712"', '"value": "0.2804"',
+        self.broken_file("console.html", '"value": "0.9628"', '"value": "0.2804"',
                          "no committed result produces")
 
     def test_the_guard_fails_when_a_published_file_keeps_the_old_payload_recall(self):
         # README prose is checked for percentages only, so the payload figure is
         # broken where it is quoted as a plain rate: llms.txt carries the same
         # number from the same results file.
-        self.broken_file("llms.txt", "payload-bearing recall 0.9855",
+        self.broken_file("llms.txt", "payload-bearing recall 0.9883",
                          "payload-bearing recall 0.6202", "no committed result produces")
 
     def test_the_guard_fails_when_a_decision_record_keeps_the_old_recall(self):
-        self.broken_file("DECISIONS.md", "recall to 0.8712", "recall to 0.2804", "no committed result produces")
+        self.broken_file("DECISIONS.md", "recall to 0.9628", "recall to 0.2804", "no committed result produces")
 
     def test_the_guard_fails_when_a_published_figure_is_dropped(self):
-        self.broken_file("llms.txt", "F1 0.9312", "F1 0.931", "does not state 0.9312")
+        self.broken_file("llms.txt", "F1 0.9810", "F1 0.981", "does not state 0.9810")
 
 
 if __name__ == "__main__":

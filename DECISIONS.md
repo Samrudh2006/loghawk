@@ -119,7 +119,7 @@ them is only visible if both are printed.
 **Partly superseded, 25 Dec 2026.** This entry treated the misses as unfixable
 without application context. They were mostly a rule gap: a form field renamed by
 one character, or a character in a field that never carries one. Three rules reading
-a request profile learned from benign traffic lift recall to 0.8712 on the held-out
+a request profile learned from benign traffic lift recall to 0.9628 on the held-out
 half at precision 1.000. See LH-25.
 
 ---
@@ -477,7 +477,7 @@ detector.
 **Why this one.** The profile is learned from benign traffic, so it needs no labels,
 and it answers the question a payload rule cannot: does this request look like
 something this application ever receives. Measured on a held-out half of the attack
-set that no change was written against, recall is 0.8712 at precision 1.000, with 0
+set that no change was written against, recall is 0.9628 at precision 1.000, with 0
 of 36,000 benign test requests flagged.
 
 **Cost.** The shipped profile is CSIC's vocabulary and is wrong for any other

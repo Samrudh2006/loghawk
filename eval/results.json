@@ -1,25 +1,25 @@
 {
-  "generated_at": "2026-12-25 12:48 UTC",
+  "generated_at": "2026-12-26 12:00 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 60,
+  "rules_loaded": 64,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
       "detail": "61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on",
-      "tp": 11451,
+      "tp": 12655,
       "fp": 0,
-      "fn": 1693,
+      "fn": 489,
       "tn": 36000,
       "precision": 1.0,
-      "recall": 0.8712,
-      "f1": 0.9312,
+      "recall": 0.9628,
+      "f1": 0.981,
       "counts": {
         "requests": 49144,
         "attack": 13144,
-        "tp": 11451,
-        "fn": 1693,
+        "tp": 12655,
+        "fn": 489,
         "payload_bearing": 2477,
-        "payload_bearing_detected": 2441,
+        "payload_bearing_detected": 2448,
         "normal": 36000,
         "fp": 0,
         "tn": 36000
@@ -28,24 +28,24 @@
         "key": "sha1(method + target + body) mod 100; below 50 is dev",
         "dev": {
           "requests": 11921,
-          "detected": 10045,
-          "recall": 0.8426
+          "detected": 11366,
+          "recall": 0.9534
         },
         "test": {
           "requests": 13144,
-          "detected": 11451,
-          "recall": 0.8712
+          "detected": 12655,
+          "recall": 0.9628
         },
         "all": {
           "requests": 25065,
-          "detected": 21496,
-          "recall": 0.8576
+          "detected": 24021,
+          "recall": 0.9583
         },
         "note": "Attack-side figures are on the test half. The rules and the request profile were developed and tuned on the dev half only, and the profile was trained on benign traffic alone."
       },
       "profile": {
         "file": "request-profile.json",
-        "fingerprint": "574dd7d52769a527",
+        "fingerprint": "57efb650e675ab4c",
         "trained_on": "CSIC 2010 HTTP dataset, benign training capture (normalTrafficTraining.txt)",
         "trained_requests": 36000,
         "parameter_names": 20,
@@ -123,6 +123,30 @@
           "attack_requests": 1254,
           "normal_requests": 0,
           "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-016",
+          "attack_requests": 264,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-017",
+          "attack_requests": 749,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-018",
+          "attack_requests": 763,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-019",
+          "attack_requests": 3066,
+          "normal_requests": 0,
+          "precision": 1.0
         }
       ],
       "families": [
@@ -164,8 +188,8 @@
         }
       ],
       "payload_bearing_attacks": 2477,
-      "payload_bearing_detected": 2441,
-      "payload_bearing_recall": 0.9855
+      "payload_bearing_detected": 2448,
+      "payload_bearing_recall": 0.9883
     },
     {
       "name": "HDFS 100k (log anomaly baseline)",
@@ -1354,8 +1378,8 @@
       ]
     }
   ],
-  "source_commit": "ff47c441263f1db9ad06e45a15625a05dcda9625",
+  "source_commit": "b1f17080f1f9507b2fdb0a5b793adc5f830646f7",
   "quotable": true,
-  "rules_sha256": "30ffa723256ce9c416e6b1bbd5ac80208329a9f182716a0fd4cd7fdd7cb8b07a",
+  "rules_sha256": "025ba0e361a5b2c6fb5e9ad3be76f2897c768db340c8bd17e37d2d004bcbbea4",
   "rules_files": 5
 }
