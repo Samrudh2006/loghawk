@@ -92,6 +92,31 @@ class RetryingTests(unittest.TestCase):
             fetch.download("https://example.invalid/busy.txt", os.path.join(self.tmpdir(), "busy.txt"))
         self.assertEqual(len(self.calls), fetch.RETRY_ATTEMPTS)
 
+
+    def test_a_dead_host_falls_back_to_the_archived_copy(self):
+        """ita.ee.lbl.gov resolves and refuses connections; the archived copy of the
+        same file carries the manifest's hash, so the fallback changes nothing but
+        the URL."""
+        nasa = "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz"
+        self.assertIn(nasa, fetch.MIRRORS, "the pinned NASA capture has no fallback")
+
+        def fake_urlopen(request, timeout=None):
+            self.calls.append(request.full_url)
+            if request.full_url == nasa:
+                raise urllib.error.URLError(OSError(101, "Network is unreachable"))
+            return _Response(b"archived bytes")
+        fetch.urllib.request.urlopen = fake_urlopen
+        size = fetch.download(nasa, os.path.join(self.tmpdir(), "nasa.gz"))
+        self.assertEqual(size, len(b"archived bytes"))
+        self.assertEqual(self.calls.count(nasa), fetch.RETRY_ATTEMPTS)
+        self.assertEqual(self.calls[-1], fetch.MIRRORS[nasa])
+
+    def test_no_fallback_means_the_failure_is_the_answer(self):
+        self._fail_then(9)
+        with self.assertRaises(SystemExit):
+            fetch.download("https://example.invalid/no-mirror.txt", os.path.join(self.tmpdir(), "x"))
+        self.assertEqual(len(self.calls), fetch.RETRY_ATTEMPTS)
+
     def tmpdir(self):
         import tempfile
         return tempfile.mkdtemp(prefix="fetch-test-")

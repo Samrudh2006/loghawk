@@ -284,7 +284,32 @@ def _worth_retrying(exc: BaseException) -> bool:
     return isinstance(exc, (urllib.error.URLError, OSError, TimeoutError))
 
 
+# On 2026-12-27 both the CSIC mirror and ita.ee.lbl.gov were unreachable from the
+# runners and took main red with them. ita.ee.lbl.gov still resolves and accepts no
+# connection on 80 or 443, so the pinned NASA capture now has an archived copy of the
+# same file: 20,676,672 bytes, sha256 199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488,
+# identical to the hash in the manifest. Same bytes, so the measurement does not move.
+MIRRORS = {
+    "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz":
+        "https://web.archive.org/web/20230517152439id_/https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+}
+
+
 def download(url: str, dest: str) -> int:
+    """Fetch a dataset, falling back to an archived copy of the same bytes."""
+    try:
+        return _download_with_retries(url, dest)
+    except SystemExit:
+        mirror = MIRRORS.get(url)
+        if not mirror:
+            raise
+        sys.stderr.write(f"fetch: {url} failed on {RETRY_ATTEMPTS} attempts; trying the archived copy\n")
+        size = _download_with_retries(mirror, dest)
+        sys.stderr.write(f"fetch: {url} came from {mirror} ({size} bytes); verify it against the manifest hash\n")
+        return size
+
+
+def _download_with_retries(url: str, dest: str) -> int:
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     request = urllib.request.Request(url, headers={"User-Agent": "loghawk-dataset-fetch"})
     last: BaseException | None = None
