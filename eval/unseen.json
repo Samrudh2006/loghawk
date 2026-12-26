@@ -2,24 +2,46 @@
   "corpus": "NASA Kennedy Space Center HTTP access logs, July 1995",
   "source_url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
   "ground_truth": "none - this corpus ships no labels, so it measures alert volume, not detection quality",
-  "lines": 100000,
-  "bytes": 11030791,
-  "sha256": "e090efe93520b8302a8635e9f836032d887700f1f29bed100ef38cbf1744a8ec",
+  "lines": 1000000,
+  "bytes": 108767962,
+  "sha256": "ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa",
   "format": "weblog (common log format)",
-  "events": 99777,
-  "alerts": 9499,
-  "incidents": 9497,
-  "alerts_per_1000_events": 95.202,
-  "seconds": 49.5,
-  "rules_loaded": 60,
+  "events": 998027,
+  "alerts": 46,
+  "incidents": 46,
+  "alerts_per_1000_events": 0.046,
+  "seconds": 78.7,
+  "rules_loaded": 64,
   "per_rule": [
     {
-      "rule": "LH-WEB-015",
-      "alerts": 9498
+      "rule": "LH-WEB-006",
+      "alerts": 41
     },
     {
-      "rule": "LH-WEB-006",
-      "alerts": 1
+      "rule": "LH-WEB-003",
+      "alerts": 5
     }
-  ]
+  ],
+  "with_csic_profile": {
+    "profile": "request-profile.json",
+    "lines": 100000,
+    "alerts": 9536,
+    "incidents": 9497,
+    "alerts_per_1000_events": 95.573,
+    "seconds": 56.6,
+    "per_rule": [
+      {
+        "rule": "LH-WEB-015",
+        "alerts": 9498
+      },
+      {
+        "rule": "LH-WEB-016",
+        "alerts": 37
+      },
+      {
+        "rule": "LH-WEB-006",
+        "alerts": 1
+      }
+    ]
+  }
 }

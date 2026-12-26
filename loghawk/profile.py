@@ -296,6 +296,15 @@ class RequestProfile:
             return ""
         return path
 
+    def _served(self) -> set:
+        """The served path set, built once per profile and reused per request."""
+        cached = getattr(self, "_served_cache", None)
+        if cached is None or getattr(self, "_served_cache_size", None) != len(self.paths):
+            cached = set(self.paths)
+            self._served_cache = cached
+            self._served_cache_size = len(self.paths)
+        return cached
+
     def unseen_method(self, method: str) -> str:
         """The method, when the application has never received it in benign traffic."""
         if not method or not self.methods or method in self.methods:
@@ -312,8 +321,12 @@ class RequestProfile:
         """
         if not path:
             return ""
-        for served in self.paths:
-            if path.startswith(served + "/"):
+        # Walk the path's own prefixes rather than every served path: a profile
+        # for a large application holds thousands of paths, and this runs once
+        # per request. Three segments in is past scheme://host/.
+        parts = path.split("/")
+        for index in range(3, len(parts)):
+            if "/".join(parts[:index]) in self._served():
                 return path
         return ""
 

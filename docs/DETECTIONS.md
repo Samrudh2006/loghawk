@@ -233,6 +233,7 @@ The application answered only the methods benign traffic used, and this request 
 
 - Known benign: an API client or mobile app that legitimately uses a method browsers do not, after the profile was trained on browser traffic only
 - Known benign: a webdav or REST endpoint added after the request profile was trained
+- Known benign: a HEAD, OPTIONS or TRACE request from a crawler or uptime monitor, when the profile was trained on browser traffic only
 - Response: Check whether the method is one the application implements at that path.
 - Response: Look for other requests from the same address using methods outside the vocabulary.
 - Response: Retrain the request profile on traffic from every client the application serves.

@@ -57,9 +57,20 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument(
+        "--write-profile",
+        action="store_true",
+        help="also measure the same corpus with the shipped CSIC profile loaded, and record it",
+    )
+    parser.add_argument(
+        "--profile-lines",
+        type=int,
+        default=250000,
+        help="how many requests of the slice the profile-loaded run reads (the run is slower)",
+    )
     args = parser.parse_args()
-    if not (args.write or args.check):
-        parser.error("pass --write or --check")
+    if not (args.write or args.check or args.write_profile):
+        parser.error("pass --write, --write-profile or --check")
 
     if args.check:
         try:
@@ -77,9 +88,49 @@ def main() -> int:
 
     from loghawk import rules as rules_mod
     from loghawk.engine import triage_files
+    from loghawk.profile import PROFILE_NAME, RequestProfile
 
     lines, size, sha = prepare()
     rules = rules_mod.load_rules([os.path.join(ROOT, "rules")])
+
+    if args.write_profile:
+        # The default run loads no profile, so the rules that read one are off.
+        # This second run loads the profile that ships beside the rules, which is
+        # what an operator gets by passing --profile, and it is the number that
+        # says what a profile learned from one application costs on another.
+        with open(OUT, encoding="utf-8") as fh:
+            measurement = json.load(fh)
+        profile = RequestProfile.load(os.path.join(ROOT, "rules", PROFILE_NAME))
+        # The profile-loaded run is slower, so it reads a prefix of the same
+        # slice and records how much it read: the rate is per 1,000 events, and
+        # the block carries its own line count rather than borrowing the other's.
+        profile_slice = SLICE + ".profile"
+        read = 0
+        with open(SLICE, encoding="utf-8", errors="replace") as src, open(profile_slice, "w", encoding="utf-8") as out:
+            for line in src:
+                if read >= args.profile_lines:
+                    break
+                out.write(line)
+                read += 1
+        start = time.perf_counter()
+        result = triage_files([profile_slice], rules, fmt="weblog", profile=profile)
+        seconds = time.perf_counter() - start
+        events = result.stats()["events"]
+        per_rule = Counter(alert.rule_id for alert in result.alerts)
+        measurement["with_csic_profile"] = {
+            "profile": PROFILE_NAME,
+            "lines": read,
+            "alerts": len(result.alerts),
+            "incidents": len(result.incidents),
+            "alerts_per_1000_events": round(1000.0 * len(result.alerts) / events, 3) if events else 0.0,
+            "seconds": round(seconds, 1),
+            "per_rule": [{"rule": rid, "alerts": n} for rid, n in per_rule.most_common()],
+        }
+        with open(OUT, "w", encoding="utf-8") as fh:
+            json.dump(measurement, fh, indent=2)
+            fh.write("\n")
+        print(json.dumps(measurement["with_csic_profile"], indent=2))
+        return 0
 
     start = time.perf_counter()
     result = triage_files([SLICE], rules, fmt="weblog")
