@@ -11,6 +11,7 @@ place that states a count.
 from __future__ import annotations
 
 import glob
+import json
 import os
 import re
 import sys
@@ -35,6 +36,10 @@ CHECKS = [
     (re.compile(r"\b(\d+) Windows rules\b"), 1, "windows"),
     (re.compile(r"\b(\d+) of the (\d+) Windows rules\b"), 2, "windows"),
     (re.compile(r"\b(\d+) of the (\d+) rules\b"), 2, "total"),
+    # A comparison against another tool states our count in the same breath as
+    # theirs, and a detection table says how many rules it covers.
+    (re.compile(r"LogHawk's (\d+)"), 1, "total"),
+    (re.compile(r"\b(\d+) rules across five log families\b"), 1, "total"),
 ]
 
 FILES = ("README.md",
@@ -68,6 +73,32 @@ def main() -> int:
                     line = text[:match.start()].count("\n") + 1
                     problems.append("%s:%d says %d, the repository holds %d %s (%r)"
                                     % (name, line, found, counts[which], which, match.group(0).strip()))
+    # Pinned rules: the fixtures and the exceptions are the record, so the
+    # sentence that states how many are pinned is counted from them, not trusted.
+    fixtures = os.path.join(ROOT, "tests", "fixtures")
+    pinned = set()
+    for name in ("rule_samples.json", "rule_sequences.json"):
+        path = os.path.join(fixtures, name)
+        if not os.path.exists(path):
+            problems.append("tests/fixtures/%s is missing; the pinned count cannot be derived" % name)
+            continue
+        with open(path, "r", encoding="utf-8") as handle:
+            pinned.update(json.load(handle).keys())
+    pinned_total = sum(1 for rule in rules if rule.id in pinned)
+    readme = os.path.join(ROOT, "README.md")
+    if os.path.exists(readme):
+        with open(readme, "r", encoding="utf-8") as handle:
+            text = handle.read()
+        want = "%d of %d rules are pinned" % (pinned_total, counts["total"])
+        if want not in text:
+            problems.append("README.md does not state %r (fixtures pin %d of %d rules)"
+                            % (want, pinned_total, counts["total"]))
+        stale = re.findall(r"(\d+) of (\d+)\** pinned", text)
+        for a, b in stale:
+            if (int(a), int(b)) != (pinned_total, counts["total"]):
+                problems.append("README.md says %s of %s pinned, the fixtures pin %d of %d"
+                                % (a, b, pinned_total, counts["total"]))
+
     if problems:
         for problem in problems:
             sys.stderr.write(problem + "\n")

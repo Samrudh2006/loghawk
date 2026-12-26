@@ -98,7 +98,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | MITRE ATT&CK captures | 16 scenarios, 39,327 events, 15 evaluable techniques | technique coverage and alert volume, not precision | coverage **15/15**, **1.6 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
 | Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 34 Windows rules fired | `eval/results.json` → `suites[4].alerts_per_1000_events`, `.per_rule` |
 | Held-out ATT&CK techniques | 12 techniques frozen 23 Dec 2026, none of them used to write a rule (the first set of 15 measured 0/15 before rules targeted it) | technique coverage | coverage **0/12** | `eval/results.json` → `suites[3].coverage` |
-| Rule regression suite | 60 rules | rules pinned by a real sample from the public captures | **42 of 57** pinned, 15 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
+| Rule regression suite | 60 rules | rules pinned by a real sample from the public captures | **45 of 60** pinned, 15 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
 ![Measured precision, recall and coverage](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 
@@ -150,7 +150,7 @@ The first run found a real gap: Chainsaw covered DCSync, AD object access, sched
 What the comparison does not say:
 
 * It is six files and 69 events. A shape check, not a benchmark.
-* Chainsaw ships 2,349 Sigma rules against LogHawk's 48. Breadth is Chainsaw's, and a tuned deployment would do better still.
+* Chainsaw ships 2,349 Sigma rules against LogHawk's 60. Breadth is Chainsaw's, and a tuned deployment would do better still.
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no environment filters.
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
@@ -480,7 +480,7 @@ index.html   the browser console (runs the engine client-side)
 
 ## Detections
 
-48 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/DETECTIONS.md).
+60 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/DETECTIONS.md).
 
 | Family | Rules | Examples |
 | --- | --- | --- |
