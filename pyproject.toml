@@ -9,7 +9,7 @@ description = "SOC log triage engine: ATT&CK-mapped detections, scored alerts an
 readme = "README.md"
 requires-python = ">=3.9"
 license = { text = "MIT" }
-authors = [{ name = "Samrudh Dwivedula" }]
+authors = [{ name = "Venkata Satya Samrudh Dwivedula", email = "samrudhdwivedula12@gmail.com" }]
 keywords = ["security", "soc", "siem", "mitre-attack", "log-analysis", "detection-engineering", "dfir"]
 classifiers = [
   "Programming Language :: Python :: 3",
