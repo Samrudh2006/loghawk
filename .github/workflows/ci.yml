@@ -130,7 +130,8 @@ jobs:
         run: |
           git config user.name "Venkata Satya Samrudh Dwivedula"
           git config user.email "samrudhdwivedula12@gmail.com"
-      - name: identity and citation guards
+      - name: identity, citation and asset guards
         run: |
           python scripts/check_commit_identity.py
           python scripts/check_cited_sources.py
+          python scripts/check_assets.py
