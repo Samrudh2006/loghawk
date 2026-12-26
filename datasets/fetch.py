@@ -44,6 +44,8 @@ import hashlib
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -265,12 +267,45 @@ def sha256(path: str) -> str:
     return digest.hexdigest()
 
 
+# A dataset host having a bad minute is not a defect in this repository, and it
+# should not paint main red: the run on 2026-12-26 22:51 failed with
+# "OSError: [Errno 101] Network is unreachable" on the CSIC mirror five hours
+# after the same commit passed. Retry the faults that are worth retrying, and
+# fail on the first attempt for the ones that are not.
+RETRY_ATTEMPTS = 3
+RETRY_DELAYS = (2, 8)
+
+
+def _worth_retrying(exc: BaseException) -> bool:
+    """A transport fault is worth another attempt. A 404 is not: the URL is wrong,
+    and retrying it only delays the report by ten seconds."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code >= 500 or exc.code == 429
+    return isinstance(exc, (urllib.error.URLError, OSError, TimeoutError))
+
+
 def download(url: str, dest: str) -> int:
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     request = urllib.request.Request(url, headers={"User-Agent": "loghawk-dataset-fetch"})
-    with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as handle:
-        handle.write(response.read())
-    return os.path.getsize(dest)
+    last: BaseException | None = None
+    for attempt in range(1, RETRY_ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=120) as response, open(dest, "wb") as handle:
+                handle.write(response.read())
+            if attempt > 1:
+                sys.stderr.write(f"fetch: {url} succeeded on attempt {attempt}\n")
+            return os.path.getsize(dest)
+        except Exception as exc:  # noqa: BLE001 - classified below
+            if not _worth_retrying(exc):
+                raise
+            last = exc
+            if attempt < RETRY_ATTEMPTS:
+                delay = RETRY_DELAYS[attempt - 1]
+                sys.stderr.write(
+                    f"fetch: attempt {attempt} of {RETRY_ATTEMPTS} failed for {url} ({exc}); retrying in {delay}s\n"
+                )
+                time.sleep(delay)
+    raise SystemExit(f"fetch: {url} failed on {RETRY_ATTEMPTS} attempts; last error: {last}")
 
 
 def load_manifest(data_dir: str) -> dict:
