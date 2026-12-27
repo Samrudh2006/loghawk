@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-27 17:57 UTC",
+  "generated_at": "2026-12-27 18:15 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 68,
+  "rules_loaded": 69,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
@@ -253,7 +253,7 @@
     },
     {
       "name": "MITRE ATT&CK captures (technique coverage)",
-      "detail": "16 scenarios, 15 evaluable, 39327 events, 64 alerts",
+      "detail": "17 scenarios, 16 evaluable, 39337 events, 66 alerts",
       "precision": null,
       "recall": 1.0,
       "f1": null,
@@ -297,6 +297,27 @@
           "first_event": "2024-08-07T14:48:19.679000",
           "detected_techniques": [
             "T1003.008"
+          ],
+          "expected_event_ids": [],
+          "expected_present": [],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1021.002",
+          "scenario": "T1021.002",
+          "name": "",
+          "events": 10,
+          "alerts": 2,
+          "priorities": {
+            "P3": 2
+          },
+          "first_event": "2021-09-16T17:53:19.663906",
+          "detected_techniques": [
+            "T1021.002",
+            "T1059.001",
+            "T1105",
+            "T1569.002"
           ],
           "expected_event_ids": [],
           "expected_present": [],
@@ -633,23 +654,23 @@
           "detected": true
         }
       ],
-      "alerts_per_1000_events": 1.6,
+      "alerts_per_1000_events": 1.7,
       "counts": {
-        "scenarios": 16,
-        "evaluable": 15,
-        "detected": 15,
-        "events": 39327,
-        "alerts": 64
+        "scenarios": 17,
+        "evaluable": 16,
+        "detected": 16,
+        "events": 39337,
+        "alerts": 66
       }
     },
     {
       "name": "Held-out ATT&CK techniques (no rule written for them)",
-      "detail": "12 techniques, 153834 events, 32 alerts, coverage 0/12",
+      "detail": "11 techniques, 153824 events, 31 alerts, coverage 0/11",
       "precision": null,
       "recall": 0.0,
       "f1": null,
       "coverage": 0.0,
-      "alerts_per_1000_events": 0.21,
+      "alerts_per_1000_events": 0.2,
       "scenarios": [
         {
           "technique": "T1003.002",
@@ -662,19 +683,6 @@
             "T1059.001",
             "T1059.003",
             "T1564.003"
-          ],
-          "detected": false,
-          "evaluable": true
-        },
-        {
-          "technique": "T1021.002",
-          "name": "held out (no rule targets it)",
-          "scenario": "T1021.002",
-          "events": 10,
-          "alerts": 1,
-          "detected_techniques": [
-            "T1059.001",
-            "T1105"
           ],
           "detected": false,
           "evaluable": true
@@ -821,7 +829,7 @@
     },
     {
       "name": "Windows false positives (benign corpus)",
-      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 34 Windows rules fired.",
+      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 35 Windows rules fired.",
       "precision": null,
       "recall": null,
       "f1": null,
@@ -835,7 +843,7 @@
       "files": 682,
       "alerts": 34,
       "alerts_per_1000_events": 0.03,
-      "rules_in_family": 34,
+      "rules_in_family": 35,
       "rules_fired": 11,
       "per_rule": [
         {
@@ -1105,6 +1113,14 @@
         {
           "rule": "LH-WIN-034",
           "title": "UAC bypass through a shell open command hijack",
+          "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-035",
+          "title": "PsExec-style tool used to run a command on another host",
           "severity": "high",
           "alerts": 0,
           "files": 0,
@@ -1390,8 +1406,11 @@
       ]
     }
   ],
-  "source_commit": "05cff1624ebb0a04662bb2a64644506c9fd15fb4",
-  "quotable": true,
-  "rules_sha256": "7085b327d249acd114f074a0ed59ff27261f5290c5c7107aae454ee3143e918e",
+  "source_commit": "8d7e938f098a1a50ffc1502775970b56f5b212d4",
+  "quotable": false,
+  "source_dirty": true,
+  "source_dirty_note": "uncommitted changes to: docs/data/alert-timeline.json",
+  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "rules_sha256": "9fde4068760a24b3349f402b14ce97e6c3975eb06636ebaa29468e215a7f6402",
   "rules_files": 5
 }

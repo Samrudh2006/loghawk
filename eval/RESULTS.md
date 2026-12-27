@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-27 17:57 UTC by `python -m eval.run_eval`.
+Generated 2026-12-27 18:15 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -10,9 +10,9 @@ Precision and recall are computed only where the dataset ships per-record labels
 | --- | --- | --- | --- | --- |
 | CSIC 2010 (web requests) | 61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on | 1.000 | 0.963 | 0.981 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
-| MITRE ATT&CK captures (technique coverage) | 16 scenarios, 15 evaluable, 39327 events, 64 alerts | not measurable | 1.000 | n/a |
-| Held-out ATT&CK techniques (no rule written for them) | 12 techniques, 153834 events, 32 alerts, coverage 0/12 | not measurable | 0.000 | n/a |
-| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 34 Windows rules fired. | not measurable | n/a | n/a |
+| MITRE ATT&CK captures (technique coverage) | 17 scenarios, 16 evaluable, 39337 events, 66 alerts | not measurable | 1.000 | n/a |
+| Held-out ATT&CK techniques (no rule written for them) | 11 techniques, 153824 events, 31 alerts, coverage 0/11 | not measurable | 0.000 | n/a |
+| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 35 Windows rules fired. | not measurable | n/a | n/a |
 
 ## CSIC 2010 (web requests)
 
@@ -76,7 +76,7 @@ Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%)
 
 ## MITRE ATT&CK captures (technique coverage)
 
-16 scenarios, 15 evaluable, 39327 events, 64 alerts
+17 scenarios, 16 evaluable, 39337 events, 66 alerts
 
 Confusion: TP -, FP -, FN -, TN -
 
@@ -86,6 +86,7 @@ Confusion: TP -, FP -, FN -, TN -
 | --- | --- | --- | --- | --- | --- |
 | T1003.001 |  | 7960 | 8 | detected | T1003.001, T1055, T1059.001, T1059.003, T1105, T1218.011, T1564.003 |
 | T1003.008 | Read of /etc/shadow (Linux auditd) | 14 | 1 | detected | T1003.008 |
+| T1021.002 |  | 10 | 2 | detected | T1021.002, T1059.001, T1105, T1569.002 |
 | T1053.005 | Scheduled task created | 1762 | 1 | detected | T1053.005 |
 | T1059.001 | Encoded / bypassed PowerShell | 1 | 2 | detected | T1059.001, T1105, T1564.003 |
 | T1070.001 | Windows security log cleared | 1 | 1 | detected | T1070.001 |
@@ -101,18 +102,17 @@ Confusion: TP -, FP -, FN -, TN -
 | T1553.004 |  | 6561 | 4 | detected | T1003.001, T1059.001, T1059.003, T1553.004, T1564.003 |
 | T1558.003 | Kerberoasting (RC4 service ticket) | 458 | 1 | detected | T1558.003 |
 
-Alert volume across the captures: 1.6 alerts per 1,000 events.
+Alert volume across the captures: 1.7 alerts per 1,000 events.
 
 ## Held-out ATT&CK techniques (no rule written for them)
 
-12 techniques, 153834 events, 32 alerts, coverage 0/12
+11 techniques, 153824 events, 31 alerts, coverage 0/11
 
 ### ATT&CK scenarios
 
 | Technique | Scenario | Events | Alerts | Result | Techniques alerted |
 | --- | --- | --- | --- | --- | --- |
 | T1003.002 | held out (no rule targets it) | 7016 | 3 | missed | T1003.001, T1059.001, T1059.003, T1564.003 |
-| T1021.002 | held out (no rule targets it) | 10 | 1 | missed | T1059.001, T1105 |
 | T1036.003 | held out (no rule targets it) | 6951 | 3 | missed | T1003.001, T1059.001, T1059.003, T1564.003 |
 | T1069.001 | held out (no rule targets it) | 67509 | 4 | missed | T1003.001, T1055, T1059.003 |
 | T1087.001 | held out (no rule targets it) | 11090 | 2 | missed | T1003.001, T1059.003 |
@@ -128,9 +128,9 @@ Alert volume across the captures: 0.2 alerts per 1,000 events.
 
 ## Windows false positives (benign corpus)
 
-682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 34 Windows rules fired.
+682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 35 Windows rules fired.
 
-Events read: 1026289 in 682 files. Alerts: 34, which is 0.03 alerts per 1,000 events. 11 of 34 Windows rules fired at least once.
+Events read: 1026289 in 682 files. Alerts: 34, which is 0.03 alerts per 1,000 events. 11 of 35 Windows rules fired at least once.
 
 Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/evtx-baseline
 
@@ -172,6 +172,7 @@ Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/ev
 | LH-WIN-032 | Root certificate installed through certutil | high | 0 | 0 | - |
 | LH-WIN-033 | BITS job created or repurposed from the command line | medium | 0 | 0 | - |
 | LH-WIN-034 | UAC bypass through a shell open command hijack | high | 0 | 0 | - |
+| LH-WIN-035 | PsExec-style tool used to run a command on another host | high | 0 | 0 | - |
 
 ### Every alert on the benign corpus
 
