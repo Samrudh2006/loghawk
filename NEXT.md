@@ -74,12 +74,25 @@ capture is what a reader will assume was tuned to. Candidates checked on 28 Dec
 | ECML/PKDD 2007 | labelled attack requests | Attacks only, no benign side, so a false-positive figure is impossible; recall alone is not generalisation |
 | msudol/Web-Application-Attack-Datasets | ECML/PKDD 2007 and CSIC 2010, converted to ARFF | Not independent: it is the capture already in use, re-encoded |
 
-**Blocker on SR-BH 2020:** `dataverse.harvard.edu` answers this environment with
-`403 Access Denied` (the dataset page is readable; the file API and the file
-download are not). It needs to be fetched from a browser session or a machine that
-Dataverse will serve, then put in `datasets/raw/srbh/` and given a sha256 in
-`datasets/manifest.json` like every other capture. Until then the honest sentence
-stays: every headline figure is one capture.
+**Blocker on SR-BH 2020, checked three ways on 28 Dec 2026:**
+
+* **curl**, metadata API: `403` after a redirect to
+  `support.dataverse.harvard.edu/status`. The dataset landing page itself reads
+  fine, so the refusal is on the API and the file, not the site.
+* **A mirror**: none found that can be hash-matched. Kaggle's copy
+  (`realhugnne/srbh2020`) needs an account; the GitHub repos that mention the
+  dataset (`skolpin/SR-BH-2020-web-attack-dataset` and others) carry a notebook
+  and point back at Dataverse rather than hosting the CSV.
+* **The cloud browser**, one bounded attempt: navigating to the same metadata API
+  URL landed on `support.dataverse.harvard.edu/status`, the browser refused the
+  same way, so this is not a curl user-agent problem.
+
+It needs the file fetched from a machine Dataverse will serve, then put in
+`datasets/raw/srbh/` with a sha256 in `datasets/manifest.json` like every other
+capture. Until then the honest sentence stays: every headline figure is one
+capture. When it lands, hash the file before scoring it, and if the label column
+does not split the way the description says (525,195 normal / 382,619 anomalous),
+stop and say so rather than inferring which column is the label from its values.
 
 ## The two levers, with what each is worth
 
