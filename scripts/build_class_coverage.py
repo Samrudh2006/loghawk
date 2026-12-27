@@ -49,20 +49,34 @@ OPEN_NOTES = {
         "  before it ships."),
     "Web: LDAP / XPath injection": (
         "* **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real\n"
-        "  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` in the CSIC 2010\n"
-        "  attack capture, the Acunetix, Netsparker and w3af scanner captures, and the NASA\n"
-        "  access log: zero occurrences. It needs a public capture of an application that\n"
-        "  takes LDAP or XPath input, or the rule stays untested."),
+        "  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` on 2026-12-28 in\n"
+        "  every capture this repository carries that a rule can read: the CSIC 2010 attack\n"
+        "  and normal sets, `datasets/raw/external/acunetix-scans.log`, and the benign HTTP\n"
+        "  sample. Zero occurrences. It needs a public capture of an application that takes\n"
+        "  LDAP or XPath input, or the rule stays untested."),
     "Web: insecure deserialization": (
-        "* **Insecure deserialization**. Grepped for `rO0AB`, `O:8:`, `__type=`, `%ac%ed`\n"
-        "  and `java.io.` in the same captures: zero occurrences. It needs a public capture\n"
-        "  of a serialized-object payload on the wire."),
+        "* **Insecure deserialization**. Grepped on 2026-12-28 for `rO0AB` (Java stream\n"
+        "  header), `O:8:` (PHP object), `__type=` (.NET), `java.io.` and `jndi:` across the\n"
+        "  CSIC 2010 attack and normal sets, `datasets/raw/external/acunetix-scans.log` and\n"
+        "  `samples/benign/http-normal-sample.txt`:\n"
+        "  zero occurrences in the attack set and zero in the benign sets. `gASV` (a Python\n"
+        "  pickle header) does appear twice in the CSIC normal traffic, which is a base64\n"
+        "  coincidence rather than a payload and the reason a bare substring signature would\n"
+        "  ship with a false positive. It needs a public capture of a serialized-object\n"
+        "  payload on the wire, in a format one of the parsers reads."),
     "Web: authentication bypass": (
-        "* **Authentication bypass**. No rule targets it, and no capture here labels one.\n"
-        "  Telling a bypass apart from a normal request needs the response code and the\n"
-        "  login that preceded the request, and the access-log captures in this repository\n"
-        "  carry neither as a pair. It needs a capture of an application with a login and a\n"
-        "  labelled bypass, or it stays a gap."),
+        "* **Authentication bypass**. No rule targets it. Labelled public captures of a\n"
+        "  bypass do exist and were searched for on 2026-12-28: `splunk/attack_data` T1190\n"
+        "  holds Confluence CVE-2023-22515 (`.../T1190/confluence/confluence_cve-2023-22515.log`)\n"
+        "  and TeamCity CVE-2024-27198 (`.../T1190/jetbrains/teamcity_cve_2024_27198.log`).\n"
+        "  They are not in the corpus because of their shape, not their content: the\n"
+        "  Confluence capture is nginx `key=\"value\"` pairs and the TeamCity ones are\n"
+        "  Suricata `event_type: fileinfo` JSON, and `sniff()` identifies neither (it returns\n"
+        "  no format for either file, so the tool refuses them instead of reading zero\n"
+        "  events). Covering this class needs a parser for one of those two formats and a\n"
+        "  benign corpus in the same format to measure false positives on; this repository\n"
+        "  has neither, and shipping the rule without that number is what the rule about\n"
+        "  measured false positives forbids."),
 }
 
 LNX_SHAPE = (
