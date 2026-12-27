@@ -163,6 +163,7 @@ tr.inc[data-pri="P4"] { border-left-color:var(--low); }
 .bar { flex:1; height:7px; background:var(--panel-3); border-radius:4px; overflow:hidden; }
 .bar > span { display:block; height:100%; background:var(--accent-2); }
 .barcount { width:34px; text-align:right; font-family:var(--mono); font-size:var(--f-xs); color:var(--muted); }
+.rulecost { flex:none; margin-left:auto; color:var(--muted); font-size:var(--f-xs); }
 .tactic-row { display:flex; align-items:flex-start; gap:var(--s3); padding:var(--s2) 0;
   border-bottom:1px solid var(--line); }
 .tactic-row:last-child { border-bottom:0; }
@@ -247,6 +248,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
   .queue td.title { margin:var(--s1) 0; }
   .queue td.tech, .queue td.risk, .queue td.time { display:inline-block; margin-right:var(--s3); }
   .barlabel, .tactic-name { width:88px; }
+  .rulecost { display:none; }
   .drawer { width:100vw; }
   .foot { padding:var(--s4) var(--s3); }
 }
@@ -469,13 +471,13 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
             <div class="row"><button id="clearView">Clear filters and search</button></div>
           </div>
         </div>
-        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Measured on labelled data</h3><div id="evalBlock" class="hint">reading eval/results.json</div><div id="evalChart" class="chartbox"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Measured on labelled data (not this file)</h3><div id="evalBlock" class="hint">reading eval/results.json</div><div id="evalChart" class="chartbox"></div></div>
       </div>
       <div>
         <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg>ATT&amp;CK coverage hit</h3><div id="techGrid"></div></div>
         <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>Alert timeline</h3><div id="timelineChart" class="hint">no run yet</div></div>
         <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-alert"/></svg>Priority mix</h3><div id="mixChart" class="hint">no run yet</div></div>
-        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Top detections</h3><div id="ruleBars"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>This run, by rule</h3><div id="ruleBars"><div class="hint">no run yet</div></div></div>
         <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Log sources</h3><div id="sourceBars"></div></div>
       </div>
     </div>
@@ -690,6 +692,10 @@ def loghawk_run(text, fmt, filename):
         "alerts": [a.to_dict() for a in result.alerts],
         "incidents": incidents,
         "rules": len(rules),
+        # The engine counts one hit per rule per firing. The panel below reads
+        # this rather than counting the alert list in JavaScript, so what a
+        # visitor sees is the run the engine did on their file.
+        "rule_hits": result.rule_hits,
     })
 
 def loghawk_lab(rule_json, text, fmt, name):
@@ -838,14 +844,7 @@ function render() {
     Object.entries(byTactic[tactic]).map(([t, c]) => '<span class="tech" title="' + c + ' hits">' + esc(t) + "</span>").join("") +
     "</span></div>").join("") || '<div class="muted small">no techniques</div>';
 
-  const ruleCounts = {};
-  run.alerts.forEach((a) => { ruleCounts[a.rule_id] = (ruleCounts[a.rule_id] || 0) + 1; });
-  const ruleEntries = Object.entries(ruleCounts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  const rulePeak = Math.max(1, ...ruleEntries.map((e) => e[1]));
-  $("ruleBars").innerHTML = ruleEntries.map(([id, n]) =>
-    '<div class="barrow"><span class="barlabel">' + esc(id) + '</span><span class="bar"><span style="width:' +
-    (100 * n / rulePeak) + '%"></span></span><span class="barcount">' + n + "</span></div>").join("") ||
-    '<div class="muted small">no alerts</div>';
+  renderRules();
 
   const sources = run.stats.by_source || {};
   const total = Object.values(sources).reduce((a, b) => a + b, 0) || 1;
@@ -857,6 +856,40 @@ function render() {
   renderTimeline();
   renderMix();
   if (state.selected) openIncident(state.selected, true);
+}
+
+/* ---------------------------------------------------- this run, by rule */
+function renderRules() {
+  const el = $("ruleBars");
+  if (!el || !state.run) return;
+  const run = state.run;
+  const hits = run.rule_hits || {};
+  const ids = Object.keys(hits).sort((a, b) => hits[b] - hits[a]);
+  if (!ids.length) {
+    el.innerHTML = '<div class="muted small">no rule fired on this file</div>';
+    return;
+  }
+  const peak = Math.max(1, ...ids.map((id) => hits[id]));
+  const rows = ids.map((id) => {
+    const m = measured.byRule[id];
+    let cost;
+    if (!m || m.benign === undefined) {
+      cost = '<span class="muted small">not measured on labelled benign traffic</span>';
+    } else if (m.benign === 0) {
+      cost = '<span class="mono small">0 of ' + Number(m.benignTotal || 0).toLocaleString() +
+        " benign " + m.unit + "</span>";
+    } else {
+      cost = '<span class="mono small">' + m.benign + " alerts on " +
+        Number(m.benignTotal || 0).toLocaleString() + " benign " + m.unit + "</span>";
+    }
+    return '<div class="barrow"><span class="barlabel">' + esc(id) + "</span>" +
+      '<span class="bar"><span style="width:' + (100 * hits[id] / peak) + '%"></span></span>' +
+      '<span class="barcount">' + hits[id] + "</span>" +
+      '<span class="rulecost">' + cost + "</span></div>";
+  }).join("");
+  el.innerHTML = '<div class="hint">Your file, by rule: <b>' + ids.length +
+    (ids.length === 1 ? " rule fired" : " rules fired") + "</b>. The right column is the same rule's " +
+    "measured cost on labelled benign traffic in this repository - not on your file.</div>" + rows;
 }
 
 /* --------------------------------------------------------------- charts */
@@ -1072,11 +1105,34 @@ async function loadSample() {
   runEngine(text, sample.path.split("/").pop());
 }
 
+const measured = { byRule: {}, loaded: false };
+
 async function loadEval() {
   try {
     const res = await fetch("./eval/results.json");
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
+    // Per-rule benign cost, from the labelled runs in this repository. Kept
+    // apart from the visitor's own run: this is the rule's price on data it was
+    // measured on, not on the file in the drop zone.
+    data.suites.forEach((s) => {
+      (s.per_rule || []).forEach((row) => {
+        // Two shapes in eval/results.json: the web suite counts requests
+        // (attack_requests / normal_requests over the benign request file), the
+        // Windows suite counts firings over benign events. Neither is invented
+        // here; a rule in neither shape gets no row and the panel says so.
+        const perRequest = row.normal_requests !== undefined;
+        measured.byRule[row.rule] = {
+          suite: s.name,
+          unit: perRequest ? "requests" : "events",
+          benign: perRequest ? row.normal_requests : row.alerts,
+          benignTotal: perRequest
+            ? (s.normal_test_requests || (s.counts && s.counts.normal) || null)
+            : (s.events || null),
+        };
+      });
+    });
+    measured.loaded = true;
     $("evalBlock").innerHTML = data.suites.map((s) => {
       const p = s.precision == null ? "P n/a" : "P " + s.precision.toFixed(3);
       const r = s.recall == null ? "R n/a" : "R " + s.recall.toFixed(3);
@@ -1086,6 +1142,7 @@ async function loadEval() {
     }).join("") + '<div class="hint mt3">' + esc(data.note || "") + "</div>";
     const chart = await fetch("./docs/charts/precision-recall.svg");
     if (chart.ok) $("evalChart").innerHTML = await chart.text();
+    if (state.run) renderRules();
   } catch (e) {
     $("evalBlock").innerHTML = '<div class="hint">Measured numbers are not reachable from here ' +
       '(eval/results.json did not load). They are in the README and in eval/RESULTS.md in the repository.</div>';

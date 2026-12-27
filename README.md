@@ -9,7 +9,7 @@
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**309 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**312 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,186 lines/s and 18.7 MB peak on one vCPU, measured by `scripts/bench_scale.py` and recorded in `bench/scale.json`.
 
