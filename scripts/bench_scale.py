@@ -199,8 +199,11 @@ def main() -> int:
         parser.error("pass --write or --check")
 
     if args.check:
-        # A benchmark is a measurement of one machine at one moment; the check
-        # only asserts that the committed artefacts exist and parse.
+        # A benchmark is a measurement of one machine at one moment, so this does
+        # not re-run it. It asserts the three things that drift without one: the
+        # artefacts exist and parse, the page says what the measurement says (it
+        # was hand-edited once, to 69 rules while the JSON still said 68), and the
+        # rule count in the measurement is what the tree loads now.
         try:
             data = json.load(open(JSON, encoding="utf-8"))
         except FileNotFoundError:
@@ -210,8 +213,23 @@ def main() -> int:
         if missing:
             print("bench/scale.json is missing fields: %s" % ", ".join(missing))
             return 1
-        print("scale benchmark artefacts present: %d lines at %s lines/s"
-              % (data["lines"], format(data["triage_lines_per_second"], ",")))
+        try:
+            committed = open(DOC, encoding="utf-8").read()
+        except FileNotFoundError:
+            print("docs/SCALE.md is missing; run scripts/bench_scale.py --write")
+            return 1
+        if committed != render(data):
+            print("docs/SCALE.md does not match bench/scale.json; run scripts/bench_scale.py --write")
+            return 1
+        from loghawk.rules import load_rules
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        loaded = len(load_rules([os.path.join(root, "rules")]))
+        if data.get("rules_loaded") != loaded:
+            print("bench/scale.json measured %s rules, the tree loads %d; re-run --write"
+                  % (data.get("rules_loaded"), loaded))
+            return 1
+        print("scale benchmark matches its page and the tree: %d lines at %s lines/s, %d rules"
+              % (data["lines"], format(data["triage_lines_per_second"], ","), loaded))
         return 0
 
     measurement = measure()

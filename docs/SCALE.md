@@ -27,17 +27,17 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 | Lines | 1,000,000 |
 | Events parsed | 73,128 |
 | Rules loaded | 69 |
-| Parse only | 0.7 s - **1,430,455 lines/s** |
-| Parse, rules, scoring, correlation | 9.57 s - **104,526 lines/s** |
+| Parse only | 0.74 s - **1,356,833 lines/s** |
+| Parse, rules, scoring, correlation | 9.97 s - **100,324 lines/s** |
 | Alerts | 9 |
 | Incidents | 1 |
-| Peak memory (whole run) | 18.7 MB |
+| Peak memory (whole run) | 19.0 MB |
 
 ## What this does and does not say
 
 It says the engine keeps up: a million lines go through parsing and the full
-rule set in about 9.57 seconds on one vCPU, with a peak of
-18.7 MB, so a single laptop core handles a day of web traffic
+rule set in about 9.97 seconds on one vCPU, with a peak of
+19.0 MB, so a single laptop core handles a day of web traffic
 without streaming or a database.
 
 It does not say anything about detection quality - these are the same CSIC
