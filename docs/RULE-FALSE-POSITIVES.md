@@ -22,44 +22,48 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
-| Rule | What it detects | Severity | Benign alerts | Files | Events per alert | What the rule says would make it fire |
-| --- | --- | --- | --- | --- | --- | --- |
-| LH-LNX-006 | Download piped straight into an interpreter | high | 0 | 0 | - | a provisioning script or container entrypoint that installs a tool this way |
-| LH-WIN-001 | Windows failed logon burst against one account | high | 0 | 0 | - | a service with a stale password retrying |
-| LH-WIN-002 | Successful Windows logon after a failure burst | critical | 0 | 0 | - | the user reset their password during the burst |
-| LH-WIN-003 | Windows security log cleared | critical | 0 | 0 | - | a documented maintenance window that rotates logs |
-| LH-WIN-004 | Local user account created | high | 3 | 1 | 1 in 342,096 | a documented onboarding script |
-| LH-WIN-005 | Account added to a privileged group | high | 2 | 1 | 1 in 513,144 | an approved access request |
-| LH-WIN-006 | Scheduled task created | medium | 0 | 0 | - | software installers that register their own updater |
-| LH-WIN-007 | New Windows service installed | high | 8 | 2 | 1 in 128,286 | patch management agents |
-| LH-WIN-008 | Logon with explicit credentials | medium | 9 | 2 | 1 in 114,032 | administrators using runas |
-| LH-WIN-009 | Process opened a handle to LSASS | critical | 2 | 2 | 1 in 513,144 | endpoint agents and EDR that inspect LSASS by design |
-| LH-WIN-010 | Encoded PowerShell command line | high | 0 | 0 | - | some enterprise deployment scripts |
-| LH-WIN-011 | File download through a signed Windows binary | high | 0 | 0 | - | certificate operations that use certutil legitimately |
-| LH-WIN-012 | Remote payload through mshta or regsvr32 | high | 1 | 1 | 1 in 1,026,289 | legacy intranet applications |
-| LH-WIN-013 | Account lockout burst | medium | 0 | 0 | - | a device with an old password after a reset |
-| LH-WIN-014 | Kerberos service ticket requested with RC4 | high | 0 | 0 | - | legacy applications that still negotiate RC4 |
-| LH-WIN-015 | PowerShell download cradle | high | 0 | 0 | - | software deployment scripts that fetch installers |
-| LH-WIN-016 | PowerShell started with execution policy bypass | medium | 1 | 1 | 1 in 1,026,289 | vendor installers and SCCM packages that call PowerShell this way |
-| LH-WIN-017 | Password spray across many accounts from one address | high | 0 | 0 | - | a misconfigured service account mapped to several user names |
-| LH-WIN-018 | Directory replication request from a non-machine account | critical | 0 | 0 | - | domain controllers replicating normally |
-| LH-WIN-019 | Scheduled task created with schtasks | high | 2 | 1 | 1 in 513,144 | software deployment that registers tasks through schtasks |
-| LH-WIN-020 | Rundll32 loading a module from a user-writable path | high | 0 | 0 | - | legacy installers that unpack into ProgramData |
-| LH-WIN-021 | 32-bit system binary invoked with a 64-bit path | medium | 1 | 1 | 1 in 1,026,289 | 32-bit applications that reach the 64-bit path through WOW64 redirection |
-| LH-WIN-022 | cmd.exe running an administrative or scripting command | low | 0 | 0 | - | login scripts and management tooling that wrap commands in cmd /c |
-| LH-WIN-023 | Directory Services Restore Mode password changed | high | 0 | 0 | - | an administrator legitimately recovering a domain controller with ntdsutil |
-| LH-WIN-024 | Handle opened on the LSASS process | high | 0 | 0 | - | endpoint protection and EDR agents reading LSASS |
-| LH-WIN-025 | Rundll32 loading a DLL through an 8.3 short name | medium | 0 | 0 | - | legacy installers that pass short paths to rundll32 |
-| LH-WIN-026 | Remote thread created inside another process | high | 2 | 2 | 1 in 513,144 | debuggers and profilers |
-| LH-WIN-027 | InstallUtil loading an assembly from outside the .NET directory | high | 0 | 0 | - | developers running InstallUtil by hand against a build output |
-| LH-WIN-028 | regsvr32 loading a remote scriptlet | critical | 0 | 0 | - | an installer that registers a COM scriptlet hosted on an internal web server |
-| LH-WIN-029 | Volume shadow copies deleted or recovery disabled | critical | 0 | 0 | - | backup software that prunes shadow copies on a schedule |
-| LH-WIN-030 | Recovery disabled through bcdedit | high | 0 | 0 | - | imaging and recovery tools that change boot policy while preparing a machine |
-| LH-WIN-031 | Run key written to start a program at logon | high | 3 | 1 | 1 in 342,096 | legitimate installers registering an updater |
-| LH-WIN-032 | Root certificate installed through certutil | high | 0 | 0 | - | an enterprise PKI enrolment script that pushes an internal CA into the store |
-| LH-WIN-033 | BITS job created or repurposed from the command line | medium | 0 | 0 | - | a software deployment tool that stages installers with bitsadmin |
-| LH-WIN-034 | UAC bypass through a shell open command hijack | high | 0 | 0 | - | an installer that registers a file association under HKCU |
-| LH-WIN-035 | PsExec-style tool used to run a command on another host | high | 0 | 0 | - | an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates |
+54 of the 69 rules have a pinned real sample that a test replays; 15 have none, and for those the count below is the whole of their measured record.
+
+No pinned sample: `LH-AUTH-002`, `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-005`, `LH-WEB-007`, `LH-WEB-009`, `LH-WEB-010`, `LH-WIN-002`, `LH-WIN-007`.
+
+| Rule | What it detects | Severity | Benign alerts | Files | Events per alert | Real sample | What the rule says would make it fire |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| LH-LNX-006 | Download piped straight into an interpreter | high | 0 | 0 | - | yes | a provisioning script or container entrypoint that installs a tool this way |
+| LH-WIN-001 | Windows failed logon burst against one account | high | 0 | 0 | - | yes | a service with a stale password retrying |
+| LH-WIN-002 | Successful Windows logon after a failure burst | critical | 0 | 0 | - | **no** | the user reset their password during the burst |
+| LH-WIN-003 | Windows security log cleared | critical | 0 | 0 | - | yes | a documented maintenance window that rotates logs |
+| LH-WIN-004 | Local user account created | high | 3 | 1 | 1 in 342,096 | yes | a documented onboarding script |
+| LH-WIN-005 | Account added to a privileged group | high | 2 | 1 | 1 in 513,144 | yes | an approved access request |
+| LH-WIN-006 | Scheduled task created | medium | 0 | 0 | - | yes | software installers that register their own updater |
+| LH-WIN-007 | New Windows service installed | high | 8 | 2 | 1 in 128,286 | **no** | patch management agents |
+| LH-WIN-008 | Logon with explicit credentials | medium | 9 | 2 | 1 in 114,032 | yes | administrators using runas |
+| LH-WIN-009 | Process opened a handle to LSASS | critical | 2 | 2 | 1 in 513,144 | yes | endpoint agents and EDR that inspect LSASS by design |
+| LH-WIN-010 | Encoded PowerShell command line | high | 0 | 0 | - | yes | some enterprise deployment scripts |
+| LH-WIN-011 | File download through a signed Windows binary | high | 0 | 0 | - | yes | certificate operations that use certutil legitimately |
+| LH-WIN-012 | Remote payload through mshta or regsvr32 | high | 1 | 1 | 1 in 1,026,289 | yes | legacy intranet applications |
+| LH-WIN-013 | Account lockout burst | medium | 0 | 0 | - | yes | a device with an old password after a reset |
+| LH-WIN-014 | Kerberos service ticket requested with RC4 | high | 0 | 0 | - | yes | legacy applications that still negotiate RC4 |
+| LH-WIN-015 | PowerShell download cradle | high | 0 | 0 | - | yes | software deployment scripts that fetch installers |
+| LH-WIN-016 | PowerShell started with execution policy bypass | medium | 1 | 1 | 1 in 1,026,289 | yes | vendor installers and SCCM packages that call PowerShell this way |
+| LH-WIN-017 | Password spray across many accounts from one address | high | 0 | 0 | - | yes | a misconfigured service account mapped to several user names |
+| LH-WIN-018 | Directory replication request from a non-machine account | critical | 0 | 0 | - | yes | domain controllers replicating normally |
+| LH-WIN-019 | Scheduled task created with schtasks | high | 2 | 1 | 1 in 513,144 | yes | software deployment that registers tasks through schtasks |
+| LH-WIN-020 | Rundll32 loading a module from a user-writable path | high | 0 | 0 | - | yes | legacy installers that unpack into ProgramData |
+| LH-WIN-021 | 32-bit system binary invoked with a 64-bit path | medium | 1 | 1 | 1 in 1,026,289 | yes | 32-bit applications that reach the 64-bit path through WOW64 redirection |
+| LH-WIN-022 | cmd.exe running an administrative or scripting command | low | 0 | 0 | - | yes | login scripts and management tooling that wrap commands in cmd /c |
+| LH-WIN-023 | Directory Services Restore Mode password changed | high | 0 | 0 | - | yes | an administrator legitimately recovering a domain controller with ntdsutil |
+| LH-WIN-024 | Handle opened on the LSASS process | high | 0 | 0 | - | yes | endpoint protection and EDR agents reading LSASS |
+| LH-WIN-025 | Rundll32 loading a DLL through an 8.3 short name | medium | 0 | 0 | - | yes | legacy installers that pass short paths to rundll32 |
+| LH-WIN-026 | Remote thread created inside another process | high | 2 | 2 | 1 in 513,144 | yes | debuggers and profilers |
+| LH-WIN-027 | InstallUtil loading an assembly from outside the .NET directory | high | 0 | 0 | - | yes | developers running InstallUtil by hand against a build output |
+| LH-WIN-028 | regsvr32 loading a remote scriptlet | critical | 0 | 0 | - | yes | an installer that registers a COM scriptlet hosted on an internal web server |
+| LH-WIN-029 | Volume shadow copies deleted or recovery disabled | critical | 0 | 0 | - | yes | backup software that prunes shadow copies on a schedule |
+| LH-WIN-030 | Recovery disabled through bcdedit | high | 0 | 0 | - | yes | imaging and recovery tools that change boot policy while preparing a machine |
+| LH-WIN-031 | Run key written to start a program at logon | high | 3 | 1 | 1 in 342,096 | yes | legitimate installers registering an updater |
+| LH-WIN-032 | Root certificate installed through certutil | high | 0 | 0 | - | yes | an enterprise PKI enrolment script that pushes an internal CA into the store |
+| LH-WIN-033 | BITS job created or repurposed from the command line | medium | 0 | 0 | - | yes | a software deployment tool that stages installers with bitsadmin |
+| LH-WIN-034 | UAC bypass through a shell open command hijack | high | 0 | 0 | - | yes | an installer that registers a file association under HKCU |
+| LH-WIN-035 | PsExec-style tool used to run a command on another host | high | 0 | 0 | - | yes | an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates |
 
 ## Web rules on the normal half of CSIC: 36000 requests
 

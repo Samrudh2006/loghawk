@@ -21,6 +21,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules", "*.json")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
+SAMPLES = os.path.join(ROOT, "tests", "fixtures", "rule_samples.json")
+SEQUENCES = os.path.join(ROOT, "tests", "fixtures", "rule_sequences.json")
 OUT = os.path.join(ROOT, "docs", "RULE-FALSE-POSITIVES.md")
 
 HEADER = """# LogHawk: false positives per rule
@@ -68,8 +70,27 @@ def suites() -> tuple[dict, dict]:
     return windows, csic
 
 
+def pinned_samples() -> set:
+    """Rule ids with a real captured sample that a test replays.
+
+    A rule with none has never been shown to fire on real attack traffic here, so
+    its false-positive count is the whole of its measured record. That belongs
+    beside the count, not in a document a reader has to cross-reference.
+    """
+    found = set()
+    for path in (SAMPLES, SEQUENCES):
+        try:
+            data = json.load(open(path, encoding="utf-8"))
+        except OSError:
+            continue
+        if isinstance(data, dict):
+            found |= {key for key in data if str(key).startswith("LH-")}
+    return found
+
+
 def build() -> str:
     rules = load_rules()
+    sampled = pinned_samples()
     windows, csic = suites()
     win_by_rule = {row["rule"]: row for row in windows.get("per_rule", [])}
     web_by_rule = {row["rule"]: row for row in csic.get("per_rule", [])}
@@ -87,16 +108,26 @@ def build() -> str:
                  % (windows["alerts"], format(windows["events"], ","),
                     windows["alerts_per_1000_events"], family - fired, family))
     lines.append("")
-    lines.append("| Rule | What it detects | Severity | Benign alerts | Files | Events per alert | What the rule says would make it fire |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- |")
+    missing = sorted(rid for rid in rules if rid not in sampled)
+    lines.append("%d of the %d rules have a pinned real sample that a test replays; %d have"
+                 " none, and for those the count below is the whole of their measured record."
+                 % (len(rules) - len(missing), len(rules), len(missing)))
+    if missing:
+        lines.append("")
+        lines.append("No pinned sample: %s." % ", ".join("`%s`" % rid for rid in missing))
+    lines.append("")
+    lines.append("| Rule | What it detects | Severity | Benign alerts | Files | Events per alert "
+                 "| Real sample | What the rule says would make it fire |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
     for rid in sorted(r for r in rules if "windows" in rules[r]["source"]):
         row = win_by_rule.get(rid)
         alerts = row["alerts"] if row else 0
         files = row["files"] if row else 0
         rate = row.get("events_per_alert") if row else None
         per = ("1 in %s" % format(int(round(rate)), ",")) if rate else "-"
-        lines.append("| %s | %s | %s | %d | %d | %s | %s |"
+        lines.append("| %s | %s | %s | %d | %d | %s | %s | %s |"
                      % (rid, rules[rid]["title"], rules[rid]["severity"], alerts, files, per,
+                        "yes" if rid in sampled else "**no**",
                         rules[rid]["note"] or "-"))
     lines.append("")
 
