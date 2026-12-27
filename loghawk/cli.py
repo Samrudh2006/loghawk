@@ -98,6 +98,17 @@ def cmd_triage(args: argparse.Namespace) -> int:
     if not rules:
         print("no rules loaded from %s" % args.rules, file=sys.stderr)
         return 2
+    if getattr(args, "dedupe_seconds", None) is not None:
+        # Dedupe decides how many alerts a rule may raise, not whether it fires.
+        # On a single-host capture the default (one alert per hour per entity)
+        # can make a rule set that works look blind, so the override is said out
+        # loud rather than applied quietly.
+        for rule in rules:
+            rule.dedupe = args.dedupe_seconds
+        print("loghawk: dedupe overridden to %ds for every rule%s"
+              % (args.dedupe_seconds,
+                 " (every detection is reported)" if args.dedupe_seconds == 0 else ""),
+              file=sys.stderr)
     profile = None
     profile_path = getattr(args, "profile", "") or ""
     if profile_path:
@@ -339,6 +350,11 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--out", default="runs/latest", help="output directory")
     triage.add_argument("--config", default="", help="JSON file with asset weights")
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
+    triage.add_argument("--dedupe-seconds", type=int, default=None, metavar="N",
+                        help="override every rule's dedupe window: N seconds, 0 to report every "
+                             "detection. Dedupe is an alert-volume control (one alert per window "
+                             "per entity), so a capture from a single host reports a handful of "
+                             "alerts unless this is 0, which is what measuring detection needs")
     triage.add_argument("--assume-year", type=int, default=2024, help="year for syslog lines without one")
     triage.add_argument("--profile", default="",
                         help="request profile JSON; without it the rules that read one are off")
