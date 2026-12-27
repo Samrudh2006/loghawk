@@ -34,6 +34,10 @@ CHECKS = [
     (re.compile(r"\b(\d+) hand-written rules\b"), 1, "total"),
     (re.compile(r"\| Rules loaded \| (\d+) \|"), 1, "total"),
     (re.compile(r"\b(\d+) Windows rules\b"), 1, "windows"),
+    # The landing page's stats strip states the count in its own shape. It said
+    # 64 while the repository held 69, and nothing looked at it.
+    (re.compile(r"<b>(\d+)</b><span>rules, \d+ of them Windows</span>"), 1, "total"),
+    (re.compile(r"<b>\d+</b><span>rules, (\d+) of them Windows</span>"), 1, "windows"),
     (re.compile(r"\b(\d+) of the (\d+) Windows rules\b"), 2, "windows"),
     (re.compile(r"\b(\d+) of the (\d+) rules\b"), 2, "total"),
     # A comparison against another tool states our count in the same breath as

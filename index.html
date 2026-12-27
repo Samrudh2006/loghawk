@@ -350,7 +350,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   </div>
 </div></div>
 </div>
-<div class="wrap"><div class="strip"><div><b>64</b><span>rules, 35 of them Windows</span></div><div><b>352</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>64/64</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
+<div class="wrap"><div class="strip"><div><b>69</b><span>rules, 35 of them Windows</span></div><div><b>355</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>64/64</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
   <p class="k">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
     <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
@@ -364,7 +364,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
     <li><div><h3>Per-rule error rate</h3><p>every rule carries how much ordinary activity it takes to raise one alert.</p></div><div class="proof">11 of 34 rules &middot; 1,026,289 events</div></li>
     <li><div><h3>Payload-bearing scoring</h3><p>the attacks that carry a payload are scored apart from the rest.</p></div><div class="proof">2,448 of 2,477 &middot; 0.988</div></li>
     <li class="beat"><p>A detection that cannot leave the tool is a demo.</p></li>
-    <li><div><h3>Sigma export</h3><p>a rule that stops converting fails the build.</p></div><div class="proof">scripts/check_sigma_interop.py &middot; 64 rules</div></li>
+    <li><div><h3>Sigma export</h3><p>a rule that stops converting fails the build.</p></div><div class="proof">scripts/check_sigma_interop.py &middot; 69 rules</div></li>
     <li><div><h3>Archived fallback</h3><p>a corpus host that stops answering is not a red build.</p></div><div class="proof">datasets/check_sources.py &middot; weekly</div></li>
   </ol>
 </div></section>
@@ -391,7 +391,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 </div></section>
 <section id="interop"><div class="wrap">
   <div class="shead"><div><p class="k">interoperability, measured</p><h2>Where the detections can go</h2></div>
-    <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 64/64</h3><p>All 64 rules export as Sigma, parse with pySigma and convert to a Splunk query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 64 rules, 60 documents, 60 parsed, 60 converted.</p></div><div class="cell"><h3>Wazuh &middot; 19 of 34</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The other 15 are listed by id in <span class="mono">interop/wazuh/wazuh-summary.json</span>.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate.</p></div></div>
+    <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 69/69</h3><p>All 69 rules export as Sigma, parse with pySigma and convert to a Splunk query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 69 rules, 69 documents, 69 parsed, 69 converted. Measured 2026-12-28 with pySigma and the Splunk backend installed, and recorded in <span class="mono">interop/sigma/sigma-summary.json</span>: pySigma is optional, so the check compares this page with that measurement instead of skipping.</p></div><div class="cell"><h3>Wazuh &middot; 19 of 34</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The other 15 are listed by id in <span class="mono">interop/wazuh/wazuh-summary.json</span>.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate.</p></div></div>
     <p class="note"><b>The whole set leaves as an ATT&amp;CK Navigator layer.</b> Sigma and STIX carry one
       rule at a time; <span class="mono">loghawk export --rules rules --format navigator</span> carries the set as a
       coverage map, 64 rules across 40 techniques, scored by how many rules stand behind a technique and not by how
