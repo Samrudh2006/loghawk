@@ -19,7 +19,10 @@
  --accent:#E2542B; --amber:#E9B23C; --ok:#63B08A;
  --display:'Archivo',system-ui,sans-serif; --mono:'JetBrains Mono',ui-monospace,monospace;
 }
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;/* the header is sticky at top 0 and measures 65px at every width, so an in-page jump
+   has to land below it: without this, a nav click put the section's heading 5px under
+   the header - not hidden, but flush against it with no air. 65 + 12. */
+ scroll-padding-top:77px}
 body{background:var(--bg);color:var(--fg);font-family:var(--display);font-size:16px;line-height:1.6;
  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 a{color:inherit;text-decoration:none}
