@@ -331,7 +331,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   <h1>Every alert carries the number of times <span style="color:var(--accent)">it was wrong.</span></h1>
   <p class="lede">LogHawk reads a directory of real logs &mdash; sshd, syslog, web access, Windows Security XML,
     auditd, HDFS &mdash; and returns ATT&amp;CK-mapped alerts, correlated incidents and a ticket an analyst can work.
-    Each of the 64 rules ships with its false-positive count measured on 1,026,289 benign events.</p>
+    Each of the 69 rules ships with its false-positive count measured on 1,026,289 benign events.</p>
   <p class="note" style="margin:14px 0 0;max-width:78ch">Upload a file, and <a href="https://samrudh2006.github.io/soc-suite/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">the SOC workspace page</a> runs the same engine in your browser and keeps nothing. The hosted case workspace that used to sit behind this link is offline while its backend is suspended.</p>
   <div class="cta">
     <a class="btn" href="./console.html">Use now</a>
@@ -394,7 +394,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
     <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 69/69</h3><p>All 69 rules export as Sigma, parse with pySigma and convert to a Splunk query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 69 rules, 69 documents, 69 parsed, 69 converted. Measured 2026-12-28 with pySigma and the Splunk backend installed, and recorded in <span class="mono">interop/sigma/sigma-summary.json</span>: pySigma is optional, so the check compares this page with that measurement instead of skipping.</p></div><div class="cell"><h3>Wazuh &middot; 19 of 34</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The other 15 are listed by id in <span class="mono">interop/wazuh/wazuh-summary.json</span>.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate.</p></div></div>
     <p class="note"><b>The whole set leaves as an ATT&amp;CK Navigator layer.</b> Sigma and STIX carry one
       rule at a time; <span class="mono">loghawk export --rules rules --format navigator</span> carries the set as a
-      coverage map, 64 rules across 40 techniques, scored by how many rules stand behind a technique and not by how
+      coverage map, 69 rules across 42 techniques, scored by how many rules stand behind a technique and not by how
       good they are - that number is measured on benign traffic and belongs in the section above. RITA, Zeek and a
       SIEM rule pack ship detections; none of them hands you a map of its own coverage. The layer is committed at
       <span class="mono">docs/attack-layer.json</span> and the build fails when it stops matching
@@ -432,7 +432,7 @@ python -m eval.run_eval --suite windows-benign \
 
 </main>
 <footer><div class="wrap frow">
-  <span>LogHawk 1.0.1 &middot; MIT &middot; Python 3.9+ &middot; 64 rules &middot; eval/results.json</span>
+  <span>LogHawk 1.0.1 &middot; MIT &middot; Python 3.9+ &middot; 69 rules &middot; eval/results.json</span>
   <span><a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/loghawk/">pypi</a></span>
   <span><a href="privacy.html">privacy</a> &middot; <a href="terms.html">terms</a> &middot; <a href="sitemap.xml">sitemap</a></span>
 </div></footer>

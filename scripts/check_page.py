@@ -176,6 +176,15 @@ def main(argv: list[str] | None = None) -> int:
         path = os.path.join(ROOT, "interop", name)
         if os.path.exists(path):
             numbers_in(json.load(open(path, encoding="utf-8")), values)
+    # The ATT&CK matrix is generated and guarded, and the page restates its
+    # technique and rule counts, so those numbers are accounted for by the file
+    # the generator writes rather than by a result file.
+    matrix = os.path.join(ROOT, "docs", "ATTACK-MATRIX.md")
+    if os.path.exists(matrix):
+        heading = re.search(r"## Covered: (\d+) techniques across (\d+) rules",
+                            open(matrix, encoding="utf-8").read())
+        if heading:
+            values.extend([int(heading.group(1)), int(heading.group(2))])
     for name in ("upstream-pins.json",):
         path = os.path.join(ROOT, "docs", name)
         if os.path.exists(path):

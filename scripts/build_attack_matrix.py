@@ -16,6 +16,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -142,6 +143,43 @@ def build() -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+INDEX = os.path.join(ROOT, "index.html")
+COVERAGE_SENTENCE = re.compile(r"coverage map, (\d+) rules across (\d+) techniques")
+
+
+def index_counts(text: str):
+    """The technique and rule counts the matrix states in its heading."""
+    match = re.search(r"## Covered: (\d+) techniques across (\d+) rules", text)
+    if not match:
+        raise SystemExit("the matrix has no '## Covered:' heading to read counts from")
+    return int(match.group(1)), int(match.group(2))
+
+
+def stamp_index(techniques: int, rules: int, write: bool) -> int:
+    """The landing page restates both counts; it said 64 across 40."""
+    if not os.path.exists(INDEX):
+        print("index.html is missing; the coverage sentence cannot be checked", file=sys.stderr)
+        return 1
+    with open(INDEX, encoding="utf-8") as handle:
+        page = handle.read()
+    wanted = "coverage map, %d rules across %d techniques" % (rules, techniques)
+    if not COVERAGE_SENTENCE.search(page):
+        print("index.html states no coverage sentence; the check would pass on nothing",
+              file=sys.stderr)
+        return 1
+    stamped = COVERAGE_SENTENCE.sub(wanted, page, count=1)
+    if stamped == page:
+        return 0
+    if write:
+        with open(INDEX, "w", encoding="utf-8") as handle:
+            handle.write(stamped)
+        print("index.html coverage sentence stamped: %s" % wanted)
+        return 0
+    print("index.html does not state %r; run scripts/build_attack_matrix.py --write" % wanted,
+          file=sys.stderr)
+    return 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -151,12 +189,13 @@ def main() -> int:
         parser.error("pass --write or --check")
 
     text = build()
+    techniques, rules = index_counts(text)
     if args.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         with open(OUT, "w", encoding="utf-8") as fh:
             fh.write(text)
         print("wrote %s" % os.path.relpath(OUT, ROOT))
-        return 0
+        return stamp_index(techniques, rules, write=True)
     try:
         with open(OUT, encoding="utf-8") as fh:
             current = fh.read()
@@ -167,7 +206,10 @@ def main() -> int:
         print("docs/ATTACK-MATRIX.md does not match the rules and results; "
               "run scripts/build_attack_matrix.py --write")
         return 1
-    print("the ATT&CK matrix matches the rules and the committed results")
+    if stamp_index(techniques, rules, write=False) != 0:
+        return 1
+    print("the ATT&CK matrix matches the rules and the committed results, and the "
+          "landing page states %d techniques across %d rules" % (techniques, rules))
     return 0
 
 

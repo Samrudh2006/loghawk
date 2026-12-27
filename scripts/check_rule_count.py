@@ -37,6 +37,11 @@ CHECKS = [
     # The landing page's stats strip states the count in its own shape. It said
     # 64 while the repository held 69, and nothing looked at it.
     (re.compile(r"<b>(\d+)</b><span>rules, \d+ of them Windows</span>"), 1, "total"),
+    # Three more shapes the landing page uses for the same count; all three still
+    # said 64 after the strip and the Sigma tile were corrected.
+    (re.compile(r"Each of the (\d+) rules\b"), 1, "total"),
+    (re.compile(r"coverage map, (\d+) rules across \d+ techniques"), 1, "total"),
+    (re.compile(r"Python 3\.9\+ &middot; (\d+) rules"), 1, "total"),
     (re.compile(r"<b>\d+</b><span>rules, (\d+) of them Windows</span>"), 1, "windows"),
     (re.compile(r"\b(\d+) of the (\d+) Windows rules\b"), 2, "windows"),
     (re.compile(r"\b(\d+) of the (\d+) rules\b"), 2, "total"),
