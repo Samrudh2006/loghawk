@@ -12,6 +12,16 @@ This hashes every tracked file and compares it with the blob in the index. A
 file git calls clean whose content differs is a FAIL, and so is a tracked file
 that is missing from the worktree.
 
+Line endings are normalised before the comparison, because a checkout can
+rewrite them: with ``core.autocrlf=true`` - the default on Windows - two CSVs
+that hold LF in the repository arrive as CRLF on disk, and a byte comparison
+calls them edits that git is right to call clean. That broke both windows-latest
+jobs of the repository this guard was copied from while every Linux job stayed
+green. The cost, stated rather than hidden: a change that only rewrites line
+endings is not caught by this guard; a change to content is. The raw bytes are
+compared first, so the normalisation only ever rescues a line-ending difference
+and never masks a content change.
+
     python3 scripts/check_worktree_matches_index.py
     python3 scripts/check_worktree_matches_index.py --quiet
 """
@@ -51,6 +61,34 @@ def worktree_hash(path: str):
     return out.stdout.strip()
 
 
+def hash_bytes(data: bytes):
+    """Blob hash git would give this content, without touching the worktree."""
+    out = subprocess.run(["git", "-C", ROOT, "hash-object", "--stdin"],
+                         input=data, capture_output=True)
+    if out.returncode != 0:
+        return None
+    return out.stdout.decode().strip()
+
+
+def blob_content(sha: str):
+    out = subprocess.run(["git", "-C", ROOT, "cat-file", "blob", sha], capture_output=True)
+    return out.stdout if out.returncode == 0 else None
+
+
+def normalised_hash(path: str, sha: str):
+    """Hash of the file with CRLF rewritten to LF, and of the blob the same way."""
+    try:
+        with open(os.path.join(ROOT, path), "rb") as handle:
+            worktree = handle.read()
+    except OSError:
+        return None, None
+    stored = blob_content(sha)
+    if stored is None:
+        return None, None
+    return (hash_bytes(worktree.replace(b"\r\n", b"\n")),
+            hash_bytes(stored.replace(b"\r\n", b"\n")))
+
+
 def main(argv=None) -> int:
     global ROOT
     parser = argparse.ArgumentParser(description=__doc__)
@@ -71,6 +109,11 @@ def main(argv=None) -> int:
         if actual is None:
             failures.append("%s: tracked, and unreadable or missing from the worktree" % path)
         elif actual != blob:
+            # A line-ending difference is not an edit; see the docstring for what
+            # this deliberately does not catch.
+            on_disk, in_index = normalised_hash(path, blob)
+            if on_disk is not None and on_disk == in_index:
+                continue
             failures.append(
                 "%s: the worktree content is %s and the index holds %s, so a commit would "
                 "carry the old bytes" % (path, actual[:12], blob[:12])

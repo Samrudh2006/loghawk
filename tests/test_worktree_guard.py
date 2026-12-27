@@ -66,6 +66,21 @@ class WorktreeGuardTests(unittest.TestCase):
         self.assertEqual(1, result.returncode)
         self.assertIn("notes.md", result.stderr)
 
+    def test_a_line_ending_difference_is_not_an_edit(self):
+        # core.autocrlf=true rewrites LF to CRLF on checkout; two CSVs did that in
+        # the repository this guard was copied from and turned both windows jobs
+        # red. The normalisation is what stops that false alarm.
+        self.write("notes.md", "line\r\n")
+        result = run(self.dir)
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_a_content_change_behind_a_line_ending_change_still_fails(self):
+        # The normalisation must not become a no-op: same CRLF shape, different words.
+        self.write("notes.md", "LINE\r\n")
+        result = run(self.dir)
+        self.assertEqual(1, result.returncode)
+        self.assertIn("notes.md", result.stderr)
+
     def test_an_untracked_file_is_not_a_failure(self):
         self.write("scratch.tmp", "not tracked\n")
         result = run(self.dir)

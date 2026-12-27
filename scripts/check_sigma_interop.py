@@ -37,6 +37,8 @@ INDEX = os.path.join(ROOT, "index.html")
 PAGE_CLAIMS = (
     (re.compile(r"Sigma &middot; (\d+)/(\d+)"), ("converted", "rules")),
     (re.compile(r"check_sigma_interop\.py &middot; (\d+) rules"), ("rules",)),
+    (re.compile(r"<b>(\d+)/(\d+)</b><span>rules parse as Sigma and convert</span>"),
+     ("converted", "rules")),
     (re.compile(r"prints (\d+) rules, (\d+) documents, (\d+) parsed, (\d+) converted"),
      ("rules", "documents", "parsed", "converted")),
 )
