@@ -9,13 +9,13 @@
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**362 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**370 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 100,324 lines/s and 19.0 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
 **Checks:** [`docs/CHECKS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/CHECKS.md) - why a generated page needs a `--check` that reads the committed file, and the meta-guard (`scripts/check_checks_can_fail.py`) that breaks every generated artefact in turn and requires its check to notice.
 
-**LogHawk is a SOC log triage engine you can hand a folder of real logs to.** It parses sshd, syslog, web, Windows EVTX, Sysmon and auditd, maps what it finds to ATT&CK, groups the findings into scored incidents, and writes a ticket an analyst can work - with the number that says how often each rule is wrong on benign traffic. It is for the analyst who has a capture and no SIEM, and for the one who has a SIEM and wants the evidence offline.
+**LogHawk is a SOC log triage engine you can hand a folder of real logs to.** It parses sshd, syslog, web, Windows EVTX, Sysmon, auditd and Suricata eve.json, maps what it finds to ATT&CK, groups the findings into scored incidents, and writes a ticket an analyst can work - with the number that says how often each rule is wrong on benign traffic. It is for the analyst who has a capture and no SIEM, and for the one who has a SIEM and wants the evidence offline.
 
 ### Try it now
 
@@ -138,7 +138,7 @@ MIT licensed. Built by [Venkata Satya Samrudh Dwivedula](https://github.com/Samr
 
 ## Where this sits beside the incumbents
 
-Wazuh, Suricata and Splunk ES already do log detection, and this does not replace any of them. LogHawk is the offline evidence layer: one Python file tree with no agent, no server, no database and no runtime dependency, which takes a directory of real logs (sshd, syslog, web, Windows EVTX, Sysmon, auditd) and produces ATT&CK-mapped alerts, correlated incidents and a ticket an analyst can work, with the number that says how often each rule is wrong on benign traffic. What it does that they do not: it runs on a laptop with no install, it publishes a per-rule false-positive count measured on 1,026,289 events, and every rule leaves as Sigma the reference parser accepts, so a detection written here can be handed to the SIEM that already runs in the estate.
+Wazuh, Suricata and Splunk ES already do log detection, and this does not replace any of them. LogHawk is the offline evidence layer: one Python file tree with no agent, no server, no database and no runtime dependency, which takes a directory of real logs (sshd, syslog, web, Windows EVTX, Sysmon, auditd, Suricata eve.json) and produces ATT&CK-mapped alerts, correlated incidents and a ticket an analyst can work, with the number that says how often each rule is wrong on benign traffic. What it does that they do not: it runs on a laptop with no install, it publishes a per-rule false-positive count measured on 1,026,289 events, and every rule leaves as Sigma the reference parser accepts, so a detection written here can be handed to the SIEM that already runs in the estate.
 
 <img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/terminal.svg" alt="A real LogHawk run: 50 events, 5 alerts, 1 incident" width="940">
 
@@ -491,7 +491,7 @@ the engine.
 ## What it does not do
 
 * **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP and does not read the EVTX binary while Windows is writing it.
-* **A line that produces no event is counted, and the run exits 3.** For the one-line-per-event formats (sshd, syslog, HDFS) `loghawk` compares non-empty lines with parsed events and, past 10% of a file of 20 lines or more, names the file and the count. Before this, a 1,000-line file with one parseable line reported `events: 1, alerts: 0` and exited 0, which reads as a quiet host rather than a failed read. It fires on none of this repository's own corpora: OpenSSH_2k 2,000 of 2,000 lines, `samples/openssh-sample.txt` 300 of 300, HDFS_100k 104,815 of 104,816 (the one header line is below the share). A Windows capture is about 31 lines per event and 10 of the 18 ATT&CK captures parse under 4% of their lines, so the count is not applied there, and `loghawk stream` does not report it yet.
+* **A line that produces no event is counted, and the run exits 3.** For the one-line-per-event formats (sshd, syslog, HDFS, Suricata eve.json) `loghawk` compares non-empty lines with parsed events and, past 10% of a file of 20 lines or more, names the file and the count. Before this, a 1,000-line file with one parseable line reported `events: 1, alerts: 0` and exited 0, which reads as a quiet host rather than a failed read. It fires on none of this repository's own corpora: OpenSSH_2k 2,000 of 2,000 lines, `samples/openssh-sample.txt` 300 of 300, HDFS_100k 104,815 of 104,816 (the one header line is below the share). A Windows capture is about 31 lines per event and 10 of the 18 ATT&CK captures parse under 4% of their lines, so the count is not applied there, and `loghawk stream` does not report it yet.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
 * **Windows precision is measured on one benign corpus, not on your estate.** 35 of the 69 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 35 Windows rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. The three rules added on 24 Dec (certutil -addstore, bitsadmin job, the ms-settings shell open write) cost none: the first version of the UAC rule also matched Event Viewer opening through mmc.exe, one false positive, and that branch was removed rather than kept. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
 * **The ATT&CK 15 of 15 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
@@ -578,7 +578,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ARCHITECTURE.md).
 
 ```
-loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs), rules, engine, scoring, tickets, report, baseline, cli, serve
+loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs, suricata), rules, engine, scoring, tickets, report, baseline, cli, serve
 rules/       69 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)

@@ -27,7 +27,7 @@ def register(name: str):
 
 def _load():
     # Importing the modules registers their parsers.
-    from . import auditd, hdfs, sshd, syslog, weblog, windows  # noqa: F401
+    from . import auditd, hdfs, sshd, suricata, syslog, weblog, windows  # noqa: F401
 
 
 def available() -> List[str]:
@@ -156,6 +156,22 @@ def _is_event_json(line: str) -> bool:
     return isinstance(shipper, dict) and shipper.get("code") is not None
 
 
+def _is_eve_json(line: str) -> bool:
+    """True when one line is a Suricata eve.json record.
+
+    eve.json is one JSON object per line with an ``event_type`` and a
+    ``timestamp``; nothing else in this repository's corpus has that shape, and
+    the Windows branch below would otherwise claim it and read zero events.
+    """
+    try:
+        obj = json.loads(line)
+    except (json.JSONDecodeError, ValueError):
+        return False
+    if not isinstance(obj, dict):
+        return False
+    return "event_type" in obj and ("timestamp" in obj or "flow_id" in obj)
+
+
 def sniff(path: str) -> Optional[str]:
     """Format detection from the first lines of a file, or None if nothing matches."""
     _load()
@@ -168,6 +184,10 @@ def sniff(path: str) -> Optional[str]:
     if "<Event" in blob and ("EventID" in blob or "Provider Name" in blob):
         return "windows"
     first_json = next((line for line in head if line.lstrip().startswith("{")), "")
+    if first_json and _is_eve_json(first_json):
+        return "suricata"
+    if lower.endswith("eve.json"):
+        return "suricata"
     if first_json and _is_event_json(first_json):
         # The ATT&CK captures and most Sysmon exports are one JSON event per
         # line. Without this branch an analyst had to know to pass
@@ -233,7 +253,7 @@ def parse_text(text: str, fmt: str = "auto", suffix: str = ".log", **kwargs) -> 
 # event (the ATT&CK security captures run about 31), so "lines - events" there
 # measures nothing. Measured on every corpus in this repository: OpenSSH_2k
 # 2,000/2,000 lines, HDFS_100k 104,815/104,816, samples/openssh 300/300.
-ONE_LINE_PER_EVENT = frozenset({"sshd", "syslog", "hdfs"})
+ONE_LINE_PER_EVENT = frozenset({"sshd", "syslog", "hdfs", "suricata"})
 
 
 def nonblank_lines(path: str) -> int:

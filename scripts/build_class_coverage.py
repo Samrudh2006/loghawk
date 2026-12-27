@@ -71,12 +71,15 @@ OPEN_NOTES = {
         "  and TeamCity CVE-2024-27198 (`.../T1190/jetbrains/teamcity_cve_2024_27198.log`).\n"
         "  They are not in the corpus because of their shape, not their content: the\n"
         "  Confluence capture is nginx `key=\"value\"` pairs and the TeamCity ones are\n"
-        "  Suricata `event_type: fileinfo` JSON, and `sniff()` identifies neither (it returns\n"
-        "  no format for either file, so the tool refuses them instead of reading zero\n"
-        "  events). Covering this class needs a parser for one of those two formats and a\n"
-        "  benign corpus in the same format to measure false positives on; this repository\n"
-        "  has neither, and shipping the rule without that number is what the rule about\n"
-        "  measured false positives forbids."),
+        "  Suricata `event_type: fileinfo` JSON. The Suricata format is read now\n"
+        "  (`loghawk/parsers/suricata.py`, tested in `tests/test_suricata_parser.py`: the\n"
+        "  TeamCity capture parses to 5 http_request events, and an unmapped event type is\n"
+        "  counted as a dropped line rather than dropped in silence). The nginx key=value\n"
+        "  format still has no parser, so `sniff()` returns no format for the Confluence\n"
+        "  capture and the tool refuses it instead of reading zero events. What keeps this\n"
+        "  class open is the benign corpus: a rule for the bypass needs a false-positive\n"
+        "  count measured on benign eve.json, and this repository carries none, so the rule\n"
+        "  is not shipped."),
 }
 
 LNX_SHAPE = (

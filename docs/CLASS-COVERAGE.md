@@ -88,12 +88,15 @@ guess with a rule file around it.
   and TeamCity CVE-2024-27198 (`.../T1190/jetbrains/teamcity_cve_2024_27198.log`).
   They are not in the corpus because of their shape, not their content: the
   Confluence capture is nginx `key="value"` pairs and the TeamCity ones are
-  Suricata `event_type: fileinfo` JSON, and `sniff()` identifies neither (it returns
-  no format for either file, so the tool refuses them instead of reading zero
-  events). Covering this class needs a parser for one of those two formats and a
-  benign corpus in the same format to measure false positives on; this repository
-  has neither, and shipping the rule without that number is what the rule about
-  measured false positives forbids.
+  Suricata `event_type: fileinfo` JSON. The Suricata format is read now
+  (`loghawk/parsers/suricata.py`, tested in `tests/test_suricata_parser.py`: the
+  TeamCity capture parses to 5 http_request events, and an unmapped event type is
+  counted as a dropped line rather than dropped in silence). The nginx key=value
+  format still has no parser, so `sniff()` returns no format for the Confluence
+  capture and the tool refuses it instead of reading zero events. What keeps this
+  class open is the benign corpus: a rule for the bypass needs a false-positive
+  count measured on benign eve.json, and this repository carries none, so the rule
+  is not shipped.
 
 One gap is a shape rather than a class: `LH-LNX-006` (a download piped into an
 interpreter) reads the command line of a process-creation record, which is what the
