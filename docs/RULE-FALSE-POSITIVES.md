@@ -24,6 +24,7 @@ corpus.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- |
+| LH-LNX-006 | Download piped straight into an interpreter | high | 0 | 0 | - | a provisioning script or container entrypoint that installs a tool this way |
 | LH-WIN-001 | Windows failed logon burst against one account | high | 0 | 0 | - | a service with a stale password retrying |
 | LH-WIN-002 | Successful Windows logon after a failure burst | critical | 0 | 0 | - | the user reset their password during the burst |
 | LH-WIN-003 | Windows security log cleared | critical | 0 | 0 | - | a documented maintenance window that rotates logs |
@@ -82,6 +83,7 @@ corpus.
 | LH-WEB-017 | Path segments appended after a served file | 0 | 749 | 1.0000 |
 | LH-WEB-018 | Request for a file the application does not serve | 0 | 763 | 1.0000 |
 | LH-WEB-019 | Parameter value outside the domain its field takes | 0 | 3066 | 1.0000 |
+| LH-WEB-020 | Path traversal hidden by an encoding | 0 | 55 | 1.0000 |
 
 ## Not measured here: 11 rules with no benign corpus
 

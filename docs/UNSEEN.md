@@ -19,10 +19,10 @@ on unseen real traffic**, not detection quality.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 998,027 |
-| Rules loaded | 64 |
+| Rules loaded | 66 |
 | Alerts | 46 |
 | **Alerts per 1,000 events** | **0.046** |
-| Wall time | 78.7 s |
+| Wall time | 76.2 s |
 | Input sha256 | `ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa` |
 
 That is roughly one alert per 21739 requests on a 1995 web server's ordinary

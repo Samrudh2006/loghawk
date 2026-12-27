@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-26 12:19 UTC",
+  "generated_at": "2026-12-27 17:41 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 64,
+  "rules_loaded": 66,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
@@ -145,6 +145,12 @@
         {
           "rule": "LH-WEB-019",
           "attack_requests": 3066,
+          "normal_requests": 0,
+          "precision": 1.0
+        },
+        {
+          "rule": "LH-WEB-020",
+          "attack_requests": 55,
           "normal_requests": 0,
           "precision": 1.0
         }
@@ -1378,8 +1384,11 @@
       ]
     }
   ],
-  "source_commit": "2eccb6503243d160991bafa973c0323e9bce8d92",
-  "quotable": true,
-  "rules_sha256": "b8fd0c5bda18636bc9cf0c6e3fcb18cfec46fabdab7b9ed6986cdac61f85731d",
+  "source_commit": "64e1f8db7a5882ddf6a6974b323b83aeff4ff0b5",
+  "quotable": false,
+  "source_dirty": true,
+  "source_dirty_note": "uncommitted changes to: datasets/fetch.py, datasets/manifest.json, engine-bundle.json, rules/linux.json, rules/web.json",
+  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "rules_sha256": "5759f419f3fc28d594a324ecfcc17093a855266b033e58aea3172be2caae2974",
   "rules_files": 5
 }

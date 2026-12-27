@@ -22,33 +22,33 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 40 techniques across 64 rules
+## Covered: 40 techniques across 66 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
 | [T1003.001](https://attack.mitre.org/techniques/T1003/001/) | Credential Access | LH-WIN-009, LH-WIN-024 | yes |
 | [T1003.006](https://attack.mitre.org/techniques/T1003/006/) | Credential Access | LH-WIN-018 | not in the tuned set |
 | [T1003.008](https://attack.mitre.org/techniques/T1003/008/) | Credential Access | LH-LNX-001 | yes |
-| [T1005](https://attack.mitre.org/techniques/T1005/) | Collection | LH-WEB-003 | not in the tuned set |
+| [T1005](https://attack.mitre.org/techniques/T1005/) | Collection | LH-WEB-003, LH-WEB-020 | not in the tuned set |
 | [T1036.005](https://attack.mitre.org/techniques/T1036/005/) | Defense Evasion | LH-WIN-021 | not in the tuned set |
 | [T1053.003](https://attack.mitre.org/techniques/T1053/003/) | Persistence | LH-LNX-004 | not in the tuned set |
 | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Persistence | LH-WIN-006, LH-WIN-019 | yes |
 | [T1055](https://attack.mitre.org/techniques/T1055/) | Defense Evasion | LH-WIN-026 | not in the tuned set |
 | [T1059.001](https://attack.mitre.org/techniques/T1059/001/) | Execution | LH-WIN-010, LH-WIN-015, LH-WIN-016 | yes |
 | [T1059.003](https://attack.mitre.org/techniques/T1059/003/) | Execution | LH-WIN-022 | not in the tuned set |
-| [T1059.004](https://attack.mitre.org/techniques/T1059/004/) | Execution | LH-WEB-004 | not in the tuned set |
+| [T1059.004](https://attack.mitre.org/techniques/T1059/004/) | Execution | LH-LNX-006, LH-WEB-004 | not in the tuned set |
 | [T1059.007](https://attack.mitre.org/techniques/T1059/007/) | Execution | LH-WEB-002 | not in the tuned set |
 | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) | Defense Evasion | LH-WIN-003 | yes |
 | [T1078](https://attack.mitre.org/techniques/T1078/) | Defense Evasion | LH-AUTH-003, LH-WIN-002, LH-WIN-008 | not in the tuned set |
 | [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Defense Evasion | LH-AUTH-004 | not in the tuned set |
 | [T1083](https://attack.mitre.org/techniques/T1083/) | Discovery | LH-WEB-006, LH-WEB-015, LH-WEB-018 | not in the tuned set |
 | [T1098](https://attack.mitre.org/techniques/T1098/) | Persistence | LH-WIN-005, LH-WIN-023 | yes |
-| [T1105](https://attack.mitre.org/techniques/T1105/) | Command and Control | LH-LNX-003, LH-WIN-011, LH-WIN-015 | yes |
+| [T1105](https://attack.mitre.org/techniques/T1105/) | Command and Control | LH-LNX-003, LH-LNX-006, LH-WIN-011, LH-WIN-015 | yes |
 | [T1110](https://attack.mitre.org/techniques/T1110/) | Credential Access | LH-WEB-007 | not in the tuned set |
 | [T1110.001](https://attack.mitre.org/techniques/T1110/001/) | Credential Access | LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WIN-001, LH-WIN-002, LH-WIN-013 | not in the tuned set |
 | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) | Credential Access | LH-WIN-017 | yes |
 | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | Persistence | LH-LNX-005, LH-WIN-004 | yes |
-| [T1190](https://attack.mitre.org/techniques/T1190/) | Initial Access | LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019 | not in the tuned set |
+| [T1190](https://attack.mitre.org/techniques/T1190/) | Initial Access | LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, LH-WEB-020 | not in the tuned set |
 | [T1197](https://attack.mitre.org/techniques/T1197/) | Persistence | LH-WIN-033 | yes |
 | [T1218.004](https://attack.mitre.org/techniques/T1218/004/) | Defense Evasion | LH-WIN-027 | not in the tuned set |
 | [T1218.005](https://attack.mitre.org/techniques/T1218/005/) | Defense Evasion | LH-WIN-012 | yes |
@@ -90,19 +90,19 @@ column says whether any rule attributed an alert to that technique.
 ## Techniques a rule targets but the tuned suite does not replay
 
 - T1003.006 (OS Credential Dumping: DCSync): rule LH-WIN-018, no public capture in the tuned suite.
-- T1005 (Data from Local System): rule LH-WEB-003, no public capture in the tuned suite.
+- T1005 (Data from Local System): rule LH-WEB-003, LH-WEB-020, no public capture in the tuned suite.
 - T1036.005 (Masquerading: Match Legitimate Name or Location): rule LH-WIN-021, no public capture in the tuned suite.
 - T1053.003 (Scheduled Task/Job: Cron): rule LH-LNX-004, no public capture in the tuned suite.
 - T1055 (Process Injection): rule LH-WIN-026, no public capture in the tuned suite.
 - T1059.003 (Command and Scripting Interpreter: Windows Command Shell): rule LH-WIN-022, no public capture in the tuned suite.
-- T1059.004 (Command and Scripting Interpreter: Unix Shell): rule LH-WEB-004, no public capture in the tuned suite.
+- T1059.004 (Command and Scripting Interpreter: Unix Shell): rule LH-LNX-006, LH-WEB-004, no public capture in the tuned suite.
 - T1059.007 (Command and Scripting Interpreter: JavaScript): rule LH-WEB-002, no public capture in the tuned suite.
 - T1078 (Valid Accounts): rule LH-AUTH-003, LH-WIN-002, LH-WIN-008, no public capture in the tuned suite.
 - T1078.003 (Valid Accounts: Local Accounts): rule LH-AUTH-004, no public capture in the tuned suite.
 - T1083 (File and Directory Discovery): rule LH-WEB-006, LH-WEB-015, LH-WEB-018, no public capture in the tuned suite.
 - T1110 (Brute Force): rule LH-WEB-007, no public capture in the tuned suite.
 - T1110.001 (Brute Force: Password Guessing): rule LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WIN-001, LH-WIN-002, LH-WIN-013, no public capture in the tuned suite.
-- T1190 (Exploit Public-Facing Application): rule LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, no public capture in the tuned suite.
+- T1190 (Exploit Public-Facing Application): rule LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, LH-WEB-020, no public capture in the tuned suite.
 - T1218.004 (System Binary Proxy Execution: InstallUtil): rule LH-WIN-027, no public capture in the tuned suite.
 - T1218.010 (System Binary Proxy Execution: Regsvr32): rule LH-WIN-028, no public capture in the tuned suite.
 - T1218.011 (System Binary Proxy Execution: Rundll32): rule LH-WIN-020, no public capture in the tuned suite.

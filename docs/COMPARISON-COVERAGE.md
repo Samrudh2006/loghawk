@@ -9,7 +9,7 @@ Do not edit by hand: `--check` fails when this page and those trees disagree.
 | SigmaHQ/sigma | `7e5653f` | 3163 rule file(s) with `attack.tNNNN` tags |
 | splunk/security_content | `f6a6e42` | 2267 analytic(s) with `mitre_attack_id` |
 | zeek/zeek | `13366d6` | 499 `.zeek` script(s), 0 carrying an ATT&CK id |
-| Samrudh2006/loghawk | this tree | 64 rule(s) across 40 technique(s) |
+| Samrudh2006/loghawk | this tree | 66 rule(s) across 40 technique(s) |
 
 ## What the numbers are, and what they are not
 
@@ -38,7 +38,7 @@ count would be comparing two different things.
 | T1003.005 | - | 8 rule(s) | 1 analytic(s) |
 | T1003.006 | 1 rule(s) | 7 rule(s) | 3 analytic(s) |
 | T1003.008 | 1 rule(s) | - | 3 analytic(s) |
-| T1005 | 1 rule(s) | 12 rule(s) | 9 analytic(s) |
+| T1005 | 2 rule(s) | 12 rule(s) | 9 analytic(s) |
 | T1006 | - | 1 rule(s) | - |
 | T1007 | - | 8 rule(s) | 2 analytic(s) |
 | T1008 | - | 4 rule(s) | 1 analytic(s) |
@@ -122,7 +122,7 @@ count would be comparing two different things.
 | T1059.001 | 3 rule(s) | 182 rule(s) | 80 analytic(s) |
 | T1059.002 | - | 7 rule(s) | 6 analytic(s) |
 | T1059.003 | 1 rule(s) | 28 rule(s) | 23 analytic(s) |
-| T1059.004 | 1 rule(s) | 16 rule(s) | 14 analytic(s) |
+| T1059.004 | 2 rule(s) | 16 rule(s) | 14 analytic(s) |
 | T1059.005 | - | 24 rule(s) | 7 analytic(s) |
 | T1059.006 | - | 5 rule(s) | 2 analytic(s) |
 | T1059.007 | 1 rule(s) | 23 rule(s) | 7 analytic(s) |
@@ -176,7 +176,7 @@ count would be comparing two different things.
 | T1102.001 | - | 4 rule(s) | - |
 | T1102.002 | - | 3 rule(s) | 2 analytic(s) |
 | T1102.003 | - | 2 rule(s) | - |
-| T1105 | 3 rule(s) | 70 rule(s) | 49 analytic(s) |
+| T1105 | 4 rule(s) | 70 rule(s) | 49 analytic(s) |
 | T1106 | - | 11 rule(s) | 1 analytic(s) |
 | T1110 | 1 rule(s) | 23 rule(s) | 23 analytic(s) |
 | T1110.001 | 6 rule(s) | 4 rule(s) | 11 analytic(s) |
@@ -221,7 +221,7 @@ count would be comparing two different things.
 | T1185 | - | 2 rule(s) | 9 analytic(s) |
 | T1187 | - | 7 rule(s) | 6 analytic(s) |
 | T1189 | - | 3 rule(s) | 2 analytic(s) |
-| T1190 | 11 rule(s) | 51 rule(s) | 139 analytic(s) |
+| T1190 | 12 rule(s) | 51 rule(s) | 139 analytic(s) |
 | T1195 | - | 1 rule(s) | 20 analytic(s) |
 | T1195.001 | - | 2 rule(s) | - |
 | T1195.002 | - | 3 rule(s) | 8 analytic(s) |

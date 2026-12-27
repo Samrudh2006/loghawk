@@ -193,6 +193,27 @@ EXTERNAL_SOURCES = [
         "windows",
         "T1547.001",
     ),
+    # The Linux half of T1105: a download piped straight into an interpreter,
+    # which is the shape LH-LNX-006 detects. Linux-Sysmon writes the same Sysmon
+    # XML the windows parser reads, so the format is "windows" here.
+    (
+        "external-T1105-linux",
+        "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
+        "attack_techniques/T1105/download_to_pipe_exec/download_to_pipe_exec_linux.log",
+        "external/T1105-linux.log",
+        "windows",
+        "T1105",
+    ),
+    # Apache access logs from a vulnerability scanner against a lab server,
+    # December 2016: the encoded path-traversal shapes LH-WEB-020 detects are in
+    # here, captured rather than typed. CC BY 4.0, Bas Seyyar et al. 2018.
+    (
+        "external-acunetix-scans",
+        "https://raw.githubusercontent.com/ocatak/apache-http-logs/master/acunetix.txt",
+        "external/acunetix-scans.log",
+        "weblog",
+        "scanner",
+    ),
 ]
 
 

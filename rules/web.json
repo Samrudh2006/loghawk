@@ -664,5 +664,51 @@
    "Check whether the application validates the field server-side; a value that reaches a query is the exposure.",
    "Retrain the request profile when an enumeration legitimately grows."
   ]
+ },
+ {
+  "id": "LH-WEB-020",
+  "title": "Path traversal hidden by an encoding",
+  "description": "The request carries a traversal sequence that one decode does not reveal: an overlong UTF-8 encoding of the slash (%c0%af, %c1%9c), a double-encoded dot, or a percent-encoded backslash separator. Plain ../ is LH-WEB-003's job; this is the form that survives a filter that decodes once, and a server that decodes twice reads the file the filter meant to protect.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "any_of": [
+    {
+     "url:regex": "(?i)(%c0%af|%c1%9c|%c0%2f|%e0%80%af)"
+    },
+    {
+     "url:regex": "(?i)(%25(?:2e|2f|5c)){2,}"
+    },
+    {
+     "url:regex": "(?i)(%2e%2e|%252e%252e)(%2f|%5c|/|\\\\)"
+    }
+   ]
+  },
+  "mitre": [
+   {
+    "id": "T1005",
+    "tactic": "Collection",
+    "name": "Data from Local System"
+   },
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "src_ip",
+  "false_positives": [
+   "a file manager or backup tool that legitimately walks parent directories in a URL",
+   "a proxy that re-encodes paths on the way through, producing a double-encoded dot"
+  ],
+  "response": [
+   "Decode the target by hand twice and read what file it names.",
+   "Check the status code: a 200 on /etc/passwd is an exposure, a 400 or 403 is a blocked attempt.",
+   "Confirm the web server does not normalise the path before the application reads it."
+  ]
  }
 ]

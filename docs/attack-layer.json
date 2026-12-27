@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "64 rules across 40 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
+  "description": "66 rules across 40 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
   "techniques": [
     {
       "techniqueID": "T1003.001",
@@ -35,8 +35,8 @@
     {
       "techniqueID": "T1005",
       "tactic": "Collection",
-      "score": 1,
-      "comment": "LH-WEB-003 Path traversal attempt in request",
+      "score": 2,
+      "comment": "LH-WEB-003 Path traversal attempt in request; LH-WEB-020 Path traversal hidden by an encoding",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -91,8 +91,8 @@
     {
       "techniqueID": "T1059.004",
       "tactic": "Execution",
-      "score": 1,
-      "comment": "LH-WEB-004 OS command injection attempt in request",
+      "score": 2,
+      "comment": "LH-LNX-006 Download piped straight into an interpreter; LH-WEB-004 OS command injection attempt in request",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -147,8 +147,8 @@
     {
       "techniqueID": "T1105",
       "tactic": "Command and Control",
-      "score": 3,
-      "comment": "LH-LNX-003 Remote script piped straight into a shell; LH-WIN-011 File download through a signed Windows binary; LH-WIN-015 PowerShell download cradle",
+      "score": 4,
+      "comment": "LH-LNX-003 Remote script piped straight into a shell; LH-LNX-006 Download piped straight into an interpreter; LH-WIN-011 File download through a signed Windows binary; LH-WIN-015 PowerShell download cradle",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -187,8 +187,8 @@
     {
       "techniqueID": "T1190",
       "tactic": "Initial Access",
-      "score": 11,
-      "comment": "LH-WEB-001 SQL injection attempt in request; LH-WEB-008 CRLF injection in request; LH-WEB-009 LDAP or XPath injection attempt; LH-WEB-010 Oversized or format-string parameter; LH-WEB-011 Server-side include directive in request; LH-WEB-012 Null byte in a request parameter; LH-WEB-013 Parameter name tampered with (hidden field renamed); LH-WEB-014 Injection metacharacter in a field that never carries one; LH-WEB-016 Request method the application never uses; LH-WEB-017 Path segments appended after a served file; LH-WEB-019 Parameter value outside the domain its field takes",
+      "score": 12,
+      "comment": "LH-WEB-001 SQL injection attempt in request; LH-WEB-008 CRLF injection in request; LH-WEB-009 LDAP or XPath injection attempt; LH-WEB-010 Oversized or format-string parameter; LH-WEB-011 Server-side include directive in request; LH-WEB-012 Null byte in a request parameter; LH-WEB-013 Parameter name tampered with (hidden field renamed); LH-WEB-014 Injection metacharacter in a field that never carries one; LH-WEB-016 Request method the application never uses; LH-WEB-017 Path segments appended after a served file; LH-WEB-019 Parameter value outside the domain its field takes; LH-WEB-020 Path traversal hidden by an encoding",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -338,7 +338,7 @@
       "#a75f16"
     ],
     "minValue": 0,
-    "maxValue": 11
+    "maxValue": 12
   },
   "legendItems": [
     {
@@ -346,7 +346,7 @@
       "color": "#e8d9bf"
     },
     {
-      "label": "11 rules",
+      "label": "12 rules",
       "color": "#a75f16"
     }
   ],
