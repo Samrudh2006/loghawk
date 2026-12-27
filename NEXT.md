@@ -61,6 +61,26 @@ was hiding nothing on this capture. That is now measured rather than assumed, an
 recorded measurement goes stale or if the engine and the per-request pass ever
 disagree on the recall.
 
+## 0c. A second corpus: what was found, and what blocks it
+
+The page's headline numbers all come from one capture (CSIC 2010), and a single
+capture is what a reader will assume was tuned to. Candidates checked on 28 Dec
+2026, with what each can and cannot support:
+
+| Candidate | What it is | Can this rule set be scored on it? |
+| --- | --- | --- |
+| **SR-BH 2020** ([doi:10.7910/DVN/OGOIXX](https://doi.org/10.7910/DVN/OGOIXX), CC0) | 907,814 requests over 12 days from a WordPress server exposed to the internet, ModSecurity + CRS 3.3.0 in detection-only mode, hand-corrected labels: 525,195 normal, 382,619 anomalous, 13 CAPEC labels | **Yes, and it is the one to use.** Real benign traffic and real attacks from a different application, different era, different server. 416 MB CSV |
+| WEB-IDS23 ([doi:10.26249/FK2/MOCIY8](https://doi.org/10.26249/FK2/MOCIY8)) | 12M Zeek flows, 22 labels including benign, generated attacks | Only for connection-level rules: flows carry no HTTP payload, so the payload rules cannot be scored on it at all |
+| ECML/PKDD 2007 | labelled attack requests | Attacks only, no benign side, so a false-positive figure is impossible; recall alone is not generalisation |
+| msudol/Web-Application-Attack-Datasets | ECML/PKDD 2007 and CSIC 2010, converted to ARFF | Not independent: it is the capture already in use, re-encoded |
+
+**Blocker on SR-BH 2020:** `dataverse.harvard.edu` answers this environment with
+`403 Access Denied` (the dataset page is readable; the file API and the file
+download are not). It needs to be fetched from a browser session or a machine that
+Dataverse will serve, then put in `datasets/raw/srbh/` and given a sha256 in
+`datasets/manifest.json` like every other capture. Until then the honest sentence
+stays: every headline figure is one capture.
+
 ## The two levers, with what each is worth
 
 **Re-measured 27 Dec 2026** with `scripts/analyse_csic_misses.py --data datasets`,
