@@ -75,6 +75,10 @@ SOURCES = [
 
 ATTACK_SCENARIOS = [
     ("T1021.002", "atomic_red_team/windows-sysmon.log", "windows"),
+    # A malicious service install: RemCom Service, %SystemRoot%\\system32\\RemComSvc.exe.
+    # The only public 7045 attack capture found, and its image path is system32 - which
+    # is why narrowing LH-WIN-007 to user-writable paths would have dropped a real one.
+    ("T1543.003", "atomic_red_team/remcom_windows-system.log", "windows"),
     # (technique, path under the technique directory, format, file stem).
     # The stem defaults to the technique id; T1003.001 is measured on the Sysmon
     # capture, which is saved with a "-sysmon" suffix so it is not confused with

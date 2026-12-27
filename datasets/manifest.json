@@ -378,6 +378,15 @@
    "label": "scanner",
    "bytes": 1616069,
    "sha256": "c11125de242e68c524c7ca3b9e844dd64cbaa897c85d71df5d4946127f440136"
+  },
+  {
+   "name": "attack-T1543.003",
+   "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1543.003/atomic_red_team/remcom_windows-system.log",
+   "path": "attack/T1543.003.log",
+   "format": "windows",
+   "label": "T1543.003",
+   "bytes": 1870,
+   "sha256": "e7e1c732c173d6d3dbb114d2c2bb5fba2d336f9dd83b7bcacfcbc191183c4717"
   }
  ]
 }

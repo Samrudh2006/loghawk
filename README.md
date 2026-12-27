@@ -96,7 +96,7 @@ No service, no database, no agent: a Python file tree and the standard library.
 | Windows rules on benign activity | **0.03 alerts per 1,000 events** | 1,026,289 events from 682 real Windows VMs | `eval/results.json` → `suites[4]` |
 | ATT&CK capture coverage | **15 of 15** evaluable techniques | coverage and alert volume only; these captures are attacks only, so precision is not measurable here | `eval/results.json` → `suites[2]` |
 | Held-out techniques | **0 of 11** | twelve techniques frozen before any rule targeted them | `eval/results.json` → `suites[3]` |
-| Rule regression suite | **54 of 69** rules pinned by a real sample | the other 15 carry a written reason | `tests/fixtures/rule_samples.json` |
+| Rule regression suite | **56 of 69** rules pinned by a real sample | the other 13 carry a written reason | `tests/fixtures/rule_samples.json` |
 
 ![Precision, recall and coverage, from eval/results.json](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 
@@ -206,7 +206,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | MITRE ATT&CK captures | 16 scenarios, 39,337 events, 15 evaluable techniques | technique coverage and alert volume, not precision | coverage **15/15**, **1.7 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
 | Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 35 Windows rules fired | `eval/results.json` → `suites[4].alerts_per_1000_events`, `.per_rule` |
 | Held-out ATT&CK techniques | 11 techniques frozen 23 Dec 2026, none of them used to write a rule (the first set of 15 measured 0/15 before rules targeted it) | technique coverage | coverage **0/12** | `eval/results.json` → `suites[3].coverage` |
-| Rule regression suite | 66 rules | rules pinned by a real sample from the public captures | **54 of 69** pinned, 15 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
+| Rule regression suite | 66 rules | rules pinned by a real sample from the public captures | **56 of 69** pinned, 13 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
 
 ![Measured precision, recall and coverage](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 
@@ -497,7 +497,7 @@ the engine.
 
   **The honest number is 0 of 11, and it was 0 of 15 before that.** Fifteen techniques were held out first; measured on 23 Dec 2026 before any rule targeted them, the engine raised 42 alerts across 103,153 events and not one mapped to the technique its capture exercises, so coverage was **0 of 15**. Four rules were then written against captures from that set (T1218.010, T1490, T1547.001), which is what makes a set stop being blind, so it is kept as `PREVIOUSLY_HELDOUT` and a new set of 11 techniques that no rule targets was frozen the same day. On 24 Dec three of those twelve got rules (T1197, T1548.002, T1553.004), so they moved into the tuned set, where the matrix reports whether each rule fires on the capture it was written against, and three techniques no rule targets were measured and added in their place (T1036.003, T1218.001, T1218.007). The held-out set is still twelve: T1003.002, T1021.002, T1036.003, T1069.001, T1087.001, T1218.001, T1218.007, T1222.001, T1485, T1546.003, T1550.002, T1562.004. On it the engine raises alerts but maps none of them to the technique, so coverage is **0 of 11**. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score. What this says is that the library has precision on the families it targets and almost no breadth, which is the next thing to fix.
 * **Rule coverage is a subset.** 64 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
-* **54 of 69 rules are pinned by a real fixture.** The other 15 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
+* **56 of 69 rules are pinned by a real fixture.** The other 13 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.
 
 ## Install

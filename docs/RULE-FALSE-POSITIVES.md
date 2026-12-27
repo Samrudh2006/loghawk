@@ -22,9 +22,9 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
-54 of the 69 rules have a pinned real sample that a test replays; 15 have none, and for those the count below is the whole of their measured record.
+56 of the 69 rules have a pinned real sample that a test replays; 13 have none, and for those the count below is the whole of their measured record.
 
-No pinned sample: `LH-AUTH-002`, `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-005`, `LH-WEB-007`, `LH-WEB-009`, `LH-WEB-010`, `LH-WIN-002`, `LH-WIN-007`.
+No pinned sample: `LH-AUTH-002`, `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-005`, `LH-WEB-007`, `LH-WEB-010`, `LH-WIN-002`.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | Real sample | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -35,7 +35,7 @@ No pinned sample: `LH-AUTH-002`, `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `L
 | LH-WIN-004 | Local user account created | high | 3 | 1 | 1 in 342,096 | yes | a documented onboarding script |
 | LH-WIN-005 | Account added to a privileged group | high | 2 | 1 | 1 in 513,144 | yes | an approved access request |
 | LH-WIN-006 | Scheduled task created | medium | 0 | 0 | - | yes | software installers that register their own updater |
-| LH-WIN-007 | New Windows service installed | high | 8 | 2 | 1 in 128,286 | **no** | patch management agents |
+| LH-WIN-007 | New Windows service installed | high | 8 | 2 | 1 in 128,286 | yes | patch management agents |
 | LH-WIN-008 | Logon with explicit credentials | medium | 9 | 2 | 1 in 114,032 | yes | administrators using runas |
 | LH-WIN-009 | Process opened a handle to LSASS | critical | 2 | 2 | 1 in 513,144 | yes | endpoint agents and EDR that inspect LSASS by design |
 | LH-WIN-010 | Encoded PowerShell command line | high | 0 | 0 | - | yes | some enterprise deployment scripts |

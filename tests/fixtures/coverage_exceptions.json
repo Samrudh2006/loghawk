@@ -12,9 +12,7 @@
   "LH-LNX-005": "no useradd line appears in the downloaded captures",
   "LH-WEB-005": "the CSIC traffic carries no scanner user agent",
   "LH-WEB-007": "the rule measures a request rate and the labelled web capture has no timestamps; covered with timestamped events in tests/test_engine.py",
-  "LH-WEB-009": "the CSIC attack set contains no LDAP or XPath payload",
   "LH-WEB-010": "the CSIC attack set contains no format-string or oversized-parameter probe",
-  "LH-WIN-002": "no 4625 to 4624 pair for the same account inside the window appears in the downloaded captures",
-  "LH-WIN-007": "no capture in the set contains event 7045 (service install)"
+  "LH-WIN-002": "no 4625 to 4624 pair for the same account inside the window appears in the downloaded captures"
  }
 }

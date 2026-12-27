@@ -22,8 +22,8 @@ and more, and counting it once would report eight exploits as one.
 | | |
 | --- | --- |
 | Classes in this matrix | 22 |
-| Covered, with a real sample | **18** |
-| Covered, no real sample (counted as uncovered) | **1** |
+| Covered, with a real sample | **19** |
+| Covered, no real sample (counted as uncovered) | **0** |
 | Not covered | **3** |
 
 ## The matrix
@@ -33,7 +33,7 @@ and more, and counting it once would report eight exploits as one.
 | Brute force | [T1110](https://attack.mitre.org/techniques/T1110/), [T1110.001](https://attack.mitre.org/techniques/T1110/001/), [T1110.003](https://attack.mitre.org/techniques/T1110/003/), [T1110.004](https://attack.mitre.org/techniques/T1110/004/) | LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WEB-007, LH-WIN-001, LH-WIN-002, LH-WIN-013, LH-WIN-017 | LH-AUTH-001, LH-WIN-001, LH-WIN-013, LH-WIN-017 | covered |
 | Valid-account abuse | [T1078](https://attack.mitre.org/techniques/T1078/), [T1078.001](https://attack.mitre.org/techniques/T1078/001/), [T1078.002](https://attack.mitre.org/techniques/T1078/002/), [T1078.003](https://attack.mitre.org/techniques/T1078/003/), [T1078.004](https://attack.mitre.org/techniques/T1078/004/) | LH-AUTH-003, LH-AUTH-004, LH-WIN-002, LH-WIN-008 | LH-WIN-008 | covered |
 | Credential dumping | [T1003](https://attack.mitre.org/techniques/T1003/), [T1003.001](https://attack.mitre.org/techniques/T1003/001/), [T1003.002](https://attack.mitre.org/techniques/T1003/002/), [T1003.003](https://attack.mitre.org/techniques/T1003/003/), [T1003.004](https://attack.mitre.org/techniques/T1003/004/), [T1003.005](https://attack.mitre.org/techniques/T1003/005/), [T1003.006](https://attack.mitre.org/techniques/T1003/006/), [T1003.007](https://attack.mitre.org/techniques/T1003/007/), [T1003.008](https://attack.mitre.org/techniques/T1003/008/) | LH-LNX-001, LH-WIN-009, LH-WIN-018, LH-WIN-024 | LH-LNX-001, LH-WIN-009, LH-WIN-018, LH-WIN-024 | covered |
-| Persistence | [T1053.003](https://attack.mitre.org/techniques/T1053/003/), [T1053.005](https://attack.mitre.org/techniques/T1053/005/), [T1136.001](https://attack.mitre.org/techniques/T1136/001/), [T1543.002](https://attack.mitre.org/techniques/T1543/002/), [T1543.003](https://attack.mitre.org/techniques/T1543/003/), [T1546.003](https://attack.mitre.org/techniques/T1546/003/), [T1547.001](https://attack.mitre.org/techniques/T1547/001/), [T1098](https://attack.mitre.org/techniques/T1098/), [T1197](https://attack.mitre.org/techniques/T1197/) | LH-LNX-004, LH-LNX-005, LH-WIN-004, LH-WIN-005, LH-WIN-006, LH-WIN-007, LH-WIN-019, LH-WIN-023, LH-WIN-031, LH-WIN-033 | LH-WIN-004, LH-WIN-005, LH-WIN-006, LH-WIN-019, LH-WIN-023, LH-WIN-031, LH-WIN-033 | covered |
+| Persistence | [T1053.003](https://attack.mitre.org/techniques/T1053/003/), [T1053.005](https://attack.mitre.org/techniques/T1053/005/), [T1136.001](https://attack.mitre.org/techniques/T1136/001/), [T1543.002](https://attack.mitre.org/techniques/T1543/002/), [T1543.003](https://attack.mitre.org/techniques/T1543/003/), [T1546.003](https://attack.mitre.org/techniques/T1546/003/), [T1547.001](https://attack.mitre.org/techniques/T1547/001/), [T1098](https://attack.mitre.org/techniques/T1098/), [T1197](https://attack.mitre.org/techniques/T1197/) | LH-LNX-004, LH-LNX-005, LH-WIN-004, LH-WIN-005, LH-WIN-006, LH-WIN-007, LH-WIN-019, LH-WIN-023, LH-WIN-031, LH-WIN-033 | LH-WIN-004, LH-WIN-005, LH-WIN-006, LH-WIN-007, LH-WIN-019, LH-WIN-023, LH-WIN-031, LH-WIN-033 | covered |
 | Privilege escalation | [T1548.002](https://attack.mitre.org/techniques/T1548/002/), [T1548.003](https://attack.mitre.org/techniques/T1548/003/), [T1068](https://attack.mitre.org/techniques/T1068/) | LH-LNX-002, LH-WIN-034 | LH-WIN-034 | covered |
 | Lateral movement | [T1021.001](https://attack.mitre.org/techniques/T1021/001/), [T1021.002](https://attack.mitre.org/techniques/T1021/002/), [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | LH-WIN-035 | LH-WIN-035 | covered |
 | Exfiltration | [T1041](https://attack.mitre.org/techniques/T1041/), [T1048](https://attack.mitre.org/techniques/T1048/), [T1048.003](https://attack.mitre.org/techniques/T1048/003/), [T1567](https://attack.mitre.org/techniques/T1567/) | **none** | - | not covered |
@@ -44,7 +44,7 @@ and more, and counting it once would report eight exploits as one.
 | Web: path traversal | - | LH-WEB-003 | LH-WEB-003 | covered |
 | Web: OS command injection | - | LH-WEB-004 | LH-WEB-004 | covered |
 | Web: CRLF injection | - | LH-WEB-008 | LH-WEB-008 | covered |
-| Web: LDAP / XPath injection | - | LH-WEB-009 | **no real sample** | covered, untested |
+| Web: LDAP / XPath injection | - | LH-WEB-009 | LH-WEB-009 | covered |
 | Web: server-side include injection | - | LH-WEB-011 | LH-WEB-011 | covered |
 | Web: parameter tampering (hidden field, value domain, method) | - | LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-019 | LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-019 | covered |
 | Web: forced browsing / file discovery | - | LH-WEB-006, LH-WEB-015, LH-WEB-018 | LH-WEB-006, LH-WEB-015, LH-WEB-018 | covered |
@@ -61,7 +61,7 @@ requests this rule set still misses on CSIC and says why. A class marked *not
 covered* is a boundary, not a bug report: the parser reads the format and the
 rule has not been written yet.
 
-## Why four classes are still open, and what would close them
+## Why three classes are still open, and what would close them
 
 Each was looked for in the corpora this repository already carries and not
 found, which is why no rule was written for it: a rule with no real sample is a
@@ -73,11 +73,6 @@ guess with a rule file around it.
   stream. It needs a capture of a host moving data out with its benign
   counterpart, so a bytes-out window per host can be measured for false positives
   before it ships.
-* **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real
-  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` in the CSIC 2010
-  attack capture, the Acunetix, Netsparker and w3af scanner captures, and the NASA
-  access log: zero occurrences. It needs a public capture of an application that
-  takes LDAP or XPath input, or the rule stays untested.
 * **Insecure deserialization**. Grepped for `rO0AB`, `O:8:`, `__type=`, `%ac%ed`
   and `java.io.` in the same captures: zero occurrences. It needs a public capture
   of a serialized-object payload on the wire.

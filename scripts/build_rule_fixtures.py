@@ -38,12 +38,22 @@ CORPORA = [
               "T1218.010", "T1490", "T1547.001",
               # Promoted from the held-out set on 24 Dec 2026, when LH-WIN-032..034
               # were written against them.
-              "T1197", "T1548.002", "T1553.004")
+              "T1197", "T1548.002", "T1553.004",
+              # The only public 7045 attack capture found: RemCom Service installed
+              # from %SystemRoot%\\system32, which is why narrowing LH-WIN-007 to
+              # user-writable image paths would have dropped a real detection.
+              "T1543.003", "T1021.002")
 ] + [
     # Captures kept for a single rule: they are in datasets/external/ rather than
     # in the ATT&CK suite, and a fixture taken from one has to be reproducible
     # from here or the committed file is a hand edit.
     ("windows", path, "windows") for path in sorted(glob.glob("datasets/external/*.log"))
+] + [
+    # External captures kept for a single rule, each with the format it is read as.
+    # A glob over them has to guess the format, and guessing dropped the open
+    # redirect rule's sample the first time this file was regenerated.
+    ("weblog", "datasets/raw/external/acunetix-scans.log", "weblog"),
+    ("windows", "datasets/raw/external/T1105-linux.log", "windows")
 ] + [
     ("windows", path, "windows") for path in sorted(glob.glob("samples/evtx/*.xml"))
 ]
