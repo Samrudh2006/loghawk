@@ -23,13 +23,23 @@ class ClassCoverageTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
 
     def test_a_rule_without_a_real_sample_is_not_counted_as_coverage(self):
-        # LH-WEB-009 has no fixture: it must be published as untested, not as a
-        # covered class, and the page must say which rule and why.
+        # Proved on a synthetic case rather than on whichever rule happens to be
+        # unpinned today: LH-WEB-009 was the example until the Acunetix capture
+        # gave it a real sample, at which point this test would have gone green
+        # without testing anything.
+        sys.path.insert(0, ROOT)
+        from scripts.build_class_coverage import classify
+
+        self.assertEqual(classify(["LH-WEB-009"], {"LH-WEB-009"}), "covered")
+        self.assertEqual(classify(["LH-WEB-009"], set()), "covered, untested")
+        self.assertEqual(classify([], set()), "not covered")
+
+    def test_the_page_publishes_the_status_the_rules_produce(self):
         with open(DOC, encoding="utf-8") as fh:
             text = fh.read()
         row = next(line for line in text.splitlines() if "LDAP / XPath" in line)
-        self.assertIn("no real sample", row)
-        self.assertIn("covered, untested", row)
+        self.assertIn("LH-WEB-009", row)
+        self.assertIn("covered", row)
 
     def test_the_uncovered_classes_are_named(self):
         with open(DOC, encoding="utf-8") as fh:

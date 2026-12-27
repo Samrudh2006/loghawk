@@ -154,6 +154,20 @@ def tested_ids() -> set:
     return set(load(SAMPLES)) | set(load(SEQUENCES))
 
 
+def classify(rule_ids, tested) -> str:
+    """One class's status. Covered needs a rule that fires on a real sample.
+
+    Pulled out of the loop so the rule can be tested on a synthetic case: the
+    previous test asserted on whichever rule happened to be unpinned at the time,
+    and went green without testing anything once that rule got a sample.
+    """
+    if not rule_ids:
+        return "not covered"
+    if any(rid in tested for rid in rule_ids):
+        return "covered"
+    return "covered, untested"
+
+
 def build():
     by_tech, by_id = rules_by_technique()
     tested = tested_ids()
@@ -162,14 +176,12 @@ def build():
         ids = sorted({rid for tech in techniques for rid in by_tech.get(tech, [])} | set(web_rules))
         ids = [rid for rid in ids if rid in by_id]
         with_sample = [rid for rid in ids if rid in tested]
-        if not ids:
-            status = "not covered"
+        status = classify(ids, tested)
+        if status == "not covered":
             counts["uncovered"] += 1
-        elif with_sample:
-            status = "covered"
+        elif status == "covered":
             counts["covered"] += 1
         else:
-            status = "covered, untested"
             counts["untested"] += 1
         rows.append({"class": name, "techniques": techniques, "rules": ids,
                      "tested": with_sample, "status": status})
