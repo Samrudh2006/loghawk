@@ -272,8 +272,12 @@ def sha256(path: str) -> str:
 # "OSError: [Errno 101] Network is unreachable" on the CSIC mirror five hours
 # after the same commit passed. Retry the faults that are worth retrying, and
 # fail on the first attempt for the ones that are not.
-RETRY_ATTEMPTS = 3
-RETRY_DELAYS = (2, 8)
+# A 503 from a raw file host is a blip, not a verdict: on 2026-12-27 GitHub served
+# 503 for one CSIC file on three attempts eleven seconds apart and took main red.
+# Five attempts over two minutes rides out that class of fault; a 404 still fails at
+# once, so a wrong URL is reported as fast as before.
+RETRY_ATTEMPTS = 5
+RETRY_DELAYS = (5, 15, 30, 60)
 
 
 def _worth_retrying(exc: BaseException) -> bool:
