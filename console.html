@@ -1107,11 +1107,27 @@ async function loadSample() {
 
 const measured = { byRule: {}, loaded: false };
 
+async function fetchResults() {
+  // One retry: a single failed request during a deploy used to leave the panel
+  // saying the measurements are not reachable, which is a claim about the
+  // repository made from a network hiccup.
+  let last;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch("./eval/results.json", { cache: "no-store" });
+      if (res.ok) return await res.json();
+      last = new Error("HTTP " + res.status);
+    } catch (e) {
+      last = e;
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  }
+  throw last;
+}
+
 async function loadEval() {
   try {
-    const res = await fetch("./eval/results.json");
-    if (!res.ok) throw new Error(res.status);
-    const data = await res.json();
+    const data = await fetchResults();
     // Per-rule benign cost, from the labelled runs in this repository. Kept
     // apart from the visitor's own run: this is the rule's price on data it was
     // measured on, not on the file in the drop zone.
