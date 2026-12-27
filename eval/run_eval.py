@@ -220,6 +220,17 @@ def render_markdown(payload: Dict) -> str:
             lines.append("")
             lines.append(split["note"])
             lines.append("")
+        if suite.get("not_scored_per_event"):
+            lines.append("### Rules this pass cannot score")
+            lines.append("")
+            lines.append(
+                "This capture is scored one request at a time, so a rule with a window or a "
+                "precondition cannot fire here and its detections are not in the recall above: "
+                "%s. They are scored by the engine (`loghawk triage`) instead, and the number "
+                "above is a per-event number, not a total."
+                % ", ".join("`%s`" % rid for rid in suite["not_scored_per_event"])
+            )
+            lines.append("")
         if suite.get("profile"):
             profile = suite["profile"]
             lines.append("### Request profile")

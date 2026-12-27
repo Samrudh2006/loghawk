@@ -17,9 +17,18 @@ What is left of this thread:
 * A profile per application, and a file name that says which. The shipped
   `rules/request-profile.json` is CSIC's; a second one from a different
   application would make the point by example.
-* `LH-WEB-015` on its own is a weak signal in any application: consider requiring
-  corroboration (a run of unseen paths from one address, or a 404), so one unseen
-  path is not an alert.
+* `LH-WEB-015` on its own is a weak signal in any application, and corroboration
+  was measured on 28 Dec 2026 rather than assumed. Giving it a window (2 or 3
+  unseen paths from one address within 300 s) took the NASA profile-loaded run
+  from **95.573 to 84.749 alerts per 1,000 events**, an 11% cut, because in a
+  foreign application *every* request is unseen: a client does not have to be a
+  scanner to send two of them. So corroboration is not the lever here, and the
+  rule keeps its single-request shape. What fell out of the measurement is worse
+  and is fixed: a rule with a window leaves the per-event pass CSIC is scored in,
+  and it left silently - CSIC recall read 0.892 with nothing saying why.
+  `eval.suites.unscored_per_event` now names every rule that pass cannot score
+  (`LH-WEB-007`, the request-flood rule, is one today) and the result carries it
+  under `not_scored_per_event`.
 
 The request profile took CSIC 2010 recall from 0.280 to 0.9628 on a held-out half
 of the attack set at precision 1.000 (`docs/REQUEST-PROFILE.md`). This file is the

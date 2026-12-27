@@ -99,6 +99,21 @@ def _per_event_rules(rules: Iterable[Rule], source: str) -> List[Rule]:
     return [rule for rule in rules if rule.applies_to(source) and not rule.threshold]
 
 
+def unscored_per_event(rules: Iterable[Rule], source: str) -> List[str]:
+    """Rules a one-request-at-a-time pass cannot score, named rather than dropped.
+
+    CSIC and the scanner captures are scored per request. A rule with a window
+    (``threshold``) or a precondition (``follows``) cannot fire there, and
+    excluding it silently makes the recall a number that is missing whatever the
+    rule catches. Found by measuring a corroborated LH-WEB-015: it left this pass
+    and CSIC recall read 0.892 with nothing on the page saying why.
+    """
+    return sorted(
+        rule.id for rule in rules
+        if rule.applies_to(source) and (rule.threshold or rule.follows)
+    )
+
+
 def csic_split(flat: Dict) -> str:
     """Which half of the attack set one request belongs to.
 
@@ -128,6 +143,12 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
     ]
     extra = (os.path.join(base, "normalTrafficTraining.txt"), "normal")
     active = _per_event_rules(rules, "weblog")
+    # This pass scores one request at a time, so a rule with a window or a
+    # precondition cannot fire here. Dropping such a rule silently would report a
+    # recall that is missing whatever it catches, so it is named in the result.
+    # (Found by measuring a corroborated LH-WEB-015: it left the per-event pass
+    # and CSIC recall read 0.892 with nothing saying why.)
+    unscored = unscored_per_event(rules, "weblog")
 
     # The request profile the web rules rely on ships beside them. If it is
     # missing, three rules can never fire and recall would silently mean
@@ -263,6 +284,7 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
             }
             for name, counts in sorted(families.items(), key=lambda kv: -kv[1]["attacks"])
         ],
+        "not_scored_per_event": unscored,
         "payload_bearing_attacks": totals["payload_bearing"],
         "payload_bearing_detected": totals["payload_bearing_detected"],
         "payload_bearing_recall": round(
