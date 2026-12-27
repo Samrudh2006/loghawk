@@ -145,6 +145,8 @@ def build() -> str:
 
 INDEX = os.path.join(ROOT, "index.html")
 COVERAGE_SENTENCE = re.compile(r"coverage map, (\d+) rules across (\d+) techniques")
+# The same counts are restated in prose further down the page.
+PROSE_TECHNIQUES = re.compile(r"Read it as coverage, not breadth: (\d+) techniques have a rule")
 
 
 def index_counts(text: str):
@@ -168,15 +170,21 @@ def stamp_index(techniques: int, rules: int, write: bool) -> int:
               file=sys.stderr)
         return 1
     stamped = COVERAGE_SENTENCE.sub(wanted, page, count=1)
+    prose_wanted = "Read it as coverage, not breadth: %d techniques have a rule" % techniques
+    if not PROSE_TECHNIQUES.search(stamped):
+        print("index.html states no 'coverage, not breadth' sentence; the check would pass on nothing",
+              file=sys.stderr)
+        return 1
+    stamped = PROSE_TECHNIQUES.sub(prose_wanted, stamped, count=1)
     if stamped == page:
         return 0
     if write:
         with open(INDEX, "w", encoding="utf-8") as handle:
             handle.write(stamped)
-        print("index.html coverage sentence stamped: %s" % wanted)
+        print("index.html coverage sentences stamped: %s; %s" % (wanted, prose_wanted))
         return 0
-    print("index.html does not state %r; run scripts/build_attack_matrix.py --write" % wanted,
-          file=sys.stderr)
+    print("index.html does not state %r and %r; run scripts/build_attack_matrix.py --write"
+          % (wanted, prose_wanted), file=sys.stderr)
     return 1
 
 
