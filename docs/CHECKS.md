@@ -19,6 +19,15 @@ verifies the restore by sha256, and fails loudly if the working tree is left dir
 commit carries a broken number. It runs inside `scripts/check_all.py`, so a
 generator that cannot fail is caught in the same run that adds it.
 
+## What is not in the list, and why
+
+The JSON artefacts under `eval/` (`results.json`, `unseen.json`, `csic-engine.json`)
+are the measurements themselves, not documents rendered from them. There is nothing
+to regenerate them from, so the guard runs the other direction: a page that quotes
+them must agree with them (`scripts/check_unseen_numbers.py`, `scripts/check_page.py`,
+`scripts/check_csic_engine.py`). Breaking a number in `eval/results.json` is supposed
+to be noticed by the page checks, not by the measurement, and that is what those do.
+
 ## Adding a ninth artefact
 
 1. Write the generator so `--check` reads the committed file and compares it to
