@@ -73,6 +73,21 @@ def _floor() -> int:
         return 1
 
 
+def _guard_floor() -> int:
+    """How many guards this repository is expected to have.
+
+    Enumerating guards by glob stops one being dropped from a list; the floor stops
+    one being dropped from the repository. The test suite is not a guard and is not
+    counted here: setting the floor by counting "ok" lines once set it one too high,
+    which is the mistake the floor exists to catch.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("min_guards", 1))
+    except (OSError, ValueError):
+        return 1
+
+
 def _tree_state() -> str:
     try:
         return subprocess.run(["git", "status", "--porcelain"], cwd=ROOT,
@@ -83,6 +98,7 @@ def _tree_state() -> str:
 
 def run_all(verbose: bool = True) -> int:
     failures = 0
+    passed = 0
     before = _tree_state()
     for path, extra in guards():
         result = _run(path, *extra)
@@ -97,9 +113,11 @@ def run_all(verbose: bool = True) -> int:
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
-        elif verbose:
-            tail = (result.stdout or result.stderr).strip().splitlines()
-            print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
+        else:
+            passed += 1
+            if verbose:
+                tail = (result.stdout or result.stderr).strip().splitlines()
+                print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
     # pytest, because that is what CI runs. unittest collects a different set: it
     # cannot see module-level test functions, and this suite once ran 313 here
     # while CI ran 317. The count and the runner are printed on every run, pass or
@@ -134,6 +152,12 @@ def run_all(verbose: bool = True) -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    floor = _guard_floor()
+    print("guards: %d passed, floor %d" % (passed, floor))
+    if passed < floor:
+        failures += 1
+        print("FAIL only %d guard(s) ran, the floor is %d: a guard was removed rather than fixed"
+              % (passed, floor), file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1

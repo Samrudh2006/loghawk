@@ -8,12 +8,15 @@ hand-edited XML passed both. That is the same shape as a test that asserts a
 payload is absent everywhere: it cannot fail, so it cannot guard.
 
 This breaks each artefact in turn - one number changed - and requires the
-generator's --check to notice. The file is restored either way.
+generator's --check to notice. The file is restored either way, and the restore is
+verified by hash: a meta-guard that leaves a repository modified when it fails
+would one day be the reason a commit carries a broken number.
 
     python3 scripts/check_checks_can_fail.py
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import subprocess
@@ -36,6 +39,20 @@ PAIRS = [
 NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
 
 
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def tree_is_clean(paths) -> bool:
+    """True when git reports no change to the artefacts this script touches."""
+    try:
+        run = subprocess.run(["git", "status", "--porcelain", "--"] + list(paths),
+                             cwd=ROOT, capture_output=True, text=True)
+    except OSError:
+        return True
+    return run.returncode == 0 and not run.stdout.strip()
+
+
 def break_one(path: str) -> bool:
     """Change the first standalone number in the artefact. False if it has none."""
     text = open(path, encoding="utf-8").read()
@@ -55,9 +72,7 @@ def main() -> int:
             skipped.append("%s (%s missing)" % (script, artefact))
             continue
         original = open(path, encoding="utf-8").read()
-        with tempfile.NamedTemporaryFile("w", delete=False) as backup:
-            backup.write(original)
-            saved = backup.name
+        before = digest(original)
         try:
             if not break_one(path):
                 skipped.append("%s (%s has no number to break)" % (script, artefact))
@@ -68,8 +83,16 @@ def main() -> int:
             if run.returncode == 0:
                 weak.append("%s --check passed with %s altered" % (script, artefact))
         finally:
-            open(path, "w", encoding="utf-8").write(original)
-            os.unlink(saved)
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(original)
+            if digest(open(path, encoding="utf-8").read()) != before:
+                # Loud, not a note: a file left altered is worse than a check that
+                # missed a drift, because the next commit would carry it.
+                raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
+    artefacts = [artefact for _, artefact in PAIRS]
+    if not tree_is_clean(artefacts):
+        print("FAIL the working tree is not clean after the audit; an artefact was left modified")
+        return 1
     for item in skipped:
         print("note: skipped " + item)
     if weak:
