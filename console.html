@@ -644,12 +644,12 @@ async function fetchSources() {
   } catch (bundleError) {
     let count = 0;
     for (const f of ENGINE_FILES) {
-      const res = await fetch("./loghawk/" + f);
+      const res = await fetch("./loghawk/" + f, { cache: "no-cache" });
       if (!res.ok) throw new Error("cannot load loghawk/" + f + " (" + res.status + ") after the bundle failed: " + bundleError.message);
       out["/app/loghawk/" + f] = await res.text(); count++;
     }
     for (const f of RULES_FILES) {
-      const res = await fetch("./rules/" + f);
+      const res = await fetch("./rules/" + f, { cache: "no-cache" });
       if (!res.ok) throw new Error("cannot load rules/" + f + " (" + res.status + ")");
       out["/app/rules/" + f] = await res.text(); count++;
     }
@@ -1156,7 +1156,7 @@ async function loadEval() {
       return '<div class="evalrow"><span class="evalname">' + esc(s.name) + "</span>" +
         '<span class="evalnum">' + p + '</span><span class="evalnum">' + r + '</span><span class="evalnum">' + f + "</span></div>";
     }).join("") + '<div class="hint mt3">' + esc(data.note || "") + "</div>";
-    const chart = await fetch("./docs/charts/precision-recall.svg");
+    const chart = await fetch("./docs/charts/precision-recall.svg", { cache: "no-cache" });
     if (chart.ok) $("evalChart").innerHTML = await chart.text();
     if (state.run) renderRules();
   } catch (e) {
@@ -1256,7 +1256,7 @@ document.addEventListener("keydown", (e) => {
 
 async function loadArchitecture() {
   try {
-    const res = await fetch("./docs/charts/architecture.svg");
+    const res = await fetch("./docs/charts/architecture.svg", { cache: "no-cache" });
     if (!res.ok) return;
     $("archChart").innerHTML = await res.text();
     $("archPanel").style.display = "";
