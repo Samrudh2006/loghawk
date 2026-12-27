@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27 18:16 UTC",
+  "generated_at": "2026-12-27 21:07 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
   "rules_loaded": 69,
   "suites": [
@@ -199,6 +199,9 @@
           "recall": 1.0
         }
       ],
+      "not_scored_per_event": [
+        "LH-WEB-007"
+      ],
       "payload_bearing_attacks": 2477,
       "payload_bearing_detected": 2448,
       "payload_bearing_recall": 0.9883
@@ -253,7 +256,7 @@
     },
     {
       "name": "MITRE ATT&CK captures (technique coverage)",
-      "detail": "17 scenarios, 16 evaluable, 39337 events, 66 alerts",
+      "detail": "18 scenarios, 17 evaluable, 39339 events, 68 alerts",
       "precision": null,
       "recall": 1.0,
       "f1": null,
@@ -569,8 +572,30 @@
         },
         {
           "technique": "T1543.003",
+          "scenario": "T1543.003-remcom",
+          "name": "Service installed",
+          "events": 2,
+          "alerts": 2,
+          "priorities": {
+            "P3": 2
+          },
+          "first_event": "2023-03-17T20:38:05.367947",
+          "detected_techniques": [
+            "T1543.003"
+          ],
+          "expected_event_ids": [
+            7045
+          ],
+          "expected_present": [
+            7045
+          ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1543.003",
           "scenario": "T1543.003",
-          "name": "Service installed (capture has no 7045)",
+          "name": "Service installed",
           "events": 459,
           "alerts": 0,
           "priorities": {},
@@ -656,11 +681,11 @@
       ],
       "alerts_per_1000_events": 1.7,
       "counts": {
-        "scenarios": 17,
-        "evaluable": 16,
-        "detected": 16,
-        "events": 39337,
-        "alerts": 66
+        "scenarios": 18,
+        "evaluable": 17,
+        "detected": 17,
+        "events": 39339,
+        "alerts": 68
       }
     },
     {
@@ -1406,7 +1431,7 @@
       ]
     }
   ],
-  "source_commit": "e4b93c29aee85cd7114b7d7e677e1fb803ba5d99",
+  "source_commit": "b557d2bdd2021ce1f4e099f7eb1e16d3fa3a8996",
   "quotable": true,
   "rules_sha256": "9fde4068760a24b3349f402b14ce97e6c3975eb06636ebaa29468e215a7f6402",
   "rules_files": 5

@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-27 18:16 UTC by `python -m eval.run_eval`.
+Generated 2026-12-27 21:07 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -10,7 +10,7 @@ Precision and recall are computed only where the dataset ships per-record labels
 | --- | --- | --- | --- | --- |
 | CSIC 2010 (web requests) | 61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on | 1.000 | 0.963 | 0.981 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
-| MITRE ATT&CK captures (technique coverage) | 17 scenarios, 16 evaluable, 39337 events, 66 alerts | not measurable | 1.000 | n/a |
+| MITRE ATT&CK captures (technique coverage) | 18 scenarios, 17 evaluable, 39339 events, 68 alerts | not measurable | 1.000 | n/a |
 | Held-out ATT&CK techniques (no rule written for them) | 11 techniques, 153824 events, 31 alerts, coverage 0/11 | not measurable | 0.000 | n/a |
 | Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 35 Windows rules fired. | not measurable | n/a | n/a |
 
@@ -54,6 +54,10 @@ Attack-side figures are measured on the held-out half. The split key is sha1(met
 
 Attack-side figures are on the test half. The rules and the request profile were developed and tuned on the dev half only, and the profile was trained on benign traffic alone.
 
+### Rules this pass cannot score
+
+This capture is scored one request at a time, so a rule with a window or a precondition cannot fire here and its detections are not in the recall above: `LH-WEB-007`. They are scored by the engine (`loghawk triage`) instead, and the number above is a per-event number, not a total.
+
 ### Request profile
 
 The rules that catch parameter renaming, unseen metacharacters and unseen paths read a profile learned from benign traffic: CSIC 2010 HTTP dataset, benign training capture (normalTrafficTraining.txt), 36000 requests, 20 parameter names, 28 paths, fingerprint `57efb650e675ab4c`.
@@ -76,7 +80,7 @@ Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%)
 
 ## MITRE ATT&CK captures (technique coverage)
 
-17 scenarios, 16 evaluable, 39337 events, 66 alerts
+18 scenarios, 17 evaluable, 39339 events, 68 alerts
 
 Confusion: TP -, FP -, FN -, TN -
 
@@ -97,7 +101,8 @@ Confusion: TP -, FP -, FN -, TN -
 | T1136.001 | Local account created | 5494 | 11 | detected | T1078, T1098, T1136.001 |
 | T1197 |  | 130 | 5 | detected | T1059.001, T1105, T1197 |
 | T1218.005 | mshta remote payload | 44 | 3 | detected | T1059.001, T1218.005 |
-| T1543.003 | Service installed (capture has no 7045) | 459 | 0 | not evaluable | - |
+| T1543.003 | Service installed | 2 | 2 | detected | T1543.003 |
+| T1543.003 | Service installed | 459 | 0 | not evaluable | - |
 | T1548.002 |  | 6715 | 4 | detected | T1003.001, T1059.001, T1059.003, T1548.002, T1564.003 |
 | T1553.004 |  | 6561 | 4 | detected | T1003.001, T1059.001, T1059.003, T1553.004, T1564.003 |
 | T1558.003 | Kerberoasting (RC4 service ticket) | 458 | 1 | detected | T1558.003 |

@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 554" width="880" height="554" role="img" aria-label="ATT&amp;CK capture coverage" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 580" width="880" height="580" role="img" aria-label="ATT&amp;CK capture coverage" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
 <title>ATT&amp;CK capture coverage</title>
-<rect width="880" height="554" rx="12" fill="#12100e"/>
+<rect width="880" height="580" rx="12" fill="#12100e"/>
 <text x="28" y="34" font-size="15" fill="#f5f0e7" text-anchor="start" font-weight="600">ATT&amp;CK captures: what each one exercises and what fired</text>
-<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">17 captures, 16 evaluable, 16 detected; T1543.003 ships no 7045 event, so it is not counted as a miss</text>
+<text x="28" y="54" font-size="11.5" fill="#b2a48e" text-anchor="start" font-weight="400">18 captures, 17 evaluable, 17 detected; T1543.003 ships no 7045 event, so it is not counted as a miss</text>
 <text x="28" y="80" font-size="10" fill="#b2a48e" text-anchor="start" font-weight="400">capture</text>
 <text x="224" y="80" font-size="10" fill="#b2a48e" text-anchor="end" font-weight="400">events</text>
 <text x="284" y="80" font-size="10" fill="#b2a48e" text-anchor="end" font-weight="400">alerts</text>
@@ -100,33 +100,40 @@
 <text x="318" y="417" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
 <text x="400" y="417" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1059.001, T1218.005</text>
 <line x1="28" y1="426" x2="852" y2="426" stroke="#2f2820" stroke-width="1"/>
-<text x="28" y="443" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1543.003</text>
-<text x="224" y="443" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">459</text>
-<text x="284" y="443" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">0</text>
-<rect x="304" y="433" width="8" height="8" rx="2" fill="#b2a48e"/>
-<text x="318" y="443" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400">not evaluable</text>
-<text x="400" y="443" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"></text>
+<text x="28" y="443" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1543.003-remcom</text>
+<text x="224" y="443" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2</text>
+<text x="284" y="443" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">2</text>
+<rect x="304" y="433" width="8" height="8" rx="2" fill="#63c184"/>
+<text x="318" y="443" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
+<text x="400" y="443" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1543.003</text>
 <line x1="28" y1="452" x2="852" y2="452" stroke="#2f2820" stroke-width="1"/>
-<text x="28" y="469" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1548.002</text>
-<text x="224" y="469" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">6715</text>
-<text x="284" y="469" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4</text>
-<rect x="304" y="459" width="8" height="8" rx="2" fill="#63c184"/>
-<text x="318" y="469" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="469" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1548.002</text>
+<text x="28" y="469" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1543.003</text>
+<text x="224" y="469" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">459</text>
+<text x="284" y="469" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">0</text>
+<rect x="304" y="459" width="8" height="8" rx="2" fill="#b2a48e"/>
+<text x="318" y="469" font-size="11" fill="#b2a48e" text-anchor="start" font-weight="400">not evaluable</text>
+<text x="400" y="469" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace"></text>
 <line x1="28" y1="478" x2="852" y2="478" stroke="#2f2820" stroke-width="1"/>
-<text x="28" y="495" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1553.004</text>
-<text x="224" y="495" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">6561</text>
+<text x="28" y="495" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1548.002</text>
+<text x="224" y="495" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">6715</text>
 <text x="284" y="495" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4</text>
 <rect x="304" y="485" width="8" height="8" rx="2" fill="#63c184"/>
 <text x="318" y="495" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="495" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1553.004</text>
+<text x="400" y="495" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1548.002</text>
 <line x1="28" y1="504" x2="852" y2="504" stroke="#2f2820" stroke-width="1"/>
-<text x="28" y="521" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
-<text x="224" y="521" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">458</text>
-<text x="284" y="521" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1</text>
+<text x="28" y="521" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1553.004</text>
+<text x="224" y="521" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">6561</text>
+<text x="284" y="521" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4</text>
 <rect x="304" y="511" width="8" height="8" rx="2" fill="#63c184"/>
 <text x="318" y="521" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="521" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
+<text x="400" y="521" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1553.004</text>
 <line x1="28" y1="530" x2="852" y2="530" stroke="#2f2820" stroke-width="1"/>
-<text x="28" y="542" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json scenarios</text>
+<text x="28" y="547" font-size="11" fill="#d3c8b6" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
+<text x="224" y="547" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">458</text>
+<text x="284" y="547" font-size="11" fill="#d3c8b6" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">1</text>
+<rect x="304" y="537" width="8" height="8" rx="2" fill="#63c184"/>
+<text x="318" y="547" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
+<text x="400" y="547" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
+<line x1="28" y1="556" x2="852" y2="556" stroke="#2f2820" stroke-width="1"/>
+<text x="28" y="568" font-size="10.5" fill="#b2a48e" text-anchor="start" font-weight="400">source: eval/results.json scenarios</text>
 </svg>

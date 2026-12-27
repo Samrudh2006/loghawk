@@ -72,7 +72,7 @@ technique with a rule is not held out any more. It moved into the tuned set
 above, where its capture is a covered scenario, and the held-out set is one
 smaller as a result.
 
-Coverage on this set is **0 of 11**. The tuned set's 16 of 16 is a different
+Coverage on this set is **0 of 11**. The tuned set's 17 of 17 is a different
 measurement on data the rules were written against, and the two belong side
 by side; the full matrix, including what is out of scope, is in
 [`ATTACK-MATRIX.md`](ATTACK-MATRIX.md).

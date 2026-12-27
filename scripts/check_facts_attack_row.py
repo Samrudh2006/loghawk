@@ -153,8 +153,9 @@ def render_restatements(suite) -> list:
             text = fh.read()
         if not pattern.search(text):
             raise SystemExit("%s has no ATT&CK summary row to stamp" % os.path.basename(path))
-        if pattern.sub(lambda m: wanted, text, count=1) != text:
-            problems.append((path, wanted))
+        stamped = pattern.sub(lambda m: wanted, text, count=1)
+        if stamped != text:
+            problems.append((path, stamped))
     return problems
 
 
