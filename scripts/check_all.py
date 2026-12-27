@@ -100,7 +100,8 @@ def run_all(verbose: bool = True) -> int:
     failures = 0
     passed = 0
     before = _tree_state()
-    for path, extra in guards():
+    enumerated = guards()
+    for path, extra in enumerated:
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
@@ -153,7 +154,14 @@ def run_all(verbose: bool = True) -> int:
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     floor = _guard_floor()
-    print("guards: %d passed, floor %d" % (passed, floor))
+    # The count printed is the count that ran, and the floor is kept equal to it:
+    # a floor below the count is a licence to delete the most inconvenient guard.
+    print("guards: %d of %d ran and passed, floor %d" % (passed, len(enumerated), floor))
+    if floor < len(enumerated):
+        print("FAIL the floor is %d and %d guards are enumerated: raise min_guards in "
+              "scripts/check_all.json so a deleted guard cannot pass as a smaller suite"
+              % (floor, len(enumerated)), file=sys.stderr)
+        failures += 1
     if passed < floor:
         failures += 1
         print("FAIL only %d guard(s) ran, the floor is %d: a guard was removed rather than fixed"
