@@ -60,3 +60,25 @@ statement that every variant is caught: `docs/REQUEST-PROFILE.md` counts the
 requests this rule set still misses on CSIC and says why. A class marked *not
 covered* is a boundary, not a bug report: the parser reads the format and the
 rule has not been written yet.
+
+## Why two classes are still open, and what would close them
+
+Both were looked for in the corpora this repository already carries and not found,
+which is why no rule was written for them: a rule with no real sample is a guess
+with a rule file around it.
+
+* **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real
+  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` in the CSIC 2010
+  attack capture, the Acunetix, Netsparker and w3af scanner captures, and the NASA
+  access log: zero occurrences. It needs a public capture of an application that
+  takes LDAP or XPath input, or the rule stays untested.
+* **Insecure deserialization**. Grepped for `rO0AB`, `O:8:`, `__type=`, `%ac%ed`
+  and `java.io.` in the same captures: zero occurrences. It needs a public capture
+  of a serialized-object payload on the wire.
+
+A third gap is a shape rather than a class: `LH-LNX-006` (a download piped into
+an interpreter) reads the command line of a process-creation record, which is
+what the Sysmon captures carry. A `sudo curl ... | sh` line in an `auth.log`
+arrives as a `sudo_command` event with the command in a different field, and
+auditd puts it in `command`; neither shape has a public capture in this
+repository, so the rule does not claim them. A stated limit, not a silent one.
