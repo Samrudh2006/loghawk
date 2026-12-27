@@ -11,6 +11,17 @@ when an export stops describing the rule it came from.
 
     loghawk export --rules rules --rule LH-WIN-028 --format sigma
     loghawk export --rules rules --rule LH-WIN-028 --format stix
+    loghawk export --rules rules --format navigator > layer.json
+
+The third format answers a different question. Sigma and STIX carry one rule at a
+time; a Navigator layer carries the whole set as a coverage map, so an analyst can
+drop it on top of the enterprise matrix and see which techniques have rules behind
+them and which have none. That is what RITA, Zeek and the SIEM rule packs do not
+hand you: they ship detections, not a coverage map of their own detections. The
+score in the layer is the number of rules behind a technique, not a quality number -
+how often each rule is wrong is measured on 1,026,289 benign events and lives in
+``eval/RESULTS.md``; the layer says so in its description rather than implying a
+score is a confidence.
 """
 
 from __future__ import annotations
@@ -212,9 +223,70 @@ def _scalar(value) -> str:
     return _quote(str(value))
 
 
+NAVIGATOR_VERSIONS = {"attack": "15", "navigator": "4.9.1", "layer": "4.5"}
+
+# Coverage is the claim, so the colour says coverage: one rule is one step up the
+# scale. Nothing here reads a detection's accuracy, and the description says that
+# so a reader cannot mistake the heat map for a precision chart.
+NAVIGATOR_GRADIENT = ["#f4f1ea", "#e8d9bf", "#dfb877", "#d08b2f", "#a75f16"]
+
+
+def to_navigator(rules: Iterable) -> dict:
+    """The whole rule set as an ATT&CK Navigator layer.
+
+    Deterministic: no timestamp and no uuid, so the layer a run produces can be
+    diffed against the committed one and a coverage change shows up as a change
+    to this file rather than as an untracked export.
+    """
+    rules = list(rules)
+    by_technique: dict[str, list] = {}
+    tactics: dict[str, str] = {}
+    for rule in rules:
+        for entry in getattr(rule, "mitre", None) or []:
+            technique = entry.get("id")
+            if not technique:
+                continue
+            by_technique.setdefault(technique, []).append(rule)
+            if entry.get("tactic"):
+                tactics.setdefault(technique, entry["tactic"])
+    top = max((len(v) for v in by_technique.values()), default=1)
+    techniques = []
+    for technique in sorted(by_technique):
+        behind = by_technique[technique]
+        techniques.append({
+            "techniqueID": technique,
+            "tactic": tactics.get(technique, ""),
+            "score": len(behind),
+            "comment": "; ".join("%s %s" % (rule.id, rule.title) for rule in behind),
+            "enabled": True,
+            "showSubtechniques": True,
+        })
+    return {
+        "name": "LogHawk detections",
+        "versions": dict(NAVIGATOR_VERSIONS),
+        "domain": "enterprise-attack",
+        "description": (
+            "%d rules across %d ATT&CK techniques. The score is how many rules stand "
+            "behind a technique, not how good they are: the per-rule false-positive "
+            "count is measured on 1,026,289 benign events and published in "
+            "eval/RESULTS.md." % (len(rules), len(techniques))
+        ),
+        "techniques": techniques,
+        "gradient": {"colors": list(NAVIGATOR_GRADIENT), "minValue": 0, "maxValue": top},
+        "legendItems": [
+            {"label": "1 rule", "color": NAVIGATOR_GRADIENT[1]},
+            {"label": "%d rules" % top, "color": NAVIGATOR_GRADIENT[-1]},
+        ],
+        "hideDisabled": False,
+        "selectTechniquesAcrossTactics": True,
+    }
+
+
 def export_rules(rules: Iterable, fmt: str) -> str:
     if fmt == "sigma":
         return "\n---\n".join(to_sigma(rule) for rule in rules)
+    if fmt == "navigator":
+        return json.dumps(to_navigator(rules), indent=2) + "\n"
     if fmt == "stix":
         objects = []
         for rule in rules:

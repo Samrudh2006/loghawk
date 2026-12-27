@@ -113,5 +113,57 @@ class ExportTests(unittest.TestCase):
         json.dumps(bundle)  # the bundle has to be serialisable as it stands
 
 
+class NavigatorLayerTests(unittest.TestCase):
+    """The layer is a coverage map, so it has to carry every technique the rules do.
+
+    A layer that quietly drops a technique reads as "no rule here" on a heat map,
+    which is the one wrong answer a coverage artefact can give. The committed
+    ``docs/attack-layer.json`` is the same render, so a rule added without
+    regenerating it fails here rather than shipping a stale map.
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.rules = rules_mod.load_rules([os.path.join(ROOT, "rules")])
+        cls.layer = export.to_navigator(cls.rules)
+
+    def test_every_technique_in_the_rules_is_in_the_layer(self):
+        wanted = {entry["id"] for rule in self.rules
+                  for entry in (getattr(rule, "mitre", None) or []) if entry.get("id")}
+        got = {t["techniqueID"] for t in self.layer["techniques"]}
+        self.assertEqual(wanted, got)
+
+    def test_the_score_is_the_number_of_rules_behind_a_technique(self):
+        counted = {}
+        for rule in self.rules:
+            for entry in (getattr(rule, "mitre", None) or []):
+                if entry.get("id"):
+                    counted[entry["id"]] = counted.get(entry["id"], 0) + 1
+        for technique in self.layer["techniques"]:
+            self.assertEqual(technique["score"], counted[technique["techniqueID"]])
+            self.assertGreaterEqual(technique["score"], 1)
+
+    def test_the_layer_says_what_the_score_means(self):
+        # A heat map invites the reading "darker is better"; the description has to
+        # refuse that reading in words, and the number it points at has to be the
+        # one the repository measures.
+        self.assertIn("how many rules", self.layer["description"])
+        self.assertIn("1,026,289", self.layer["description"])
+        self.assertEqual(self.layer["domain"], "enterprise-attack")
+        for key in ("name", "versions", "techniques", "gradient", "domain"):
+            self.assertIn(key, self.layer)
+
+    def test_the_committed_layer_is_what_the_rules_render(self):
+        committed = os.path.join(ROOT, "docs", "attack-layer.json")
+        with open(committed, encoding="utf-8") as handle:
+            on_disk = json.load(handle)
+        self.assertEqual(on_disk, self.layer,
+                         "docs/attack-layer.json is stale: python -m loghawk.cli export --rules rules --format navigator > docs/attack-layer.json")
+
+    def test_an_unknown_format_is_refused(self):
+        with self.assertRaises(ValueError):
+            export.export_rules(self.rules, "navigator2")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,355 @@
+{
+  "name": "LogHawk detections",
+  "versions": {
+    "attack": "15",
+    "navigator": "4.9.1",
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "64 rules across 40 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
+  "techniques": [
+    {
+      "techniqueID": "T1003.001",
+      "tactic": "Credential Access",
+      "score": 2,
+      "comment": "LH-WIN-009 Process opened a handle to LSASS; LH-WIN-024 Handle opened on the LSASS process",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.006",
+      "tactic": "Credential Access",
+      "score": 1,
+      "comment": "LH-WIN-018 Directory replication request from a non-machine account",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1003.008",
+      "tactic": "Credential Access",
+      "score": 1,
+      "comment": "LH-LNX-001 Read of the local password database",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1005",
+      "tactic": "Collection",
+      "score": 1,
+      "comment": "LH-WEB-003 Path traversal attempt in request",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1036.005",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-021 32-bit system binary invoked with a 64-bit path",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.003",
+      "tactic": "Persistence",
+      "score": 1,
+      "comment": "LH-LNX-004 Cron job that fetches or runs from a temporary path",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1053.005",
+      "tactic": "Persistence",
+      "score": 2,
+      "comment": "LH-WIN-006 Scheduled task created; LH-WIN-019 Scheduled task created with schtasks",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1055",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-026 Remote thread created inside another process",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.001",
+      "tactic": "Execution",
+      "score": 3,
+      "comment": "LH-WIN-010 Encoded PowerShell command line; LH-WIN-015 PowerShell download cradle; LH-WIN-016 PowerShell started with execution policy bypass",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.003",
+      "tactic": "Execution",
+      "score": 1,
+      "comment": "LH-WIN-022 cmd.exe running an administrative or scripting command",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.004",
+      "tactic": "Execution",
+      "score": 1,
+      "comment": "LH-WEB-004 OS command injection attempt in request",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1059.007",
+      "tactic": "Execution",
+      "score": 1,
+      "comment": "LH-WEB-002 Cross-site scripting payload in request",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1070.001",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-003 Windows security log cleared",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078",
+      "tactic": "Defense Evasion",
+      "score": 3,
+      "comment": "LH-AUTH-003 Successful SSH login after repeated failures; LH-WIN-002 Successful Windows logon after a failure burst; LH-WIN-008 Logon with explicit credentials",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1078.003",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-AUTH-004 Direct root login over SSH",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1083",
+      "tactic": "Discovery",
+      "score": 3,
+      "comment": "LH-WEB-006 Probe for sensitive files or admin paths; LH-WEB-015 Request for a path the application does not serve; LH-WEB-018 Request for a file the application does not serve",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1098",
+      "tactic": "Persistence",
+      "score": 2,
+      "comment": "LH-WIN-005 Account added to a privileged group; LH-WIN-023 Directory Services Restore Mode password changed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1105",
+      "tactic": "Command and Control",
+      "score": 3,
+      "comment": "LH-LNX-003 Remote script piped straight into a shell; LH-WIN-011 File download through a signed Windows binary; LH-WIN-015 PowerShell download cradle",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110",
+      "tactic": "Credential Access",
+      "score": 1,
+      "comment": "LH-WEB-007 Automated request flood from one address",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.001",
+      "tactic": "Credential Access",
+      "score": 6,
+      "comment": "LH-AUTH-001 SSH password guessing from a single source; LH-AUTH-003 Successful SSH login after repeated failures; LH-AUTH-006 SSH session dropped after too many authentication attempts; LH-WIN-001 Windows failed logon burst against one account; LH-WIN-002 Successful Windows logon after a failure burst; LH-WIN-013 Account lockout burst",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1110.003",
+      "tactic": "Credential Access",
+      "score": 1,
+      "comment": "LH-WIN-017 Password spray across many accounts from one address",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1136.001",
+      "tactic": "Persistence",
+      "score": 2,
+      "comment": "LH-LNX-005 New local user added; LH-WIN-004 Local user account created",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1190",
+      "tactic": "Initial Access",
+      "score": 11,
+      "comment": "LH-WEB-001 SQL injection attempt in request; LH-WEB-008 CRLF injection in request; LH-WEB-009 LDAP or XPath injection attempt; LH-WEB-010 Oversized or format-string parameter; LH-WEB-011 Server-side include directive in request; LH-WEB-012 Null byte in a request parameter; LH-WEB-013 Parameter name tampered with (hidden field renamed); LH-WEB-014 Injection metacharacter in a field that never carries one; LH-WEB-016 Request method the application never uses; LH-WEB-017 Path segments appended after a served file; LH-WEB-019 Parameter value outside the domain its field takes",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1197",
+      "tactic": "Persistence",
+      "score": 1,
+      "comment": "LH-WIN-033 BITS job created or repurposed from the command line",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.004",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-027 InstallUtil loading an assembly from outside the .NET directory",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.005",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-012 Remote payload through mshta or regsvr32",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.010",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-028 regsvr32 loading a remote scriptlet",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1218.011",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-020 Rundll32 loading a module from a user-writable path",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1490",
+      "tactic": "Impact",
+      "score": 2,
+      "comment": "LH-WIN-029 Volume shadow copies deleted or recovery disabled; LH-WIN-030 Recovery disabled through bcdedit",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1543.003",
+      "tactic": "Persistence",
+      "score": 1,
+      "comment": "LH-WIN-007 New Windows service installed",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1547.001",
+      "tactic": "Persistence",
+      "score": 1,
+      "comment": "LH-WIN-031 Run key written to start a program at logon",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548.002",
+      "tactic": "Privilege Escalation",
+      "score": 1,
+      "comment": "LH-WIN-034 UAC bypass through a shell open command hijack",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1548.003",
+      "tactic": "Privilege Escalation",
+      "score": 1,
+      "comment": "LH-LNX-002 Shell spawned through sudo",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1553.004",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-032 Root certificate installed through certutil",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1558.003",
+      "tactic": "Credential Access",
+      "score": 1,
+      "comment": "LH-WIN-014 Kerberos service ticket requested with RC4",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1564.003",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-016 PowerShell started with execution policy bypass",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1564.004",
+      "tactic": "Defense Evasion",
+      "score": 1,
+      "comment": "LH-WIN-025 Rundll32 loading a DLL through an 8.3 short name",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1589.001",
+      "tactic": "Reconnaissance",
+      "score": 1,
+      "comment": "LH-AUTH-002 SSH username enumeration from a single source",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595",
+      "tactic": "Reconnaissance",
+      "score": 1,
+      "comment": "LH-AUTH-005 Reverse DNS failures during SSH negotiation",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1595.002",
+      "tactic": "Reconnaissance",
+      "score": 1,
+      "comment": "LH-WEB-005 Vulnerability scanner user agent",
+      "enabled": true,
+      "showSubtechniques": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#f4f1ea",
+      "#e8d9bf",
+      "#dfb877",
+      "#d08b2f",
+      "#a75f16"
+    ],
+    "minValue": 0,
+    "maxValue": 11
+  },
+  "legendItems": [
+    {
+      "label": "1 rule",
+      "color": "#e8d9bf"
+    },
+    {
+      "label": "11 rules",
+      "color": "#a75f16"
+    }
+  ],
+  "hideDisabled": false,
+  "selectTechniquesAcrossTactics": true
+}
