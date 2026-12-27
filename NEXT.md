@@ -34,31 +34,32 @@ The request profile took CSIC 2010 recall from 0.280 to 0.9628 on a held-out hal
 of the attack set at precision 1.000 (`docs/REQUEST-PROFILE.md`). This file is the
 next step written down so it starts from measurement instead of being re-derived.
 
-## 0b. Score CSIC in request order, so a window rule is measured instead of excluded
+## 0b. The engine pass agrees with the published CSIC number, and now checks it
 
-The CSIC figures are scored one request at a time (`eval/suites.py`), and that
-pass cannot fire a rule with a window or a precondition. Those rules are now
-named in the result (`not_scored_per_event`) instead of vanishing, but naming
-them is not measuring them: **whatever `LH-WEB-007`, the 200-request flood rule,
-catches on CSIC is not in the 0.9628 and has never been counted.** The same is
-true of any precondition rule added to the web family later.
+Measured 28 Dec 2026 (`scripts/measure_csic_engine.py`): running the CSIC attack
+capture through the engine in request order, with the CSIC profile loaded, gives
+**12,655 of 13,144 held-out requests detected = 0.9628**, the same number the
+per-request pass publishes, and **0 of 36,000 benign requests flagged**, also the
+same. So the published figure is confirmed by a second code path rather than only
+by the harness that produces it.
 
-The fix is an engine-level pass over the capture in request order - `triage_files`
-with the CSIC profile loaded, the same code path the CLI runs - and a recall
-figure that includes window rules. It is its own item because it changes the
-shape of the published number, not just its value: a flood rule fires once per
-burst, so the same capture can be read per request or per incident and the two
-are not comparable. What it needs:
+Two things this pass needs, and both are in the script:
 
-* a per-request recall from the engine, so the number can still be compared with
-  the per-event pass and the difference is attributable;
-* a statement on the page of which rules the published figure includes, derived
-  from the run rather than typed;
-* the held-out split kept intact - the engine run reads the same test half the
-  per-event pass reads, keyed by `csic_split`.
+* **Deduplication off.** Dedupe is an alert-volume control (one alert per hour per
+  entity), and a capture where every request comes from one host would report a
+  handful of alerts and read as if the rules never fired: with dedupe on this pass
+  reported 0.0038, with it off 0.9628. The measurement asks "did a rule see this
+  request", not "how many pages would it wake someone for".
+* **A window rule is credited to the request that reaches its threshold.** The
+  rest of its window is not counted as detected by it, which is the conservative
+  reading.
 
-Until that lands, the honest sentence is the one in the limits block: CSIC recall
-is a per-event number, and one web rule is outside it.
+What it settles: **`LH-WEB-007`, the 200-request flood rule, detects nothing on
+the CSIC held-out half** (0 requests), so its exclusion from the published recall
+was hiding nothing on this capture. That is now measured rather than assumed, and
+`scripts/check_csic_engine.py` re-runs the pass in `check_all` and fails if the
+recorded measurement goes stale or if the engine and the per-request pass ever
+disagree on the recall.
 
 ## The two levers, with what each is worth
 
