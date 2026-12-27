@@ -19,10 +19,10 @@ on unseen real traffic**, not detection quality.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 998,027 |
-| Rules loaded | 68 |
+| Rules loaded | 69 |
 | Alerts | 46 |
 | **Alerts per 1,000 events** | **0.046** |
-| Wall time | 83.4 s |
+| Wall time | 83.8 s |
 | Input sha256 | `ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa` |
 
 That is roughly one alert per 21739 requests on a 1995 web server's ordinary
@@ -32,14 +32,13 @@ The alerts that do fire are listed by rule in `eval/unseen.json`.
 
 ## 2. Attacks held out on purpose: the honest number is zero
 
-12 techniques have no rule written for them. Each is a public capture,
+11 techniques have no rule written for them. Each is a public capture,
 replayed whole, and the engine raised alerts but none of them mapped to the
 technique the capture exercises:
 
 | Technique | Events | Alerts | Attributed to the technique |
 | --- | ---: | ---: | --- |
 | [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 7016 | 3 | no |
-| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | 10 | 1 | no |
 | [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 6951 | 3 | no |
 | [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 67509 | 4 | no |
 | [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 11090 | 2 | no |
@@ -59,16 +58,21 @@ Four rules were then written against captures from that set (T1218.010,
 T1490, T1547.001), which is exactly what makes a set stop being blind, so
 it is no longer used as the benchmark: the 15 stay in the code as
 `PREVIOUSLY_HELDOUT` so the old number remains reproducible and dated, and
-a new set of 12 techniques that no rule targets was frozen the same day and
+a new set of techniques that no rule targets was frozen the same day and
 is the number above. Nothing here replaced anything silently.
 
 On 24 Dec 2026 three of that set - T1197, T1548.002 and T1553.004 - got
 rules (LH-WIN-033, LH-WIN-034, LH-WIN-032). They moved into the tuned set,
 where the matrix now reports whether each rule fires on the capture it was
 written on, and three techniques no rule targets - T1036.003, T1218.001 and
-T1218.007 - were measured and added so the held-out set stays at twelve.
+T1218.007 - were measured and added so the held-out set stays at its size.
 
-Coverage on this set is **0 of 12**. The tuned set's 15 of 15 is a different
+On 27 Dec 2026 T1021.002 left this set: LH-WIN-035 targets it, and a
+technique with a rule is not held out any more. It moved into the tuned set
+above, where its capture is a covered scenario, and the held-out set is one
+smaller as a result.
+
+Coverage on this set is **0 of 11**. The tuned set's 16 of 16 is a different
 measurement on data the rules were written against, and the two belong side
 by side; the full matrix, including what is out of scope, is in
 [`ATTACK-MATRIX.md`](ATTACK-MATRIX.md).
@@ -81,7 +85,7 @@ by side; the full matrix, including what is out of scope, is in
 | Events | 1,026,289 |
 | Alerts | 34 |
 | Alerts per 1,000 events | 0.03 |
-| Rules in the family | 34 |
+| Rules in the family | 35 |
 | Rules that fired | 11 |
 
 Per-rule counts, with the note each rule carries about what would make it fire

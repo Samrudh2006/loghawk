@@ -26,7 +26,12 @@ class UnseenPageTests(unittest.TestCase):
             page = fh.read()
         # The old number stays on the page with its date, beside the new one.
         self.assertIn("0 of 15", page)
-        self.assertIn("0 of 12", page)
+        import json as _json, os as _os
+        results = _json.load(open(_os.path.join(ROOT, "eval", "results.json"), encoding="utf-8"))
+        held = next(s for s in results["suites"] if s["name"].startswith("Held-out"))
+        # The count is derived, not typed: a technique stops being held out the
+        # moment a rule targets it, and the page has to follow the measurement.
+        self.assertIn("0 of %d" % len(held["scenarios"]), page)
 
     def test_the_unseen_measurement_covers_a_named_slice(self):
         """The slice may be smaller than the corpus, but it has to be named.

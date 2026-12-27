@@ -18,9 +18,9 @@ from that rule: higher is quieter. A dash means the rule never fired on that
 corpus.
 
 
-## Windows rules on the benign corpus: 34 alerts from 11 of 34 rules
+## Windows rules on the benign corpus: 34 alerts from 11 of 35 rules
 
-34 alerts over 1,026,289 events is 0.03 per 1,000, and 23 of the 34 rules stayed completely silent on ordinary activity.
+34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -59,6 +59,7 @@ corpus.
 | LH-WIN-032 | Root certificate installed through certutil | high | 0 | 0 | - | an enterprise PKI enrolment script that pushes an internal CA into the store |
 | LH-WIN-033 | BITS job created or repurposed from the command line | medium | 0 | 0 | - | a software deployment tool that stages installers with bitsadmin |
 | LH-WIN-034 | UAC bypass through a shell open command hijack | high | 0 | 0 | - | an installer that registers a file association under HKCU |
+| LH-WIN-035 | PsExec-style tool used to run a command on another host | high | 0 | 0 | - | an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates |
 
 ## Web rules on the normal half of CSIC: 36000 requests
 

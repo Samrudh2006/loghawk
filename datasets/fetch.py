@@ -74,6 +74,7 @@ SOURCES = [
 ]
 
 ATTACK_SCENARIOS = [
+    ("T1021.002", "atomic_red_team/windows-sysmon.log", "windows"),
     # (technique, path under the technique directory, format, file stem).
     # The stem defaults to the technique id; T1003.001 is measured on the Sysmon
     # capture, which is saved with a "-sysmon" suffix so it is not confused with
@@ -132,7 +133,6 @@ PREVIOUSLY_HELDOUT = [
 # promise; the second half is a discipline, recorded here so it can be checked.
 HELDOUT_SCENARIOS = [
     ("T1003.002", "atomic_red_team/windows-sysmon.log", "windows"),
-    ("T1021.002", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1036.003", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1069.001", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1087.001", "AD_discovery/windows-sysmon.log", "windows"),

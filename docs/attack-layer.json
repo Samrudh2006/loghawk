@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "68 rules across 40 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
+  "description": "69 rules across 42 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
   "techniques": [
     {
       "techniqueID": "T1003.001",
@@ -37,6 +37,14 @@
       "tactic": "Collection",
       "score": 2,
       "comment": "LH-WEB-003 Path traversal attempt in request; LH-WEB-020 Path traversal hidden by an encoding",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1021.002",
+      "tactic": "Lateral Movement",
+      "score": 1,
+      "comment": "LH-WIN-035 PsExec-style tool used to run a command on another host",
       "enabled": true,
       "showSubtechniques": true
     },
@@ -301,6 +309,14 @@
       "tactic": "Defense Evasion",
       "score": 1,
       "comment": "LH-WIN-025 Rundll32 loading a DLL through an 8.3 short name",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1569.002",
+      "tactic": "Execution",
+      "score": 1,
+      "comment": "LH-WIN-035 PsExec-style tool used to run a command on another host",
       "enabled": true,
       "showSubtechniques": true
     },

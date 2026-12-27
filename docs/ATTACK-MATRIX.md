@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 40 techniques across 68 rules
+## Covered: 42 techniques across 69 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -30,6 +30,7 @@ makes no claim about data sources it cannot parse.
 | [T1003.006](https://attack.mitre.org/techniques/T1003/006/) | Credential Access | LH-WIN-018 | not in the tuned set |
 | [T1003.008](https://attack.mitre.org/techniques/T1003/008/) | Credential Access | LH-LNX-001 | yes |
 | [T1005](https://attack.mitre.org/techniques/T1005/) | Collection | LH-WEB-003, LH-WEB-020 | not in the tuned set |
+| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | Lateral Movement | LH-WIN-035 | yes |
 | [T1036.005](https://attack.mitre.org/techniques/T1036/005/) | Defense Evasion | LH-WIN-021 | not in the tuned set |
 | [T1053.003](https://attack.mitre.org/techniques/T1053/003/) | Persistence | LH-LNX-004 | not in the tuned set |
 | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Persistence | LH-WIN-006, LH-WIN-019 | yes |
@@ -63,11 +64,12 @@ makes no claim about data sources it cannot parse.
 | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | Credential Access | LH-WIN-014 | yes |
 | [T1564.003](https://attack.mitre.org/techniques/T1564/003/) | Defense Evasion | LH-WIN-016 | not in the tuned set |
 | [T1564.004](https://attack.mitre.org/techniques/T1564/004/) | Defense Evasion | LH-WIN-025 | not in the tuned set |
+| [T1569.002](https://attack.mitre.org/techniques/T1569/002/) | Execution | LH-WIN-035 | not in the tuned set |
 | [T1589.001](https://attack.mitre.org/techniques/T1589/001/) | Reconnaissance | LH-AUTH-002 | not in the tuned set |
 | [T1595](https://attack.mitre.org/techniques/T1595/) | Reconnaissance | LH-AUTH-005 | not in the tuned set |
 | [T1595.002](https://attack.mitre.org/techniques/T1595/002/) | Reconnaissance | LH-WEB-005 | not in the tuned set |
 
-## Deliberately not covered: 12 techniques held out
+## Deliberately not covered: 11 techniques held out
 
 No rule targets these. Each row is one public capture, replayed whole, and the
 column says whether any rule attributed an alert to that technique.
@@ -75,7 +77,6 @@ column says whether any rule attributed an alert to that technique.
 | Technique | Alerts in its capture | Attributed to it |
 | --- | --- | --- |
 | [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 3 | no |
-| [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | 1 | no |
 | [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 3 | no |
 | [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 4 | no |
 | [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 2 | no |
@@ -111,6 +112,7 @@ column says whether any rule attributed an alert to that technique.
 - T1548.003 (Abuse Elevation Control Mechanism: Sudo and Sudo Caching): rule LH-LNX-002, no public capture in the tuned suite.
 - T1564.003 (Hide Artifacts: Hidden Window): rule LH-WIN-016, no public capture in the tuned suite.
 - T1564.004 (Hide Artifacts: NTFS File Attributes): rule LH-WIN-025, no public capture in the tuned suite.
+- T1569.002 (System Services: Service Execution): rule LH-WIN-035, no public capture in the tuned suite.
 - T1589.001 (Gather Victim Identity Information: Credentials): rule LH-AUTH-002, no public capture in the tuned suite.
 - T1595 (Active Scanning): rule LH-AUTH-005, no public capture in the tuned suite.
 - T1595.002 (Active Scanning: Vulnerability Scanning): rule LH-WEB-005, no public capture in the tuned suite.

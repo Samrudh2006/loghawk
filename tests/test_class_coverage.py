@@ -35,7 +35,7 @@ class ClassCoverageTests(unittest.TestCase):
         with open(DOC, encoding="utf-8") as fh:
             text = fh.read()
         for name in ("Web: insecure deserialization", "Web: authentication bypass",
-                     "Lateral movement", "Exfiltration"):
+                     "Exfiltration"):
             with self.subTest(cls=name):
                 row = next(line for line in text.splitlines() if line.startswith("| " + name))
                 self.assertIn("not covered", row)
