@@ -309,6 +309,11 @@ def main(args: argparse.Namespace) -> int:
     wanted = args.suite
     out_dir = args.out
     os.makedirs(out_dir, exist_ok=True)
+    # Snapshot the source tree before this run writes anything. Taken at the end,
+    # the check saw the chart data this same run had just written and marked a
+    # clean checkout unquotable, so every run that moved the alert timeline was
+    # recorded as "measured with uncommitted changes".
+    state = _git_state()
 
     results = []
     if wanted in ("all", "csic"):
@@ -354,7 +359,7 @@ def main(args: argparse.Namespace) -> int:
     }
     # A count is not an identity: rules can change without the count moving. Name
     # the code and hash the rules that produced these numbers, or say why not.
-    payload.update(_git_state())
+    payload.update(state)
     payload.update(_rules_fingerprint(args.rules))
     with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)

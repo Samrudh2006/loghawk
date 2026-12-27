@@ -54,7 +54,7 @@ SCENARIO_NAMES = {
     "T1136.001": "Local account created",
     "T1098": "Account added to a privileged group",
     "T1053.005": "Scheduled task created",
-    "T1543.003": "Service installed (capture has no 7045)",
+    "T1543.003": "Service installed",
     "T1059.001": "Encoded / bypassed PowerShell",
     "T1218.005": "mshta remote payload",
     "T1110.003": "Password spray across accounts",
