@@ -126,6 +126,10 @@ def _head(path: str, lines: int = 40, budget: int = HEAD_BUDGET) -> List[str]:
 # A syslog line carries a syslog timestamp and a host: "Dec 10 06:55:46 host ..."
 # or "2024-01-01T00:00:00+00:00 host ...". Matching that shape is detection, not
 # the blind fallback that used to turn any file into a silent empty run.
+_RAW_REQUEST_LINE = re.compile(
+    r"^(?:GET|POST|PUT|DELETE|HEAD|OPTIONS|PATCH|TRACE|CONNECT)\s+https?://\S+\s+HTTP/\d\.\d\s*$"
+)
+
 _SYSLOG_LINE = re.compile(
     r"^(?:[A-Z][a-z]{2}\s+\d{1,2}\s+\d{2}:\d{2}:\d{2}"
     r"|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\S*)\s+\S+\s+\S+"
@@ -177,6 +181,15 @@ def sniff(path: str) -> Optional[str]:
         return "sshd"
     if 'type=EXECVE' in blob or "type=USER_CMD" in blob or "audit(" in blob:
         return "auditd"
+    # A raw request capture (CSIC 2010, Burp, mitmproxy) is request lines with an
+    # absolute URL and no client address in front of them; an access log wraps
+    # the same line in quotes behind one. The two need different parsers, and
+    # getting this wrong is silent: the web parser reads zero events from a raw
+    # capture and the run looks clean. Measured on samples/http-capture-sample.txt,
+    # which produced 0 events before this branch existed.
+    first_request = next((line.strip() for line in head if line.strip()), "")
+    if _RAW_REQUEST_LINE.match(first_request):
+        return "httpraw"
     if " HTTP/1." in blob and ('"GET ' in blob or '"POST ' in blob or blob.startswith(("GET ", "POST "))):
         return "weblog"
     if "combined" in lower or "access.log" in lower:
