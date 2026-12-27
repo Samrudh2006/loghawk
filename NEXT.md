@@ -34,6 +34,32 @@ The request profile took CSIC 2010 recall from 0.280 to 0.9628 on a held-out hal
 of the attack set at precision 1.000 (`docs/REQUEST-PROFILE.md`). This file is the
 next step written down so it starts from measurement instead of being re-derived.
 
+## 0b. Score CSIC in request order, so a window rule is measured instead of excluded
+
+The CSIC figures are scored one request at a time (`eval/suites.py`), and that
+pass cannot fire a rule with a window or a precondition. Those rules are now
+named in the result (`not_scored_per_event`) instead of vanishing, but naming
+them is not measuring them: **whatever `LH-WEB-007`, the 200-request flood rule,
+catches on CSIC is not in the 0.9628 and has never been counted.** The same is
+true of any precondition rule added to the web family later.
+
+The fix is an engine-level pass over the capture in request order - `triage_files`
+with the CSIC profile loaded, the same code path the CLI runs - and a recall
+figure that includes window rules. It is its own item because it changes the
+shape of the published number, not just its value: a flood rule fires once per
+burst, so the same capture can be read per request or per incident and the two
+are not comparable. What it needs:
+
+* a per-request recall from the engine, so the number can still be compared with
+  the per-event pass and the difference is attributable;
+* a statement on the page of which rules the published figure includes, derived
+  from the run rather than typed;
+* the held-out split kept intact - the engine run reads the same test half the
+  per-event pass reads, keyed by `csic_split`.
+
+Until that lands, the honest sentence is the one in the limits block: CSIC recall
+is a per-event number, and one web rule is outside it.
+
 ## The two levers, with what each is worth
 
 **Re-measured 27 Dec 2026** with `scripts/analyse_csic_misses.py --data datasets`,
