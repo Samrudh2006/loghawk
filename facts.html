@@ -19,6 +19,16 @@ p, li { max-width: 74ch; }
 .lede { font-size: 17px; color:#3a3f47; margin: 0 0 4px; }
 .kicker { font-family: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px;
   letter-spacing:.14em; text-transform:uppercase; color:#6b7280; margin:0 0 14px; }
+.tscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; margin: 14px 0 6px; }
+.tscroll table { margin: 0; }
+@media (max-width:600px){
+  .tscroll { overflow:visible; }
+  .tscroll table, .tscroll tbody, .tscroll tr, .tscroll td, .tscroll th { display:block; width:auto; }
+  .tscroll thead { display:none; }
+  .tscroll tr { border:1px solid #e6e6e6; border-radius:6px; padding:8px 12px; margin:0 0 12px; }
+  .tscroll th, .tscroll td { border:0; padding:3px 0; }
+  .tscroll th[scope="row"] { font-weight:700; margin-bottom:4px; }
+}
 table { border-collapse: collapse; width:100%; margin: 14px 0 6px; font-size:14.5px; }
 th, td { text-align:left; vertical-align: top; padding:9px 10px; border-bottom:1px solid #ececec; }
 thead th { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:#6b7280; border-bottom:1px solid #d9d9d9; }
@@ -124,7 +134,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
 </ul>
 
 <h2>What was measured, and on what data</h2>
-<table>
+<div class="tscroll"><table>
   <thead><tr><th scope="col">Measurement</th><th scope="col">Data</th><th scope="col">Result</th></tr></thead>
   <tbody>
       <tr><th scope="row">CSIC 2010 web requests</th><td>61,065 labelled requests: 25,065 attack, 36,000 normal, plus a separate 36,000-request benign file</td><td>precision 1.0000, recall 0.9628, F1 0.9810 on the 13,144 held-out attack requests with the CSIC request profile loaded; 0 flags on the 36,000 normal requests; payload-bearing recall 0.9883. The profile is not loaded by default: on a different application's traffic the same rules produce 0.046 alerts per 1,000 with no profile loaded and 95.573 per 1,000 once the CSIC profile is loaded</td></tr>
@@ -133,7 +143,7 @@ footer { margin-top: 44px; padding-top: 14px; border-top:1px solid #e6e6e6; colo
       <tr><th scope="row">Held-out ATT&amp;CK techniques, external</th><td>12 techniques with no rule written for them, 153,834 events, fetched from splunk/attack_data on 2026-12-23 (refreshed 2026-12-24 when three of the twelve got rules)</td><td>0 of 12 techniques detected; 32 alerts raised, 0.21 per 1,000 events. The 15-technique set this replaced stays published at 0 of 15 (42 alerts, 103,153 events)</td></tr>
       <tr><th scope="row">Windows benign corpus (Nextron evtx-baseline)</th><td>1,026,289 events in 682 files of ordinary Windows activity</td><td>34 alerts, 0.03 alerts per 1,000 events; 11 of the 34 Windows rules fired at least once</td></tr>
   </tbody>
-</table>
+</table></div>
 
 <h2>What it does not do</h2>
 <ul>
