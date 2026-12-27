@@ -112,6 +112,20 @@ def main() -> int:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
         open(OUT, "w", encoding="utf-8").write(body)
 
+    if args.check:
+        # Validate the file that is committed, not the one this run just built:
+        # the previous version checked the fresh output, so a hand-edited or stale
+        # XML file passed. It also has to be the file the rules produce.
+        try:
+            committed = open(OUT, encoding="utf-8").read()
+        except FileNotFoundError:
+            print("%s is missing; run scripts/build_wazuh.py" % OUT)
+            return 1
+        if committed != body:
+            print("%s does not match the rules; run scripts/build_wazuh.py" % OUT)
+            return 1
+        body = committed
+
     # 1. the file parses, and every rule id is in the range Wazuh reserves for local rules
     root = ET.fromstring(body)
     ids = [int(rule.get("id")) for rule in root.findall("rule")]
