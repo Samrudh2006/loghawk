@@ -9,7 +9,7 @@
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**317 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**321 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 104,526 lines/s and 18.7 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
