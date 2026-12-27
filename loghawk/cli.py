@@ -164,6 +164,28 @@ def cmd_triage(args: argparse.Namespace) -> int:
                   % (lines, ", ".join(args.input)), file=sys.stderr)
             return 2
 
+    # One-line-per-event formats promise an event per line. When some lines
+    # produce none, the run covers less of the file than it looks like it does,
+    # and "0 alerts" over a half-read log reads as clean traffic. Say the count
+    # and fail, because a script that checks the exit code is the reader that
+    # matters here.
+    gaps = stats.get("parse_gaps") or []
+    for gap in gaps:
+        print(
+            "loghawk: %s: %d of %d non-empty line(s) produced no event as %s (%.1f%%). "
+            "Those lines are not covered by this run, so a low alert count here may be a "
+            "read that failed rather than a quiet host. Pass --format if this file is not %s."
+            % (
+                gap["file"],
+                gap["dropped"],
+                gap["lines"],
+                gap["format"],
+                100.0 * float(gap["share"]),
+                gap["format"],
+            ),
+            file=sys.stderr,
+        )
+
     meta = {
         "tool": "loghawk",
         "version": __version__,
@@ -193,6 +215,8 @@ def cmd_triage(args: argparse.Namespace) -> int:
     for incident in result.incidents[:10]:
         print("  %s  %-3s  %5.1f  %s" % (incident.incident_id, incident.priority, incident.risk, incident.title))
     print("run written to %s" % path)
+    if gaps:
+        return 3
     post_url = getattr(args, "post", "") or ""
     if post_url:
         # Off unless asked. The run is already written, so a refused post loses no work;

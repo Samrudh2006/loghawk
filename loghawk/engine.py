@@ -13,7 +13,7 @@ from .baseline import PROFILE_BYTES, VALUE_BYTES, HostProfile
 from .profile import RequestProfile, profile_fields
 from .redact import redact as _redact
 from .model import Alert, Event, Incident
-from .parsers import parse_file
+from .parsers import ONE_LINE_PER_EVENT, nonblank_lines, parse_file, sniff
 from .rules import Rule, matches
 
 SortKey = float
@@ -88,6 +88,9 @@ class RunResult:
     # what was done to it.
     redaction: bool = True
     redacted_values: int = 0
+    # Files where the format promised one event per line and some lines produced
+    # none. A dropped line is a missed attack that looks like clean traffic.
+    parse_gaps: List[Dict[str, object]] = field(default_factory=list)
 
     def stats(self) -> Dict[str, object]:
         return {
@@ -101,6 +104,8 @@ class RunResult:
             "unmatched": self.unmatched,
             "redaction": "on" if self.redaction else "off",
             "redacted_values": self.redacted_values,
+            "dropped_lines": sum(int(gap["dropped"]) for gap in self.parse_gaps),
+            "parse_gaps": self.parse_gaps,
             "elapsed_seconds": round(self.elapsed_seconds, 2),
         }
 
@@ -599,6 +604,12 @@ class Engine:
         return incidents
 
 
+# A gap worth reporting: at least this many non-empty lines, and more than this
+# share of them producing no event.
+GAP_MIN_LINES = 20
+GAP_MIN_SHARE = 0.1
+
+
 def triage_files(
     paths: List[str],
     rules: Iterable[Rule],
@@ -615,8 +626,29 @@ def triage_files(
     def stream() -> Iterator[Event]:
         for path in paths:
             engine.result.files.append(path)
+            detected = fmt if fmt != "auto" else sniff(path)
+            produced = 0
             for event in parse_file(path, fmt=fmt, assume_year=assume_year):
+                produced += 1
                 yield event
+            if detected in ONE_LINE_PER_EVENT:
+                lines = nonblank_lines(path)
+                dropped = lines - produced
+                # A line that yields nothing is either a format this parser does
+                # not read or a record it half-understood. Both hide attacks, so
+                # both are reported; the floor keeps a one-line fixture or a
+                # trailing banner from turning into a warning.
+                if lines >= GAP_MIN_LINES and dropped > 0 and dropped / lines > GAP_MIN_SHARE:
+                    engine.result.parse_gaps.append(
+                        {
+                            "file": path,
+                            "format": detected,
+                            "lines": lines,
+                            "events": produced,
+                            "dropped": dropped,
+                            "share": round(dropped / lines, 4),
+                        }
+                    )
 
     return engine.run(stream())
 

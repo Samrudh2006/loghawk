@@ -1,0 +1,102 @@
+"""A line the parser could not read must be counted, not dropped in silence.
+
+The tool already refuses a file whose format it cannot identify at all. This is
+the quieter case: the format is identified, and some of the lines still produce
+no event. On a 1,000-line file where one line parses, the old behaviour was
+"events: 1, alerts: 0" and exit 0 - a read that failed reading as a quiet host.
+
+Only one-line-per-event formats are measured. A Windows capture is about 31
+lines per event, so "lines minus events" there would flag every real capture
+(this was measured: 10 of the 18 ATT&CK captures sit under a 4% line rate).
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from loghawk import cli  # noqa: E402
+from loghawk.engine import triage_files  # noqa: E402
+from loghawk.rules import load_rules  # noqa: E402
+
+RULES = os.path.join(ROOT, "rules")
+SSHD_LINE = (
+    "Jan  1 00:00:00 host sshd[1234]: Failed password for root from 203.0.113.9 port 22 ssh2\n"
+)
+
+
+def rules():
+    return load_rules([RULES])
+
+
+class ParseGapTests(unittest.TestCase):
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir)
+
+    def write(self, name, lines):
+        path = os.path.join(self.dir, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write("".join(lines))
+        return path
+
+    def test_lines_that_produce_no_event_are_reported(self):
+        lines = [SSHD_LINE] + [
+            json.dumps({"event": "unreadable-shape", "n": i}) + "\n" for i in range(999)
+        ]
+        path = self.write("partial.log", lines)
+        result = triage_files([path], rules())
+        gaps = result.stats()["parse_gaps"]
+        self.assertEqual(1, len(gaps), gaps)
+        self.assertEqual(999, gaps[0]["dropped"])
+        self.assertEqual(1000, gaps[0]["lines"])
+        self.assertEqual("sshd", gaps[0]["format"])
+        self.assertEqual(999, result.stats()["dropped_lines"])
+
+    def test_a_file_that_parses_completely_reports_no_gap(self):
+        path = self.write("clean.log", [SSHD_LINE] * 40)
+        result = triage_files([path], rules())
+        self.assertEqual([], result.stats()["parse_gaps"])
+        self.assertEqual(40, result.stats()["events"])
+
+    def test_a_short_file_is_not_flagged(self):
+        # Below the 20-line floor: a trailing banner or a two-line fixture is not
+        # evidence that the read failed.
+        path = self.write("tiny.log", [SSHD_LINE] * 5 + ["garbage %d\n" % i for i in range(3)])
+        result = triage_files([path], rules())
+        self.assertEqual([], result.stats()["parse_gaps"])
+
+    def test_a_windows_capture_is_not_measured_by_line_count(self):
+        # A committed Windows sample with many lines per event: 2,473 non-empty
+        # lines, 73 events. The line count must not be compared with the event
+        # count here, or every real capture would be flagged.
+        path = os.path.join(ROOT, "samples", "windows-security-sample.txt")
+        result = triage_files([path], rules())
+        self.assertEqual([], result.stats()["parse_gaps"])
+        self.assertLess(result.stats()["events"], 200)
+
+    def test_the_gap_changes_the_exit_code_and_reaches_the_run_file(self):
+        lines = [SSHD_LINE] + [
+            json.dumps({"event": "unreadable-shape", "n": i}) + "\n" for i in range(999)
+        ]
+        path = self.write("partial.log", lines)
+        out = os.path.join(self.dir, "run")
+        code = cli.main(["triage", "--input", path, "--out", out])
+        self.assertEqual(3, code)
+        with open(os.path.join(out, "run.json"), encoding="utf-8") as handle:
+            run = json.load(handle)
+        self.assertEqual(999, run["stats"]["dropped_lines"])
+        self.assertEqual(path, run["stats"]["parse_gaps"][0]["file"])
+
+    def test_a_complete_run_still_exits_zero(self):
+        path = self.write("clean.log", [SSHD_LINE] * 40)
+        code = cli.main(["triage", "--input", path, "--out", os.path.join(self.dir, "run2")])
+        self.assertEqual(0, code)
+
+
+if __name__ == "__main__":
+    unittest.main()

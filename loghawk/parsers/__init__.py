@@ -228,6 +228,24 @@ def parse_text(text: str, fmt: str = "auto", suffix: str = ".log", **kwargs) -> 
             pass
 
 
+# Formats where one non-empty line is one event. Only for these can a line
+# count be compared with an event count: a Windows capture is many lines per
+# event (the ATT&CK security captures run about 31), so "lines - events" there
+# measures nothing. Measured on every corpus in this repository: OpenSSH_2k
+# 2,000/2,000 lines, HDFS_100k 104,815/104,816, samples/openssh 300/300.
+ONE_LINE_PER_EVENT = frozenset({"sshd", "syslog", "hdfs"})
+
+
+def nonblank_lines(path: str) -> int:
+    """Non-empty lines in a text file, counted the way a parser reads it."""
+    total = 0
+    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+        for line in handle:
+            if line.strip():
+                total += 1
+    return total
+
+
 def parse_file(path: str, fmt: str = "auto", **kwargs) -> Iterator[Event]:
     if fmt == "auto":
         detected = sniff(path)
