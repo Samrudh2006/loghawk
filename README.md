@@ -1,32 +1,121 @@
-<img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/header.svg" alt="LogHawk, a SOC log triage engine" width="940">
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/header-animated.svg" alt="LogHawk: a SOC log triage engine" width="940"></p>
 
-**A SOC log triage engine: real logs in, ATT&CK-mapped detections, scored incidents, a ticket an analyst can work.**
+<p align="center">
+  <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
+  <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="tests: 303" src="https://img.shields.io/badge/tests-303%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
+  <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
+  <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
+</p>
 
 **303 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
-[![ci](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg)](https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml)
-[![license: MIT](https://img.shields.io/badge/license-MIT-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25574350.svg)](https://doi.org/10.5281/zenodo.25574350)
-[![python](https://img.shields.io/badge/python-3.9%2B-f0a726.svg)](https://github.com/Samrudh2006/loghawk/blob/main/pyproject.toml)
+**Scale:** 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,186 lines/s and 18.7 MB peak on one vCPU, measured by `scripts/bench_scale.py` and recorded in `bench/scale.json`.
 
-No mock data, no generated events, no third-party runtime dependencies. Every number on this page comes from a file in this repository, and the table below names the file for each one.
+**LogHawk is a SOC log triage engine you can hand a folder of real logs to.** It parses sshd, syslog, web, Windows EVTX, Sysmon and auditd, maps what it finds to ATT&CK, groups the findings into scored incidents, and writes a ticket an analyst can work - with the number that says how often each rule is wrong on benign traffic. It is for the analyst who has a capture and no SIEM, and for the one who has a SIEM and wants the evidence offline.
 
-**Site:** <https://samrudh2006.github.io/loghawk/> - what it measures, where it is weak, and one button to the console.
+### Try it now
 
-**Live console:** <https://samrudh2006.github.io/loghawk/console.html> - drop your own log file and the real engine runs in your browser (Pyodide, running the same `loghawk/` and `rules/` files, shipped with the site as one generated `engine-bundle.json` so a load needs no other host). Mark a finding false positive with a reason, assign it, close it, export the ticket, replay at 1x/20x/200x. Keyboard: `/` search, `j`/`k` move, `enter` open, `f` false positive, `a` assign, `c` close, `e` export, `r` replay, `esc` close. The rule lab at the bottom of the page writes a rule against the engine's own loader: it validates the JSON, runs the candidate over a capture, and reports events matched, alerts after the window and threshold, and the field values that matched. It has no button that commits and holds no token; it exports the rule as a file (`loghawk/lab.py`) and you commit it yourself.
+**<https://samrudh2006.github.io/loghawk/>** - the engine runs in the tab through Pyodide: pick the bundled sample or drop in a log, get the findings, the incidents and the ticket. No install, no account, no key. "Use now" on the page opens the console.
 
-**Walkthrough film (1:59):** <https://samrudh2006.github.io/loghawk/video/loghawk-walkthrough.mp4> - the engine triaging a real log file, with the measured numbers on screen.
+### Architecture
 
+```mermaid
+flowchart LR
+  A[log files<br/>sshd · syslog · web<br/>EVTX · Sysmon · auditd] --> B[parsers<br/>format sniffed per file]
+  B --> C[rules<br/>64 JSON rules<br/>match + window + threshold]
+  C --> D[engine<br/>correlation, scoring]
+  D --> E[incidents<br/>priority, entity]
+  E --> F[ticket<br/>what to do next]
+  D --> G[exports<br/>Sigma · STIX · Navigator]
+  C --> H[eval<br/>precision, recall, FP per rule]
+```
 
-**Write-up:** [Building a log triage engine and measuring it where it is weak](https://dev.to/dwivedula_samrudh_e8cad8d/loghawk-building-a-log-triage-engine-and-measuring-it-where-it-is-weak-2k3d) - what the four measured suites say, including the numbers that stayed low.
-**Measured facts:** [what was measured, on what data, and how to reproduce it](https://samrudh2006.github.io/loghawk/facts.html) - also as [llms.txt](https://samrudh2006.github.io/loghawk/llms.txt).
-**Decisions:** [`DECISIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/DECISIONS.md) - 24 numbered entries, each with the alternatives, why this one won and what it cost, including the ones that were reversed.
-**ATT&CK coverage:** [`docs/ATTACK-MATRIX.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ATTACK-MATRIX.md) - every technique a rule targets, every technique held out with no rule at all, and what is out of scope. Generated from the rules and the committed results, checked in CI.
-**False positives per rule:** [`docs/RULE-FALSE-POSITIVES.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/RULE-FALSE-POSITIVES.md) - every rule with its alerts on the benign Windows corpus and on 36,000 normal web requests, the events it takes to raise one, and the note the rule itself carries about what would make it fire.
-**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,186 lines/s and 18.7 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
-**Unseen data:** [`docs/UNSEEN.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/UNSEEN.md) - the same rules over a public log corpus they were never written against: 100,000 NASA HTTP requests, **0.046 alerts per 1,000 events with no profile loaded, and 95.573 per 1,000 with the CSIC request profile loaded**, because a profile is a vocabulary for one application and that corpus is another. The page names the slice it was measured on and its hash. It also carries the held-out ATT&CK set at 0 of 12 (twelve techniques no rule targets, refreshed on 24 Dec when three of them got rules) plus the 0 of 15 it replaced, and the Windows benign run, on one page with the methodology.
-**Exports:** a rule leaves as Sigma or as a STIX 2.1 bundle, derived from the rule itself rather than written beside it - `loghawk export --rule LH-WIN-028 --format sigma`, and the STIX bundle can carry the alert that fired so it arrives with its evidence. The whole set also leaves as an ATT&CK Navigator layer - `loghawk export --rules rules --format navigator`, committed at `docs/attack-layer.json` - which is a coverage map of this rule set: 64 rules across 40 techniques, scored by how many rules stand behind a technique, with the per-rule false-positive count left where it is measured rather than implied by the heat. RITA, Zeek and a SIEM rule pack ship detections; none of them hands you a map of its own coverage. Read it as coverage and not as breadth: 40 of the enterprise matrix's techniques have a rule, and the twelve held-out techniques still have none.
-**Interoperability, measured:** all 64 rules export as Sigma, and every one parses with pySigma (the reference implementation the SIEM backends use) and converts to a Splunk query: `scripts/check_sigma_interop.py --require` prints 64 rules, 60 documents, 60 parsed, 60 converted, and CI fails when any rule stops doing that. A self-check of our own YAML would prove nothing; this is the parser the target tools actually use.
+| Component | What it does | Where |
+| --- | --- | --- |
+| `loghawk/parsers` | one parser per input format; the format is sniffed, not declared | `loghawk/parsers/` |
+| `loghawk/rules.py` | the rule model: a match, a window, a threshold, ATT&CK mapping, severity | `loghawk/rules.py` |
+| `loghawk/engine.py` | runs the rules over parsed events, correlates, scores | `loghawk/engine.py` |
+| `loghawk/tickets.py` | turns an incident into the printable ticket | `loghawk/tickets.py` |
+| `loghawk/export.py` | a rule leaves as Sigma, STIX, or the whole set as an ATT&CK Navigator layer | `loghawk/export.py` |
+| `loghawk/cli.py` | `triage`, `stream`, `explain`, `report`, `serve`, `rules`, `export`, `demo` | `loghawk/cli.py` |
+| `eval/` | the measurement: every published number is produced here | `eval/`, `scripts/` |
+
+### How it works, A to Z
+
+1. **Sniff.** Each file's format is detected from its first lines; `--format` overrides it when a file is ambiguous.
+2. **Parse.** One parser per format turns lines or EVTX records into events with named fields, keeping the line number so every finding can point back at the line.
+3. **Match.** A rule is a base condition plus an optional window, threshold and "follows" precondition. 64 rules ship in `rules/`.
+4. **Correlate.** Events that match one rule inside its window become a finding; findings that share an entity inside a short window become an incident with a priority.
+5. **Score and explain.** Each incident carries a score, and `loghawk explain` turns it into a paragraph that names the floor it crossed.
+6. **Write the ticket.** The run becomes a directory: findings, incidents, a printable ticket, and the run metadata (including whether a request profile was loaded).
+7. **Measure.** `eval` runs the same engine over labelled corpora and writes `eval/results.json`, which is where every number below comes from.
+
+A real example, the bundled sample:
+
+```console
+$ loghawk demo
+verdict  SSH password guessing from one source · high
+        8 failed logons for root from 203.0.113.7 in 300s
+        LH-AUTH-001 · T1110.001 · ticket in runs/demo/
+```
+
+### Install and run
+
+```bash
+pip install git+https://github.com/Samrudh2006/loghawk.git   # or: pip install -e .
+loghawk demo                                                 # the bundled sample, no arguments
+loghawk triage --input /var/log/auth.log /var/log/nginx/access.log --format auto --out runs/today
+python -m pytest                                             # the suite the badge counts
+```
+
+No service, no database, no agent: a Python file tree and the standard library.
+
+### Measured numbers
+
+| What | Result | Method | Committed file |
+| --- | --- | --- | --- |
+| CSIC 2010 web requests, held-out half | precision **1.000**, recall **0.963**, F1 0.981 | 13,144 held-out labelled requests, none used to write the rules | `eval/results.json` → `suites[0]` |
+| LogHub HDFS baseline | precision **1.000**, recall **0.493** | 1,561 held-out labelled blocks; the ceiling is the template baseline, not the rules | `eval/results.json` → `suites[1]` |
+| Windows rules on benign activity | **0.03 alerts per 1,000 events** | 1,026,289 events from 682 real Windows VMs | `eval/results.json` → `suites[4]` |
+| ATT&CK capture coverage | **15 of 15** evaluable techniques | coverage and alert volume only; these captures are attacks only, so precision is not measurable here | `eval/results.json` → `suites[2]` |
+| Held-out techniques | **0 of 12** | twelve techniques frozen before any rule targeted them | `eval/results.json` → `suites[3]` |
+| Rule regression suite | **49 of 64** rules pinned by a real sample | the other 15 carry a written reason | `tests/fixtures/rule_samples.json` |
+
+The full table, with the caveat on each number, is under [Measured results](#measured-results) below.
+
+### Limits
+
+* **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP.
+* **Windows precision is one benign corpus, not your estate.** 34 of the 64 rules are Windows rules, and 11 of them fired at least once on ordinary activity.
+* **The 15 of 15 is not a blind test.** Those rules were written while reading those captures. The held-out set is 0 of 12, and that is the number to trust about breadth.
+* **64 rules is a working set, not a detection library.** `docs/DETECTIONS.md` lists every rule.
+* **No threat-intel enrichment.** Rules fire on behaviour, not on a feed.
+
+### Roadmap
+
+* Import SigmaHQ rules into the rule model so the community set and these 64 can be scored on the same captures.
+* Read EVTX directly instead of requiring a conversion step.
+* Measure Windows precision on a second benign corpus.
+* Raise HDFS recall with a sequence-aware model, on its own held-out split.
+
+### Layout
+
+```
+loghawk/        the engine: parsers, rules, engine, tickets, exports, cli
+rules/          64 rules as JSON, reviewed like code
+eval/           the measurement and the results it writes
+tests/          the suite the badge counts, plus the fixtures that pin rules
+docs/           method, detections, walkthrough, charts
+scripts/        guards: test count, page numbers, assets, identity, check_all
+```
+
+MIT licensed. Built by [Venkata Satya Samrudh Dwivedula](https://github.com/Samrudh2006).
+
+---
+
+## Deep dive
 
 ## Where this sits beside the incumbents
 
