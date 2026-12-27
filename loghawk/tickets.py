@@ -55,6 +55,7 @@ def _cell(text: str, limit: int, full_length=None) -> str:
     marked with the tool's own token rather than a bare ellipsis."""
     shown, total = quote.cut(text, limit)
     total = int(full_length or total)
+    shown, _ = quote.sanitize_controls(shown)
     value = shown.replace("|", "\\|")
     if total > len(shown):
         value += " " + quote.cut_marker(len(shown), total)
@@ -133,13 +134,17 @@ def render_markdown(incident: Incident) -> str:
             # what says whether this is the whole line.
             total = int(item.get("raw_chars") or len(raw))
             shown, _ = quote.cut(raw.strip(), 600)
+            # A log line can carry ANSI escapes, and this file gets opened in a
+            # terminal. They stay visible as \xNN rather than executing.
+            shown, controls = quote.sanitize_controls(shown)
             # The fence is longer than any backtick run in the payload, so the
             # capture cannot close the block and write the rest of the ticket.
             lines.append(quote.fence(shown).rstrip("\n"))
-            note = quote.truncation_note(len(shown.strip()), total)
-            if note:
-                lines.append("")
-                lines.append(note)
+            for note in (quote.truncation_note(len(shown.strip()), total),
+                         quote.control_note(controls)):
+                if note:
+                    lines.append("")
+                    lines.append(note)
             lines.append("")
     lines.append("")
     lines.append("## Recommended actions")

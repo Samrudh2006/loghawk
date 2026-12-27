@@ -82,5 +82,43 @@ class TicketShowsTheCapture(unittest.TestCase):
             self.assertNotIn("<script>alert(1)</script>", page)
 
 
+class ControlCharacters(unittest.TestCase):
+    """A ticket gets opened in a terminal, so it must not execute what it quotes."""
+
+    ESCAPE = "\x1b[2J\x1b]52;c;SGVsbG8=\x07"
+
+    def test_the_ticket_carries_no_live_control_bytes(self):
+        url = ("http://localhost:8080/x.jsp?cantidad=%27%3B+DROP+TABLE+usuarios%3B"
+               "+SELECT+*+FROM+datos&q=" + self.ESCAPE)
+        with tempfile.TemporaryDirectory() as tmp:
+            result = run_capture(url, tmp)
+            write_run(result, tmp)
+            path = os.path.join(tmp, "tickets", "%s.md" % result.incidents[0].incident_id)
+            data = open(path, "rb").read()
+            self.assertEqual(data.count(b"\x1b"), 0, "an ESC byte survived into the ticket")
+            self.assertEqual(data.count(b"\x07"), 0, "a BEL byte survived into the ticket")
+            self.assertIn(b"\\x1b[2J", data)
+            self.assertIn(b"safe to open in a terminal", data)
+
+    def test_the_html_report_carries_no_live_control_bytes(self):
+        url = ("http://localhost:8080/x.jsp?cantidad=%27%3B+DROP+TABLE+usuarios%3B"
+               "+SELECT+*+FROM+datos&q=" + self.ESCAPE)
+        with tempfile.TemporaryDirectory() as tmp:
+            result = run_capture(url, tmp)
+            write_run(result, tmp)
+            page = build_report(tmp)
+            self.assertNotIn("\x1b", page)
+            self.assertIn("\\x1b[2J", page)
+
+    def test_run_json_is_inert_because_json_escapes_it(self):
+        url = ("http://localhost:8080/x.jsp?cantidad=%27%3B+DROP+TABLE+usuarios%3B"
+               "+SELECT+*+FROM+datos&q=" + self.ESCAPE)
+        with tempfile.TemporaryDirectory() as tmp:
+            result = run_capture(url, tmp)
+            write_run(result, tmp)
+            data = open(os.path.join(tmp, "run.json"), "rb").read()
+            self.assertEqual(data.count(b"\x1b"), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

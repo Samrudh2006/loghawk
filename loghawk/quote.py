@@ -27,6 +27,36 @@ import re
 _BACKTICKS = re.compile(r"`+")
 
 
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+
+
+def sanitize_controls(text: str) -> tuple:
+    """Show control characters as escapes, so a text file is safe to cat.
+
+    Evidence is written literally, and a log line can carry ANSI escapes: an
+    OSC 52 sequence rewrites the reader's clipboard, ESC[2J clears their screen.
+    Those bytes are evidence and stay recognisable - rendered as ``\\x1b`` rather
+    than removed - but a Markdown ticket is a file people open in a terminal, so
+    it must not execute what it quotes.
+    """
+    text = text or ""
+    count = 0
+
+    def replace(match: "re.Match") -> str:
+        nonlocal count
+        count += 1
+        return "\\x%02x" % ord(match.group(0))
+
+    return _CONTROL.sub(replace, text), count
+
+
+def control_note(count: int) -> str:
+    if not count:
+        return ""
+    return ("_loghawk: %d control character(s) in the evidence are shown as \\xNN, "
+            "so this file is safe to open in a terminal._" % count)
+
+
 def cut(text: str, limit: int) -> tuple:
     """Return (the text cut to ``limit`` characters, the original length)."""
     text = text or ""

@@ -246,13 +246,13 @@ def _detail_panels(incidents: List[Dict]) -> str:
                 _esc(_fmt_ts(item.get("ts"))),
                 _esc(item.get("source", "")),
                 _esc(item.get("host", "")),
-                _esc((item.get("message") or "")[:200]),
+                _esc(quote.sanitize_controls((item.get("message") or "")[:200])[0]),
             )
             for item in ordered[:14]
         )
         evidence = "".join(
             "<pre>%s</pre>%s" % (
-                _esc((item.get("raw") or item.get("message") or "").strip()[:700]),
+                _esc(quote.sanitize_controls((item.get("raw") or item.get("message") or "").strip()[:700])[0]),
                 ('<div class="muted small">%s</div>' % _esc(quote.truncation_note(
                     min(700, len((item.get("raw") or "").strip())),
                     int(item.get("raw_chars") or len(item.get("raw") or "")))))
