@@ -84,23 +84,41 @@ benign flag either way (`scripts/ablate_metachars.py`).
 
 ## What it still misses
 
-On the held-out half, 489 attacks (12.9%) are still missed:
+On the held-out half, **489 of 13,144 attacks (3.7%)** are still missed. Across
+both halves the miss population is 1,044 requests, and a request can sit in more
+than one class; `python scripts/analyse_csic_misses.py --data datasets` prints
+every figure below, and it is the only source for them:
 
-* **57.0%** use only legitimate parameter names, and the tampering is in the
-  value or the method - a `PUT` where the application only ever receives `GET`
-  and `POST`, or a plausible value substituted for another plausible value
-  (`precio=3228` for `precio=85`). The next lever is the method and the value
-  domain, not the payload.
-* **43.0%** carry no parameters and ask for a served path followed by extra
-  segments (`/tienda1/global/estilos.css/6909030637832563290.jsp`). The directory
-  check is what lets them through; a stricter path rule would cost false
-  positives on ordinary assets.
-* **5.7%** are malformed email addresses, and **1.5%** are quotes or angle
-  brackets in a field whose benign values already contain them.
+* **97.7%** use only parameter names the application really receives, so nothing
+  shaped like a name can see them. Inside that, **63.8%** carry a plausible value
+  substituted for another plausible value: a `dni` that looks like a `dni`, a
+  registration form filled with someone else's details, `errorMsg=%2B`. Nothing
+  in the shape of the request separates those from a customer registering, and
+  this engine does not pretend otherwise; catching them is a data check (was
+  this `dni` ever issued, does this address belong to this account), which is a
+  different component reading the application's own records.
+* **2.3%** carry no parameters at all, **1.7%** a malformed email with a second
+  `@`, and **4.3%** a quote or angle bracket in a field whose benign values
+  already carry one.
 
-Those rules were not added in this change: the held-out half had already been
-measured when they were identified, and a rule written after seeing that half is
-not a held-out result.
+Two of those numbers were wrong here until 27 Dec 2026: this section said 12.9%
+missed (489 over the whole attack capture, not over the held-out half), 57.0%
+name-only and 43.0% no-parameter, and none of those three shares reproduced.
+They are replaced by the script's output rather than re-typed.
+
+## The profile already fills three signals that no rule reads
+
+`RequestProfile.annotate` fills `profile_path_appended` (a served path with
+segments appended), `profile_path_unserved` (a file name in a directory the
+application serves that it never served) and `profile_value_domain` (a value
+outside the domain, shape or single-address rule learned for its field). No rule
+in `rules/` reads any of the three. Measured on 27 Dec 2026 over the whole CSIC
+capture: they fire on **1,428**, **1,831** and **6,152** attack requests, **0 of
+the 1,044 misses carries any of them**, and **0 of 36,000 benign test requests**
+carries any of them. Every request they flag is already caught by a payload rule,
+so writing a rule per signal would add alerts and no recall on this capture -
+which is the reason the next lever is named above as a data check rather than as
+another rule. The numbers come from the same script as the taxonomy.
 
 ## A profile on an application it was not trained on
 

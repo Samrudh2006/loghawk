@@ -19,7 +19,13 @@ from typing import Dict, List
 
 from loghawk.engine import matches
 from loghawk.parsers import parse_file
-from loghawk.profile import RequestProfile, request_params
+from loghawk.profile import (
+    FIELD_DOMAIN,
+    FIELD_PATH_APPENDED,
+    FIELD_PATH_UNSERVED,
+    RequestProfile,
+    request_params,
+)
 from loghawk.rules import load_rules
 
 from eval.suites import _per_event_rules, csic_split
@@ -78,6 +84,10 @@ def main() -> int:
 
     totals = collections.Counter()
     taxonomy = collections.Counter()
+    # Signals the profile fills and no rule reads. Counted here so the claim
+    # "they add no recall on this capture" is a number the script prints rather
+    # than a sentence in a document.
+    unread = collections.Counter()
     examples = collections.defaultdict(list)
     for event in parse_file(os.path.join(args.data, BASE, "anomalousTrafficTest.txt"), fmt="httpraw"):
         flat = event.flat()
@@ -86,7 +96,13 @@ def main() -> int:
             continue
         totals[split + "_requests"] += 1
         before = [r for r in rules if not reads_profile(r) and matches(flat, r.match)]
-        after = [r for r in rules if matches({**flat, **profile.annotate(flat)}, r.match)]
+        annotated = {**flat, **profile.annotate(flat)}
+        after = [r for r in rules if matches(annotated, r.match)]
+        for field in (FIELD_PATH_APPENDED, FIELD_PATH_UNSERVED, FIELD_DOMAIN):
+            if annotated.get(field):
+                unread[field] += 1
+                if not after:
+                    unread[field + "_missed"] += 1
         totals[split + "_before"] += 1 if before else 0
         totals[split + "_after"] += 1 if after else 0
         if after:
@@ -106,6 +122,17 @@ def main() -> int:
         print("  after:                      %d detected (%.4f)"
               % (totals[split + "_after"], totals[split + "_after"] / n))
         print("  still missed:               %d" % (n - totals[split + "_after"]))
+    for event in parse_file(os.path.join(args.data, BASE, "normalTrafficTest.txt"), fmt="httpraw"):
+        annotated = {**event.flat(), **profile.annotate(event.flat())}
+        unread["benign_requests"] += 1
+        for field in (FIELD_PATH_APPENDED, FIELD_PATH_UNSERVED, FIELD_DOMAIN):
+            if annotated.get(field):
+                unread["benign_" + field] += 1
+    print("\nsignals the profile fills that no rule reads (on this capture):")
+    for field in (FIELD_PATH_APPENDED, FIELD_PATH_UNSERVED, FIELD_DOMAIN):
+        print("  %-24s %6d attack requests, %d of them missed, %d of %d benign"
+              % (field, unread[field], unread[field + "_missed"],
+                 unread["benign_" + field], unread["benign_requests"]))
     print("\nwhat the remaining misses are made of (a request can be in several classes):")
     missed = sum(totals[s + "_requests"] - totals[s + "_after"] for s in ("dev", "test")
                  if totals[s + "_requests"])

@@ -27,21 +27,29 @@ next step written down so it starts from measurement instead of being re-derived
 
 ## The two levers, with what each is worth
 
-479 of the 13,144 held-out attack requests are still missed (12.9%). They are
-almost entirely two classes, and the dev half has the same two in the same
-proportions, so this is not noise from one slice:
+**Re-measured 27 Dec 2026** with `scripts/analyse_csic_misses.py --data datasets`,
+which is now the only source for these figures. The table that stood here before
+was wrong in three ways: it called 489 misses 12.9% (they are 3.7% of the 13,144
+held-out requests), it put name-only misses at 62.1% (measured 97.7% of the 1,044
+misses across both halves), and it put appended-path misses at 37.9% (measured
+2.3% carry no parameters at all).
 
-| What the miss is | Held-out half | Dev half | Signal that would catch it |
-| --- | --- | --- | --- |
-| Only legitimate parameter names; the tampering is in the value or the method (a `PUT` where the application only ever receives `GET`/`POST`, or a plausible value substituted for another plausible value) | 1,052 (62.1%) | 984 (52.5%) | the method vocabulary, and per-field value domains, learned from benign traffic the same way the parameter names are |
-| No parameters at all; a served path with extra segments appended (`/tienda1/global/estilos.css/6909030637832563290.jsp`, `/tienda1/publico/registro.jsp/asf-logo-wide`) | 641 (37.9%) | 892 (47.5%) | a stricter path rule: a known path must match exactly, and a segment appended to a static file path is not a request any browser makes |
-| Malformed email, extra `@` | 102 (6.0%) | 101 (5.4%) | a typed-field rule: one `@`, a dot after it |
-| A quote or angle bracket in a field whose benign values already carry one | 30 (1.8%) | 25 (1.3%) | leave it; the field legitimately holds those characters |
+| What the miss is | Share of the 1,044 misses | What would catch it |
+| --- | --- | --- |
+| Only parameter names the application really receives | 97.7% | nothing shaped like a name; the tampering is the value, and the value is plausible |
+| A long digit run inside those (a substituted `dni`, a filled-in registration) | 63.8% | the application's own records - was this identifier ever issued - not a log rule |
+| A quote or angle bracket in a field whose benign values already carry one | 4.3% | nothing; the field legitimately holds those characters |
+| No parameters at all | 2.3% | a stricter exact-path rule, at the cost of firing on assets added after training |
+| Malformed email, extra `@` | 1.7% | a typed-field rule: one `@`, a dot after it |
 
-Both classes are the same shape of work as the profile that exists now: learn the
-vocabulary (methods, value domains, exact paths) from benign traffic, add a rule
-per signal, and measure. The `profile_param_renamed` / `profile_value_metachar` /
-`profile_path_unseen` fields and the three rules that read them are the template.
+**And the two levers this file used to propose are measured at zero.** The
+profile already fills `profile_path_appended`, `profile_path_unserved` and
+`profile_value_domain`; they fire on 1,428, 1,831 and 6,152 attack requests,
+**0 of the 1,044 misses carries any of them**, and 0 of 36,000 benign test
+requests does. Writing a rule per signal would add alert volume and no recall on
+this capture, so it is not the next move. What is left of this thread is the
+class at 63.8%, and that class is not a detection problem: it needs the
+application's data beside the log.
 
 ## Why they are not written yet, and how to take them honestly
 
