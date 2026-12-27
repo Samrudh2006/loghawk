@@ -1,1115 +1,1162 @@
 [
-  {
-    "id": "LH-WIN-001",
-    "title": "Windows failed logon burst against one account",
-    "description": "Security event 4625 repeated against the same account from the same address inside five minutes.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4625
-    },
-    "group_by": [
-      "target_user",
-      "src_ip"
-    ],
-    "window": 300,
-    "threshold": 10,
-    "mitre": [
-      {
-        "id": "T1110.001",
-        "tactic": "Credential Access",
-        "name": "Brute Force: Password Guessing"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.8,
-    "entity": "target_user",
-    "false_positives": [
-      "a service with a stale password retrying",
-      "a user with an old cached credential on a second device"
-    ],
-    "response": [
-      "Confirm the account is still in use and whether the owner changed a password recently.",
-      "Check for a 4624 success from the same address afterwards.",
-      "Lock the account if the failures continue."
-    ]
+ {
+  "id": "LH-WIN-001",
+  "title": "Windows failed logon burst against one account",
+  "description": "Security event 4625 repeated against the same account from the same address inside five minutes.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4625
   },
-  {
-    "id": "LH-WIN-002",
-    "title": "Successful Windows logon after a failure burst",
-    "description": "A 4624 success followed at least five 4625 failures for the same account. Either the guess worked or the password was just reset.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4624
-    },
-    "follows": {
-      "match": {
-        "event_id": 4625
-      }
-    },
-    "group_by": [
-      "target_user"
-    ],
-    "window": 1800,
-    "threshold": 5,
-    "mitre": [
-      {
-        "id": "T1110.001",
-        "tactic": "Credential Access",
-        "name": "Brute Force: Password Guessing"
-      },
-      {
-        "id": "T1078",
-        "tactic": "Defense Evasion",
-        "name": "Valid Accounts"
-      }
-    ],
-    "severity": "critical",
-    "confidence": 0.7,
-    "entity": "target_user",
-    "false_positives": [
-      "the user reset their password during the burst"
-    ],
-    "response": [
-      "Verify with the account owner whether the successful logon was theirs.",
-      "Pull the session activity that followed the logon.",
-      "Reset the credential and check for new persistence."
-    ]
+  "group_by": [
+   "target_user",
+   "src_ip"
+  ],
+  "window": 300,
+  "threshold": 10,
+  "mitre": [
+   {
+    "id": "T1110.001",
+    "tactic": "Credential Access",
+    "name": "Brute Force: Password Guessing"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.8,
+  "entity": "target_user",
+  "false_positives": [
+   "a service with a stale password retrying",
+   "a user with an old cached credential on a second device"
+  ],
+  "response": [
+   "Confirm the account is still in use and whether the owner changed a password recently.",
+   "Check for a 4624 success from the same address afterwards.",
+   "Lock the account if the failures continue."
+  ]
+ },
+ {
+  "id": "LH-WIN-002",
+  "title": "Successful Windows logon after a failure burst",
+  "description": "A 4624 success followed at least five 4625 failures for the same account. Either the guess worked or the password was just reset.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4624
   },
-  {
-    "id": "LH-WIN-003",
-    "title": "Windows security log cleared",
-    "description": "Security event 1102: the Security log was cleared. Scoped to the Security channel, because other channels log 1102 for their own routine rotation.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 1102,
-      "channel:regex": "(?i)security"
-    },
-    "mitre": [
-      {
-        "id": "T1070.001",
-        "tactic": "Defense Evasion",
-        "name": "Indicator Removal: Clear Windows Event Logs"
-      }
-    ],
-    "severity": "critical",
-    "confidence": 0.9,
-    "entity": "subject_user",
-    "false_positives": [
-      "a documented maintenance window that rotates logs"
-    ],
-    "response": [
-      "Identify who cleared the log and from which host.",
-      "Recover the log from the forwarder or SIEM copy.",
-      "Treat everything on that host before the clear as untrusted."
-    ]
+  "follows": {
+   "match": {
+    "event_id": 4625
+   }
   },
-  {
-    "id": "LH-WIN-004",
-    "title": "Local user account created",
-    "description": "Event 4720 created a new local account, a common way to keep access after the first foothold.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4720
-    },
-    "mitre": [
-      {
-        "id": "T1136.001",
-        "tactic": "Persistence",
-        "name": "Create Account: Local Account"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "target_user",
-    "false_positives": [
-      "a documented onboarding script",
-      "a helpdesk procedure"
-    ],
-    "response": [
-      "Confirm the creation matches a ticket.",
-      "Check whether the account was added to any group afterwards."
-    ]
+  "group_by": [
+   "target_user"
+  ],
+  "window": 1800,
+  "threshold": 5,
+  "mitre": [
+   {
+    "id": "T1110.001",
+    "tactic": "Credential Access",
+    "name": "Brute Force: Password Guessing"
+   },
+   {
+    "id": "T1078",
+    "tactic": "Defense Evasion",
+    "name": "Valid Accounts"
+   }
+  ],
+  "severity": "critical",
+  "confidence": 0.7,
+  "entity": "target_user",
+  "false_positives": [
+   "the user reset their password during the burst"
+  ],
+  "response": [
+   "Verify with the account owner whether the successful logon was theirs.",
+   "Pull the session activity that followed the logon.",
+   "Reset the credential and check for new persistence."
+  ]
+ },
+ {
+  "id": "LH-WIN-003",
+  "title": "Windows security log cleared",
+  "description": "Security event 1102: the Security log was cleared. Scoped to the Security channel, because other channels log 1102 for their own routine rotation.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 1102,
+   "channel:regex": "(?i)security"
   },
-  {
-    "id": "LH-WIN-005",
-    "title": "Account added to a privileged group",
-    "description": "A member was added to a group whose name matches an administrative group. This is the usual escalation step after creating or taking over an account.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4728,
-        4732,
-        4756
-      ],
-      "group_name:regex": "(admin|domain admins|enterprise admins|schema admins|backup operators|account operators)"
-    },
-    "mitre": [
-      {
-        "id": "T1098",
-        "tactic": "Persistence",
-        "name": "Account Manipulation"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "member_name",
-    "false_positives": [
-      "an approved access request",
-      "domain join automation"
-    ],
-    "response": [
-      "Confirm the member should hold that group.",
-      "Review what the new member did in the following hour."
-    ]
+  "mitre": [
+   {
+    "id": "T1070.001",
+    "tactic": "Defense Evasion",
+    "name": "Indicator Removal: Clear Windows Event Logs"
+   }
+  ],
+  "severity": "critical",
+  "confidence": 0.9,
+  "entity": "subject_user",
+  "false_positives": [
+   "a documented maintenance window that rotates logs"
+  ],
+  "response": [
+   "Identify who cleared the log and from which host.",
+   "Recover the log from the forwarder or SIEM copy.",
+   "Treat everything on that host before the clear as untrusted."
+  ]
+ },
+ {
+  "id": "LH-WIN-004",
+  "title": "Local user account created",
+  "description": "Event 4720 created a new local account, a common way to keep access after the first foothold.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4720
   },
-  {
-    "id": "LH-WIN-006",
-    "title": "Scheduled task created",
-    "description": "Event 4698 registered a scheduled task, a durable way to run code again later.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4698
-    },
-    "mitre": [
-      {
-        "id": "T1053.005",
-        "tactic": "Persistence",
-        "name": "Scheduled Task/Job: Scheduled Task"
-      }
-    ],
-    "severity": "medium",
-    "confidence": 0.6,
-    "entity": "task_name",
-    "false_positives": [
-      "software installers that register their own updater",
-      "configuration management"
-    ],
-    "response": [
-      "Read the task action and the account it runs as.",
-      "Check whether the binary it points at is signed and expected."
-    ]
+  "mitre": [
+   {
+    "id": "T1136.001",
+    "tactic": "Persistence",
+    "name": "Create Account: Local Account"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "target_user",
+  "false_positives": [
+   "a documented onboarding script",
+   "a helpdesk procedure"
+  ],
+  "response": [
+   "Confirm the creation matches a ticket.",
+   "Check whether the account was added to any group afterwards."
+  ]
+ },
+ {
+  "id": "LH-WIN-005",
+  "title": "Account added to a privileged group",
+  "description": "A member was added to a group whose name matches an administrative group. This is the usual escalation step after creating or taking over an account.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4728,
+    4732,
+    4756
+   ],
+   "group_name:regex": "(admin|domain admins|enterprise admins|schema admins|backup operators|account operators)"
   },
-  {
-    "id": "LH-WIN-007",
-    "title": "New Windows service installed",
-    "description": "System event 7045 recorded a service install. Services run as SYSTEM and survive reboots.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 7045
-    },
-    "mitre": [
-      {
-        "id": "T1543.003",
-        "tactic": "Persistence",
-        "name": "Create or Modify System Process: Windows Service"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.65,
-    "entity": "service_name",
-    "false_positives": [
-      "patch management agents",
-      "monitoring agents"
-    ],
-    "response": [
-      "Check the image path of the service.",
-      "Confirm the install was part of a deployment."
-    ]
+  "mitre": [
+   {
+    "id": "T1098",
+    "tactic": "Persistence",
+    "name": "Account Manipulation"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "member_name",
+  "false_positives": [
+   "an approved access request",
+   "domain join automation"
+  ],
+  "response": [
+   "Confirm the member should hold that group.",
+   "Review what the new member did in the following hour."
+  ]
+ },
+ {
+  "id": "LH-WIN-006",
+  "title": "Scheduled task created",
+  "description": "Event 4698 registered a scheduled task, a durable way to run code again later.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4698
   },
-  {
-    "id": "LH-WIN-008",
-    "title": "Logon with explicit credentials",
-    "description": "Security event 4648: a logon was attempted with explicit credentials. The per-session desktop accounts (UMFD-*, DWM-*) and built-in service accounts do this continuously by design and are excluded; anything else is worth a look.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4648,
-      "none_of": [
-        {
-          "target_user:regex": "^(UMFD-|DWM-)"
-        },
-        {
-          "target_user:regex": "^(DefaultAccount|SYSTEM|LOCAL SERVICE|NETWORK SERVICE)$"
-        }
-      ]
-    },
-    "mitre": [
-      {
-        "id": "T1078",
-        "tactic": "Defense Evasion",
-        "name": "Valid Accounts"
-      }
-    ],
-    "severity": "medium",
-    "confidence": 0.5,
-    "entity": "target_user",
-    "false_positives": [
-      "administrators using runas",
-      "backup software"
-    ],
-    "response": [
-      "Identify the process that made the call.",
-      "Check the target host for a matching logon."
-    ]
+  "mitre": [
+   {
+    "id": "T1053.005",
+    "tactic": "Persistence",
+    "name": "Scheduled Task/Job: Scheduled Task"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.6,
+  "entity": "task_name",
+  "false_positives": [
+   "software installers that register their own updater",
+   "configuration management"
+  ],
+  "response": [
+   "Read the task action and the account it runs as.",
+   "Check whether the binary it points at is signed and expected."
+  ]
+ },
+ {
+  "id": "LH-WIN-007",
+  "title": "New Windows service installed",
+  "description": "System event 7045 recorded a service install. Services run as SYSTEM and survive reboots.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 7045
   },
-  {
-    "id": "LH-WIN-009",
-    "title": "Process opened a handle to LSASS",
-    "description": "Sysmon event 10 with the target LSASS is how credential dumping tools read password hashes from memory.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 10,
-      "target_image:regex": "lsass\\.exe"
+  "mitre": [
+   {
+    "id": "T1543.003",
+    "tactic": "Persistence",
+    "name": "Create or Modify System Process: Windows Service"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.65,
+  "entity": "service_name",
+  "false_positives": [
+   "patch management agents",
+   "monitoring agents"
+  ],
+  "response": [
+   "Check the image path of the service.",
+   "Confirm the install was part of a deployment."
+  ]
+ },
+ {
+  "id": "LH-WIN-008",
+  "title": "Logon with explicit credentials",
+  "description": "Security event 4648: a logon was attempted with explicit credentials. The per-session desktop accounts (UMFD-*, DWM-*) and built-in service accounts do this continuously by design and are excluded; anything else is worth a look.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4648,
+   "none_of": [
+    {
+     "target_user:regex": "^(UMFD-|DWM-)"
     },
-    "mitre": [
-      {
-        "id": "T1003.001",
-        "tactic": "Credential Access",
-        "name": "OS Credential Dumping: LSASS Memory"
-      }
-    ],
-    "severity": "critical",
-    "confidence": 0.8,
-    "entity": "process_name",
-    "false_positives": [
-      "endpoint agents and EDR that inspect LSASS by design",
-      "backup software with credential access"
-    ],
-    "response": [
-      "Check the granted access mask and the signing of the calling process.",
-      "If the caller is unsigned or in a user-writable path, treat the host as compromised."
-    ]
+    {
+     "target_user:regex": "^(DefaultAccount|SYSTEM|LOCAL SERVICE|NETWORK SERVICE)$"
+    }
+   ]
   },
-  {
-    "id": "LH-WIN-010",
-    "title": "Encoded PowerShell command line",
-    "description": "PowerShell was started with an encoded command or a base64 decode, which hides the script from logs and reviewers.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        4104
-      ],
-      "command_line:regex": "(-enc\\s|encodedcommand|frombase64string|-w\\s+hidden|-nop\\b)"
-    },
-    "mitre": [
-      {
-        "id": "T1059.001",
-        "tactic": "Execution",
-        "name": "Command and Scripting Interpreter: PowerShell"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "process_name",
-    "false_positives": [
-      "some enterprise deployment scripts",
-      "SCCM packages"
-    ],
-    "response": [
-      "Decode the command and read it before deciding.",
-      "Check the parent process that launched it."
-    ]
+  "mitre": [
+   {
+    "id": "T1078",
+    "tactic": "Defense Evasion",
+    "name": "Valid Accounts"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.5,
+  "entity": "target_user",
+  "false_positives": [
+   "administrators using runas",
+   "backup software"
+  ],
+  "response": [
+   "Identify the process that made the call.",
+   "Check the target host for a matching logon."
+  ]
+ },
+ {
+  "id": "LH-WIN-009",
+  "title": "Process opened a handle to LSASS",
+  "description": "Sysmon event 10 with the target LSASS is how credential dumping tools read password hashes from memory.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 10,
+   "target_image:regex": "lsass\\.exe"
   },
-  {
-    "id": "LH-WIN-011",
-    "title": "File download through a signed Windows binary",
-    "description": "certutil or bitsadmin was used to fetch a remote file, a living-off-the-land download path that bypasses proxy rules.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "command_line:regex": "(certutil[^\\n]*-urlcache|bitsadmin[^\\n]*/transfer|bitsadmin[^\\n]*/addfile)"
-    },
-    "mitre": [
-      {
-        "id": "T1105",
-        "tactic": "Command and Control",
-        "name": "Ingress Tool Transfer"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.75,
-    "entity": "process_name",
-    "false_positives": [
-      "certificate operations that use certutil legitimately"
-    ],
-    "response": [
-      "Resolve the URL that was fetched.",
-      "Check whether the downloaded file was executed."
-    ]
+  "mitre": [
+   {
+    "id": "T1003.001",
+    "tactic": "Credential Access",
+    "name": "OS Credential Dumping: LSASS Memory"
+   }
+  ],
+  "severity": "critical",
+  "confidence": 0.8,
+  "entity": "process_name",
+  "false_positives": [
+   "endpoint agents and EDR that inspect LSASS by design",
+   "backup software with credential access"
+  ],
+  "response": [
+   "Check the granted access mask and the signing of the calling process.",
+   "If the caller is unsigned or in a user-writable path, treat the host as compromised."
+  ]
+ },
+ {
+  "id": "LH-WIN-010",
+  "title": "Encoded PowerShell command line",
+  "description": "PowerShell was started with an encoded command or a base64 decode, which hides the script from logs and reviewers.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    4104
+   ],
+   "command_line:regex": "(-enc\\s|encodedcommand|frombase64string|-w\\s+hidden|-nop\\b)"
   },
-  {
-    "id": "LH-WIN-012",
-    "title": "Remote payload through mshta or regsvr32",
-    "description": "mshta or regsvr32 was pointed at a remote URL, which runs remote script without touching disk.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "command_line:regex": "(mshta[^\\n]*https?://|regsvr32[^\\n]*(/i:|scrobj\\.dll))"
-    },
-    "mitre": [
-      {
-        "id": "T1218.005",
-        "tactic": "Defense Evasion",
-        "name": "System Binary Proxy Execution: Mshta"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.8,
-    "entity": "process_name",
-    "false_positives": [
-      "legacy intranet applications"
-    ],
-    "response": [
-      "Retrieve the remote script and read it.",
-      "Check the host for follow-on processes."
-    ]
+  "mitre": [
+   {
+    "id": "T1059.001",
+    "tactic": "Execution",
+    "name": "Command and Scripting Interpreter: PowerShell"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "process_name",
+  "false_positives": [
+   "some enterprise deployment scripts",
+   "SCCM packages"
+  ],
+  "response": [
+   "Decode the command and read it before deciding.",
+   "Check the parent process that launched it."
+  ]
+ },
+ {
+  "id": "LH-WIN-011",
+  "title": "File download through a signed Windows binary",
+  "description": "certutil or bitsadmin was used to fetch a remote file, a living-off-the-land download path that bypasses proxy rules.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "command_line:regex": "(certutil[^\\n]*-urlcache|bitsadmin[^\\n]*/transfer|bitsadmin[^\\n]*/addfile)"
   },
-  {
-    "id": "LH-WIN-013",
-    "title": "Account lockout burst",
-    "description": "Several lockouts for the same account in a short window mean repeated wrong passwords, whether by a person or a script.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4740
-    },
-    "group_by": [
-      "target_user"
-    ],
-    "window": 900,
-    "threshold": 3,
-    "mitre": [
-      {
-        "id": "T1110.001",
-        "tactic": "Credential Access",
-        "name": "Brute Force: Password Guessing"
-      }
-    ],
-    "severity": "medium",
-    "confidence": 0.6,
-    "entity": "target_user",
-    "false_positives": [
-      "a device with an old password after a reset"
-    ],
-    "response": [
-      "Find the source host of the lockouts.",
-      "Check whether the account has a stale credential in a scheduled task or service."
-    ]
+  "mitre": [
+   {
+    "id": "T1105",
+    "tactic": "Command and Control",
+    "name": "Ingress Tool Transfer"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.75,
+  "entity": "process_name",
+  "false_positives": [
+   "certificate operations that use certutil legitimately"
+  ],
+  "response": [
+   "Resolve the URL that was fetched.",
+   "Check whether the downloaded file was executed."
+  ]
+ },
+ {
+  "id": "LH-WIN-012",
+  "title": "Remote payload through mshta or regsvr32",
+  "description": "mshta or regsvr32 was pointed at a remote URL, which runs remote script without touching disk.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "command_line:regex": "(mshta[^\\n]*https?://|regsvr32[^\\n]*(/i:|scrobj\\.dll))"
   },
-  {
-    "id": "LH-WIN-014",
-    "title": "Kerberos service ticket requested with RC4",
-    "description": "Event 4769 with RC4 encryption is the signature of Kerberoasting: request service tickets, crack them offline.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4769,
-      "ticket_encryption_type:regex": "^0x17$"
-    },
-    "mitre": [
-      {
-        "id": "T1558.003",
-        "tactic": "Credential Access",
-        "name": "Steal or Forge Kerberos Tickets: Kerberoasting"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.55,
-    "entity": "target_user",
-    "false_positives": [
-      "legacy applications that still negotiate RC4"
-    ],
-    "response": [
-      "Identify the service account the ticket was for.",
-      "Check whether the account has a long, random password.",
-      "Move the service to AES where possible."
-    ]
+  "mitre": [
+   {
+    "id": "T1218.005",
+    "tactic": "Defense Evasion",
+    "name": "System Binary Proxy Execution: Mshta"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.8,
+  "entity": "process_name",
+  "false_positives": [
+   "legacy intranet applications"
+  ],
+  "response": [
+   "Retrieve the remote script and read it.",
+   "Check the host for follow-on processes."
+  ]
+ },
+ {
+  "id": "LH-WIN-013",
+  "title": "Account lockout burst",
+  "description": "Several lockouts for the same account in a short window mean repeated wrong passwords, whether by a person or a script.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4740
   },
-  {
-    "id": "LH-WIN-015",
-    "title": "PowerShell download cradle",
-    "description": "A PowerShell command line downloads content from the network. This is how a large share of first-stage payloads arrive on a Windows host.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1,
-        4104
-      ],
-      "command_line:regex": "(invoke-webrequest|invoke-restmethod|downloadstring|downloadfile|downloaddata|start-bitstransfer|net\\.webclient|iwr\\s+https?://|curl\\.exe[^\\n]*https?://)"
-    },
-    "mitre": [
-      {
-        "id": "T1105",
-        "tactic": "Command and Control",
-        "name": "Ingress Tool Transfer"
-      },
-      {
-        "id": "T1059.001",
-        "tactic": "Execution",
-        "name": "Command and Scripting Interpreter: PowerShell"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.6,
-    "entity": "process_name",
-    "false_positives": [
-      "software deployment scripts that fetch installers",
-      "monitoring agents that pull updates"
-    ],
-    "response": [
-      "Resolve the URL and check the reputation of the host it points at.",
-      "Check whether the downloaded file was executed and where it landed."
-    ]
+  "group_by": [
+   "target_user"
+  ],
+  "window": 900,
+  "threshold": 3,
+  "mitre": [
+   {
+    "id": "T1110.001",
+    "tactic": "Credential Access",
+    "name": "Brute Force: Password Guessing"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.6,
+  "entity": "target_user",
+  "false_positives": [
+   "a device with an old password after a reset"
+  ],
+  "response": [
+   "Find the source host of the lockouts.",
+   "Check whether the account has a stale credential in a scheduled task or service."
+  ]
+ },
+ {
+  "id": "LH-WIN-014",
+  "title": "Kerberos service ticket requested with RC4",
+  "description": "Event 4769 with RC4 encryption is the signature of Kerberoasting: request service tickets, crack them offline.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4769,
+   "ticket_encryption_type:regex": "^0x17$"
   },
-  {
-    "id": "LH-WIN-016",
-    "title": "PowerShell started with execution policy bypass",
-    "description": "The command line disables PowerShell's execution policy or hides the window, which is how most interactive attacker tooling starts.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1,
-        4104
-      ],
-      "command_line:regex": "(-executionpolicy\\s+bypass|-ep\\s+bypass|-windowstyle\\s+hidden|-w\\s+hidden)"
-    },
-    "mitre": [
-      {
-        "id": "T1059.001",
-        "tactic": "Execution",
-        "name": "Command and Scripting Interpreter: PowerShell"
-      },
-      {
-        "id": "T1564.003",
-        "tactic": "Defense Evasion",
-        "name": "Hide Artifacts: Hidden Window"
-      }
-    ],
-    "severity": "medium",
-    "confidence": 0.5,
-    "entity": "process_name",
-    "false_positives": [
-      "vendor installers and SCCM packages that call PowerShell this way"
-    ],
-    "response": [
-      "Read the rest of the command line before deciding.",
-      "Check the parent process and the account that started it."
-    ]
+  "mitre": [
+   {
+    "id": "T1558.003",
+    "tactic": "Credential Access",
+    "name": "Steal or Forge Kerberos Tickets: Kerberoasting"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.55,
+  "entity": "target_user",
+  "false_positives": [
+   "legacy applications that still negotiate RC4"
+  ],
+  "response": [
+   "Identify the service account the ticket was for.",
+   "Check whether the account has a long, random password.",
+   "Move the service to AES where possible."
+  ]
+ },
+ {
+  "id": "LH-WIN-015",
+  "title": "PowerShell download cradle",
+  "description": "A PowerShell command line downloads content from the network. This is how a large share of first-stage payloads arrive on a Windows host.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1,
+    4104
+   ],
+   "command_line:regex": "(invoke-webrequest|invoke-restmethod|downloadstring|downloadfile|downloaddata|start-bitstransfer|net\\.webclient|iwr\\s+https?://|curl\\.exe[^\\n]*https?://)"
   },
-  {
-    "id": "LH-WIN-017",
-    "title": "Password spray across many accounts from one address",
-    "description": "Failed logons from one source address touched many different accounts, which is spraying rather than guessing a single account.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4625
-    },
-    "group_by": [
-      "src_ip"
-    ],
-    "distinct_field": "target_user",
-    "window": 900,
-    "threshold": 5,
-    "mitre": [
-      {
-        "id": "T1110.003",
-        "tactic": "Credential Access",
-        "name": "Brute Force: Password Spraying"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.75,
-    "entity": "src_ip",
-    "false_positives": [
-      "a misconfigured service account mapped to several user names"
-    ],
-    "response": [
-      "Check whether any of the targeted accounts succeeded afterwards.",
-      "Block the source address if it is external.",
-      "Reset passwords for the targeted accounts if any logon succeeded."
-    ]
+  "mitre": [
+   {
+    "id": "T1105",
+    "tactic": "Command and Control",
+    "name": "Ingress Tool Transfer"
+   },
+   {
+    "id": "T1059.001",
+    "tactic": "Execution",
+    "name": "Command and Scripting Interpreter: PowerShell"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.6,
+  "entity": "process_name",
+  "false_positives": [
+   "software deployment scripts that fetch installers",
+   "monitoring agents that pull updates"
+  ],
+  "response": [
+   "Resolve the URL and check the reputation of the host it points at.",
+   "Check whether the downloaded file was executed and where it landed."
+  ]
+ },
+ {
+  "id": "LH-WIN-016",
+  "title": "PowerShell started with execution policy bypass",
+  "description": "The command line disables PowerShell's execution policy or hides the window, which is how most interactive attacker tooling starts.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1,
+    4104
+   ],
+   "command_line:regex": "(-executionpolicy\\s+bypass|-ep\\s+bypass|-windowstyle\\s+hidden|-w\\s+hidden)"
   },
-  {
-    "id": "LH-WIN-018",
-    "title": "Directory replication request from a non-machine account",
-    "description": "Event 4662 on the directory service with a replication control access right is how DCSync pulls password hashes out of Active Directory.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4662,
-      "Properties:regex": "(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|19195a5b-6da0-11d0-afd3-00c04fd930c9)"
-    },
-    "mitre": [
-      {
-        "id": "T1003.006",
-        "tactic": "Credential Access",
-        "name": "OS Credential Dumping: DCSync"
-      }
-    ],
-    "severity": "critical",
-    "confidence": 0.75,
-    "entity": "subject_user",
-    "false_positives": [
-      "domain controllers replicating normally",
-      "Azure AD Connect sync accounts"
-    ],
-    "response": [
-      "Confirm the account is a domain controller or a documented sync account.",
-      "Check for a 4662 burst across many objects from the same account.",
-      "Rotate the krbtgt and affected account passwords if the source is not a DC."
-    ]
+  "mitre": [
+   {
+    "id": "T1059.001",
+    "tactic": "Execution",
+    "name": "Command and Scripting Interpreter: PowerShell"
+   },
+   {
+    "id": "T1564.003",
+    "tactic": "Defense Evasion",
+    "name": "Hide Artifacts: Hidden Window"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.5,
+  "entity": "process_name",
+  "false_positives": [
+   "vendor installers and SCCM packages that call PowerShell this way"
+  ],
+  "response": [
+   "Read the rest of the command line before deciding.",
+   "Check the parent process and the account that started it."
+  ]
+ },
+ {
+  "id": "LH-WIN-017",
+  "title": "Password spray across many accounts from one address",
+  "description": "Failed logons from one source address touched many different accounts, which is spraying rather than guessing a single account.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4625
   },
-  {
-    "id": "LH-WIN-019",
-    "title": "Scheduled task created with schtasks",
-    "description": "schtasks.exe was used to register a task, usually from a temporary directory, which is the command-line route to persistence.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "process_name:regex": "schtasks\\.exe$",
-      "command_line:regex": "/create"
-    },
-    "mitre": [
-      {
-        "id": "T1053.005",
-        "tactic": "Persistence",
-        "name": "Scheduled Task/Job: Scheduled Task"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "process_name",
-    "false_positives": [
-      "software deployment that registers tasks through schtasks"
-    ],
-    "response": [
-      "Read the XML or /TR action the task was given.",
-      "Check the account the task runs as and whether the binary it points at is expected."
-    ]
+  "group_by": [
+   "src_ip"
+  ],
+  "distinct_field": "target_user",
+  "window": 900,
+  "threshold": 5,
+  "mitre": [
+   {
+    "id": "T1110.003",
+    "tactic": "Credential Access",
+    "name": "Brute Force: Password Spraying"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.75,
+  "entity": "src_ip",
+  "false_positives": [
+   "a misconfigured service account mapped to several user names"
+  ],
+  "response": [
+   "Check whether any of the targeted accounts succeeded afterwards.",
+   "Block the source address if it is external.",
+   "Reset passwords for the targeted accounts if any logon succeeded."
+  ]
+ },
+ {
+  "id": "LH-WIN-018",
+  "title": "Directory replication request from a non-machine account",
+  "description": "Event 4662 on the directory service with a replication control access right is how DCSync pulls password hashes out of Active Directory.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4662,
+   "Properties:regex": "(1131f6aa-9c07-11d1-f79f-00c04fc2dcd2|1131f6ad-9c07-11d1-f79f-00c04fc2dcd2|19195a5b-6da0-11d0-afd3-00c04fd930c9)"
   },
-  {
-    "id": "LH-WIN-020",
-    "title": "Rundll32 loading a module from a user-writable path",
-    "description": "rundll32 was pointed at a DLL under ProgramData, Temp or a user profile, or at a numeric export, which is how it runs payloads without a normal executable.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "process_name:regex": "rundll32\\.exe$",
-      "command_line:regex": "(\\\\programdata\\\\|\\\\temp\\\\|\\\\users\\\\public\\\\|\\\\appdata\\\\|,\\s*#\\d+)"
-    },
-    "mitre": [
-      {
-        "id": "T1218.011",
-        "tactic": "Defense Evasion",
-        "name": "System Binary Proxy Execution: Rundll32"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "process_name",
-    "false_positives": [
-      "legacy installers that unpack into ProgramData"
-    ],
-    "response": [
-      "Hash the DLL the command line names and check it against the software catalogue.",
-      "Look at the parent process that launched rundll32."
-    ]
+  "mitre": [
+   {
+    "id": "T1003.006",
+    "tactic": "Credential Access",
+    "name": "OS Credential Dumping: DCSync"
+   }
+  ],
+  "severity": "critical",
+  "confidence": 0.75,
+  "entity": "subject_user",
+  "false_positives": [
+   "domain controllers replicating normally",
+   "Azure AD Connect sync accounts"
+  ],
+  "response": [
+   "Confirm the account is a domain controller or a documented sync account.",
+   "Check for a 4662 burst across many objects from the same account.",
+   "Rotate the krbtgt and affected account passwords if the source is not a DC."
+  ]
+ },
+ {
+  "id": "LH-WIN-019",
+  "title": "Scheduled task created with schtasks",
+  "description": "schtasks.exe was used to register a task, usually from a temporary directory, which is the command-line route to persistence.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "process_name:regex": "schtasks\\.exe$",
+   "command_line:regex": "/create"
   },
-  {
-    "id": "LH-WIN-021",
-    "title": "32-bit system binary invoked with a 64-bit path",
-    "description": "The image is under SysWOW64 while the command line names System32, the shape of a renamed or masqueraded system binary.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "process_name:regex": "syswow64\\\\(rundll32|cmd|powershell|svchost|explorer)\\.exe$",
-      "command_line:regex": "system32\\\\(rundll32|cmd|powershell|svchost|explorer)\\.exe"
-    },
-    "mitre": [
-      {
-        "id": "T1036.005",
-        "tactic": "Defense Evasion",
-        "name": "Masquerading: Match Legitimate Name or Location"
-      }
-    ],
-    "severity": "medium",
-    "confidence": 0.55,
-    "entity": "process_name",
-    "false_positives": [
-      "32-bit applications that reach the 64-bit path through WOW64 redirection"
-    ],
-    "response": [
-      "Compare the image hash with the signed system binary.",
-      "Check the parent process and the modules the process loaded."
-    ]
+  "mitre": [
+   {
+    "id": "T1053.005",
+    "tactic": "Persistence",
+    "name": "Scheduled Task/Job: Scheduled Task"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "process_name",
+  "false_positives": [
+   "software deployment that registers tasks through schtasks"
+  ],
+  "response": [
+   "Read the XML or /TR action the task was given.",
+   "Check the account the task runs as and whether the binary it points at is expected."
+  ]
+ },
+ {
+  "id": "LH-WIN-020",
+  "title": "Rundll32 loading a module from a user-writable path",
+  "description": "rundll32 was pointed at a DLL under ProgramData, Temp or a user profile, or at a numeric export, which is how it runs payloads without a normal executable.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "process_name:regex": "rundll32\\.exe$",
+   "command_line:regex": "(\\\\programdata\\\\|\\\\temp\\\\|\\\\users\\\\public\\\\|\\\\appdata\\\\|,\\s*#\\d+)"
   },
-  {
-    "id": "LH-WIN-022",
-    "title": "cmd.exe running an administrative or scripting command",
-    "description": "cmd.exe was used to launch a task, service, registry or script command in one line, the usual wrapper around persistence and execution steps.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "process_name:regex": "cmd\\.exe$",
-      "command_line:regex": "/c\\s+(schtasks|sc\\b|reg\\b|wmic|powershell|bitsadmin|certutil|mshta|rundll32)"
-    },
-    "mitre": [
-      {
-        "id": "T1059.003",
-        "tactic": "Execution",
-        "name": "Command and Scripting Interpreter: Windows Command Shell"
-      }
-    ],
-    "severity": "low",
-    "confidence": 0.4,
-    "entity": "process_name",
-    "false_positives": [
-      "login scripts and management tooling that wrap commands in cmd /c"
-    ],
-    "response": [
-      "Read the wrapped command; the alert is about what it launched.",
-      "Check whether the parent process is a user application or a script host."
-    ]
+  "mitre": [
+   {
+    "id": "T1218.011",
+    "tactic": "Defense Evasion",
+    "name": "System Binary Proxy Execution: Rundll32"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "process_name",
+  "false_positives": [
+   "legacy installers that unpack into ProgramData"
+  ],
+  "response": [
+   "Hash the DLL the command line names and check it against the software catalogue.",
+   "Look at the parent process that launched rundll32."
+  ]
+ },
+ {
+  "id": "LH-WIN-021",
+  "title": "32-bit system binary invoked with a 64-bit path",
+  "description": "The image is under SysWOW64 while the command line names System32, the shape of a renamed or masqueraded system binary.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "process_name:regex": "syswow64\\\\(rundll32|cmd|powershell|svchost|explorer)\\.exe$",
+   "command_line:regex": "system32\\\\(rundll32|cmd|powershell|svchost|explorer)\\.exe"
   },
-  {
-    "id": "LH-WIN-023",
-    "title": "Directory Services Restore Mode password changed",
-    "description": "Event 4794 records a DSRM password set on a domain controller. Attackers use it to keep a foothold on the DC after the domain account is rotated, because the DSRM account is local to the DC and often not managed.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 4794
-    },
-    "mitre": [
-      {
-        "id": "T1098",
-        "tactic": "Persistence",
-        "name": "Account Manipulation"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "subject_user",
-    "false_positives": [
-      "an administrator legitimately recovering a domain controller with ntdsutil",
-      "DC promotion tooling that sets the DSRM password as part of a build"
-    ],
-    "response": [
-      "Confirm with the AD team whether a DC recovery or promotion was planned for this host.",
-      "Check what else the same account did on the DC around this time."
-    ]
+  "mitre": [
+   {
+    "id": "T1036.005",
+    "tactic": "Defense Evasion",
+    "name": "Masquerading: Match Legitimate Name or Location"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.55,
+  "entity": "process_name",
+  "false_positives": [
+   "32-bit applications that reach the 64-bit path through WOW64 redirection"
+  ],
+  "response": [
+   "Compare the image hash with the signed system binary.",
+   "Check the parent process and the modules the process loaded."
+  ]
+ },
+ {
+  "id": "LH-WIN-022",
+  "title": "cmd.exe running an administrative or scripting command",
+  "description": "cmd.exe was used to launch a task, service, registry or script command in one line, the usual wrapper around persistence and execution steps.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "process_name:regex": "cmd\\.exe$",
+   "command_line:regex": "/c\\s+(schtasks|sc\\b|reg\\b|wmic|powershell|bitsadmin|certutil|mshta|rundll32)"
   },
-  {
-    "id": "LH-WIN-024",
-    "title": "Handle opened on the LSASS process",
-    "description": "Object access auditing recorded a process handle on lsass.exe. Credential dumping tools open LSASS to read its memory, and this is the Security-log view of the same behaviour the Sysmon rule sees from the other side.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4656,
-        4663
-      ],
-      "ObjectName:regex": "lsass\\.exe$"
-    },
-    "mitre": [
-      {
-        "id": "T1003.001",
-        "tactic": "Credential Access",
-        "name": "OS Credential Dumping: LSASS Memory"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.6,
-    "entity": "ProcessName",
-    "false_positives": [
-      "endpoint protection and EDR agents reading LSASS",
-      "backup and monitoring tools that enumerate process memory"
-    ],
-    "response": [
-      "Read ProcessName and AccessMask on the event: a script host or an unsigned binary opening LSASS with broad access is the case worth escalating.",
-      "Correlate with the Sysmon rule LH-WIN-009 on the same host and minute."
-    ]
+  "mitre": [
+   {
+    "id": "T1059.003",
+    "tactic": "Execution",
+    "name": "Command and Scripting Interpreter: Windows Command Shell"
+   }
+  ],
+  "severity": "low",
+  "confidence": 0.4,
+  "entity": "process_name",
+  "false_positives": [
+   "login scripts and management tooling that wrap commands in cmd /c"
+  ],
+  "response": [
+   "Read the wrapped command; the alert is about what it launched.",
+   "Check whether the parent process is a user application or a script host."
+  ]
+ },
+ {
+  "id": "LH-WIN-023",
+  "title": "Directory Services Restore Mode password changed",
+  "description": "Event 4794 records a DSRM password set on a domain controller. Attackers use it to keep a foothold on the DC after the domain account is rotated, because the DSRM account is local to the DC and often not managed.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 4794
   },
-  {
-    "id": "LH-WIN-025",
-    "title": "Rundll32 loading a DLL through an 8.3 short name",
-    "description": "The command line names the DLL in 8.3 form. Short names are used to break string matching on the real filename and to fit a long path into a short command, and a DLL under a temporary or program-data path is the usual payload location.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        1,
-        4688
-      ],
-      "process_name:regex": "rundll32\\.exe$",
-      "command_line:regex": "[a-z0-9_]{1,8}~[0-9]\\.[a-z0-9]{2,4}"
-    },
-    "mitre": [
-      {
-        "id": "T1564.004",
-        "tactic": "Defense Evasion",
-        "name": "Hide Artifacts: NTFS File Attributes"
-      }
-    ],
-    "severity": "medium",
-    "confidence": 0.5,
-    "entity": "process_name",
-    "false_positives": [
-      "legacy installers that pass short paths to rundll32",
-      "vendor updaters that keep 8.3 names in their command line"
-    ],
-    "response": [
-      "Resolve the short name to the full path and check where the DLL actually sits.",
-      "Check the signature and first-seen time of that DLL."
-    ]
+  "mitre": [
+   {
+    "id": "T1098",
+    "tactic": "Persistence",
+    "name": "Account Manipulation"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "subject_user",
+  "false_positives": [
+   "an administrator legitimately recovering a domain controller with ntdsutil",
+   "DC promotion tooling that sets the DSRM password as part of a build"
+  ],
+  "response": [
+   "Confirm with the AD team whether a DC recovery or promotion was planned for this host.",
+   "Check what else the same account did on the DC around this time."
+  ]
+ },
+ {
+  "id": "LH-WIN-024",
+  "title": "Handle opened on the LSASS process",
+  "description": "Object access auditing recorded a process handle on lsass.exe. Credential dumping tools open LSASS to read its memory, and this is the Security-log view of the same behaviour the Sysmon rule sees from the other side.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4656,
+    4663
+   ],
+   "ObjectName:regex": "lsass\\.exe$"
   },
-  {
-    "id": "LH-WIN-026",
-    "title": "Remote thread created inside another process",
-    "description": "Sysmon event 8 records a thread created in a process other than the one creating it, the primitive process injection uses to run code inside a host process. The channel condition matters: EventID 8 exists on other Windows channels and means something else there, which is where the false positives came from before it was added.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 8,
-      "channel:contains": "Sysmon"
-    },
-    "mitre": [
-      {
-        "id": "T1055",
-        "tactic": "Defense Evasion",
-        "name": "Process Injection"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.6,
-    "entity": "process_name",
-    "false_positives": [
-      "debuggers and profilers",
-      "endpoint agents that inject into their own processes",
-      "some installers and updaters"
-    ],
-    "response": [
-      "Compare the source and target images; an unsigned source or one running from a user-writable path raises this."
-    ]
+  "mitre": [
+   {
+    "id": "T1003.001",
+    "tactic": "Credential Access",
+    "name": "OS Credential Dumping: LSASS Memory"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.6,
+  "entity": "ProcessName",
+  "false_positives": [
+   "endpoint protection and EDR agents reading LSASS",
+   "backup and monitoring tools that enumerate process memory"
+  ],
+  "response": [
+   "Read ProcessName and AccessMask on the event: a script host or an unsigned binary opening LSASS with broad access is the case worth escalating.",
+   "Correlate with the Sysmon rule LH-WIN-009 on the same host and minute."
+  ]
+ },
+ {
+  "id": "LH-WIN-025",
+  "title": "Rundll32 loading a DLL through an 8.3 short name",
+  "description": "The command line names the DLL in 8.3 form. Short names are used to break string matching on the real filename and to fit a long path into a short command, and a DLL under a temporary or program-data path is the usual payload location.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    1,
+    4688
+   ],
+   "process_name:regex": "rundll32\\.exe$",
+   "command_line:regex": "[a-z0-9_]{1,8}~[0-9]\\.[a-z0-9]{2,4}"
   },
-  {
-    "id": "LH-WIN-027",
-    "title": "InstallUtil loading an assembly from outside the .NET directory",
-    "description": "InstallUtil runs an installer assembly as managed code. Pointing it at a DLL outside the .NET framework directory is the signed-binary bypass (T1218.004): the interpreter is Microsoft-signed, the payload is not.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 1,
-      "command_line:regex": "(?i)installutil\\.exe"
-    },
-    "mitre": [
-      {
-        "id": "T1218.004",
-        "tactic": "Defense Evasion",
-        "name": "System Binary Proxy Execution: InstallUtil"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.65,
-    "entity": "process_name",
-    "false_positives": [
-      "developers running InstallUtil by hand against a build output",
-      "installers that shell out to InstallUtil"
-    ],
-    "response": [
-      "Read the assembly path in the command line; a user-writable path such as Temp or AppData is the signal."
-    ]
+  "mitre": [
+   {
+    "id": "T1564.004",
+    "tactic": "Defense Evasion",
+    "name": "Hide Artifacts: NTFS File Attributes"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.5,
+  "entity": "process_name",
+  "false_positives": [
+   "legacy installers that pass short paths to rundll32",
+   "vendor updaters that keep 8.3 names in their command line"
+  ],
+  "response": [
+   "Resolve the short name to the full path and check where the DLL actually sits.",
+   "Check the signature and first-seen time of that DLL."
+  ]
+ },
+ {
+  "id": "LH-WIN-026",
+  "title": "Remote thread created inside another process",
+  "description": "Sysmon event 8 records a thread created in a process other than the one creating it, the primitive process injection uses to run code inside a host process. The channel condition matters: EventID 8 exists on other Windows channels and means something else there, which is where the false positives came from before it was added.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 8,
+   "channel:contains": "Sysmon"
   },
-  {
-    "id": "LH-WIN-028",
-    "title": "regsvr32 loading a remote scriptlet",
-    "description": "Sysmon process creation for regsvr32.exe with the /i:http form, which makes the signed binary fetch and run a scriptlet from a URL instead of registering a local DLL. This is the execution shape of T1218.010 and needs no dropper on disk.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 1,
-      "channel:contains": "Sysmon",
-      "process_name:contains": "regsvr32",
-      "command_line:contains": "/i:http"
-    },
-    "mitre": [
-      {
-        "id": "T1218.010",
-        "tactic": "Defense Evasion",
-        "name": "System Binary Proxy Execution: Regsvr32"
-      }
-    ],
-    "severity": "critical",
-    "confidence": 0.8,
-    "entity": "process_name",
-    "false_positives": [
-      "an installer that registers a COM scriptlet hosted on an internal web server",
-      "software deployment tools that use regsvr32 with a URL in a legacy update path"
-    ],
-    "response": [
-      "Treat the URL as the payload location: block it and pull the scriptlet if it is still reachable."
-    ]
+  "mitre": [
+   {
+    "id": "T1055",
+    "tactic": "Defense Evasion",
+    "name": "Process Injection"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.6,
+  "entity": "process_name",
+  "false_positives": [
+   "debuggers and profilers",
+   "endpoint agents that inject into their own processes",
+   "some installers and updaters"
+  ],
+  "response": [
+   "Compare the source and target images; an unsigned source or one running from a user-writable path raises this."
+  ]
+ },
+ {
+  "id": "LH-WIN-027",
+  "title": "InstallUtil loading an assembly from outside the .NET directory",
+  "description": "InstallUtil runs an installer assembly as managed code. Pointing it at a DLL outside the .NET framework directory is the signed-binary bypass (T1218.004): the interpreter is Microsoft-signed, the payload is not.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 1,
+   "command_line:regex": "(?i)installutil\\.exe"
   },
-  {
-    "id": "LH-WIN-029",
-    "title": "Volume shadow copies deleted or recovery disabled",
-    "description": "vssadmin deleting shadow copies, or bcdedit turning off recovery, are the two commands ransomware runs before encryption so the host cannot be restored. Each is a single process creation, so the rule matches the command line rather than a sequence.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 1,
-      "channel:contains": "Sysmon",
-      "command_line:contains": "delete shadows"
-    },
-    "mitre": [
-      {
-        "id": "T1490",
-        "tactic": "Impact",
-        "name": "Inhibit System Recovery"
-      }
-    ],
-    "severity": "critical",
-    "confidence": 0.75,
-    "entity": "process_name",
-    "false_positives": [
-      "backup software that prunes shadow copies on a schedule",
-      "an administrator reclaiming disk space by hand"
-    ],
-    "response": [
-      "Check what else ran on the host in the same minute: vssadmin is rarely alone before encryption."
-    ]
+  "mitre": [
+   {
+    "id": "T1218.004",
+    "tactic": "Defense Evasion",
+    "name": "System Binary Proxy Execution: InstallUtil"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.65,
+  "entity": "process_name",
+  "false_positives": [
+   "developers running InstallUtil by hand against a build output",
+   "installers that shell out to InstallUtil"
+  ],
+  "response": [
+   "Read the assembly path in the command line; a user-writable path such as Temp or AppData is the signal."
+  ]
+ },
+ {
+  "id": "LH-WIN-028",
+  "title": "regsvr32 loading a remote scriptlet",
+  "description": "Sysmon process creation for regsvr32.exe with the /i:http form, which makes the signed binary fetch and run a scriptlet from a URL instead of registering a local DLL. This is the execution shape of T1218.010 and needs no dropper on disk.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 1,
+   "channel:contains": "Sysmon",
+   "process_name:contains": "regsvr32",
+   "command_line:contains": "/i:http"
   },
-  {
-    "id": "LH-WIN-030",
-    "title": "Recovery disabled through bcdedit",
-    "description": "bcdedit turning off the recovery environment or ignoring boot failures, the second half of the pre-encryption step in T1490. Kept apart from the shadow-copy rule so the two can be triaged separately: one is a deletion, the other a configuration change.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 1,
-      "channel:contains": "Sysmon",
-      "process_name:contains": "bcdedit",
-      "command_line:contains": "recoveryenabled"
-    },
-    "mitre": [
-      {
-        "id": "T1490",
-        "tactic": "Impact",
-        "name": "Inhibit System Recovery"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.7,
-    "entity": "process_name",
-    "false_positives": [
-      "imaging and recovery tools that change boot policy while preparing a machine"
-    ],
-    "response": [
-      "Compare with the host's baseline boot configuration; an unexplained change means the host cannot be recovered."
-    ]
+  "mitre": [
+   {
+    "id": "T1218.010",
+    "tactic": "Defense Evasion",
+    "name": "System Binary Proxy Execution: Regsvr32"
+   }
+  ],
+  "severity": "critical",
+  "confidence": 0.8,
+  "entity": "process_name",
+  "false_positives": [
+   "an installer that registers a COM scriptlet hosted on an internal web server",
+   "software deployment tools that use regsvr32 with a URL in a legacy update path"
+  ],
+  "response": [
+   "Treat the URL as the payload location: block it and pull the scriptlet if it is still reachable."
+  ]
+ },
+ {
+  "id": "LH-WIN-029",
+  "title": "Volume shadow copies deleted or recovery disabled",
+  "description": "vssadmin deleting shadow copies, or bcdedit turning off recovery, are the two commands ransomware runs before encryption so the host cannot be restored. Each is a single process creation, so the rule matches the command line rather than a sequence.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 1,
+   "channel:contains": "Sysmon",
+   "command_line:contains": "delete shadows"
   },
-  {
-    "id": "LH-WIN-031",
-    "title": "Run key written to start a program at logon",
-    "description": "Sysmon registry event 13 writing under CurrentVersion\\Run, RunOnce or RunOnceEx, the classic persistence location. Matched on the key path so a value name cannot hide it.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id": 13,
-      "channel:contains": "Sysmon",
-      "TargetObject:contains": "\\CurrentVersion\\Run"
-    },
-    "mitre": [
-      {
-        "id": "T1547.001",
-        "tactic": "Persistence",
-        "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder"
-      }
-    ],
-    "severity": "high",
-    "confidence": 0.6,
-    "entity": "process_name",
-    "false_positives": [
-      "legitimate installers registering an updater",
-      "management agents that keep themselves running"
-    ],
-    "response": [
-      "Read the written value: the command it starts is the thing to judge, not the key."
-    ]
+  "mitre": [
+   {
+    "id": "T1490",
+    "tactic": "Impact",
+    "name": "Inhibit System Recovery"
+   }
+  ],
+  "severity": "critical",
+  "confidence": 0.75,
+  "entity": "process_name",
+  "false_positives": [
+   "backup software that prunes shadow copies on a schedule",
+   "an administrator reclaiming disk space by hand"
+  ],
+  "response": [
+   "Check what else ran on the host in the same minute: vssadmin is rarely alone before encryption."
+  ]
+ },
+ {
+  "id": "LH-WIN-030",
+  "title": "Recovery disabled through bcdedit",
+  "description": "bcdedit turning off the recovery environment or ignoring boot failures, the second half of the pre-encryption step in T1490. Kept apart from the shadow-copy rule so the two can be triaged separately: one is a deletion, the other a configuration change.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 1,
+   "channel:contains": "Sysmon",
+   "process_name:contains": "bcdedit",
+   "command_line:contains": "recoveryenabled"
   },
-  {
-    "id": "LH-WIN-032",
-    "title": "Root certificate installed through certutil",
-    "description": "Sysmon 1 / Security 4688 running certutil with -addstore, which installs a certificate into a local store. It is how an operator makes a forged TLS certificate trusted on the host, and it is not something a workstation does unattended.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "command_line:regex": "certutil(\\.exe)?[^\\n]*\\s-addstore\\b"
-    },
-    "severity": "high",
-    "confidence": 0.8,
-    "entity": "host",
-    "mitre": [
-      {
-        "id": "T1553.004",
-        "tactic": "Defense Evasion",
-        "name": "Subvert Trust Controls: Install Root Certificate"
-      }
-    ],
-    "false_positives": [
-      "an enterprise PKI enrolment script that pushes an internal CA into the store",
-      "a help-desk procedure that installs a corporate interception certificate"
-    ],
-    "response": [
-      "Check which store the certificate went into and read its thumbprint.",
-      "Compare the certificate subject with the organisation's own PKI.",
-      "Remove the certificate and check for a proxy or interception tool on the host."
-    ]
+  "mitre": [
+   {
+    "id": "T1490",
+    "tactic": "Impact",
+    "name": "Inhibit System Recovery"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "process_name",
+  "false_positives": [
+   "imaging and recovery tools that change boot policy while preparing a machine"
+  ],
+  "response": [
+   "Compare with the host's baseline boot configuration; an unexplained change means the host cannot be recovered."
+  ]
+ },
+ {
+  "id": "LH-WIN-031",
+  "title": "Run key written to start a program at logon",
+  "description": "Sysmon registry event 13 writing under CurrentVersion\\Run, RunOnce or RunOnceEx, the classic persistence location. Matched on the key path so a value name cannot hide it.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id": 13,
+   "channel:contains": "Sysmon",
+   "TargetObject:contains": "\\CurrentVersion\\Run"
   },
-  {
-    "id": "LH-WIN-033",
-    "title": "BITS job created or repurposed from the command line",
-    "description": "bitsadmin creating a job, setting its notify command line or resuming one. A transfer through BITS is ordinary, but a job whose notify command line is set, or one created by hand and resumed later, is how BITS is used to persist and to relaunch a payload outside the process tree that started it.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1
-      ],
-      "process_name:regex": "bitsadmin(\\.exe)?$",
-      "command_line:regex": "/(create|setnotifycmdline|resume|setminretrydelay|addfile)\\b"
-    },
-    "severity": "medium",
-    "confidence": 0.7,
-    "entity": "host",
-    "mitre": [
-      {
-        "id": "T1197",
-        "tactic": "Persistence",
-        "name": "BITS Jobs"
-      }
-    ],
-    "false_positives": [
-      "a software deployment tool that stages installers with bitsadmin",
-      "an administrator resuming a large download by hand"
-    ],
-    "response": [
-      "Read the job with bitsadmin /list /allusers /verbose and check its notify command line.",
-      "Check whether the notify command line points at a user-writable path.",
-      "Cancel the job and look for the payload it references."
-    ]
+  "mitre": [
+   {
+    "id": "T1547.001",
+    "tactic": "Persistence",
+    "name": "Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.6,
+  "entity": "process_name",
+  "false_positives": [
+   "legitimate installers registering an updater",
+   "management agents that keep themselves running"
+  ],
+  "response": [
+   "Read the written value: the command it starts is the thing to judge, not the key."
+  ]
+ },
+ {
+  "id": "LH-WIN-032",
+  "title": "Root certificate installed through certutil",
+  "description": "Sysmon 1 / Security 4688 running certutil with -addstore, which installs a certificate into a local store. It is how an operator makes a forged TLS certificate trusted on the host, and it is not something a workstation does unattended.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "command_line:regex": "certutil(\\.exe)?[^\\n]*\\s-addstore\\b"
   },
-  {
-    "id": "LH-WIN-034",
-    "title": "UAC bypass through a shell open command hijack",
-    "description": "A registry write that repoints the shell open command of an auto-elevated binary (ms-settings or mscfile) at another program. That is the durable half of the fodhelper and eventvwr UAC bypasses: an unelevated process plants the command, then starts the elevated binary and it runs the planted command. The write is the marker; the launch of eventvwr or fodhelper on its own is ordinary administration and is deliberately not matched.",
-    "source": [
-      "windows"
-    ],
-    "match": {
-      "event_id:in": [
-        4688,
-        1,
-        13
-      ],
-      "command_line:regex": "reg(\\.exe)?\\s+add[^\\n]*(ms-settings|mscfile)\\\\shell\\\\open\\\\command"
+  "severity": "high",
+  "confidence": 0.8,
+  "entity": "host",
+  "mitre": [
+   {
+    "id": "T1553.004",
+    "tactic": "Defense Evasion",
+    "name": "Subvert Trust Controls: Install Root Certificate"
+   }
+  ],
+  "false_positives": [
+   "an enterprise PKI enrolment script that pushes an internal CA into the store",
+   "a help-desk procedure that installs a corporate interception certificate"
+  ],
+  "response": [
+   "Check which store the certificate went into and read its thumbprint.",
+   "Compare the certificate subject with the organisation's own PKI.",
+   "Remove the certificate and check for a proxy or interception tool on the host."
+  ]
+ },
+ {
+  "id": "LH-WIN-033",
+  "title": "BITS job created or repurposed from the command line",
+  "description": "bitsadmin creating a job, setting its notify command line or resuming one. A transfer through BITS is ordinary, but a job whose notify command line is set, or one created by hand and resumed later, is how BITS is used to persist and to relaunch a payload outside the process tree that started it.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1
+   ],
+   "process_name:regex": "bitsadmin(\\.exe)?$",
+   "command_line:regex": "/(create|setnotifycmdline|resume|setminretrydelay|addfile)\\b"
+  },
+  "severity": "medium",
+  "confidence": 0.7,
+  "entity": "host",
+  "mitre": [
+   {
+    "id": "T1197",
+    "tactic": "Persistence",
+    "name": "BITS Jobs"
+   }
+  ],
+  "false_positives": [
+   "a software deployment tool that stages installers with bitsadmin",
+   "an administrator resuming a large download by hand"
+  ],
+  "response": [
+   "Read the job with bitsadmin /list /allusers /verbose and check its notify command line.",
+   "Check whether the notify command line points at a user-writable path.",
+   "Cancel the job and look for the payload it references."
+  ]
+ },
+ {
+  "id": "LH-WIN-034",
+  "title": "UAC bypass through a shell open command hijack",
+  "description": "A registry write that repoints the shell open command of an auto-elevated binary (ms-settings or mscfile) at another program. That is the durable half of the fodhelper and eventvwr UAC bypasses: an unelevated process plants the command, then starts the elevated binary and it runs the planted command. The write is the marker; the launch of eventvwr or fodhelper on its own is ordinary administration and is deliberately not matched.",
+  "source": [
+   "windows"
+  ],
+  "match": {
+   "event_id:in": [
+    4688,
+    1,
+    13
+   ],
+   "command_line:regex": "reg(\\.exe)?\\s+add[^\\n]*(ms-settings|mscfile)\\\\shell\\\\open\\\\command"
+  },
+  "severity": "high",
+  "confidence": 0.8,
+  "entity": "host",
+  "mitre": [
+   {
+    "id": "T1548.002",
+    "tactic": "Privilege Escalation",
+    "name": "Abuse Elevation Control Mechanism: Bypass User Account Control"
+   }
+  ],
+  "false_positives": [
+   "an installer that registers a file association under HKCU",
+   "an enterprise script that sets a DelegateExecute handler for ms-settings"
+  ],
+  "response": [
+   "Read the registry value that was written and its data.",
+   "Check the parent process that ran reg add and its user context.",
+   "Look for the child process the elevated binary launched straight afterwards."
+  ]
+ },
+ {
+  "id": "LH-WIN-035",
+  "title": "PsExec-style tool used to run a command on another host",
+  "description": "A remote-execution tool from the PsExec family ran with a target host or with -c to copy a command over. PsExec reaches a machine through the ADMIN$ share and starts a service there, so this is both the lateral-movement mechanism and the execution step: one line covers a jump from a workstation to a server and a jump from that server onwards.",
+  "source": [
+   "windows",
+   "sysmon"
+  ],
+  "match": {
+   "event_type": "process_create",
+   "any_of": [
+    {
+     "image:regex": "(?i)\\\\(?:psexec|paexec|smexec|remcom)(?:64)?\\.exe$"
     },
-    "severity": "high",
-    "confidence": 0.8,
-    "entity": "host",
-    "mitre": [
-      {
-        "id": "T1548.002",
-        "tactic": "Privilege Escalation",
-        "name": "Abuse Elevation Control Mechanism: Bypass User Account Control"
-      }
-    ],
-    "false_positives": [
-      "an installer that registers a file association under HKCU",
-      "an enterprise script that sets a DelegateExecute handler for ms-settings"
-    ],
-    "response": [
-      "Read the registry value that was written and its data.",
-      "Check the parent process that ran reg add and its user context.",
-      "Look for the child process the elevated binary launched straight afterwards."
-    ]
-  }
+    {
+     "command_line:regex": "(?i)\\b(?:psexec|paexec|smexec|remcom)(?:64)?\\.exe\\b[^\\n]{0,160}\\\\\\\\[a-z0-9_.-]+"
+    },
+    {
+     "command_line:regex": "(?i)\\b(?:psexec|paexec|smexec|remcom)(?:64)?\\.exe\\b[^\\n]{0,80}\\s-(?:c|d|s)\\b"
+    }
+   ]
+  },
+  "mitre": [
+   {
+    "id": "T1021.002",
+    "tactic": "Lateral Movement",
+    "name": "Remote Services: SMB/Windows Admin Shares"
+   },
+   {
+    "id": "T1569.002",
+    "tactic": "Execution",
+    "name": "System Services: Service Execution"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.75,
+  "entity": "host",
+  "false_positives": [
+   "an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates",
+   "a software deployment product that ships a renamed copy of PsExec"
+  ],
+  "response": [
+   "Read the target host and the command: a host outside the operator's normal set, or a command that copies a payload, is the finding.",
+   "Check the account that ran it and whether that account has admin rights on the target.",
+   "Look for the same source host reaching several targets in a short window, which is how a ransomware operator moves."
+  ]
+ }
 ]

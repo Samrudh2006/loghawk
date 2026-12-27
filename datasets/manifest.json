@@ -119,9 +119,9 @@
    "sha256": "ae66c083bde9f793ebaa7f15807a99645b15d6f958894349e5026ced597665ea"
   },
   {
-   "name": "holdout-T1021.002",
+   "name": "attack-T1021.002",
    "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1021.002/atomic_red_team/windows-sysmon.log",
-   "path": "holdout/T1021.002.log",
+   "path": "attack/T1021.002.log",
    "format": "windows",
    "label": "T1021.002",
    "bytes": 21361,
