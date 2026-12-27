@@ -103,7 +103,7 @@ The full table, with the caveat on each number, is under [Measured results](#mea
 ### Limits
 
 * **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP.
-* **Windows precision is one benign corpus, not your estate.** 34 of the 64 rules are Windows rules, and 11 of them fired at least once on ordinary activity.
+* **Windows precision is one benign corpus, not your estate.** 34 of the 66 rules are Windows rules, and 11 of them fired at least once on ordinary activity.
 * **The 15 of 15 is not a blind test.** Those rules were written while reading those captures. The held-out set is 0 of 12, and that is the number to trust about breadth.
 * **64 rules is a working set, not a detection library.** `docs/DETECTIONS.md` lists every rule.
 * **No threat-intel enrichment.** Rules fire on behaviour, not on a feed.
@@ -254,7 +254,7 @@ The first run found a real gap: Chainsaw covered DCSync, AD object access, sched
 What the comparison does not say:
 
 * It is six files and 69 events. A shape check, not a benchmark.
-* Chainsaw ships 2,349 Sigma rules against LogHawk's 64. Breadth is Chainsaw's, and a tuned deployment would do better still.
+* Chainsaw ships 2,349 Sigma rules against LogHawk's 66. Breadth is Chainsaw's, and a tuned deployment would do better still.
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no environment filters.
 * The captures are attack-only, so neither tool's precision is measured here.
 * LogHawk's single alert on `kerberos_pwd_spray_4771.evtx` is a log-cleared detection on a Kerberos spray capture: technically correct, practically noise. Count it as noise, not a win.
@@ -488,7 +488,7 @@ the engine.
 
 * **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP and does not read the EVTX binary while Windows is writing it.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
-* **Windows precision is measured on one benign corpus, not on your estate.** 34 of the 64 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 34 Windows rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. The three rules added on 24 Dec (certutil -addstore, bitsadmin job, the ms-settings shell open write) cost none: the first version of the UAC rule also matched Event Viewer opening through mmc.exe, one false positive, and that branch was removed rather than kept. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
+* **Windows precision is measured on one benign corpus, not on your estate.** 34 of the 66 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 34 Windows rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. The three rules added on 24 Dec (certutil -addstore, bitsadmin job, the ms-settings shell open write) cost none: the first version of the UAC rule also matched Event Viewer opening through mmc.exe, one false positive, and that branch was removed rather than kept. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
 * **The ATT&CK 15 of 15 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
 
   **The honest number is 0 of 12, and it was 0 of 15 before that.** Fifteen techniques were held out first; measured on 23 Dec 2026 before any rule targeted them, the engine raised 42 alerts across 103,153 events and not one mapped to the technique its capture exercises, so coverage was **0 of 15**. Four rules were then written against captures from that set (T1218.010, T1490, T1547.001), which is what makes a set stop being blind, so it is kept as `PREVIOUSLY_HELDOUT` and a new set of 12 techniques that no rule targets was frozen the same day. On 24 Dec three of those twelve got rules (T1197, T1548.002, T1553.004), so they moved into the tuned set, where the matrix reports whether each rule fires on the capture it was written against, and three techniques no rule targets were measured and added in their place (T1036.003, T1218.001, T1218.007). The held-out set is still twelve: T1003.002, T1021.002, T1036.003, T1069.001, T1087.001, T1218.001, T1218.007, T1222.001, T1485, T1546.003, T1550.002, T1562.004. On it the engine raises alerts but maps none of them to the technique, so coverage is **0 of 12**. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score. What this says is that the library has precision on the families it targets and almost no breadth, which is the next thing to fix.
@@ -584,7 +584,7 @@ index.html   the browser console (runs the engine client-side)
 
 ## Detections
 
-64 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/DETECTIONS.md).
+66 rules across five log families. Full table with false-positive notes and response steps: [`docs/DETECTIONS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/DETECTIONS.md).
 
 | Family | Rules | Examples |
 | --- | --- | --- |
@@ -617,7 +617,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 
 ## Roadmap
 
-* Import SigmaHQ rules into the rule model so the 64 hand-written rules and the community set can be scored on the same captures.
+* Import SigmaHQ rules into the rule model so the 66 hand-written rules and the community set can be scored on the same captures.
 * Read EVTX directly, instead of requiring a conversion step.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.
