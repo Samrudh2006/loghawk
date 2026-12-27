@@ -10,9 +10,9 @@ alert from a committed capture to prove the STIX bundle carries it.
 """
 from __future__ import annotations
 
-import glob
 import json
 import os
+import tempfile
 import unittest
 
 from loghawk import export
@@ -71,17 +71,39 @@ class ExportTests(unittest.TestCase):
         self.assertNotEqual(before, after)
 
     def test_a_real_alert_travels_with_its_stix_bundle(self):
-        captures = sorted(glob.glob(os.path.join(ROOT, "datasets", "attack", "*.log")))
-        if not captures:
-            self.skipTest("no committed attack capture to raise an alert from")
-        result = None
-        for path in captures:
+        """One event, written here, that the rule is supposed to catch.
+
+        This used to scan datasets/attack/*.log and skip when the directory was
+        empty - which it always is in the unit job, because that job does not
+        download the corpora. So the STIX path was skipped on every push, and a
+        skip that is permanent is a test that does not exist. The event below is
+        the shape the parser reads (winlogbeat), and vssadmin deleting shadow
+        copies is exactly what LH-WIN-029 is for, so if the rule or the export
+        breaks this fails instead of skipping.
+        """
+        event = """<Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+  <System>
+    <Provider Name="Microsoft-Windows-Sysmon" Guid="{5770385f-c22a-43e0-bf4c-06f5698ffbd9}"/>
+    <EventID>1</EventID>
+    <Channel>Microsoft-Windows-Sysmon/Operational</Channel>
+    <Computer>WS01</Computer>
+    <TimeCreated SystemTime="2026-12-27T01:02:03.000Z"/>
+  </System>
+  <EventData>
+    <Data Name="Image">C:\\Windows\\System32\\vssadmin.exe</Data>
+    <Data Name="CommandLine">vssadmin delete shadows /all /quiet</Data>
+    <Data Name="ProcessId">4242</Data>
+  </EventData>
+</Event>
+"""
+        with tempfile.TemporaryDirectory() as workdir:
+            path = os.path.join(workdir, "one-event.xml")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(event)
             result = triage_files([path], self.rules, fmt="windows")
-            if result.alerts:
-                break
-        if result is None or not result.alerts:
-            self.skipTest("the committed captures raised no alert")
-        alert = result.alerts[0]
+        self.assertTrue(result.alerts, "the vssadmin event raised no alert; LH-WIN-029 should have")
+        self.assertIn("LH-WIN-029", [a.rule_id for a in result.alerts])
+        alert = next(a for a in result.alerts if a.rule_id == "LH-WIN-029")
         rule = next(r for r in self.rules if r.id == alert.rule_id)
         bundle = export.to_stix(rule, alert)
         observed = [o for o in bundle["objects"] if o["type"] == "observed-data"]
