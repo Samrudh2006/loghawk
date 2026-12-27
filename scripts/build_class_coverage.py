@@ -59,10 +59,10 @@ CLASSES = [
     ("Web: parameter tampering (hidden field, value domain, method)", [],
      ["LH-WEB-013", "LH-WEB-014", "LH-WEB-016", "LH-WEB-019"]),
     ("Web: forced browsing / file discovery", [], ["LH-WEB-006", "LH-WEB-015", "LH-WEB-018"]),
-    ("Web: SSRF", [], []),
+    ("Web: SSRF", [], ["LH-WEB-021"]),
     ("Web: insecure deserialization", [], []),
     ("Web: authentication bypass", [], []),
-    ("Web: open redirect", [], []),
+    ("Web: open redirect", [], ["LH-WEB-022"]),
 ]
 
 HEADER = """# LogHawk: attack-class coverage

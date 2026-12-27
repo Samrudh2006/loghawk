@@ -22,9 +22,9 @@ and more, and counting it once would report eight exploits as one.
 | | |
 | --- | --- |
 | Classes in this matrix | 22 |
-| Covered, with a real sample | **15** |
+| Covered, with a real sample | **17** |
 | Covered, no real sample (counted as uncovered) | **1** |
-| Not covered | **6** |
+| Not covered | **4** |
 
 ## The matrix
 
@@ -48,10 +48,10 @@ and more, and counting it once would report eight exploits as one.
 | Web: server-side include injection | - | LH-WEB-011 | LH-WEB-011 | covered |
 | Web: parameter tampering (hidden field, value domain, method) | - | LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-019 | LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-019 | covered |
 | Web: forced browsing / file discovery | - | LH-WEB-006, LH-WEB-015, LH-WEB-018 | LH-WEB-006, LH-WEB-015, LH-WEB-018 | covered |
-| Web: SSRF | - | **none** | - | not covered |
+| Web: SSRF | - | LH-WEB-021 | LH-WEB-021 | covered |
 | Web: insecure deserialization | - | **none** | - | not covered |
 | Web: authentication bypass | - | **none** | - | not covered |
-| Web: open redirect | - | **none** | - | not covered |
+| Web: open redirect | - | LH-WEB-022 | LH-WEB-022 | covered |
 
 ## What this does not claim
 

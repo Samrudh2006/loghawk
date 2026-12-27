@@ -710,5 +710,84 @@
    "Check the status code: a 200 on /etc/passwd is an exposure, a 400 or 403 is a blocked attempt.",
    "Confirm the web server does not normalise the path before the application reads it."
   ]
+ },
+ {
+  "id": "LH-WEB-021",
+  "title": "Request parameter carries an absolute URL",
+  "description": "A parameter's value is a complete URL to a host the site does not serve. A form field is a value, not a fetch instruction; when a parameter is handed a full URL the request is asking the server to retrieve it, which is the server-side request forgery shape and how a scanner tests for one. The same shape reaches an internal metadata address or a redirect that leaves the site.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "any_of": [
+    {
+     "url_decoded:regex": "(?i)[?&][a-z0-9_.\\[\\]-]{1,40}=(?:https?:)?//[a-z0-9]"
+    },
+    {
+     "url_decoded_twice:regex": "(?i)[?&][a-z0-9_.\\[\\]-]{1,40}=(?:https?:)?//[a-z0-9]"
+    },
+    {
+     "body_decoded:regex": "(?i)(?:^|[&\\n])[a-z0-9_.\\[\\]-]{1,40}=(?:https?:)?//[a-z0-9]"
+    }
+   ]
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.55,
+  "entity": "src_ip",
+  "false_positives": [
+   "an application that legitimately takes a URL as a parameter: a webhook target, an avatar or image URL, a link preview, a redirect_uri in an OAuth flow",
+   "a link-sharing or bookmarking feature where the URL is the content"
+  ],
+  "response": [
+   "Read the parameter name: url, next, redirect, image, webhook and link are the ones applications really take.",
+   "Check what the server did with it: an outbound connection to that host in the egress log is the proof.",
+   "If the parameter is legitimate, the site should allowlist the hosts it will fetch."
+  ]
+ },
+ {
+  "id": "LH-WEB-022",
+  "title": "Redirect parameter pointed off-site",
+  "description": "A parameter whose name says it decides where the browser goes next carries an absolute URL, a scheme-relative //host, or a backslash-escaped variant of one. That is the open-redirect probe: if the application sends the visitor there without checking the host, the site becomes a credible link in a phishing chain because the URL a victim sees starts with the real domain.",
+  "source": [
+   "weblog"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "any_of": [
+    {
+     "url_decoded:regex": "(?i)[?&](redirect|redirect_uri|redirect_url|url|next|return|returnurl|return_url|dest|destination|goto|target|continue|callback|forward|link|site|back)=((https?):)?(//|\\\\\\\\)[a-z0-9]"
+    },
+    {
+     "url_decoded_twice:regex": "(?i)[?&](redirect|redirect_uri|redirect_url|url|next|return|returnurl|return_url|dest|destination|goto|target|continue|callback|forward|link|site|back)=((https?):)?(//|\\\\\\\\)[a-z0-9]"
+    }
+   ]
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   }
+  ],
+  "severity": "medium",
+  "confidence": 0.6,
+  "entity": "src_ip",
+  "false_positives": [
+   "an OAuth client that sends its own registered redirect_uri to the authorization endpoint, which is the documented flow",
+   "a partner or affiliate link parameter that legitimately points at another domain"
+  ],
+  "response": [
+   "Check whether the application compares the host against an allowlist before issuing the redirect.",
+   "Follow the request with curl and read the Location header: a 302 to the supplied host is the vulnerability.",
+   "Look for the same parameter used with a host that resembles the site's own name."
+  ]
  }
 ]
