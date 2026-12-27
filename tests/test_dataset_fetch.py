@@ -59,7 +59,11 @@ class RetryingTests(unittest.TestCase):
         dest = os.path.join(self.tmpdir(), "csic.txt")
         size = fetch.download("https://example.invalid/csic.txt", dest)
         self.assertEqual(len(self.calls), 3)
-        self.assertEqual(self.delays, [2, 8])
+        # The policy is tuned, not fixed: assert what it has to be true of, so a
+        # longer backoff does not fail a test that is really about the retry.
+        self.assertEqual(self.delays, list(fetch.RETRY_DELAYS[:2]))
+        self.assertEqual(self.delays, sorted(self.delays))
+        self.assertGreaterEqual(sum(fetch.RETRY_DELAYS), 60, "the backoff must outlast a short outage")
         self.assertEqual(size, len(b"dataset bytes"))
 
     def test_three_faults_in_a_row_fail_loudly_with_the_url_and_the_error(self):
