@@ -252,6 +252,9 @@ def _detail_panels(incidents: List[Dict]) -> str:
             "<pre>%s</pre>" % _esc((item.get("raw") or item.get("message") or "").strip()[:700])
             for item in ordered[:2]
         ) or '<div class="muted">no raw evidence</div>'
+        if evidence.startswith("<pre>"):
+            evidence += ('<div class="muted small">Values that look like secrets are masked as '
+                         '[redacted:N chars]; <code>--no-redact</code> keeps the exact bytes.</div>')
         techniques = "".join(
             '<span class="tech">%s</span>' % _esc(t) for t in incident.get("techniques", [])
         ) or '<span class="muted">none</span>'

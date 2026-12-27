@@ -99,6 +99,9 @@ def render_markdown(incident: Incident) -> str:
             )
     lines.append("")
     lines.append("## Evidence")
+    lines.append("")
+    lines.append("_Values that look like secrets are masked as `[redacted:N chars]`; "
+                 "`--no-redact` keeps the exact bytes._")
     for alert in incident.alerts:
         for item in alert.evidence[:2]:
             lines.append("```")

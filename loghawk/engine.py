@@ -11,6 +11,7 @@ from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 from . import scoring
 from .baseline import PROFILE_BYTES, VALUE_BYTES, HostProfile
 from .profile import RequestProfile, profile_fields
+from .redact import redact as _redact
 from .model import Alert, Event, Incident
 from .parsers import parse_file
 from .rules import Rule, matches
@@ -82,6 +83,11 @@ class RunResult:
     rule_hits: Dict[str, int] = field(default_factory=dict)
     unmatched: int = 0
     elapsed_seconds: float = 0.0
+    # Evidence quotes real traffic, so secret-looking values are masked before
+    # they are written down. The count says how many, so a shared run.json states
+    # what was done to it.
+    redaction: bool = True
+    redacted_values: int = 0
 
     def stats(self) -> Dict[str, object]:
         return {
@@ -93,6 +99,8 @@ class RunResult:
             "incidents": len(self.incidents),
             "rule_hits": dict(sorted(self.rule_hits.items(), key=lambda kv: -kv[1])),
             "unmatched": self.unmatched,
+            "redaction": "on" if self.redaction else "off",
+            "redacted_values": self.redacted_values,
             "elapsed_seconds": round(self.elapsed_seconds, 2),
         }
 
@@ -110,6 +118,7 @@ class Engine:
         alert_sink: Optional[Any] = None,
         sweep_every: int = 4096,
         profile: Optional[RequestProfile] = None,
+        redact: bool = True,
     ) -> None:
         # Bounds are opt-in so a batch run over a finite capture behaves exactly
         # as it always has. The streaming path sets them, and ``bounds()``
@@ -140,6 +149,9 @@ class Engine:
         # another, so the caller names it, and the rules that read it are off
         # until it does.
         self.profile = profile
+        # Masking happens where evidence is written, not on the event: rules must
+        # read the real bytes or a detection would change with the setting.
+        self.redact_evidence = redact
         self.rules_without_profile = [
             rule.id for rule in self.rules
             if self.profile is None and profile_fields(rule.match)
@@ -284,13 +296,19 @@ class Engine:
         risk = scoring.score(rule.severity, rule.confidence, count, weight, distinct)
         evidence = []
         for event in events[:2] + events[-3:]:
+            message = (event.message or "")[:300]
+            raw = (event.raw or "")[:600]
+            if self.redact_evidence:
+                message, masked_message = _redact(message)
+                raw, masked_raw = _redact(raw)
+                self.result.redacted_values += masked_message + masked_raw
             evidence.append(
                 {
                     "ts": event.ts.isoformat() if event.ts else None,
                     "source": event.source,
                     "host": event.host,
-                    "message": (event.message or "")[:300],
-                    "raw": (event.raw or "")[:600],
+                    "message": message,
+                    "raw": raw,
                 }
             )
         alert = Alert(
@@ -583,9 +601,10 @@ def triage_files(
     correlate_window: int = 3600,
     assume_year: int = 2024,
     profile: Optional[RequestProfile] = None,
+    redact: bool = True,
 ) -> RunResult:
     engine = Engine(rules, asset_weights=asset_weights, correlate_window=correlate_window,
-                    profile=profile)
+                    profile=profile, redact=redact)
 
     def stream() -> Iterator[Event]:
         for path in paths:

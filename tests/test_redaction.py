@@ -1,0 +1,84 @@
+"""Evidence masks secret-shaped values, says so, and changes no detection."""
+
+import os
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from loghawk.engine import triage_files
+from loghawk.redact import redact
+from loghawk.rules import load_rules
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# The request that alerts also carries a password, so the alert's own evidence is
+# the thing being checked: a detection whose quote leaks a credential.
+# The request that alerts also carries a password, so the alert's own evidence is
+# the thing being checked: a detection whose quote leaks a credential.
+CAPTURE = (
+    "GET http://localhost:8080/tienda1/publico/anadir.jsp?id=2&nombre=Jam%F3n+Ib%E9rico"
+    "&precio=85&cantidad=%27%3B+DROP+TABLE+usuarios%3B+SELECT+*+FROM+datos"
+    "&password=hunter2 HTTP/1.1\n"
+    "Host: localhost\n\n"
+)
+
+
+class Redaction(unittest.TestCase):
+    def test_a_password_parameter_is_masked_with_its_length(self):
+        text, count = redact("GET /login?user=admin&password=hunter2 HTTP/1.1")
+        self.assertEqual(count, 1)
+        self.assertIn("password=[redacted:7 chars]", text)
+        self.assertNotIn("hunter2", text)
+        self.assertIn("user=admin", text)
+
+    def test_a_command_line_flag_is_masked(self):
+        text, count = redact("net.exe use \\\\host\\share -Password Hunter2! /user:svc")
+        self.assertEqual(count, 1)
+        self.assertIn("-Password [redacted:8 chars]", text)
+        self.assertNotIn("Hunter2", text)
+
+    def test_a_json_field_and_a_header_are_masked(self):
+        text, count = redact('{"api_key":"AKIA1234567890"}')
+        self.assertEqual(count, 1)
+        self.assertIn("[redacted:14 chars]", text)
+        text, count = redact("Authorization: Bearer eyJhbGciOiJIUzI1NiJ9")
+        self.assertEqual(count, 1)
+        self.assertIn("Authorization: [redacted:27 chars]", text)
+
+    def test_ordinary_parameters_are_left_alone(self):
+        for text in ("GET /p?q=password+reset HTTP/1.1",
+                     "GET /p?id=9f8e7d6c5b4a HTTP/1.1",
+                     '{"username":"admin"}'):
+            out, count = redact(text)
+            self.assertEqual((out, count), (text, 0))
+
+    def test_the_marker_cannot_be_mistaken_for_the_capture(self):
+        text, _ = redact("GET /p?token=abc123 HTTP/1.1")
+        self.assertIn("[redacted:6 chars]", text)
+        self.assertNotIn("[redacted]", text)
+
+    def test_redaction_does_not_move_a_single_detection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "capture.log")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(CAPTURE)
+            rules = load_rules([os.path.join(ROOT, "rules")])
+            on = triage_files([path], rules, fmt="httpraw", redact=True)
+            off = triage_files([path], rules, fmt="httpraw", redact=False)
+            self.assertEqual(
+                [(a.rule_id, a.risk, a.count) for a in on.alerts],
+                [(a.rule_id, a.risk, a.count) for a in off.alerts],
+            )
+            self.assertEqual(on.stats()["rule_hits"], off.stats()["rule_hits"])
+            self.assertGreater(on.redacted_values, 0)
+            self.assertEqual(off.redacted_values, 0)
+            self.assertIn("[redacted:", "".join(
+                item["raw"] + item["message"] for item in on.alerts[0].evidence))
+            self.assertIn("hunter2", "".join(
+                item["raw"] + item["message"] for item in off.alerts[0].evidence))
+
+
+if __name__ == "__main__":
+    unittest.main()

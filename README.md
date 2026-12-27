@@ -9,7 +9,7 @@
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**324 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**330 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 104,526 lines/s and 18.7 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -61,6 +61,8 @@ flowchart LR
 4. **Correlate.** Events that match one rule inside its window become a finding; findings that share an entity inside a short window become an incident with a priority.
 5. **Score and explain.** Each incident carries a score, and `loghawk explain` turns it into a paragraph that names the floor it crossed.
 6. **Write the ticket.** The run becomes a directory: findings, incidents, a printable ticket, and the run metadata (including whether a request profile was loaded).
+
+   **Evidence quotes real traffic.** Each alert keeps up to five contributing events, 300 characters of the formatted message and 600 of the raw line, because a finding nobody can check is not a finding. Values whose parameter, flag or header name looks like a secret (`password`, `token`, `api_key`, `cookie`, `authorization`, `otp`, `pin`, `secret`, `session`, `csrf`) are masked as `[redacted:N chars]` before anything is written, so the artifact says a value was there and how long it was rather than pretending the capture contained the marker. Matching always reads the real bytes, so redaction moves no detection. It is name-based only: a secret that is not named like one (a bare token in a path, an identifier in a referer) is not masked, so treat the output as being as sensitive as the capture. `--no-redact` keeps exact bytes, and the run prints how many values it masked.
 7. **Measure.** `eval` runs the same engine over labelled corpora and writes `eval/results.json`, which is where every number below comes from.
 
 A real example, the bundled sample:

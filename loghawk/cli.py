@@ -126,6 +126,7 @@ def cmd_triage(args: argparse.Namespace) -> int:
         correlate_window=args.correlate_window,
         assume_year=args.assume_year,
         profile=profile,
+        redact=not getattr(args, "no_redact", False),
     )
     # A rule that reads a request profile cannot fire without one, and a silent
     # zero is the wrong answer: say which rules are off and what turns them on.
@@ -135,6 +136,13 @@ def cmd_triage(args: argparse.Namespace) -> int:
               "<file> to turn them on; train one on your own benign traffic with "
               "scripts/build_request_profile.py." % ", ".join(off), file=sys.stderr)
     stats = result.stats()
+    # A run that masked evidence has to say so: the files it just wrote are the
+    # ones an analyst shares, and masked evidence is not reproducible byte for
+    # byte. Printed next to where the dedupe override prints.
+    if stats.get("redaction") == "on":
+        print("loghawk: evidence redacted, %d value(s) masked as [redacted:N chars] "
+              "(--no-redact keeps exact bytes)" % stats.get("redacted_values", 0),
+              file=sys.stderr)
     if not stats.get("events"):
         # A file the parsers accepted but produced nothing from is the quietest
         # wrong answer this tool can give: "0 alerts" over a non-empty log reads
@@ -350,6 +358,10 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--out", default="runs/latest", help="output directory")
     triage.add_argument("--config", default="", help="JSON file with asset weights")
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
+    triage.add_argument("--no-redact", action="store_true",
+                        help="keep exact bytes in alert evidence. Evidence masks the values of "
+                             "password/token/cookie/authorization-shaped parameters and flags as "
+                             "[redacted:N chars] by default; matching always sees the real bytes")
     triage.add_argument("--dedupe-seconds", type=int, default=None, metavar="N",
                         help="override every rule's dedupe window: N seconds, 0 to report every "
                              "detection. Dedupe is an alert-volume control (one alert per window "
