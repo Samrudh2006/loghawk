@@ -83,7 +83,16 @@ class RunFileTests(unittest.TestCase):
         result = self._run()
         self.assertTrue(result.incidents, "the run produced no incident to render")
         ticket = render_markdown(result.incidents[0])
-        self.assertNotIn("<script>alert(1)</script>", ticket)
+        # Two contexts, two rules. Outside a fenced block the payload arrives
+        # escaped, because it is rendered and would otherwise be markup. Inside
+        # the fence it arrives literally, because CommonMark does not decode
+        # entities there and escaping would corrupt the evidence.
+        import re
+        prose = re.sub(r"^`{3,}\n.*?^`{3,}$", "", ticket, flags=re.S | re.M)
+        self.assertNotIn("<script>alert(1)</script>", prose)
+        self.assertIn("&lt;script&gt;", prose)
+        fenced = "".join(re.findall(r"^`{3,}\n(.*?)^`{3,}$", ticket, flags=re.S | re.M))
+        self.assertIn("<script>alert(1)</script>", fenced)
 
     def test_the_ticket_keeps_unicode(self):
         engine = Engine([RULE])

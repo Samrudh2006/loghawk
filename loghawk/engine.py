@@ -296,8 +296,10 @@ class Engine:
         risk = scoring.score(rule.severity, rule.confidence, count, weight, distinct)
         evidence = []
         for event in events[:2] + events[-3:]:
-            message = (event.message or "")[:300]
-            raw = (event.raw or "")[:600]
+            full_message = event.message or ""
+            full_raw = event.raw or ""
+            message = full_message[:300]
+            raw = full_raw[:600]
             if self.redact_evidence:
                 message, masked_message = _redact(message)
                 raw, masked_raw = _redact(raw)
@@ -309,6 +311,10 @@ class Engine:
                     "host": event.host,
                     "message": message,
                     "raw": raw,
+                    # What the line was before it was cut, so a reader is told the
+                    # quote is partial instead of assuming it is whole.
+                    "message_chars": len(full_message),
+                    "raw_chars": len(full_raw),
                 }
             )
         alert = Alert(

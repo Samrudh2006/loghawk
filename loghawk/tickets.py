@@ -8,6 +8,8 @@ through :meth:`loghawk.model.Incident.to_dict`.
 from __future__ import annotations
 
 import html
+
+from . import quote
 from typing import List
 
 from . import __version__
@@ -48,7 +50,28 @@ def _technique_lines(incident: Incident) -> List[str]:
     return lines or ["- No ATT&CK mapping on this incident"]
 
 
+def _cell(text: str, limit: int, full_length=None) -> str:
+    """A table cell: pipes escaped so a payload cannot add a column, and a cut
+    marked with the tool's own token rather than a bare ellipsis."""
+    shown, total = quote.cut(text, limit)
+    total = int(full_length or total)
+    value = shown.replace("|", "\\|")
+    if total > len(shown):
+        value += " " + quote.cut_marker(len(shown), total)
+    return value
+
+
 def render_markdown(incident: Incident) -> str:
+    """Render one incident as Markdown.
+
+    Escaping is per context, and the difference matters: a table cell is
+    rendered, so captured text in it is HTML-escaped and its pipes escaped; a
+    fenced code block is not rendered, so the evidence inside it is written
+    literally. Adding escaping back inside the fence would not protect anything
+    (CommonMark does not decode entities in a code block) and would corrupt the
+    bytes an analyst is checking. loghawk.quote owns both rules - read it before
+    changing either.
+    """
     lines: List[str] = []
     lines.append("# %s - %s" % (incident.incident_id, _esc(incident.title)))
     lines.append("")
@@ -94,7 +117,7 @@ def render_markdown(incident: Incident) -> str:
                     _esc(item.get("ts") or "unknown"),
                     _esc(item.get("source", "")),
                     _esc(item.get("host", "")),
-                    _esc((item.get("message") or "").replace("|", "\\|")[:160]),
+                    _esc(_cell(item.get("message") or "", 160, item.get("message_chars"))),
                 )
             )
     lines.append("")
@@ -102,11 +125,22 @@ def render_markdown(incident: Incident) -> str:
     lines.append("")
     lines.append("_Values that look like secrets are masked as `[redacted:N chars]`; "
                  "`--no-redact` keeps the exact bytes._")
+    lines.append("")
     for alert in incident.alerts:
         for item in alert.evidence[:2]:
-            lines.append("```")
-            lines.append(_esc((item.get("raw") or item.get("message") or "").strip()[:600]))
-            lines.append("```")
+            raw = item.get("raw") or item.get("message") or ""
+            # The engine already cut the quote; the length it started from is
+            # what says whether this is the whole line.
+            total = int(item.get("raw_chars") or len(raw))
+            shown, _ = quote.cut(raw.strip(), 600)
+            # The fence is longer than any backtick run in the payload, so the
+            # capture cannot close the block and write the rest of the ticket.
+            lines.append(quote.fence(shown).rstrip("\n"))
+            note = quote.truncation_note(len(shown.strip()), total)
+            if note:
+                lines.append("")
+                lines.append(note)
+            lines.append("")
     lines.append("")
     lines.append("## Recommended actions")
     seen = set()

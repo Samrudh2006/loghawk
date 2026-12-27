@@ -9,6 +9,8 @@ when an evaluation result is available.
 from __future__ import annotations
 
 import html
+
+from . import quote
 import json
 import os
 from collections import Counter, defaultdict
@@ -249,7 +251,13 @@ def _detail_panels(incidents: List[Dict]) -> str:
             for item in ordered[:14]
         )
         evidence = "".join(
-            "<pre>%s</pre>" % _esc((item.get("raw") or item.get("message") or "").strip()[:700])
+            "<pre>%s</pre>%s" % (
+                _esc((item.get("raw") or item.get("message") or "").strip()[:700]),
+                ('<div class="muted small">%s</div>' % _esc(quote.truncation_note(
+                    min(700, len((item.get("raw") or "").strip())),
+                    int(item.get("raw_chars") or len(item.get("raw") or "")))))
+                if int(item.get("raw_chars") or 0) > min(700, len((item.get("raw") or "").strip()))
+                else "")
             for item in ordered[:2]
         ) or '<div class="muted">no raw evidence</div>'
         if evidence.startswith("<pre>"):
