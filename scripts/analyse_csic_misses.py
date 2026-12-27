@@ -52,6 +52,18 @@ def tags_for(flat: Dict, profile: RequestProfile) -> List[str]:
     return out or ["no visible difference from benign traffic"]
 
 
+def _reads(spec, field: str) -> bool:
+    """True when a match spec reads this exact field name."""
+    for key, value in spec.items():
+        if key == field or key.startswith(field + ":"):
+            return True
+        if key in ("any_of", "none_of") and any(_reads(sub, field) for sub in value):
+            return True
+        elif isinstance(value, dict) and _reads(value, field):
+            return True
+    return False
+
+
 def reads_profile(rule) -> bool:
     """True when the rule matches on a field only the request profile fills."""
     def walk(spec):
@@ -84,10 +96,15 @@ def main() -> int:
 
     totals = collections.Counter()
     taxonomy = collections.Counter()
-    # Signals the profile fills and no rule reads. Counted here so the claim
-    # "they add no recall on this capture" is a number the script prints rather
-    # than a sentence in a document.
+    # What the profile's own signals cover, and whether a rule reads each one.
+    # Counted here so the claim "they add no recall on this capture" is a number
+    # the script prints rather than a sentence in a document. The reader list is
+    # derived from the rules, because a document that says "no rule reads this"
+    # goes stale the moment someone writes one.
     unread = collections.Counter()
+    readers = {}
+    for field in (FIELD_PATH_APPENDED, FIELD_PATH_UNSERVED, FIELD_DOMAIN):
+        readers[field] = [r.id for r in load_rules(args.rules) if _reads(r.match, field)]
     examples = collections.defaultdict(list)
     for event in parse_file(os.path.join(args.data, BASE, "anomalousTrafficTest.txt"), fmt="httpraw"):
         flat = event.flat()
@@ -128,11 +145,12 @@ def main() -> int:
         for field in (FIELD_PATH_APPENDED, FIELD_PATH_UNSERVED, FIELD_DOMAIN):
             if annotated.get(field):
                 unread["benign_" + field] += 1
-    print("\nsignals the profile fills that no rule reads (on this capture):")
+    print("\nthe profile's own signals, and what they cover on this capture:")
     for field in (FIELD_PATH_APPENDED, FIELD_PATH_UNSERVED, FIELD_DOMAIN):
-        print("  %-24s %6d attack requests, %d of them missed, %d of %d benign"
+        print("  %-24s %6d attack requests, %d of them missed, %d of %d benign, read by %s"
               % (field, unread[field], unread[field + "_missed"],
-                 unread["benign_" + field], unread["benign_requests"]))
+                 unread["benign_" + field], unread["benign_requests"],
+                 ", ".join(readers[field]) or "no rule"))
     print("\nwhat the remaining misses are made of (a request can be in several classes):")
     missed = sum(totals[s + "_requests"] - totals[s + "_after"] for s in ("dev", "test")
                  if totals[s + "_requests"])

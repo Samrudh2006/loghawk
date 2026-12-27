@@ -42,14 +42,19 @@ misses across both halves), and it put appended-path misses at 37.9% (measured
 | No parameters at all | 2.3% | a stricter exact-path rule, at the cost of firing on assets added after training |
 | Malformed email, extra `@` | 1.7% | a typed-field rule: one `@`, a dot after it |
 
-**And the two levers this file used to propose are measured at zero.** The
-profile already fills `profile_path_appended`, `profile_path_unserved` and
-`profile_value_domain`; they fire on 1,428, 1,831 and 6,152 attack requests,
-**0 of the 1,044 misses carries any of them**, and 0 of 36,000 benign test
-requests does. Writing a rule per signal would add alert volume and no recall on
-this capture, so it is not the next move. What is left of this thread is the
-class at 63.8%, and that class is not a detection problem: it needs the
-application's data beside the log.
+**The two levers this file used to propose are written and measured.** The
+profile fills `profile_path_appended`, `profile_path_unserved` and
+`profile_value_domain`, and `LH-WEB-017`, `LH-WEB-018` and `LH-WEB-019` read them,
+each with a real-sample fixture. Measured 27 Dec 2026: they fire on 1,428, 1,831
+and 6,152 attack requests, **0 of the 1,044 misses carries any of them**, and 0
+of 36,000 benign test requests does. Tightening them would not move recall. What
+is left of this thread is the class at 63.8%, and that class is not a detection
+problem: it needs the application's data beside the log.
+
+Correction, 27 Dec 2026: this file said the three signals had no rule reading
+them. That was true when written and stopped being true when the rules landed.
+The numbers above are the re-measurement, printed by
+`scripts/analyse_csic_misses.py`.
 
 ## Why they are not written yet, and how to take them honestly
 

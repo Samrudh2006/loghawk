@@ -106,19 +106,27 @@ missed (489 over the whole attack capture, not over the held-out half), 57.0%
 name-only and 43.0% no-parameter, and none of those three shares reproduced.
 They are replaced by the script's output rather than re-typed.
 
-## The profile already fills three signals that no rule reads
+## The three signals the profile fills are covered, and the misses are elsewhere
 
 `RequestProfile.annotate` fills `profile_path_appended` (a served path with
 segments appended), `profile_path_unserved` (a file name in a directory the
 application serves that it never served) and `profile_value_domain` (a value
-outside the domain, shape or single-address rule learned for its field). No rule
-in `rules/` reads any of the three. Measured on 27 Dec 2026 over the whole CSIC
-capture: they fire on **1,428**, **1,831** and **6,152** attack requests, **0 of
-the 1,044 misses carries any of them**, and **0 of 36,000 benign test requests**
-carries any of them. Every request they flag is already caught by a payload rule,
-so writing a rule per signal would add alerts and no recall on this capture -
-which is the reason the next lever is named above as a data check rather than as
-another rule. The numbers come from the same script as the taxonomy.
+outside the domain, shape or single-address rule learned for its field). Each
+has a rule - `LH-WEB-017`, `LH-WEB-018`, `LH-WEB-019` - and each has a real
+sample it fires on in `tests/fixtures/rule_samples.json`.
+
+Measured on 27 Dec 2026 over the whole CSIC capture
+(`scripts/analyse_csic_misses.py --data datasets`, which prints this table): they
+fire on **1,428**, **1,831** and **6,152** attack requests, **0 of the 1,044
+misses carries any of them**, and **0 of 36,000 benign test requests** does. So
+the miss population is not in these three classes at all: every request they
+flag is already caught, and the requests that are still missed carry none of
+their signals. Tightening those rules would not move recall by a request.
+
+An earlier version of this section, and of `NEXT.md`, said these signals had no
+rule reading them and proposed writing one per signal. That was true when it was
+written and stopped being true when the three rules landed; it was re-measured
+rather than re-argued on 27 Dec 2026.
 
 ## A profile on an application it was not trained on
 
