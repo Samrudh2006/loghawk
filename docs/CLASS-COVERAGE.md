@@ -61,12 +61,18 @@ requests this rule set still misses on CSIC and says why. A class marked *not
 covered* is a boundary, not a bug report: the parser reads the format and the
 rule has not been written yet.
 
-## Why two classes are still open, and what would close them
+## Why four classes are still open, and what would close them
 
-Both were looked for in the corpora this repository already carries and not found,
-which is why no rule was written for them: a rule with no real sample is a guess
-with a rule file around it.
+Each was looked for in the corpora this repository already carries and not
+found, which is why no rule was written for it: a rule with no real sample is a
+guess with a rule file around it.
 
+* **Exfiltration**. No rule targets it, and no capture in this repository labels
+  one: the ATT&CK capture list and the manifest carry no T1041, T1048 or T1567
+  scenario, and the web captures here are request logs with no labelled upload
+  stream. It needs a capture of a host moving data out with its benign
+  counterpart, so a bytes-out window per host can be measured for false positives
+  before it ships.
 * **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real
   sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` in the CSIC 2010
   attack capture, the Acunetix, Netsparker and w3af scanner captures, and the NASA
@@ -75,10 +81,15 @@ with a rule file around it.
 * **Insecure deserialization**. Grepped for `rO0AB`, `O:8:`, `__type=`, `%ac%ed`
   and `java.io.` in the same captures: zero occurrences. It needs a public capture
   of a serialized-object payload on the wire.
+* **Authentication bypass**. No rule targets it, and no capture here labels one.
+  Telling a bypass apart from a normal request needs the response code and the
+  login that preceded the request, and the access-log captures in this repository
+  carry neither as a pair. It needs a capture of an application with a login and a
+  labelled bypass, or it stays a gap.
 
-A third gap is a shape rather than a class: `LH-LNX-006` (a download piped into
-an interpreter) reads the command line of a process-creation record, which is
-what the Sysmon captures carry. A `sudo curl ... | sh` line in an `auth.log`
-arrives as a `sudo_command` event with the command in a different field, and
-auditd puts it in `command`; neither shape has a public capture in this
-repository, so the rule does not claim them. A stated limit, not a silent one.
+One gap is a shape rather than a class: `LH-LNX-006` (a download piped into an
+interpreter) reads the command line of a process-creation record, which is what the
+Sysmon captures carry. A `sudo curl ... | sh` line in an `auth.log` arrives as a
+`sudo_command` event with the command in a different field, and auditd puts it in
+`command`; neither shape has a public capture in this repository, so the rule does
+not claim them. A stated limit, not a silent one.

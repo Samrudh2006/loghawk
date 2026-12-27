@@ -31,6 +31,47 @@ RULES = os.path.join(ROOT, "rules", "*.json")
 SAMPLES = os.path.join(ROOT, "tests", "fixtures", "rule_samples.json")
 SEQUENCES = os.path.join(ROOT, "tests", "fixtures", "rule_sequences.json")
 OUT = os.path.join(ROOT, "docs", "CLASS-COVERAGE.md")
+INDEX = os.path.join(ROOT, "index.html")
+
+NUMWORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
+           7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+
+# One paragraph per class that no tested rule covers, saying what would close it.
+# A class that is not covered and has no entry here fails the build: an open class
+# the page does not account for is exactly the drift this file exists to stop.
+OPEN_NOTES = {
+    "Exfiltration": (
+        "* **Exfiltration**. No rule targets it, and no capture in this repository labels\n"
+        "  one: the ATT&CK capture list and the manifest carry no T1041, T1048 or T1567\n"
+        "  scenario, and the web captures here are request logs with no labelled upload\n"
+        "  stream. It needs a capture of a host moving data out with its benign\n"
+        "  counterpart, so a bytes-out window per host can be measured for false positives\n"
+        "  before it ships."),
+    "Web: LDAP / XPath injection": (
+        "* **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real\n"
+        "  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` in the CSIC 2010\n"
+        "  attack capture, the Acunetix, Netsparker and w3af scanner captures, and the NASA\n"
+        "  access log: zero occurrences. It needs a public capture of an application that\n"
+        "  takes LDAP or XPath input, or the rule stays untested."),
+    "Web: insecure deserialization": (
+        "* **Insecure deserialization**. Grepped for `rO0AB`, `O:8:`, `__type=`, `%ac%ed`\n"
+        "  and `java.io.` in the same captures: zero occurrences. It needs a public capture\n"
+        "  of a serialized-object payload on the wire."),
+    "Web: authentication bypass": (
+        "* **Authentication bypass**. No rule targets it, and no capture here labels one.\n"
+        "  Telling a bypass apart from a normal request needs the response code and the\n"
+        "  login that preceded the request, and the access-log captures in this repository\n"
+        "  carry neither as a pair. It needs a capture of an application with a login and a\n"
+        "  labelled bypass, or it stays a gap."),
+}
+
+LNX_SHAPE = (
+    "One gap is a shape rather than a class: `LH-LNX-006` (a download piped into an\n"
+    "interpreter) reads the command line of a process-creation record, which is what the\n"
+    "Sysmon captures carry. A `sudo curl ... | sh` line in an `auth.log` arrives as a\n"
+    "`sudo_command` event with the command in a different field, and auditd puts it in\n"
+    "`command`; neither shape has a public capture in this repository, so the rule does\n"
+    "not claim them. A stated limit, not a silent one.")
 
 # The taxonomy this file is measured against, written down rather than implied.
 # Non-web classes are anchored on ATT&CK ids; the web classes are anchored on the
@@ -166,29 +207,96 @@ def render(rows, counts) -> str:
     out.append("covered* is a boundary, not a bug report: the parser reads the format and the")
     out.append("rule has not been written yet.")
     out.append("")
-    out.append("## Why two classes are still open, and what would close them")
+    open_rows = [row for row in rows if row["status"] != "covered"]
+    unexplained = [row["class"] for row in open_rows if row["class"] not in OPEN_NOTES]
+    if unexplained:
+        raise SystemExit("open class with no explanation: %s" % ", ".join(unexplained))
+    out.append("## Why %s classes are still open, and what would close them"
+               % NUMWORD.get(len(open_rows), str(len(open_rows))))
     out.append("")
-    out.append("Both were looked for in the corpora this repository already carries and not found,")
-    out.append("which is why no rule was written for them: a rule with no real sample is a guess")
-    out.append("with a rule file around it.")
+    out.append("Each was looked for in the corpora this repository already carries and not")
+    out.append("found, which is why no rule was written for it: a rule with no real sample is a")
+    out.append("guess with a rule file around it.")
     out.append("")
-    out.append("* **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real")
-    out.append("  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` in the CSIC 2010")
-    out.append("  attack capture, the Acunetix, Netsparker and w3af scanner captures, and the NASA")
-    out.append("  access log: zero occurrences. It needs a public capture of an application that")
-    out.append("  takes LDAP or XPath input, or the rule stays untested.")
-    out.append("* **Insecure deserialization**. Grepped for `rO0AB`, `O:8:`, `__type=`, `%ac%ed`")
-    out.append("  and `java.io.` in the same captures: zero occurrences. It needs a public capture")
-    out.append("  of a serialized-object payload on the wire.")
+    for row in open_rows:
+        out.append(OPEN_NOTES[row["class"]])
     out.append("")
-    out.append("A third gap is a shape rather than a class: `LH-LNX-006` (a download piped into")
-    out.append("an interpreter) reads the command line of a process-creation record, which is")
-    out.append("what the Sysmon captures carry. A `sudo curl ... | sh` line in an `auth.log`")
-    out.append("arrives as a `sudo_command` event with the command in a different field, and")
-    out.append("auditd puts it in `command`; neither shape has a public capture in this")
-    out.append("repository, so the rule does not claim them. A stated limit, not a silent one.")
+    out.append(LNX_SHAPE)
     out.append("")
     return "\n".join(out)
+
+
+def open_class_names(rows):
+    """The classes no tested rule covers, as the page should name them."""
+    names = []
+    for row in rows:
+        if row["status"] == "covered":
+            continue
+        name = row["class"][len("Web: "):] if row["class"].startswith("Web: ") else row["class"]
+        first = name.split(" ")[0]
+        # An acronym keeps its case: "LDAP / XPath injection", not "lDAP".
+        if first.isupper() or any(ch.isupper() for ch in first[1:]):
+            names.append(name)
+        else:
+            names.append(name[0].lower() + name[1:])
+    return names
+
+
+def index_sentence(rows) -> str:
+    """The limits sentence on index.html, built from the matrix rather than typed."""
+    names = open_class_names(rows)
+    word = NUMWORD.get(len(names), str(len(names)))
+    ruleless = sum(1 for row in rows if row["status"] == "not covered")
+    untested = sum(1 for row in rows if row["status"] == "covered, untested")
+    if not names:
+        head = "Every attack class in the matrix is covered by a rule that fires on a real sample."
+        tail = ""
+    elif len(names) == 1:
+        head = "One attack class is not covered by a rule that has fired on a real sample: %s." % names[0]
+        tail = ""
+    else:
+        head = "%s attack classes are not covered by a rule that has fired on a real sample: %s and %s." % (
+            word.capitalize(), ", ".join(names[:-1]), names[-1])
+        tail = ""
+    if names and ruleless and untested:
+        tail = (" %s have no rule at all, and %s has a rule that has never fired on a real "
+                "sample, so a capture that exercises any of them proves nothing. "
+                % (NUMWORD.get(ruleless, str(ruleless)).capitalize(),
+                   NUMWORD.get(untested, str(untested))))
+    elif names and ruleless and not untested:
+        tail = (" No rule targets any of them, so a capture that exercises one comes back with "
+                "nothing for that class. ")
+    elif names and untested and not ruleless:
+        tail = (" The rule for %s has never fired on a real sample, so it proves nothing yet. "
+                % ("them" if untested > 1 else "it"))
+    return ("<li>%s%s"
+            '<a href="./docs/CLASS-COVERAGE.md">The class matrix</a> lists every class, the rule '
+            "that covers it, and whether that rule fires on a real sample - and a rule with no "
+            "real sample is counted as uncovered there, not as coverage.</li>" % (head, tail))
+
+
+def sync_index(rows, write: bool) -> str | None:
+    """Keep the limits sentence on index.html in step with the matrix."""
+    with open(INDEX, "r", encoding="utf-8") as handle:
+        page = handle.read()
+    # The sentence is the one limits item that links to the class matrix, so the
+    # link finds it whatever the wording around it says.
+    at = page.find("./docs/CLASS-COVERAGE.md")
+    if at == -1:
+        return "index.html has no attack-class limits sentence to keep in step"
+    start = page.rfind("<li>", 0, at)
+    end = page.find("</li>", at)
+    if start == -1 or end == -1:
+        return "index.html: could not isolate the attack-class limits sentence"
+    end += len("</li>")
+    want = index_sentence(rows)
+    if page[start:end] == want:
+        return None
+    if not write:
+        return "index.html names the wrong open classes; run --write"
+    with open(INDEX, "w", encoding="utf-8") as handle:
+        handle.write(page[:start] + want + page[end:])
+    return None
 
 
 def main() -> int:
@@ -205,6 +313,12 @@ def main() -> int:
             handle.write(text)
         print("wrote %s: %d covered, %d covered-untested, %d not covered"
               % (OUT, counts["covered"], counts["untested"], counts["uncovered"]))
+        problem = sync_index(rows, write=True)
+        if problem:
+            print(problem)
+            return 1
+        print("index.html names the open classes from the matrix: %d of %d"
+              % (counts["untested"] + counts["uncovered"], len(rows)))
         return 0
     try:
         with open(OUT, "r", encoding="utf-8") as handle:
@@ -215,8 +329,13 @@ def main() -> int:
     if current != text:
         print("docs/CLASS-COVERAGE.md does not match the rules; run --write")
         return 1
-    print("class coverage matches the tree: %d covered, %d covered-untested, %d not covered"
-          % (counts["covered"], counts["untested"], counts["uncovered"]))
+    problem = sync_index(rows, write=False)
+    if problem:
+        print(problem)
+        return 1
+    print("class coverage matches the tree: %d covered, %d covered-untested, %d not covered,"
+          " and index.html names the open ones" % (counts["covered"], counts["untested"],
+                                                   counts["uncovered"]))
     return 0
 
 
