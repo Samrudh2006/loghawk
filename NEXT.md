@@ -73,6 +73,16 @@ corpus cannot be found.
   README says so, but a reader can still mistake a shipped profile for a
   general-purpose one. A second shipped profile from a different application
   would make the point by example.
+* **The `publish` workflow shows a red run from 23 December, and it is not current
+  breakage.** It triggers on `release: published` and on `workflow_dispatch`, so it
+  runs only when a release is made. The v1.0.1 run (51379950374) built the sdist and
+  wheel, proved the wheel installs into a clean environment, uploaded to PyPI, and
+  then failed at **Attach the SBOM to the release**: that job's permissions are
+  `contents: read`, and uploading a release asset needs `contents: write`. Nothing
+  else in the run failed. It will stay red on the repository until the next release,
+  which will fail the same step the same way; the fix, when a release is actually
+  wanted, is to give that job `contents: write` and nothing more. Left alone here on
+  purpose: it is a release route, and we are not publishing.
 * **HDFS recall is 0.493 and this change did not touch it.** Its ceiling is the
   template baseline, not the rule set: the threshold is the 99th percentile of
   training-normal surprise and the sweep is in `eval/RESULTS.md`. Raising it

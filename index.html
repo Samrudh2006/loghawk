@@ -389,6 +389,14 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 <section id="interop"><div class="wrap">
   <div class="shead"><div><p class="k">interoperability, measured</p><h2>Where the detections can go</h2></div>
     <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 64/64</h3><p>All 64 rules export as Sigma, parse with pySigma and convert to a Splunk query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 64 rules, 60 documents, 60 parsed, 60 converted.</p></div><div class="cell"><h3>Wazuh &middot; 19 of 34</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The other 15 are listed by id in <span class="mono">interop/wazuh/wazuh-summary.json</span>.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate.</p></div></div>
+    <p class="note"><b>The whole set leaves as an ATT&amp;CK Navigator layer.</b> Sigma and STIX carry one
+      rule at a time; <span class="mono">loghawk export --rules rules --format navigator</span> carries the set as a
+      coverage map, 64 rules across 40 techniques, scored by how many rules stand behind a technique and not by how
+      good they are - that number is measured on benign traffic and belongs in the section above. RITA, Zeek and a
+      SIEM rule pack ship detections; none of them hands you a map of its own coverage. The layer is committed at
+      <span class="mono">docs/attack-layer.json</span> and the build fails when it stops matching
+      <span class="mono">rules/</span>. Read it as coverage, not breadth: 40 techniques have a rule, and the twelve
+      held-out techniques still have none.</p>
     <p class="note">A self-check of our own YAML would prove nothing; the Sigma check uses pySigma, the parser the
       SIEM backends actually use, and CI fails when any rule stops converting.</p></div></div>
 </div></section>
