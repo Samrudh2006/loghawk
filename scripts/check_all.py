@@ -100,16 +100,34 @@ def run_all(verbose: bool = True) -> int:
         elif verbose:
             tail = (result.stdout or result.stderr).strip().splitlines()
             print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
-    tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
+    # pytest, because that is what CI runs. unittest collects a different set: it
+    # cannot see module-level test functions, and this suite once ran 313 here
+    # while CI ran 317. The count and the runner are printed on every run, pass or
+    # fail, so a smaller suite can never read as a pass.
+    tests = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
                            cwd=ROOT, capture_output=True, text=True)
-    if tests.returncode != 0:
+    summary = (tests.stdout or "").strip().splitlines()[-1] if (tests.stdout or "").strip() else ""
+    counts = {}
+    for name in ("passed", "failed", "error", "errors", "skipped", "xfailed", "xpassed"):
+        found = re.search(r"(\d+) %s\b" % name, summary)
+        if found:
+            counts[name] = int(found.group(1))
+    total = sum(counts.values())
+    if "No module named pytest" in (tests.stderr or "") or tests.returncode == 4:
         failures += 1
-        print("FAIL the test suite", file=sys.stderr)
-        for line in (tests.stderr or tests.stdout).strip().splitlines()[-8:]:
+        print("FAIL the test suite  pytest is not installed, and pytest is what CI runs,"
+              " so the suite cannot be counted here", file=sys.stderr)
+    elif tests.returncode == 5 or "no tests ran" in summary:
+        failures += 1
+        print("FAIL the test suite  0 tests (pytest)", file=sys.stderr)
+    elif tests.returncode != 0:
+        failures += 1
+        print("FAIL the test suite  %d tests (pytest), %d failed"
+              % (total, counts.get("failed", 0)), file=sys.stderr)
+        for line in (tests.stdout or "").strip().splitlines()[-8:]:
             print("     " + line, file=sys.stderr)
-    elif verbose:
-        ran = re.search(r"Ran (\d+) test", tests.stderr or "")
-        print("ok   the test suite  %s tests" % (ran.group(1) if ran else ""))
+    else:
+        print("ok   the test suite  %d tests (pytest)" % total)
     after = _tree_state()
     if after != before:
         changed = sorted({line[3:] for line in after.splitlines()} -
