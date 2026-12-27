@@ -1,0 +1,26 @@
+name: sources
+
+# Every dataset URL, asked directly. A dataset that disappears is a measurement
+# that cannot be reproduced, and the alternative is finding out when a push goes
+# red for it: on 2026-12-27 two hosts failed and one of them, ita.ee.lbl.gov, was
+# gone for good. Scheduled rather than run on push, because a host having a bad
+# minute must not be able to fail a pull request.
+
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reachable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: every dataset URL still answers
+        run: python datasets/check_sources.py
