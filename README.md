@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/header-animated.svg" alt="LogHawk: a SOC log triage engine" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/img/loghawk-header.svg" alt="LogHawk: 64 rules each with a false-positive count, 1,026,289 benign events measured at 0.03 alerts per 1,000, and 0 of 12 held-out techniques caught" width="940"></p>
 
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
