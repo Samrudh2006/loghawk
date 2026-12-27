@@ -11,7 +11,7 @@
 
 **317 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
-**Scale:** 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,186 lines/s and 18.7 MB peak on one vCPU, measured by `scripts/bench_scale.py` and recorded in `bench/scale.json`.
+**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 104,526 lines/s and 18.7 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
 **LogHawk is a SOC log triage engine you can hand a folder of real logs to.** It parses sshd, syslog, web, Windows EVTX, Sysmon and auditd, maps what it finds to ATT&CK, groups the findings into scored incidents, and writes a ticket an analyst can work - with the number that says how often each rule is wrong on benign traffic. It is for the analyst who has a capture and no SIEM, and for the one who has a SIEM and wants the evidence offline.
 

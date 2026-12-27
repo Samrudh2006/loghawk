@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2026-12-27 17:51 UTC by `python -m eval.run_eval`.
+Generated 2026-12-27 17:57 UTC by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -40,6 +40,7 @@ Confusion: TP 12655, FP 0, FN 489, TN 36000
 | LH-WEB-018 | 763 | 0 | 1.000 |
 | LH-WEB-019 | 3066 | 0 | 1.000 |
 | LH-WEB-020 | 55 | 0 | 1.000 |
+| LH-WEB-021 | 1 | 0 | 1.000 |
 
 ### Split
 

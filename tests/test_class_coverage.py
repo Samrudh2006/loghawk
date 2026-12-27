@@ -34,8 +34,7 @@ class ClassCoverageTests(unittest.TestCase):
     def test_the_uncovered_classes_are_named(self):
         with open(DOC, encoding="utf-8") as fh:
             text = fh.read()
-        for name in ("Web: SSRF", "Web: insecure deserialization",
-                     "Web: authentication bypass", "Web: open redirect",
+        for name in ("Web: insecure deserialization", "Web: authentication bypass",
                      "Lateral movement", "Exfiltration"):
             with self.subTest(cls=name):
                 row = next(line for line in text.splitlines() if line.startswith("| " + name))

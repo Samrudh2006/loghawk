@@ -84,7 +84,7 @@ corpus.
 | LH-WEB-018 | Request for a file the application does not serve | 0 | 763 | 1.0000 |
 | LH-WEB-019 | Parameter value outside the domain its field takes | 0 | 3066 | 1.0000 |
 | LH-WEB-020 | Path traversal hidden by an encoding | 0 | 55 | 1.0000 |
-| LH-WEB-021 | Request parameter carries an absolute URL | 0 | 0 | - |
+| LH-WEB-021 | Request parameter carries an absolute URL | 0 | 1 | 1.0000 |
 | LH-WEB-022 | Redirect parameter pointed off-site | 0 | 0 | - |
 
 ## Not measured here: 11 rules with no benign corpus

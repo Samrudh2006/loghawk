@@ -183,7 +183,7 @@ def update_readme(m: dict) -> None:
     with open(README, encoding="utf-8") as fh:
         text = fh.read()
     import re as _re
-    new, n = _re.subn(r"\*\*Scale:\*\* \[`docs/SCALE\.md`\]\([^)]*\)[^\n]*", line, text)
+    new, n = _re.subn(r"\*\*Scale:\*\*[^\n]*", line, text)
     if n != 1:
         raise SystemExit("README has no scale line to update")
     with open(README, "w", encoding="utf-8") as fh:
