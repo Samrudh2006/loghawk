@@ -42,7 +42,10 @@ CORPORA = [
               # The only public 7045 attack capture found: RemCom Service installed
               # from %SystemRoot%\\system32, which is why narrowing LH-WIN-007 to
               # user-writable image paths would have dropped a real detection.
-              "T1543.003", "T1021.002")
+              "T1543.003", "T1021.002",
+              # The RemCom capture sits beside the lateral_movement one since the
+              # fetch collision was fixed; LH-WIN-007's 7045 sample comes from it.
+              "T1543.003-remcom")
 ] + [
     # Captures kept for a single rule: they are in datasets/external/ rather than
     # in the ATT&CK suite, and a fixture taken from one has to be reproducible
@@ -75,6 +78,13 @@ SEQUENCES = [
     {"rule": "LH-WIN-002", "source": "windows", "format": "windows", "same_field": "target_user",
      "dataset": "datasets/attack/T1078.002.log",
      "picks": [{"event_id": 4625}] * 5 + [{"event_id": 4624}]},
+    # A rate rule needs a run of real requests, not one line repeated: the first
+    # 200 consecutive requests from the busiest address in the scan capture sit
+    # inside the rule's 60-second window (the capture's longest such run is 436).
+    {"rule": "LH-WEB-007", "source": "weblog", "format": "weblog", "run": 200,
+     "same_field": "src_ip",
+     "dataset": "datasets/raw/external/acunetix-scans.log",
+     "picks": [{"event_type": "http_request"}] * 200},
     {"rule": "LH-WIN-013", "source": "windows", "format": "windows", "repeat": True,
      "dataset": "datasets/attack/T1078.002.log",
      "picks": [{"event_id": 4740}] * 3},
@@ -84,6 +94,79 @@ SEQUENCES = [
 ]
 
 
+def build_run(events, spec):
+    """N consecutive real events from one value of a field, in file order.
+
+    A rate rule needs a burst, and repeating one line would be a fixture written
+    by hand. This takes the first run of the required length whose field value
+    stays the same, which is what the capture actually recorded.
+    """
+    need = int(spec["run"])
+    within = int(spec.get("within", 60))
+    field = spec["same_field"]
+    want = spec["picks"][0]
+    run, value = [], None
+    for event in events:
+        flat = event.flat()
+        if not all(str(flat.get(k)) == str(v) for k, v in want.items()):
+            continue
+        if value is None or str(flat.get(field)) != value:
+            run, value = [], str(flat.get(field))
+        run.append(event)
+        # The rule counts requests inside a window, so the fixture has to sit
+        # inside one: 200 consecutive requests from an address can span minutes.
+        while run and event.ts is not None and run[0].ts is not None \
+                and (event.ts - run[0].ts).total_seconds() > within:
+            run.pop(0)
+        if len(run) >= need:
+            return [item.raw.strip() for item in run[:need]]
+    return []
+
+
+def build_anchored(events, spec):
+    """Build a sequence for the field value that can actually satisfy it.
+
+    The old code anchored on the first matching event and then failed when that
+    account had no follow-up, which is how LH-WIN-002 stayed unpinned while the
+    capture held the pair for another account. Candidates are tried most common
+    first, so the choice is made from the data rather than from file order.
+    """
+    field = spec["same_field"]
+    counts = {}
+    for event in events:
+        flat = event.flat()
+        if all(str(flat.get(k)) == str(v) for k, v in spec["picks"][0].items()
+               if k not in ("distinct", "same_user")):
+            counts[str(flat.get(field))] = counts.get(str(flat.get(field)), 0) + 1
+    for candidate in sorted(counts, key=lambda key: -counts[key]):
+        chosen, used, seen_values = [], set(), set()
+        for pick in spec["picks"]:
+            found = None
+            for index, event in enumerate(events):
+                if index in used:
+                    continue
+                flat = event.flat()
+                if str(flat.get(field)) != candidate:
+                    continue
+                if not all(str(flat.get(k)) == str(v) for k, v in pick.items()
+                           if k not in ("distinct", "same_user")):
+                    continue
+                if pick.get("distinct") and str(flat.get(pick["distinct"])) in seen_values:
+                    continue
+                found = (index, event)
+                break
+            if not found:
+                break
+            index, event = found
+            used.add(index)
+            chosen.append(event.raw.strip())
+            if pick.get("distinct"):
+                seen_values.add(str(event.flat().get(pick["distinct"])))
+        if len(chosen) == len(spec["picks"]):
+            return chosen
+    return []
+
+
 def build_sequences(root: str):
     out = {}
     for spec in SEQUENCES:
@@ -91,6 +174,22 @@ def build_sequences(root: str):
         if not os.path.exists(path):
             continue
         events = list(parse_file(path, fmt=spec["format"]))
+        if spec.get("run"):
+            built = build_run(events, spec)
+            if built:
+                out[spec["rule"]] = {"source": spec["source"], "format": spec["format"],
+                                     "dataset": spec["dataset"], "lines": built}
+            else:
+                print("could not build a run for %s" % spec["rule"])
+            continue
+        if spec.get("same_field") and len(spec["picks"]) > 1:
+            built = build_anchored(events, spec)
+            if built:
+                out[spec["rule"]] = {"source": spec["source"], "format": spec["format"],
+                                     "dataset": spec["dataset"], "lines": built}
+            else:
+                print("could not build a full sequence for %s" % spec["rule"])
+            continue
         chosen, used, seen_values, anchor = [], set(), set(), {}
         if spec.get("repeat"):
             first = None

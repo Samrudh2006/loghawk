@@ -22,15 +22,15 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
-56 of the 69 rules have a pinned real sample that a test replays; 13 have none, and for those the count below is the whole of their measured record.
+59 of the 69 rules have a pinned real sample that a test replays; 10 have none, and for those the count below is the whole of their measured record.
 
-No pinned sample: `LH-AUTH-002`, `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-005`, `LH-WEB-007`, `LH-WEB-010`, `LH-WIN-002`.
+No pinned sample: `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-005`, `LH-WEB-010`.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | Real sample | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | LH-LNX-006 | Download piped straight into an interpreter | high | 0 | 0 | - | yes | a provisioning script or container entrypoint that installs a tool this way |
 | LH-WIN-001 | Windows failed logon burst against one account | high | 0 | 0 | - | yes | a service with a stale password retrying |
-| LH-WIN-002 | Successful Windows logon after a failure burst | critical | 0 | 0 | - | **no** | the user reset their password during the burst |
+| LH-WIN-002 | Successful Windows logon after a failure burst | critical | 0 | 0 | - | yes | the user reset their password during the burst |
 | LH-WIN-003 | Windows security log cleared | critical | 0 | 0 | - | yes | a documented maintenance window that rotates logs |
 | LH-WIN-004 | Local user account created | high | 3 | 1 | 1 in 342,096 | yes | a documented onboarding script |
 | LH-WIN-005 | Account added to a privileged group | high | 2 | 1 | 1 in 513,144 | yes | an approved access request |
