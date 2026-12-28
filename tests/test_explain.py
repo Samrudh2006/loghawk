@@ -20,13 +20,15 @@ def alert(**overrides):
     return Alert(**data)
 
 
-def incident(alerts):
-    return Incident(
+def incident(alerts, **overrides):
+    data = dict(
         incident_id="INC-0002", title="SSH password guessing from a single source",
         severity="high", priority="P2", risk=max(a.risk for a in alerts), alerts=alerts,
         entities={"host": "LabSZ", "src_ip": "5.188.10.180"}, techniques=["T1110.001"],
         tactics=[], first_seen=datetime(2024, 12, 10, 8, 24, 32),
         last_seen=datetime(2024, 12, 10, 8, 26, 0), event_count=31, data_sources=["sshd"])
+    data.update(overrides)
+    return Incident(**data)
 
 
 class ExplainTests(unittest.TestCase):
@@ -65,6 +67,27 @@ class ExplainTests(unittest.TestCase):
         self.assertIn("LH-AUTH-001", text)
         self.assertIn("The rest of the incident", text)
         self.assertIn("LH-AUTH-002", text)
+
+    def test_one_event_is_singular_and_claims_no_volume_bonus(self):
+        """'1 events add a volume bonus of 0.0' miscounts the noun and describes nothing."""
+        text = explain.explain_alert(alert(count=1, risk=59.5))
+        self.assertIn("fired on 1 event.", text)
+        self.assertIn("1 event adds no volume bonus", text)
+        self.assertNotIn("1 events", text)
+
+    def test_several_events_stay_plural_and_carry_the_bonus(self):
+        text = explain.explain_alert(alert(count=8))
+        self.assertIn("fired on 8 events.", text)
+        self.assertIn("8 events add a volume bonus", text)
+
+    def test_a_capture_without_timestamps_says_so_instead_of_unknown(self):
+        text = explain.explain_incident(incident([alert()], first_seen=None, last_seen=None))
+        self.assertIn("no timestamps in this capture", text)
+        self.assertNotIn("first at unknown", text)
+
+    def test_one_alert_over_one_event_reads_as_one_of_each(self):
+        text = explain.explain_incident(incident([alert(count=1)], event_count=1))
+        self.assertIn("1 alert over 1 event,", text)
 
 
 if __name__ == "__main__":

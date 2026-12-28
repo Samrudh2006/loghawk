@@ -38,15 +38,24 @@ def explain_alert(alert: Alert) -> str:
         if raw:
             implied_weight = round(alert.risk / raw, 2)
     lines: List[str] = []
-    lines.append("%s (%s) fired on %d event(s)." % (alert.title, alert.rule_id, alert.count))
+    lines.append("%s (%s) fired on %d %s." % (
+        alert.title, alert.rule_id, alert.count,
+        "event" if alert.count == 1 else "events"))
     if alert.description:
         lines.append(alert.description.strip())
-    lines.append(
-        "Why it scored %.1f: a %s rule starts at %d, confidence %.2f multiplies that to %.1f, "
-        "%d events add a volume bonus of %.1f, and the asset weight of %.2f takes it to %.1f."
-        % (alert.risk, alert.severity, base, alert.confidence,
-           base * max(0.0, min(1.0, alert.confidence)), alert.count, volume,
-           implied_weight, alert.risk))
+    # One event is the floor the rule starts from, so there is no volume to reward: saying
+    # "1 events add a volume bonus of 0.0" both miscounts the noun and describes an addition
+    # that added nothing. The clause is dropped when the bonus is zero, and the sentence
+    # still carries every term that moved the number.
+    weighted = base * max(0.0, min(1.0, alert.confidence))
+    chain = ("Why it scored %.1f: a %s rule starts at %d, confidence %.2f multiplies that to %.1f"
+             % (alert.risk, alert.severity, base, alert.confidence, weighted))
+    chain += ", %d %s add%s %s" % (
+        alert.count, "event" if alert.count == 1 else "events",
+        "s" if alert.count == 1 else "",
+        ("a volume bonus of %.1f" % volume) if volume else "no volume bonus")
+    chain += ", and the asset weight of %.2f takes it to %.1f." % (implied_weight, alert.risk)
+    lines.append(chain)
     lines.append(_band_line(alert.risk))
     if alert.false_positives:
         lines.append("What would make this benign: " + "; ".join(alert.false_positives) + ".")
@@ -61,12 +70,14 @@ def explain_incident(incident: Incident) -> str:
     """The whole incident, with the arithmetic of its strongest alert."""
     lines: List[str] = []
     lines.append("%s - %s" % (incident.incident_id, incident.title))
-    lines.append(
-        "%d alert(s) over %d event(s), first at %s, last at %s, across %s."
-        % (len(incident.alerts), incident.event_count,
-           incident.first_seen.strftime("%Y-%m-%d %H:%M:%S") if incident.first_seen else "unknown",
-           incident.last_seen.strftime("%Y-%m-%d %H:%M:%S") if incident.last_seen else "unknown",
-           ", ".join(incident.data_sources) or "an unrecorded source"))
+    span = ("first at %s, last at %s" % (incident.first_seen.strftime("%Y-%m-%d %H:%M:%S"),
+                                         incident.last_seen.strftime("%Y-%m-%d %H:%M:%S"))
+            if incident.first_seen and incident.last_seen
+            else "no timestamps in this capture, so first and last seen are unknown")
+    lines.append("%d %s over %d %s, %s, across %s." % (
+        len(incident.alerts), "alert" if len(incident.alerts) == 1 else "alerts",
+        incident.event_count, "event" if incident.event_count == 1 else "events",
+        span, ", ".join(incident.data_sources) or "an unrecorded source"))
     if incident.entities:
         lines.append("What it touches: " + ", ".join(
             "%s %s" % (name, value) for name, value in sorted(incident.entities.items())) + ".")
