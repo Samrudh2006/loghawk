@@ -336,7 +336,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
     Each of the 70 rules ships with its false-positive count measured on 1,026,289 benign events.</p>
   <p class="note" style="margin:14px 0 0;max-width:78ch">Upload a file, and <a href="https://samrudh2006.github.io/soc-suite/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">the SOC workspace page</a> runs the same engine in your browser and keeps nothing. The hosted case workspace that used to sit behind this link is offline while its backend is suspended.</p>
   <div class="cta">
-    <a class="btn" href="./console.html">Use now</a>
+    <a class="btn" href="./console.html?run=1">Use now</a>
     <a class="btn alt" href="https://github.com/Samrudh2006/loghawk">Read the source</a>
   </div>
   <p class="note">No agent, no server, no database, no runtime dependency. The console runs the same
@@ -352,7 +352,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   </div>
 </div></div>
 </div>
-<div class="wrap"><div class="strip"><div><b>70</b><span>rules, 35 of them Windows</span></div><div><b>424</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>70/70</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
+<div class="wrap"><div class="strip"><div><b>70</b><span>rules, 35 of them Windows</span></div><div><b>427</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>70/70</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
   <p class="k">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
     <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
@@ -375,7 +375,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
     <div><p>Drop a log file on the console and the Python engine runs in the page through Pyodide: same parsers,
       same rules, same scoring as the command line. Nothing is uploaded. You can mark a finding false positive
       with a reason, assign it, close it, export the ticket, and replay at 1x, 20x or 200x.</p>
-      <p style="margin-top:10px"><a class="btn" href="./console.html">Open the console</a></p></div></div>
+      <p style="margin-top:10px"><a class="btn" href="./console.html?run=1">Open the console</a></p></div></div>
   <div class="limits"><h3>What the page cannot do</h3><ul><li>The runtime is fetched on first load. Pyodide comes from jsDelivr, so the console needs the network once; offline, it does not start.</li><li>One file at a time, up to 6 MB, text formats. Windows <span class="mono">.evtx</span> binaries and the million-event corpora are command-line only.</li><li>No connection to a live SIEM. The Sigma and Wazuh exports are files you commit, and the rule lab exports a rule rather than saving one.</li><li>The page scores what you give it. It does not collect logs from a host.</li></ul></div>
 </div></section>
 <section id="measured"><div class="wrap">

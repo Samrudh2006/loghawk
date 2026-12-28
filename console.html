@@ -1317,6 +1317,15 @@ loadEval();
 loadArchitecture();
 boot().then(async () => {
   const params = new URLSearchParams(location.search);
+  // ?run=1 is the entry point a "Use now" button needs: it lands on a console that is
+  // already computing the default sample instead of one waiting for a button. The landing
+  // page's primary button pointed at an anchor on itself, so a reader who clicked it got a
+  // scroll and had to guess which of several controls runs the tool.
+  const autoRun = params.has("run") && params.get("run") !== "0";
+  if (autoRun && !params.has("sample")) {
+    await loadSample();
+    return;
+  }
   if (params.has("sample")) {
     const which = params.get("sample");
     const found = SAMPLES.findIndex((s) => s.path.includes(which));
