@@ -46,6 +46,8 @@ jobs:
         run: python scripts/build_attack_matrix.py --check
       - name: the comparison numbers match the captures and Chainsaw's output
         run: python scripts/build_comparison_json.py --check
+      - name: every check CI runs is run locally too, or declared with a reason
+        run: python scripts/check_ci_parity.py
       - name: the per-rule false-positive page matches the rules and results
         run: python scripts/build_rule_fps.py --check
       - name: the scale benchmark artefacts are present

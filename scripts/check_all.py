@@ -54,9 +54,16 @@ def _supports(path: str, flag: str) -> bool:
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            # build_request_profile.py --check retrains on the CSIC training capture,
+            # which is fetched and not committed: run here it is a false red in a
+            # fresh clone, so check_generated_artifacts.py runs it when the corpus is
+            # present and says so when it skips.
+            if path.endswith("build_request_profile.py"):
+                continue
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 

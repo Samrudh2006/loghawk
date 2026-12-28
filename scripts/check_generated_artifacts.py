@@ -36,26 +36,49 @@ CHECKS = [
 ]
 
 
+def _skip_reason(needs: str, shallow: bool, script: str) -> str:
+    if needs == "history" and shallow:
+        return ("%s (this is a shallow clone; the citation needs history, which "
+                "CI checks out with fetch-depth: 0)" % script)
+    if needs and needs != "history" and not os.path.exists(os.path.join(ROOT, needs)):
+        return "%s (%s is not present; run datasets/fetch.py to claim it)" % (script, needs)
+    return ""
+
+
 def main() -> int:
     problems = []
     ran, skipped = [], []
     shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
                              capture_output=True, text=True).stdout.strip() == "true"
-    for script, flag, what, needs in CHECKS:
-        if needs == "history" and shallow:
-            skipped.append("%s (this is a shallow clone; the citation needs history, which "
-                           "CI checks out with fetch-depth: 0)" % script)
-            continue
-        if needs and needs != "history" and not os.path.exists(os.path.join(ROOT, needs)):
-            skipped.append("%s (%s is not present; run datasets/fetch.py to claim it)"
-                           % (script, needs))
-            continue
-        result = subprocess.run([sys.executable, os.path.join(ROOT, script), flag],
+
+    # Each invocation is written out rather than driven from CHECKS: a check that only
+    # exists as a tuple in a table is invisible to a scan that reads lines, which is why
+    # scripts/check_ci_parity.py reported stamp_facts as unproven. CHECKS still says what
+    # each one proves and what it needs.
+    what = "the facts page cites the commit its numbers came from"
+    reason = _skip_reason("history", shallow, "scripts/stamp_facts.py")
+    if reason:
+        skipped.append(reason)
+    else:
+        result = subprocess.run([sys.executable, os.path.join(ROOT, "scripts/stamp_facts.py"), "--check"],
                                 cwd=ROOT, capture_output=True, text=True)
         ran.append(what)
         if result.returncode != 0:
-            problems.append("%s %s: %s\n%s" % (script, flag, what,
-                                               (result.stdout + result.stderr).strip()))
+            problems.append("scripts/stamp_facts.py --check: %s\n%s"
+                            % (what, (result.stdout + result.stderr).strip()))
+
+    what = "the shipped request profile is a fresh train of the benign capture"
+    reason = _skip_reason("datasets/raw/csic/normalTrafficTraining.txt", shallow,
+                          "scripts/build_request_profile.py")
+    if reason:
+        skipped.append(reason)
+    else:
+        result = subprocess.run([sys.executable, os.path.join(ROOT, "scripts/build_request_profile.py"), "--check"],
+                                cwd=ROOT, capture_output=True, text=True)
+        ran.append(what)
+        if result.returncode != 0:
+            problems.append("scripts/build_request_profile.py --check: %s\n%s"
+                            % (what, (result.stdout + result.stderr).strip()))
     for item in skipped:
         print("note: skipped " + item)
     if problems:

@@ -20,8 +20,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def main() -> int:
-    result = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "bench_scale.py"),
-                             "--check"], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "bench_scale.py"), "--check"],
+                            cwd=ROOT, capture_output=True, text=True)
     if result.returncode == 0:
         print("ok   " + result.stdout.strip())
         return 0
