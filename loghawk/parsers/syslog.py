@@ -79,9 +79,15 @@ def parse_syslog(
                 fields={"process": proc},
             )
 
-            cron = CRON_RE.search(message)
-            sudo = SUDO_RE.search(message)
-            useradd = USERADD_RE.search(message)
+            # These three patterns carry the process name in them ("CRON[2623]:
+            # (root) CMD ...", "sudo:   ubuntu : ... COMMAND=...", "useradd[750]:
+            # new user: name=..."), so they are searched against the text before the
+            # process prefix is stripped. Searching the stripped message found
+            # nothing on a real auth.log: sudo and useradd events were parsed as
+            # ordinary syslog lines and two rules could never fire on them.
+            cron = CRON_RE.search(rest)
+            sudo = SUDO_RE.search(rest)
+            useradd = USERADD_RE.search(rest)
             if cron:
                 event.event_type = "cron_command"
                 event.user = cron.group("user")

@@ -5,6 +5,12 @@
     "line": "type=PROCTITLE msg=audit(1723042099.699:13369): proctitle=7375646F00636174002F6574632F736861646F77",
     "source": "auditd"
   },
+  "LH-LNX-005": {
+    "dataset": "datasets/raw/elastic/auth.log",
+    "format": "syslog",
+    "line": "Mar 29 10:36:43 ip-10-77-20-248 useradd[750]: new user: name=elastic_user_0, UID=1001, GID=1001, home=/home/elastic_user_0, shell=/bin/bash",
+    "source": "syslog"
+  },
   "LH-LNX-006": {
     "dataset": "datasets/external/T1105-linux.log",
     "format": "windows",

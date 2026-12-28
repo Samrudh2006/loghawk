@@ -31,6 +31,10 @@ CORPORA = [
     # syslog, no cron and no account-creation line in it, so the syslog rules that
     # need those stay on the exceptions list with that reason stated.
     ("syslog", "datasets/raw/syslog/Linux_2k.log", "syslog"),
+    # A real host's auth.log: it carries sudo and useradd lines, which the syslog
+    # parser used to throw away because it searched for them after stripping the
+    # process prefix. LH-LNX-005's sample comes from here.
+    ("syslog", "datasets/raw/elastic/auth.log", "syslog"),
     # A real exploit capture in the nginx key=value format: it carries a tool that
     # announces itself with its repository URL, which is what pins LH-WEB-005.
     ("nginxkv", "datasets/raw/external/nginx-kv-confluence.log", "nginxkv"),
