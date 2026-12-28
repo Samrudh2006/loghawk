@@ -2,7 +2,8 @@
 
 A citation reads this file at HEAD and needs no commit. That only works if the file
 is true: each figure names the file that owns the number and the key inside it, and
-this test re-resolves every one of them.
+this test re-resolves every one of them. It also runs `scripts/render_figures.py
+--check`, which is how check_all reaches that generator without a separate guard.
 """
 import json
 import os
