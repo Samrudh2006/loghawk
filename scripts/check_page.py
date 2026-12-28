@@ -292,6 +292,27 @@ def main(argv: list[str] | None = None) -> int:
                         failures.append("%s:%d states %r, the run states %s"
                                         % (rel, line, match.group(0).strip(), wanted))
 
+    # The Sigma tile on the facts page said "57 of 57 rules go through pySigma" while
+    # interop/sigma/sigma-summary.json recorded 70 parsed and 70 converted. The interop
+    # guard reads the summary and the page tagline, and neither read this sentence.
+    sigma_path = os.path.join(ROOT, "interop", "sigma", "sigma-summary.json")
+    if os.path.exists(sigma_path):
+        with open(sigma_path, encoding="utf-8") as handle:
+            sigma = json.load(handle)
+        sigma_shape = re.compile(r"(\d+) of (\d+) rules go through pySigma")
+        for rel in PUBLISHED:
+            path = os.path.join(ROOT, rel)
+            if not os.path.exists(path):
+                continue
+            body = open(path, encoding="utf-8").read()
+            for match in sigma_shape.finditer(body):
+                checks += 1
+                if (int(match.group(1)), int(match.group(2))) != (sigma["converted"], sigma["rules"]):
+                    line = body[:match.start()].count("\n") + 1
+                    failures.append("%s:%d states %r, the interop run converted %d of %d"
+                                    % (rel, line, match.group(0).strip(), sigma["converted"],
+                                       sigma["rules"]))
+
     for failure in failures:
         print("FAIL " + failure)
     if failures:
