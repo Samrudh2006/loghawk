@@ -72,6 +72,60 @@ def _warnings(rule, known_ids: Sequence[str]) -> List[str]:
     return out
 
 
+def _required_fields(spec: Dict[str, Any]) -> Optional[List[str]]:
+    """The fields an event must carry for this condition to have a chance of matching.
+
+    ``None`` when the spec has an ``any_of`` at any level: there a branch may match
+    without the other branches' fields, and a simple intersection would claim a rule
+    cannot fire when it can.
+    """
+    names: List[str] = []
+    for key in spec:
+        if key == "none_of":
+            continue
+        if key == "any_of":
+            return None
+        name = key.rpartition(":")[0] or key
+        if name not in names:
+            names.append(name)
+    return names
+
+
+def _cannot_read_fields(rule, events: Sequence[Event], required: Optional[List[str]]) -> Optional[str]:
+    """The sentence for a capture that holds the source but none of the fields.
+
+    Measured on the rule lab: LH-WIN-019 reads event_id, process_name and
+    command_line; the Kerberos 4771 capture holds 12 windows events and not one of
+    them carries process_name or command_line. The lab reported 0 matched, 0 alerts
+    and nothing else, which reads as a rule that found nothing rather than a rule
+    the capture could not have satisfied.
+    """
+    if not required:
+        return None
+    carriers = 0
+    seen = set()
+    for event in events:
+        if not rule.applies_to(event.source):
+            continue
+        flat = event.flat()
+        carried = {name for name in required if flat.get(name) not in (None, "")}
+        seen |= carried
+        if len(carried) == len(required):
+            carriers += 1
+    if carriers:
+        return None
+    absent = [name for name in required if name not in seen]
+    if absent:
+        # Name only the fields no event carries. Saying "event_id, process_name,
+        # command_line" when the capture does carry event_id would be the same
+        # describing-the-data-instead-of-the-tool mistake in the other direction.
+        gap = "No event in this capture carries %s, which this rule reads" % ", ".join(absent)
+    else:
+        gap = ("No event in this capture carries all of %s at once, which this rule reads"
+               % ", ".join(required))
+    return gap + ", so it cannot match here: the 0 above is the capture, not the rule."
+
+
 def _cannot_exercise(rule, wanted_sources: Sequence[str], present: Sequence[str]) -> Optional[str]:
     """The sentence that says the zero is the capture, not the rule, or None."""
     if not wanted_sources:
@@ -128,6 +182,13 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
         engine.process(event)
     alerts = engine.result.alerts
 
+    # One level finer than the source check: the capture can hold the right source
+    # and still not carry a field the rule reads.
+    required = _required_fields(rule.match)
+    field_note = _cannot_read_fields(rule, events, required) if exercised else None
+    if field_note:
+        exercised = False
+
     return {
         "ok": True,
         "error": None,
@@ -153,7 +214,7 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
         # Kept out of `warnings` on purpose: the console prints this one under the
         # counts, where the zero is, and printing it in both places said the same
         # sentence twice on one screen.
-        "exercise_note": _cannot_exercise(rule, wanted_sources, present),
+        "exercise_note": field_note or _cannot_exercise(rule, wanted_sources, present),
         "warnings": _warnings(rule, known_ids),
     }
 

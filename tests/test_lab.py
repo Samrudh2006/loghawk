@@ -199,6 +199,78 @@ class OnCaptures(unittest.TestCase):
         self.assertEqual(1, report["matched"])
         self.assertNotIn("the 0 is the capture, not the rule", " ".join(report["warnings"]))
 
+    def test_a_capture_with_the_source_but_not_the_field_is_not_exercised(self):
+        # Measured on the rule lab: the Kerberos 4771 capture holds 12 windows events
+        # and not one carries process_name, and LH-WIN-019 reads it. 0 matched there
+        # is the capture, not the rule.
+        windows = {
+            "id": "LH-LAB-004",
+            "title": "Scheduled task created",
+            "description": "schtasks registered a task.",
+            "source": ["windows"],
+            "match": {"event_id:in": [4688, 1], "process_name:regex": "schtasks\\.exe$"},
+            "mitre": [{"id": "T1053.005", "tactic": "Persistence", "name": "Scheduled Task"}],
+            "severity": "high",
+            "confidence": 0.7,
+            "entity": "process_name",
+            "false_positives": ["software deployment that registers tasks"],
+            "response": ["Read the task action."],
+        }
+        logons = [Event(ts=datetime(2024, 3, 1, 10, 0, 0), source="windows", host="dc-1",
+                        event_type="auth_success", fields={"event_id": 4624})]
+        report = evaluate(windows, logons)
+        self.assertFalse(report["exercised"])
+        # Only the field no event carries is named: the capture does carry event_id,
+        # and saying otherwise would be the same mistake in the other direction.
+        self.assertIn("carries process_name", report["exercise_note"])
+        self.assertNotIn("event_id", report["exercise_note"])
+
+    def test_fields_split_across_events_are_reported_as_never_all_at_once(self):
+        windows = {
+            "id": "LH-LAB-005",
+            "title": "Two fields, one event",
+            "description": "reads two fields.",
+            "source": ["windows"],
+            "match": {"process_name:regex": "x", "command_line:regex": "y"},
+            "mitre": [{"id": "T1053.005", "tactic": "Persistence", "name": "Scheduled Task"}],
+            "severity": "high",
+            "confidence": 0.7,
+            "entity": "process_name",
+            "false_positives": ["x"],
+            "response": ["r"],
+        }
+        events = [
+            Event(ts=datetime(2024, 3, 1, 10, 0, 0), source="windows", host="a",
+                  event_type="process_create", fields={"process_name": "x.exe"}),
+            Event(ts=datetime(2024, 3, 1, 10, 0, 1), source="windows", host="a",
+                  event_type="process_create", fields={"command_line": "y"}),
+        ]
+        report = evaluate(windows, events)
+        self.assertFalse(report["exercised"])
+        self.assertIn("all of process_name, command_line at once", report["exercise_note"])
+
+    def test_an_any_of_condition_is_not_called_unexercised(self):
+        # any_of lets a branch match on its own fields; a simple intersection would
+        # claim the rule cannot fire when it can.
+        windows = {
+            "id": "LH-LAB-006",
+            "title": "Either field",
+            "description": "any_of.",
+            "source": ["windows"],
+            "match": {"any_of": [{"process_name:regex": "x"}, {"command_line:regex": "y"}]},
+            "mitre": [{"id": "T1053.005", "tactic": "Persistence", "name": "Scheduled Task"}],
+            "severity": "high",
+            "confidence": 0.7,
+            "entity": "process_name",
+            "false_positives": ["x"],
+            "response": ["r"],
+        }
+        events = [Event(ts=datetime(2024, 3, 1, 10, 0, 0), source="windows", host="a",
+                        event_type="process_create", fields={"process_name": "y.exe"})]
+        report = evaluate(windows, events)
+        self.assertIsNone(report["exercise_note"])
+        self.assertTrue(report["exercised"])
+
 
 if __name__ == "__main__":
     unittest.main()
