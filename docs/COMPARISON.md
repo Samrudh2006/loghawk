@@ -1,6 +1,6 @@
 # LogHawk compared with Chainsaw + SigmaHQ
 
-An honest comparison on the same events, run twice, with pinned versions. It is not a benchmark of detection engineering in the abstract: Chainsaw carries a community rule set of thousands of rules and a mature EVTX parser, LogHawk carries 46 rules written for this project. The point is to show where each one lands on real captures, including the cases where Chainsaw wins, and what changed after the first run showed a gap.
+An honest comparison on the same events, run twice, with pinned versions. It is not a benchmark of detection engineering in the abstract: Chainsaw carries a community rule set of thousands of rules and a mature EVTX parser, LogHawk carried 46 rules written for this project when the runs below were made; the tree carries 70 now, so the sentences here describe that run and not the current rule set. The point is to show where each one lands on real captures, including the cases where Chainsaw wins, and what changed after the first run showed a gap.
 
 ## Versions and commands
 

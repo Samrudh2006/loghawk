@@ -94,6 +94,10 @@ The server cut a client off after it exceeded the maximum number of authenticati
 | `LH-WEB-017` | medium | 0.55 | T1190 Exploit Public-Facing Application | Path segments appended after a served file |
 | `LH-WEB-018` | low | 0.45 | T1083 File and Directory Discovery | Request for a file the application does not serve |
 | `LH-WEB-019` | high | 0.55 | T1190 Exploit Public-Facing Application | Parameter value outside the domain its field takes |
+| `LH-WEB-020` | high | 0.70 | T1005 Data from Local System, T1190 Exploit Public-Facing Application | Path traversal hidden by an encoding |
+| `LH-WEB-021` | medium | 0.55 | T1190 Exploit Public-Facing Application | Request parameter carries an absolute URL |
+| `LH-WEB-022` | medium | 0.60 | T1190 Exploit Public-Facing Application | Redirect parameter pointed off-site |
+| `LH-WEB-023` | high | 0.70 | T1190 Exploit Public-Facing Application, T1548 Abuse Elevation Control Mechanism | Authentication bypass: setup endpoint or path-parameter bypass |
 
 ### LH-WEB-001 - SQL injection attempt in request
 
@@ -132,7 +136,7 @@ The request contains shell metacharacters chained to a system command.
 
 ### LH-WEB-005 - Vulnerability scanner user agent
 
-The request identifies itself as an automated scanning tool.
+The request identifies itself as an automated scanning tool: either a known scanner's name in the user agent, or a user agent that is a link to a tool's own repository. A browser does not announce itself with a source URL; an exploit script often does, and the Confluence capture that proves it carries a link to the CVE-2023-22515 tool.
 
 - Known benign: an authorised penetration test or an internal scanner
 - Response: Check the address against the approved scanning list.
@@ -269,10 +273,48 @@ A parameter carries a value the field never carried in benign traffic: an unseen
 - Response: Check whether the application validates the field server-side; a value that reaches a query is the exposure.
 - Response: Retrain the request profile when an enumeration legitimately grows.
 
+### LH-WEB-020 - Path traversal hidden by an encoding
+
+The request carries a traversal sequence that one decode does not reveal: an overlong UTF-8 encoding of the slash (%c0%af, %c1%9c), a double-encoded dot, or a percent-encoded backslash separator. Plain ../ is LH-WEB-003's job; this is the form that survives a filter that decodes once, and a server that decodes twice reads the file the filter meant to protect.
+
+- Known benign: a file manager or backup tool that legitimately walks parent directories in a URL
+- Known benign: a proxy that re-encodes paths on the way through, producing a double-encoded dot
+- Response: Decode the target by hand twice and read what file it names.
+- Response: Check the status code: a 200 on /etc/passwd is an exposure, a 400 or 403 is a blocked attempt.
+- Response: Confirm the web server does not normalise the path before the application reads it.
+
+### LH-WEB-021 - Request parameter carries an absolute URL
+
+A parameter's value is a complete URL to a host the site does not serve. A form field is a value, not a fetch instruction; when a parameter is handed a full URL the request is asking the server to retrieve it, which is the server-side request forgery shape and how a scanner tests for one. The same shape reaches an internal metadata address or a redirect that leaves the site.
+
+- Known benign: an application that legitimately takes a URL as a parameter: a webhook target, an avatar or image URL, a link preview, a redirect_uri in an OAuth flow
+- Known benign: a link-sharing or bookmarking feature where the URL is the content
+- Response: Read the parameter name: url, next, redirect, image, webhook and link are the ones applications really take.
+- Response: Check what the server did with it: an outbound connection to that host in the egress log is the proof.
+- Response: If the parameter is legitimate, the site should allowlist the hosts it will fetch.
+
+### LH-WEB-022 - Redirect parameter pointed off-site
+
+A parameter whose name says it decides where the browser goes next carries an absolute URL, a scheme-relative //host, or a backslash-escaped variant of one. That is the open-redirect probe: if the application sends the visitor there without checking the host, the site becomes a credible link in a phishing chain because the URL a victim sees starts with the real domain.
+
+- Known benign: an OAuth client that sends its own registered redirect_uri to the authorization endpoint, which is the documented flow
+- Known benign: a partner or affiliate link parameter that legitimately points at another domain
+- Response: Check whether the application compares the host against an allowlist before issuing the redirect.
+- Response: Follow the request with curl and read the Location header: a 302 to the supplied host is the vulnerability.
+- Response: Look for the same parameter used with a host that resembles the site's own name.
+
+### LH-WEB-023 - Authentication bypass: setup endpoint or path-parameter bypass
+
+A request reaches an endpoint that is only legitimate before the application is set up (Confluence /setup/*.action, the path CVE-2023-22515 used to create an administrator), or carries a ';.jsp' path parameter, the TeamCity bypass of CVE-2024-27198 and CVE-2024-27199. Both are requests no authenticated user makes.
+
+- Known benign: an administrator completing first-run setup on a fresh instance, which is the same request
+- Response: Check whether the instance is already configured. A setup request on a configured instance is an attempt to create an administrator.
+
 ## Windows Security and Sysmon
 
 | Rule | Severity | Conf. | ATT&CK | What it detects |
 | --- | --- | --- | --- | --- |
+| `LH-LNX-006` | high | 0.70 | T1059.004 Command and Scripting Interpreter: Unix Shell, T1105 Ingress Tool Transfer | Download piped straight into an interpreter |
 | `LH-WIN-001` | high | 0.80 | T1110.001 Brute Force: Password Guessing | Windows failed logon burst against one account |
 | `LH-WIN-002` | critical | 0.70 | T1110.001 Brute Force: Password Guessing, T1078 Valid Accounts | Successful Windows logon after a failure burst |
 | `LH-WIN-003` | critical | 0.90 | T1070.001 Indicator Removal: Clear Windows Event Logs | Windows security log cleared |
@@ -307,6 +349,17 @@ A parameter carries a value the field never carried in benign traffic: an unseen
 | `LH-WIN-032` | high | 0.80 | T1553.004 Subvert Trust Controls: Install Root Certificate | Root certificate installed through certutil |
 | `LH-WIN-033` | medium | 0.70 | T1197 BITS Jobs | BITS job created or repurposed from the command line |
 | `LH-WIN-034` | high | 0.80 | T1548.002 Abuse Elevation Control Mechanism: Bypass User Account Control | UAC bypass through a shell open command hijack |
+| `LH-WIN-035` | high | 0.75 | T1021.002 Remote Services: SMB/Windows Admin Shares, T1569.002 System Services: Service Execution | PsExec-style tool used to run a command on another host |
+
+### LH-LNX-006 - Download piped straight into an interpreter
+
+A command downloads a file and pipes it into a shell or another interpreter in one step, so nothing is written to disk for a scanner to see and the code that runs is whatever the server returns at that moment. The same line in a provisioning script is ordinary; in an interactive session, or under sudo, it is how a second stage is fetched.
+
+- Known benign: a provisioning script or container entrypoint that installs a tool this way
+- Known benign: a documented bootstrap command in a runbook, run by an operator
+- Response: Read the URL and the interpreter: fetch it yourself and compare what it serves now with what ran.
+- Response: Check the parent process and the user: sudo or root makes it a host compromise, not a user action.
+- Response: Look for the same host making the request again from a different user.
 
 ### LH-WIN-001 - Windows failed logon burst against one account
 
@@ -610,6 +663,16 @@ A registry write that repoints the shell open command of an auto-elevated binary
 - Response: Check the parent process that ran reg add and its user context.
 - Response: Look for the child process the elevated binary launched straight afterwards.
 
+### LH-WIN-035 - PsExec-style tool used to run a command on another host
+
+A remote-execution tool from the PsExec family ran with a target host or with -c to copy a command over. PsExec reaches a machine through the ADMIN$ share and starts a service there, so this is both the lateral-movement mechanism and the execution step: one line covers a jump from a workstation to a server and a jump from that server onwards.
+
+- Known benign: an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates
+- Known benign: a software deployment product that ships a renamed copy of PsExec
+- Response: Read the target host and the command: a host outside the operator's normal set, or a command that copies a payload, is the finding.
+- Response: Check the account that ran it and whether that account has admin rights on the target.
+- Response: Look for the same source host reaching several targets in a short window, which is how a ransomware operator moves.
+
 ## Linux syslog and auditd
 
 | Rule | Severity | Conf. | ATT&CK | What it detects |
@@ -617,6 +680,7 @@ A registry write that repoints the shell open command of an auto-elevated binary
 | `LH-LNX-001` | high | 0.60 | T1003.008 OS Credential Dumping: /etc/passwd and /etc/shadow | Read of the local password database |
 | `LH-LNX-002` | medium | 0.50 | T1548.003 Abuse Elevation Control Mechanism: Sudo and Sudo Caching | Shell spawned through sudo |
 | `LH-LNX-003` | high | 0.75 | T1105 Ingress Tool Transfer | Remote script piped straight into a shell |
+| `LH-LNX-006` | high | 0.70 | T1059.004 Command and Scripting Interpreter: Unix Shell, T1105 Ingress Tool Transfer | Download piped straight into an interpreter |
 
 ### LH-LNX-001 - Read of the local password database
 
@@ -629,7 +693,7 @@ A process opened /etc/shadow or /etc/passwd. On a host where that is not part of
 
 ### LH-LNX-002 - Shell spawned through sudo
 
-sudo was used to start an interactive shell, which leaves the audit trail of the original account behind.
+sudo was used to start an interactive shell, which leaves the audit trail of the original account behind. The command may be a shell itself or su, which starts one: a real host writes 'sudo: ubuntu : USER=root ; COMMAND=/bin/su', and a pattern that only looked for 'su - root' saw none of the nine of those on the Elastic auth.log.
 
 - Known benign: administrators doing approved maintenance
 - Response: Check the change record for the host.
@@ -642,3 +706,13 @@ The command line downloads a payload and executes it in one step, which never gi
 - Known benign: install scripts run from a documented bootstrap URL
 - Response: Resolve the URL and fetch the payload separately.
 - Response: Check the host for new services or cron entries.
+
+### LH-LNX-006 - Download piped straight into an interpreter
+
+A command downloads a file and pipes it into a shell or another interpreter in one step, so nothing is written to disk for a scanner to see and the code that runs is whatever the server returns at that moment. The same line in a provisioning script is ordinary; in an interactive session, or under sudo, it is how a second stage is fetched.
+
+- Known benign: a provisioning script or container entrypoint that installs a tool this way
+- Known benign: a documented bootstrap command in a runbook, run by an operator
+- Response: Read the URL and the interpreter: fetch it yourself and compare what it serves now with what ran.
+- Response: Check the parent process and the user: sudo or root makes it a host compromise, not a user action.
+- Response: Look for the same host making the request again from a different user.

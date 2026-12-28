@@ -617,7 +617,7 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 | [LogHub / Loglizer HDFS](https://github.com/logpai/loglizer) | 100k structured HDFS log lines plus the 575k-block label file; the 7,940 labelled blocks present in the sample are the ones scored | anomaly baseline precision and recall |
 | [LogHub OpenSSH](https://github.com/logpai/loghub) | 2,000 real sshd lines from a 28-day capture | parser and SSH rule smoke test (no labels, not scored) |
 | [Splunk attack_data](https://github.com/splunk/attack_data) | Windows Security / Sysmon and auditd captures, one directory per ATT&CK technique | technique coverage and alert volume |
-| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) | six EVTX captures used for the Chainsaw comparison, converted to XML in `samples/evtx/` | rule fixtures and the comparison |
+| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) (GPL-3.0) | six EVTX captures used for the Chainsaw comparison, converted to XML in `samples/evtx/`; the upstream binaries are GPL-3.0 and are fetched, not committed | rule fixtures and the comparison |
 | [Nextron evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0) | goodware evtx from trial Windows VMs: software installs and ordinary user work, Sysmon and default audit policy on. 682 files, 1,026,289 events | Windows false-positive rate |
 
 ## Roadmap
