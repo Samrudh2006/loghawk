@@ -7,6 +7,7 @@ be published as not covered rather than left off the page.
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -41,15 +42,23 @@ class ClassCoverageTests(unittest.TestCase):
         self.assertIn("LH-WEB-009", row)
         self.assertIn("covered", row)
 
-    def test_the_uncovered_classes_are_named(self):
-        with open(DOC, encoding="utf-8") as fh:
-            text = fh.read()
-        for name in ("Web: insecure deserialization", "Web: authentication bypass",
-                     "Exfiltration"):
-            with self.subTest(cls=name):
-                row = next(line for line in text.splitlines() if line.startswith("| " + name))
-                self.assertIn("not covered", row)
+    def test_every_uncovered_class_has_a_paragraph_and_every_paragraph_a_class(self):
+        # This used to name the classes that were uncovered on the day it was
+        # written, so it went red the moment one of them got a rule and a sample,
+        # and would have gone green again - without testing anything - if that rule
+        # were removed. It now checks the mechanism instead: every class the
+        # generator marks "not covered" has a paragraph saying what would close it,
+        # and no paragraph names a class that is not in the taxonomy.
+        sys.path.insert(0, ROOT)
+        from scripts.build_class_coverage import CLASSES, OPEN_NOTES, build
 
+        rows, _counts = build()
+        uncovered = {row["class"] for row in rows if row["status"] == "not covered"}
+        self.assertTrue(uncovered, "no class is uncovered; this test would pass on nothing")
+        self.assertLessEqual(uncovered, set(OPEN_NOTES),
+                             "an uncovered class has no paragraph saying what would close it")
+        self.assertLessEqual(set(OPEN_NOTES), {name for name, _t, _w in CLASSES},
+                             "a paragraph names a class that is not in the taxonomy")
 
 if __name__ == "__main__":
     unittest.main()

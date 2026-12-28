@@ -7,6 +7,7 @@ sweep for those phrases, and the counts a page quotes from the same run.
 """
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -25,10 +26,14 @@ class UnseenNumberTests(unittest.TestCase):
         path = os.path.join(ROOT, "docs", "UNSEEN.md")
         with open(path, encoding="utf-8") as fh:
             original = fh.read()
-        self.assertIn("95.573", original)
+        measurement = json.load(open(os.path.join(ROOT, "eval", "unseen.json"), encoding="utf-8"))
+        profile_rate = str(measurement["with_csic_profile"]["alerts_per_1000_events"])
+        # The profile-loaded rate is measured on a slice of its own, so the page has
+        # to state that slice's number rather than a figure from an older run.
+        self.assertIn(profile_rate, original)
         try:
             with open(path, "w", encoding="utf-8") as fh:
-                fh.write(original.replace("95.573", "95.999", 1))
+                fh.write(original.replace(profile_rate, "95.999", 1))
             run = subprocess.run([sys.executable, "scripts/check_unseen_numbers.py"],
                                  cwd=ROOT, capture_output=True, text=True)
             self.assertNotEqual(0, run.returncode, "the guard accepted a number no run produced")
