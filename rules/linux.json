@@ -39,14 +39,14 @@
  {
   "id": "LH-LNX-002",
   "title": "Shell spawned through sudo",
-  "description": "sudo was used to start an interactive shell, which leaves the audit trail of the original account behind.",
+  "description": "sudo was used to start an interactive shell, which leaves the audit trail of the original account behind. The command may be a shell itself or su, which starts one: a real host writes 'sudo: ubuntu : USER=root ; COMMAND=/bin/su', and a pattern that only looked for 'su - root' saw none of the nine of those on the Elastic auth.log.",
   "source": [
    "syslog",
    "auditd"
   ],
   "match": {
    "event_type": "sudo_command",
-   "command:regex": "(/bin/(ba)?sh|/usr/bin/(ba)?sh|su\\s+-?\\s*root)"
+   "command:regex": "(/bin/(ba)?sh|/usr/bin/(ba)?sh|(^|/)su(\\s|$)|su\\s+-?\\s*root)"
   },
   "mitre": [
    {

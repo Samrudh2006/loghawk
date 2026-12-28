@@ -5,6 +5,12 @@
     "line": "type=PROCTITLE msg=audit(1723042099.699:13369): proctitle=7375646F00636174002F6574632F736861646F77",
     "source": "auditd"
   },
+  "LH-LNX-002": {
+    "dataset": "datasets/raw/elastic/auth.log",
+    "format": "syslog",
+    "line": "Mar 27 16:16:42 ip-10-77-20-248 sudo:   ubuntu : TTY=pts/0 ; PWD=/etc/filebeat ; USER=root ; COMMAND=/bin/su",
+    "source": "syslog"
+  },
   "LH-LNX-005": {
     "dataset": "datasets/raw/elastic/auth.log",
     "format": "syslog",
