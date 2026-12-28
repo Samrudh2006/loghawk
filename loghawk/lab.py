@@ -72,17 +72,15 @@ def _warnings(rule, known_ids: Sequence[str]) -> List[str]:
     return out
 
 
-def _cannot_exercise(rule, wanted_sources: Sequence[str], present: Sequence[str]) -> List[str]:
-    """The one warning that says the zero is the capture, not the rule."""
+def _cannot_exercise(rule, wanted_sources: Sequence[str], present: Sequence[str]) -> Optional[str]:
+    """The sentence that says the zero is the capture, not the rule, or None."""
     if not wanted_sources:
-        return []
+        return None
     if any(source in present for source in wanted_sources):
-        return []
-    return ["This capture holds no %s event (%s), so a rule written for %s cannot fire "
-            "here: the 0 is the capture, not the rule. Test it on a capture of that "
-            "source instead."
-            % (", ".join(wanted_sources), ", ".join(present) or "no parsed events",
-               ", ".join(wanted_sources))]
+        return None
+    return ("It holds %s events and the rule is written for %s, so the 0 above is the "
+            "capture, not the rule."
+            % (", ".join(present) or "no parsed", ", ".join(wanted_sources)))
 
 
 def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
@@ -152,7 +150,11 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
         "alert_risk": [{"risk": a.risk, "priority": a.priority, "count": a.count} for a in alerts[:5]],
         "exercised": exercised,
         "capture_sources": present,
-        "warnings": _cannot_exercise(rule, wanted_sources, present) + _warnings(rule, known_ids),
+        # Kept out of `warnings` on purpose: the console prints this one under the
+        # counts, where the zero is, and printing it in both places said the same
+        # sentence twice on one screen.
+        "exercise_note": _cannot_exercise(rule, wanted_sources, present),
+        "warnings": _warnings(rule, known_ids),
     }
 
 

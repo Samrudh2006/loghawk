@@ -173,7 +173,10 @@ class OnCaptures(unittest.TestCase):
         self.assertFalse(report["exercised"])
         self.assertEqual(["weblog"], report["capture_sources"])
         self.assertEqual(0, report["alerts"])
-        self.assertIn("the 0 is the capture, not the rule", report["warnings"][0])
+        self.assertIn("the 0 above is the capture, not the rule", report["exercise_note"])
+        # Printed once, under the counts. In `warnings` as well it said the same
+        # sentence twice on one screen.
+        self.assertNotIn("the 0 above is the capture, not the rule", " ".join(report["warnings"]))
 
     def test_a_capture_of_the_rules_own_source_is_exercised(self):
         windows = {
