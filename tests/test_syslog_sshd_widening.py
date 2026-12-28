@@ -142,3 +142,32 @@ class SyslogSudoAndUseradd(unittest.TestCase):
             fired[rule_id] = [a.rule_id for a in engine.result.alerts]
         self.assertEqual({"LH-LNX-002": ["LH-LNX-002"], "LH-LNX-005": ["LH-LNX-005"],
                           "LH-LNX-004": ["LH-LNX-004"]}, fired)
+
+
+class SshdDisconnect(unittest.TestCase):
+    """The disconnect line has no account in it on a real host.
+
+    "Disconnected from 85.245.107.41 port 54259" is what a server writes when a client
+    hangs up. The pattern required " user " between the words and the address, so all
+    610 disconnect lines in the Elastic capture were parsed as unclassified messages.
+    """
+
+    def test_a_disconnect_without_an_account_is_recognised(self):
+        event = sshd_line("Mar 27 13:44:19 ip-10-77-20-248 sshd[1418]: Disconnected from "
+                          "85.245.107.41 port 54259", 1, "test.log")
+        self.assertEqual("disconnect", event.event_type)
+        self.assertEqual("85.245.107.41", event.src_ip)
+        self.assertIsNone(event.user)
+
+    def test_a_disconnect_with_an_account_still_works(self):
+        event = sshd_line("Dec 10 07:02:11 LabSZ sshd[24210]: Disconnected from invalid user "
+                          "webmaster 173.234.31.186 port 38926 [preauth]", 2, "test.log")
+        self.assertEqual("disconnect", event.event_type)
+        self.assertEqual("webmaster", event.user)
+        self.assertEqual("173.234.31.186", event.src_ip)
+
+    def test_connection_closed_by_is_the_same_event(self):
+        event = sshd_line("Dec 10 07:02:12 LabSZ sshd[24211]: Connection closed by "
+                          "10.0.0.9 port 51234 [preauth]", 3, "test.log")
+        self.assertEqual("disconnect", event.event_type)
+        self.assertEqual("10.0.0.9", event.src_ip)

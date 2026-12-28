@@ -38,8 +38,13 @@ PAM_WRAPPED_RE = re.compile(
     r"sshd\(pam_unix\)\[\d+\]: authentication failure;(?P<rest>.*)$")
 RHOST_RE = re.compile(r"rhost=(?P<host>\S+)")
 RUSER_RE = re.compile(r"\buser=(?P<user>\S+)")
+# The account is optional in the line and usually absent: a real host writes
+# "Disconnected from 85.245.107.41 port 54259". Requiring " user " matched none of the
+# 610 disconnect lines in the Elastic auth.log, so every one of them was parsed as an
+# unclassified sshd message.
 DISCONNECT_RE = re.compile(
-    r"(?:Disconnected from|Connection closed by)(?: invalid| authenticating)? user (?P<user>\S+)? ?(?P<ip>[\d.:a-fA-F]+)?"
+    r"(?:Disconnected from|Connection closed by)(?: invalid| authenticating)?"
+    r"(?: user (?P<user>\S+))? ?(?P<ip>[\d.:a-fA-F]+)?"
 )
 ROOT_LOGIN_RE = re.compile(r"Accepted \S+ for root from")
 
