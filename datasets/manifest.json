@@ -56,6 +56,15 @@
       "sha256": "1e4912727fa88245113d41b16a0cd25ceadba7f931e1c406542885b91254264f"
     },
     {
+      "name": "loghub-linux-syslog",
+      "url": "https://raw.githubusercontent.com/logpai/loghub/master/Linux/Linux_2k.log",
+      "path": "raw/syslog/Linux_2k.log",
+      "format": "syslog",
+      "label": "normal",
+      "bytes": 216485,
+      "sha256": "b3e20bc1afe732ab1bf3ed1de4bf9c809e4194e02f7dea911d918e5342e8e173"
+    },
+    {
       "name": "nasa-http-jul95",
       "url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
       "path": "raw/nasa/NASA_access_log_Jul95.gz",

@@ -27,6 +27,10 @@ CORPORA = [
     ("sshd", "datasets/raw/openssh/OpenSSH_2k.log", "sshd"),
     ("weblog", "datasets/raw/csic/anomalousTrafficTest.txt", "httpraw"),
     ("auditd", "datasets/attack/T1003.008.log", "auditd"),
+    # The only syslog capture in the downloaded set: 2,000 lines of production
+    # syslog, no cron and no account-creation line in it, so the syslog rules that
+    # need those stay on the exceptions list with that reason stated.
+    ("syslog", "datasets/raw/syslog/Linux_2k.log", "syslog"),
     ("windows", "datasets/attack/T1003.001-sysmon.log", "windows"),
 ] + [
     ("windows", "datasets/attack/%s.log" % t, "windows")
