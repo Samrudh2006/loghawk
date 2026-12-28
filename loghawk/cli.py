@@ -257,6 +257,26 @@ def cmd_triage(args: argparse.Namespace) -> int:
     return 0
 
 
+def nothing_to_explain(events: int, alerts: int, window: int) -> str:
+    """What to say when a run produced no incident to explain.
+
+    The old sentence was "no incident crossed the correlation window ... 0 alert(s) fired on
+    their own", which described the tool's internal step and read as though alerts existed
+    that had failed to correlate. Measured on samples/windows-security-sample.txt: 73 events,
+    0 alerts, and the message still blamed the correlation window. Each case says what the
+    capture contained, because that is the thing the reader cannot see.
+    """
+    if not events:
+        return ("the parsers read no events from this input, so there is nothing to explain. "
+                "Check the format (--format) or the file.")
+    if not alerts:
+        return ("%d %s parsed and no rule fired, so there is no alert and no incident to explain."
+                % (events, "event" if events == 1 else "events"))
+    return ("%d %s fired but none shared an entity inside the %d-second correlation window, so "
+            "there is no incident to explain. Run loghawk triage for the alert list, or raise "
+            "--correlate-window." % (alerts, "alert" if alerts == 1 else "alerts", window))
+
+
 def cmd_explain(args: argparse.Namespace) -> int:
     """Explain one incident in plain language, from the run that produced it."""
     rules = rules_mod.load_rules(args.rules)
@@ -269,8 +289,8 @@ def cmd_explain(args: argparse.Namespace) -> int:
         correlate_window=args.correlate_window, assume_year=args.assume_year,
     )
     if not result.incidents:
-        print("no incident crossed the correlation window, so there is nothing to explain. "
-              "%d alert(s) fired on their own." % len(result.alerts))
+        print(nothing_to_explain(result.stats().get("events", 0), len(result.alerts),
+                                 args.correlate_window))
         return 0
     if args.incident:
         chosen = [i for i in result.incidents if i.incident_id.lower() == args.incident.lower()]

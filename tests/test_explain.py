@@ -89,6 +89,18 @@ class ExplainTests(unittest.TestCase):
         text = explain.explain_incident(incident([alert(count=1)], event_count=1))
         self.assertIn("1 alert over 1 event,", text)
 
+    def test_nothing_to_explain_says_what_the_capture_held(self):
+        """The refusal must describe the data, not the correlation step it did not reach."""
+        from loghawk.cli import nothing_to_explain
+        self.assertIn("read no events", nothing_to_explain(0, 0, 3600))
+        empty = nothing_to_explain(73, 0, 3600)
+        self.assertIn("73 events parsed and no rule fired", empty)
+        self.assertNotIn("correlation window", empty)
+        lonely = nothing_to_explain(1, 1, 3600)
+        self.assertIn("1 alert fired", lonely)
+        self.assertIn("3600-second correlation window", lonely)
+        self.assertIn("2 alerts fired", nothing_to_explain(9, 2, 600))
+
 
 if __name__ == "__main__":
     unittest.main()
