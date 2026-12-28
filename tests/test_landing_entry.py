@@ -49,6 +49,17 @@ class LandingEntryPoint(unittest.TestCase):
         self.assertIn("No incident", console,
                       "an unrecognised ?open= must say so instead of doing nothing")
 
+    def test_the_page_lists_its_samples_in_its_own_text(self):
+        """A visitor without a bad link should still see what the page can run."""
+        console = self.page("console.html")
+        self.assertIn('id="sampleList"', console)
+        self.assertIn("fillSampleList", console)
+        self.assertIn("Samples in this page", console)
+
+    def test_the_measured_panel_says_it_is_not_from_this_run(self):
+        console = self.page("console.html")
+        self.assertIn("not from this run", console)
+
 
 if __name__ == "__main__":
     unittest.main()

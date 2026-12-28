@@ -395,6 +395,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
           <button id="btnPaste">Paste text instead</button>
           <span class="hint" id="inputMeta"></span>
         </div>
+        <p class="hint mt2" id="sampleList"></p>
         <div id="pasteWrap" class="mt3" style="display:none">
           <textarea id="paste" placeholder="paste log lines here"></textarea>
         </div>
@@ -474,7 +475,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
             <div class="row"><button id="clearView">Clear filters and search</button></div>
           </div>
         </div>
-        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Measured on labelled data (not this file)</h3><div id="evalBlock" class="hint">reading eval/results.json</div><div id="evalChart" class="chartbox"></div></div>
+        <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg>Measured on labelled data, not from this run</h3><div id="evalBlock" class="hint">reading eval/results.json</div><div id="evalChart" class="chartbox"></div></div>
       </div>
       <div>
         <div class="panel"><h3><svg class="ico" aria-hidden="true"><use href="#i-crosshair"/></svg>ATT&amp;CK coverage hit</h3><div id="techGrid"></div></div>
@@ -1314,8 +1315,17 @@ async function loadArchitecture() {
   } catch (e) { /* the diagram is optional; the page still works without it */ }
 }
 
+function fillSampleList() {
+  const box = $("sampleList");
+  if (!box) return;
+  box.innerHTML = "Samples in this page, runnable from the URL as ?sample=name: "
+    + SAMPLES.map((s, i) => i + " " + esc(s.name)).join(" &middot; ")
+    + ". The panel on the right is measured on labelled corpora, not on these runs.";
+}
+
 loadEval();
 loadArchitecture();
+fillSampleList();
 function entryNotice(text) {
   const box = $("entryNotice");
   box.textContent = text;
