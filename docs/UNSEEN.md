@@ -94,6 +94,6 @@ wrongly, are in [`RULE-FALSE-POSITIVES.md`](RULE-FALSE-POSITIVES.md).
 ## What this page does not claim
 
 The NASA corpus has no labels, so nothing here is precision or recall; it is
-alert volume on traffic the rules never saw. The held-out set is 15 techniques,
+alert volume on traffic the rules never saw. The held-out set is 11 techniques,
 not the ATT&CK matrix. And one benign Windows corpus is one corpus: a rule that
 stays quiet here can still fire in an estate with different software.

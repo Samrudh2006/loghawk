@@ -168,7 +168,8 @@ The alerts that do fire are listed by rule in `eval/unseen.json`.
     lines.append("## What this page does not claim")
     lines.append("")
     lines.append("The NASA corpus has no labels, so nothing here is precision or recall; it is")
-    lines.append("alert volume on traffic the rules never saw. The held-out set is 15 techniques,")
+    lines.append("alert volume on traffic the rules never saw. The held-out set is %d techniques,"
+                 % len(held.get("scenarios") or []))
     lines.append("not the ATT&CK matrix. And one benign Windows corpus is one corpus: a rule that")
     lines.append("stays quiet here can still fire in an estate with different software.")
     lines.append("")

@@ -57,6 +57,10 @@ FIGURES = [
      "the same run as the throughput figure", "{:,}"),
     ("Stream throughput, events per second", STREAM, ["result.events_per_second"],
      "10,000,000 events through the bounded-state follower", "{:,}"),
+    ("Held-out technique coverage", RESULTS, ["suites.3.coverage"],
+     "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f"),
+    ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
+     "the volume the rules produce on traffic they were not written for", "%.1f"),
 ]
 
 # Numbers the tool publishes that no field owns. They stay in the file so a citation

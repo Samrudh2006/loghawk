@@ -137,6 +137,28 @@
    "derivable": true
   },
   {
+   "name": "Held-out technique coverage",
+   "value": "0.000",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.3.coverage"
+   ],
+   "computed": 0.0,
+   "note": "0 of 11 techniques written up on purpose to stay blind, 153,824 events",
+   "derivable": true
+  },
+  {
+   "name": "Held-out alerts per 1,000 events",
+   "value": "0.2",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.3.alerts_per_1000_events"
+   ],
+   "computed": 0.2,
+   "note": "the volume the rules produce on traffic they were not written for",
+   "derivable": true
+  },
+  {
    "name": "Tests collected",
    "value": "460",
    "file": null,
