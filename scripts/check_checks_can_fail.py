@@ -39,6 +39,7 @@ PAIRS = [
     ("scripts/build_wazuh.py", "interop/wazuh/loghawk_rules.xml"),
     ("scripts/build_sbom.py", "sbom.cdx.json"),
     ("scripts/render_report_page.py", "docs/report.html"),
+    ("scripts/render_measurements.py", "MEASUREMENTS.md"),
 ]
 
 NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
