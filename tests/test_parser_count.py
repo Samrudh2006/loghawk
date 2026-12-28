@@ -21,6 +21,10 @@ SCRIPT = os.path.join(ROOT, "scripts", "check_parser_count.py")
 from loghawk.rules import load_rules  # noqa: E402
 
 
+def ORDER_MODULES(module):
+    return module.ORDER
+
+
 def load_module():
     import importlib.util
 
@@ -145,6 +149,31 @@ class ParserCountTests(unittest.TestCase):
         wanted = " | ".join(module.available() + ["auto"])
         self.assertNotEqual(wanted, stale)
         self.assertNotIn(wanted, stale)
+
+    def test_the_landing_page_names_every_parser_family(self):
+        # The front page listed six of the eight families, so a visitor with an
+        # eve.json or an NGINX key=value log was told the tool does not read it.
+        module = load_module()
+        wanted = module.reads_sentence()
+        _formats, modules = module.counts()
+        self.assertEqual(sorted(ORDER_MODULES(module)), sorted(modules))
+        for module_name in modules:
+            self.assertIn(module.SHORT_NAMES[module_name], wanted)
+        with open(os.path.join(ROOT, module.LANDING), encoding="utf-8") as handle:
+            text = handle.read()
+        match = module.READS.search(text)
+        self.assertIsNotNone(match, "the landing page has no reads sentence")
+        plain = re.sub(r"\s+", " ", match.group(0).replace("&mdash;", "-"))
+        self.assertEqual(wanted, plain)
+
+    def test_a_landing_sentence_that_drops_a_format_fails(self):
+        module = load_module()
+        stale = ("LogHawk reads a directory of real logs - sshd, syslog, web access, "
+                 "Windows Security XML, auditd, HDFS - and returns ATT&CK-mapped alerts, "
+                 "correlated incidents and a ticket an analyst can work.")
+        match = module.READS.search(stale)
+        self.assertIsNotNone(match)
+        self.assertNotEqual(module.reads_sentence(), match.group(0))
 
 
 if __name__ == "__main__":

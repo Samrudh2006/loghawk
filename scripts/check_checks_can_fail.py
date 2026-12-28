@@ -122,6 +122,21 @@ def cli_format_help_hand_typed(path: str) -> bool:
     return True
 
 
+def landing_format_sentence(path: str) -> bool:
+    """Put the six-format version of the landing sentence back on the page."""
+    text = open(path, encoding="utf-8").read()
+    match = re.search(r"LogHawk reads a directory of real logs[^\n]*?\.(?=\s|$)", text)
+    if not match:
+        return False
+    stale = ("LogHawk reads a directory of real logs &mdash; sshd, syslog, web access, "
+             "Windows Security XML, auditd, HDFS &mdash; and returns ATT&amp;CK-mapped "
+             "alerts, correlated incidents and a ticket an analyst can work.")
+    if match.group(0) == stale:
+        return False
+    open(path, "w", encoding="utf-8").write(text.replace(match.group(0), stale, 1))
+    return True
+
+
 # (guard script, page, breaker). The guard must reject the page after the break.
 TARGETED = [
     ("scripts/check_parser_count.py", "facts.html", derived_tagline_rule_count),
@@ -129,6 +144,7 @@ TARGETED = [
     ("scripts/check_rule_count.py", "console.html", rule_count_sentence),
     ("scripts/check_parser_count.py", "docs/ARCHITECTURE.md", architecture_format_list),
     ("scripts/check_parser_count.py", "loghawk/cli.py", cli_format_help_hand_typed),
+    ("scripts/check_parser_count.py", "index.html", landing_format_sentence),
 ]
 
 

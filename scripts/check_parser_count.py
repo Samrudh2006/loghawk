@@ -268,6 +268,78 @@ def readme_lists(write: bool) -> int:
     return problems
 
 
+# The landing page's own sentence about what it reads. It named six of the eight
+# parser families - sshd, syslog, web access, Windows Security XML, auditd, HDFS -
+# so a visitor holding an eve.json or an NGINX key=value log was told by the front
+# page that the tool does not read their file. It is the first sentence a reader
+# sees and nothing was checking it.
+LANDING = "index.html"
+# A format name can carry a period ("Suricata eve.json"), so the sentence ends at
+# the first period followed by whitespace rather than at the first period.
+READS = re.compile(r"LogHawk reads a directory of real logs[^\n]*?\.(?=\s|$)")
+# Presentation order for that sentence: a reader meets the common sources first.
+# A module missing here fails the check rather than being quietly dropped from the
+# sentence, the same way DESCRIPTIONS works.
+ORDER = ("sshd", "syslog", "weblog", "windows", "auditd", "hdfs", "nginxkv", "suricata")
+SHORT_NAMES = {
+    "auditd": "auditd",
+    "hdfs": "HDFS",
+    "nginxkv": "nginx key=value",
+    "sshd": "sshd",
+    "suricata": "Suricata eve.json",
+    "syslog": "syslog",
+    "weblog": "web access logs",
+    "windows": "Windows Security and Sysmon",
+}
+
+
+def reads_sentence() -> str:
+    """The landing page's "reads a directory of real logs" sentence, counted."""
+    _formats, modules = counts()
+    missing = sorted(set(modules) - set(ORDER))
+    unlisted = sorted(set(ORDER) - set(modules))
+    if missing or unlisted:
+        raise SystemExit(
+            "ORDER in %s does not match the parser registry: missing %s, not a parser %s"
+            % (os.path.relpath(__file__, ROOT), ", ".join(missing) or "none",
+               ", ".join(unlisted) or "none"))
+    names = [SHORT_NAMES[module] for module in ORDER]
+    return ("LogHawk reads a directory of real logs - %s - and returns ATT&CK-mapped "
+            "alerts, correlated incidents and a ticket an analyst can work."
+            % ", ".join(names))
+
+
+def landing_sentence(write: bool) -> int:
+    path = os.path.join(ROOT, LANDING)
+    if not os.path.exists(path):
+        print("FAIL %s is missing, so its format sentence cannot be checked" % LANDING,
+              file=sys.stderr)
+        return 1
+    wanted = reads_sentence()
+    text = open(path, encoding="utf-8").read()
+    match = READS.search(text)
+    if not match:
+        print("FAIL %s has no 'LogHawk reads a directory of real logs' sentence" % LANDING,
+              file=sys.stderr)
+        return 1
+    # The page carries the sentence with markup in it (an em dash entity, a line
+    # break), so the comparison is on the words, not the bytes.
+    plain = re.sub(r"\s+", " ", match.group(0).replace("&mdash;", "-"))
+    if plain == wanted:
+        print("ok   the landing page names all %d parser families" % len(ORDER))
+        return 0
+    if write:
+        # The page sets the two dashes as entities; the comparison is on words, but
+        # a rewrite should not downgrade the typography of the hero line.
+        page = wanted.replace(" - ", " &mdash; ")
+        open(path, "w", encoding="utf-8").write(text.replace(match.group(0), page, 1))
+        print("%s: format sentence rewritten" % LANDING)
+        return 0
+    print("FAIL %s says %r" % (LANDING, plain), file=sys.stderr)
+    print("     the registry says %r" % wanted, file=sys.stderr)
+    return 1
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
@@ -334,6 +406,7 @@ def main(argv=None) -> int:
 
     problems += format_lists(args.write)
     problems += readme_lists(args.write)
+    problems += landing_sentence(args.write)
 
     if problems:
         print("FAIL %d page(s) disagree with the parser registry; run "
