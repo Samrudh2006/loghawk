@@ -16,10 +16,11 @@ import json
 import os
 import sys
 
-from loghawk.parsers import parse_file
-from loghawk.profile import PROFILE_NAME, RequestProfile, fingerprint
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from loghawk.parsers import parse_file  # noqa: E402
+from loghawk.profile import PROFILE_NAME, RequestProfile, fingerprint  # noqa: E402
 TRAIN = os.path.join("raw", "csic", "normalTrafficTraining.txt")
 CORPUS = {
     "name": "CSIC 2010 HTTP dataset, benign training capture (normalTrafficTraining.txt)",
