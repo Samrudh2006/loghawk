@@ -167,13 +167,14 @@
  {
   "id": "LH-WEB-005",
   "title": "Vulnerability scanner user agent",
-  "description": "The request identifies itself as an automated scanning tool.",
+  "description": "The request identifies itself as an automated scanning tool: either a known scanner's name in the user agent, or a user agent that is a link to a tool's own repository. A browser does not announce itself with a source URL; an exploit script often does, and the Confluence capture that proves it carries a link to the CVE-2023-22515 tool.",
   "source": [
-   "weblog"
+   "weblog",
+   "nginxkv"
   ],
   "match": {
    "event_type": "http_request",
-   "user_agent:regex": "(nikto|sqlmap|nmap|masscan|zgrab|dirbuster|gobuster|wfuzz|wpscan|acunetix|netsparker|appscan|openvas|nessus|qualys|arachni|skipfish)"
+   "user_agent:regex": "(nikto|sqlmap|nmap|masscan|zgrab|dirbuster|gobuster|wfuzz|wpscan|acunetix|netsparker|appscan|openvas|nessus|qualys|arachni|skipfish|https?://(www\\.)?github\\.com/)"
   },
   "mitre": [
    {

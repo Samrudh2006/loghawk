@@ -8,7 +8,6 @@
     "LH-LNX-003": "no curl-pipe-shell command line appears in the downloaded captures",
     "LH-LNX-004": "no cron line appears in the downloaded captures",
     "LH-LNX-005": "no useradd line appears in the downloaded captures",
-    "LH-WEB-005": "the CSIC traffic carries no scanner user agent",
     "LH-WEB-010": "the CSIC attack set contains no format-string or oversized-parameter probe"
   }
 }
