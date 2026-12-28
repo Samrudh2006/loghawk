@@ -376,8 +376,8 @@ and runs the same rules, scoring and correlation with **bounded state** - 4,096
 live host-and-rule groups, each window capped at its own rule's threshold, the
 last 2,000 alerts in memory and every alert written to `alerts.jsonl` as it fires.
 Worst case at those defaults is **31.3 MB**, and that bound is a test: ten million
-events across two hundred thousand hosts run at **157,597 events per second** in
-63 seconds with **7.0 MB** of resident growth and the live table held at its cap.
+events across two hundred thousand hosts run at **148,297 events per second** in
+67 seconds with **6.4 MB** of resident growth and the live table held at its cap.
 
 The caps have a cost, and it is stated rather than hidden: when the table is full
 the least recently seen group is evicted with its window, so **a slow attack on an
