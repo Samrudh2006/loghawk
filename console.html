@@ -372,7 +372,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
     <div class="input-grid">
       <div>
         <div class="drop" id="drop">
-          <b>Drop a log file</b> or click to choose &middot; sshd, auth.log, nginx/apache access, Windows Security XML, auditd, HDFS
+          <b>Drop a log file</b> or click to choose &middot; sshd, auth.log, nginx/apache access, nginx key=value, Suricata eve.json, Windows Security XML, auditd, HDFS
           <div class="hint mt2">runs locally, nothing is uploaded &middot; up to 6 MB</div>
         </div>
         <input type="file" id="file" style="display:none" multiple>
@@ -386,6 +386,8 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
             <option value="windows">Windows Security</option>
             <option value="auditd">auditd</option>
             <option value="hdfs">HDFS</option>
+            <option value="nginxkv">nginx key=value</option>
+            <option value="suricata">Suricata eve.json</option>
           </select>
           <button class="primary" id="btnRun" disabled>Run engine</button>
           <button id="btnSample">Load sample capture</button>
