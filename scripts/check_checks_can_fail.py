@@ -17,7 +17,10 @@ would one day be the reason a commit carries a broken number.
 from __future__ import annotations
 
 import hashlib
+import json
 import os
+import shutil
+import signal
 import re
 import subprocess
 import sys
@@ -38,6 +41,64 @@ PAIRS = [
 ]
 
 NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
+
+# The audit alters a real artefact, runs the guard that watches it, and restores it in
+# a finally. A finally does not run when the process is killed, so a SIGKILL mid-audit
+# leaves a published file holding the number the audit wrote on purpose: llms.txt
+# advertising the wrong check count to anyone reading the repo. Keep a copy outside
+# the tree (so a kill never leaves an untracked file in the repo) and restore it at
+# the start of the next run.
+BACKUP_DIR = os.path.join(tempfile.gettempdir(), "loghawk-audit-backup")
+MANIFEST = os.path.join(BACKUP_DIR, "manifest.json")
+
+
+def backup(artefact: str, original: str) -> None:
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    entries = {}
+    if os.path.exists(MANIFEST):
+        entries = json.load(open(MANIFEST, encoding="utf-8"))
+    name = hashlib.sha256(artefact.encode()).hexdigest()[:16]
+    with open(os.path.join(BACKUP_DIR, name), "w", encoding="utf-8") as handle:
+        handle.write(original)
+    entries[artefact] = name
+    with open(MANIFEST, "w", encoding="utf-8") as handle:
+        json.dump(entries, handle, indent=1, sort_keys=True)
+
+
+def drop_backup(artefact: str) -> None:
+    if not os.path.exists(MANIFEST):
+        return
+    entries = json.load(open(MANIFEST, encoding="utf-8"))
+    name = entries.pop(artefact, None)
+    if name:
+        os.remove(os.path.join(BACKUP_DIR, name)) if os.path.exists(
+            os.path.join(BACKUP_DIR, name)) else None
+    if entries:
+        with open(MANIFEST, "w", encoding="utf-8") as handle:
+            json.dump(entries, handle, indent=1, sort_keys=True)
+    else:
+        shutil.rmtree(BACKUP_DIR, ignore_errors=True)
+
+
+def restore_leftovers() -> list:
+    """Put back anything a killed audit left altered. Returns what it restored."""
+    if not os.path.exists(MANIFEST):
+        return []
+    entries = json.load(open(MANIFEST, encoding="utf-8"))
+    restored = []
+    for artefact, name in sorted(entries.items()):
+        path = os.path.join(ROOT, artefact)
+        copy = os.path.join(BACKUP_DIR, name)
+        if not os.path.exists(copy):
+            continue
+        original = open(copy, encoding="utf-8").read()
+        if os.path.exists(path) and open(path, encoding="utf-8").read() == original:
+            continue
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(original)
+        restored.append(artefact)
+    shutil.rmtree(BACKUP_DIR, ignore_errors=True)
+    return restored
 
 # The page guards read a page, not an artefact a generator wrote, so breaking "the
 # first number in the file" would usually break something they never look at. Each
@@ -173,7 +234,16 @@ def break_one(path: str) -> bool:
     return True
 
 
+def _terminate(signum, frame):
+    # Turn a kill into an exception so the finally that restores the artefact runs.
+    raise SystemExit(128 + signum)
+
+
 def main() -> int:
+    for signal_number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(signal_number, _terminate)
+    for artefact in restore_leftovers():
+        print("restored %s left altered by a killed audit" % artefact)
     weak, checked, skipped = [], 0, []
     for script, artefact in PAIRS:
         path = os.path.join(ROOT, artefact)
@@ -182,6 +252,7 @@ def main() -> int:
             continue
         original = open(path, encoding="utf-8").read()
         before = digest(original)
+        backup(artefact, original)
         try:
             if not break_one(path):
                 skipped.append("%s (%s has no number to break)" % (script, artefact))
@@ -198,6 +269,7 @@ def main() -> int:
                 # Loud, not a note: a file left altered is worse than a check that
                 # missed a drift, because the next commit would carry it.
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
+            drop_backup(artefact)
     for script, artefact, breaker in TARGETED:
         path = os.path.join(ROOT, artefact)
         if not os.path.exists(path):
@@ -205,6 +277,7 @@ def main() -> int:
             continue
         original = open(path, encoding="utf-8").read()
         before = digest(original)
+        backup(artefact, original)
         try:
             if not breaker(path):
                 skipped.append("%s (%s has nothing of the shape it guards)" % (script, artefact))
@@ -219,6 +292,7 @@ def main() -> int:
                 handle.write(original)
             if digest(open(path, encoding="utf-8").read()) != before:
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
+            drop_backup(artefact)
 
     artefacts = [artefact for _, artefact in PAIRS] + [artefact for _, artefact, _ in TARGETED]
     if not tree_is_clean(artefacts):

@@ -2,10 +2,12 @@
 
 import os
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import scripts.check_checks_can_fail as audit
 from scripts.check_checks_can_fail import PAIRS, ROOT, digest, tree_is_clean
 
 
@@ -28,6 +30,48 @@ class MetaGuard(unittest.TestCase):
                 handle.write(original)
         self.assertEqual(digest(open(path, encoding="utf-8").read()), before)
         self.assertTrue(tree_is_clean([artefact]))
+
+    def _sandbox(self):
+        """Point the audit's backup at a throwaway tree so no test touches the repo."""
+        root = tempfile.mkdtemp()
+        saved = (audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST)
+        audit.ROOT = root
+        audit.BACKUP_DIR = os.path.join(root, ".backup")
+        audit.MANIFEST = os.path.join(audit.BACKUP_DIR, "manifest.json")
+        return root, saved
+
+    def test_a_killed_audit_restores_its_artefact_on_the_next_run(self):
+        root, saved = self._sandbox()
+        try:
+            path = os.path.join(root, "page.md")
+            original = "21 of 21 guards\n"
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(original)
+            audit.backup("page.md", original)
+            # The audit writes the number it broke on purpose, then the process is
+            # killed: no finally runs, and the file stays wrong until next start.
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("22 of 21 guards\n")
+            self.assertEqual(audit.restore_leftovers(), ["page.md"])
+            self.assertEqual(open(path, encoding="utf-8").read(), original)
+            self.assertFalse(os.path.exists(os.path.join(root, ".backup")))
+        finally:
+            audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
+
+    def test_a_finished_audit_leaves_no_backup_to_restore(self):
+        root, saved = self._sandbox()
+        try:
+            path = os.path.join(root, "page.md")
+            original = "21 of 21 guards\n"
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(original)
+            audit.backup("page.md", original)
+            audit.drop_backup("page.md")
+            self.assertEqual(audit.restore_leftovers(), [],
+                             "a restored artefact must not be restored again")
+            self.assertEqual(open(path, encoding="utf-8").read(), original)
+        finally:
+            audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
 
 
 if __name__ == "__main__":

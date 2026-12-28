@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import glob
+import importlib.util
 import json
 import os
 import re
@@ -96,9 +97,25 @@ def _tree_state() -> str:
         return ""
 
 
+def _heal_killed_audit() -> None:
+    """Put back any artefact a killed audit left holding the number it broke.
+
+    The audit restores what it alters in a finally, which a SIGKILL skips. Healing
+    here, before any guard reads an artefact, keeps the run measuring the repository
+    instead of the corpse of the last run.
+    """
+    path = os.path.join(ROOT, "scripts", "check_checks_can_fail.py")
+    spec = importlib.util.spec_from_file_location("check_checks_can_fail", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    for artefact in module.restore_leftovers():
+        print("note restored %s, left altered by a killed audit" % artefact)
+
+
 def run_all(verbose: bool = True) -> int:
     failures = 0
     passed = 0
+    _heal_killed_audit()
     before = _tree_state()
     enumerated = guards()
     for path, extra in enumerated:
