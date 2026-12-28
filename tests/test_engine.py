@@ -172,3 +172,37 @@ class TicketTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DirectoryInput(unittest.TestCase):
+    """A directory is the documented way in; it must not raise IsADirectoryError."""
+
+    def setUp(self):
+        import os
+        from loghawk.rules import load_rules
+        self.root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        self.rules = load_rules([os.path.join(self.root, "rules")])
+
+    def test_a_directory_expands_to_its_files_in_a_stable_order(self):
+        import os
+        from loghawk.engine import expand_paths
+        path = os.path.join(self.root, "samples", "evtx")
+        found = expand_paths([path])
+        self.assertEqual(len(found), 6, found)
+        self.assertEqual(found, sorted(found), "the order must not depend on the filesystem")
+
+    def test_triage_reads_every_file_in_a_directory(self):
+        import os
+        from loghawk.engine import triage_files
+        result = triage_files([os.path.join(self.root, "samples", "evtx")], self.rules)
+        self.assertEqual(len(result.files), 6)
+        self.assertEqual(result.stats()["events"], 69)
+        self.assertEqual(result.stats()["by_source"], {"windows": 69})
+
+    def test_an_empty_directory_says_so_instead_of_raising(self):
+        import tempfile
+        from loghawk.engine import NoInputFiles, triage_files
+        with tempfile.TemporaryDirectory() as empty:
+            with self.assertRaises(NoInputFiles) as caught:
+                triage_files([empty], self.rules)
+        self.assertIn("directory with nothing in it", str(caught.exception))

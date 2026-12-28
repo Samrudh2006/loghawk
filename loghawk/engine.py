@@ -626,6 +626,35 @@ GAP_MIN_LINES = 20
 GAP_MIN_SHARE = 0.1
 
 
+# A directory is the documented way in - the landing page says "LogHawk reads a directory
+# of real logs" and the limits say "You point it at a directory of logs" - and until this
+# existed, pointing triage at one raised IsADirectoryError from the format sniffer. It
+# expands to the files inside, in a stable order, so the run is reproducible.
+SKIP_NAMES = {".DS_Store", "Thumbs.db"}
+
+
+class NoInputFiles(Exception):
+    """The input named a directory with nothing in it, or nothing readable."""
+
+
+def expand_paths(paths: List[str]) -> List[str]:
+    """Files in, files out: directories become the regular files inside them."""
+    expanded: List[str] = []
+    for path in paths:
+        if os.path.isdir(path):
+            for root, dirs, files in os.walk(path):
+                dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+                for name in sorted(files):
+                    if name.startswith(".") or name in SKIP_NAMES:
+                        continue
+                    candidate = os.path.join(root, name)
+                    if os.path.isfile(candidate):
+                        expanded.append(candidate)
+        else:
+            expanded.append(path)
+    return expanded
+
+
 def triage_files(
     paths: List[str],
     rules: Iterable[Rule],
@@ -638,6 +667,9 @@ def triage_files(
 ) -> RunResult:
     engine = Engine(rules, asset_weights=asset_weights, correlate_window=correlate_window,
                     profile=profile, redact=redact)
+    paths = expand_paths(list(paths))
+    if not paths:
+        raise NoInputFiles("no files to read: that path is a directory with nothing in it")
 
     def stream() -> Iterator[Event]:
         for path in paths:

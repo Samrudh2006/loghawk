@@ -129,16 +129,22 @@ def cmd_triage(args: argparse.Namespace) -> int:
             print("loghawk: cannot read the request profile at %s (%s)" % (profile_path, exc),
                   file=sys.stderr)
             return 2
-    result = engine.triage_files(
-        args.input,
-        rules,
-        fmt=args.format,
-        asset_weights=_load_assets(args.config),
-        correlate_window=args.correlate_window,
-        assume_year=args.assume_year,
-        profile=profile,
-        redact=not getattr(args, "no_redact", False),
-    )
+    try:
+        result = engine.triage_files(
+            args.input,
+            rules,
+            fmt=args.format,
+            asset_weights=_load_assets(args.config),
+            correlate_window=args.correlate_window,
+            assume_year=args.assume_year,
+            profile=profile,
+            redact=not getattr(args, "no_redact", False),
+        )
+    except engine.NoInputFiles as exc:
+        # A directory with nothing readable in it is a real answer, not a crash: the pages
+        # tell a reader to point the tool at a directory of logs.
+        print("loghawk: %s" % exc, file=sys.stderr)
+        return 2
     # A rule that reads a request profile cannot fire without one, and a silent
     # zero is the wrong answer: say which rules are off and what turns them on.
     off = [rule.id for rule in rules if profile_mod.profile_fields(rule.match)] if profile is None else []
