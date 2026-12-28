@@ -39,9 +39,13 @@ FIGURES = [
     ("Windows rules", RESULTS, ["suites.4.rules_in_family"],
      "the family the benign Windows corpus measures", "{:,}", ""),
     ("Web requests evaluated", RESULTS, ["suites.0.counts.requests"],
-     "CSIC 2010 test split: 36,000 normal requests and 13,144 held-out attacks; the "
-     "labelled corpus is 61,065, which results.json states in suites.0.detail as prose "
-     "and nowhere as a field", "{:,}", ""),
+     "CSIC 2010 test split: 36,000 normal requests and 13,144 held-out attacks",
+     "{:,}", "Web requests evaluated"),
+    ("CSIC labelled requests", RESULTS, ["suites.0.counts.labelled"],
+     "the whole labelled corpus: 36,000 benign and 25,065 attack requests, of which "
+     "13,144 are the held-out half the attack figures are measured on", "{:,}", ""),
+    ("CSIC labelled attack requests", RESULTS, ["suites.0.counts.labelled_attack"],
+     "both attack halves; the held-out half is 13,144 of them", "{:,}", ""),
     ("CSIC precision", RESULTS, ["suites.0.precision"],
      "labelled CSIC 2010 HTTP requests, test split", "%.3f", "Web precision"),
     ("CSIC recall", RESULTS, ["suites.0.recall"],
