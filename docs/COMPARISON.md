@@ -12,7 +12,8 @@ An honest comparison on the same events, run twice, with pinned versions. It is 
 | Captures | `sbousseaden/EVTX-ATTACK-SAMPLES` at `master` | six `.evtx` files, committed as XML in `samples/evtx/` |
 | LogHawk, first run | commit `bcb2a75`, 38 rules | `python -m loghawk.cli triage` |
 | LogHawk, second run | commit `7c81b1d`, 46 rules | `python -m loghawk.cli triage` |
-| EVTX to XML for LogHawk | `python-evtx` 0.7.4 | `pip install python-evtx` |
+| EVTX to XML for LogHawk | `python-evtx` 0.7.4 | `pip install python-evtx`; used for the first two runs only, because LogHawk reads `.evtx` itself now and the re-run below reads the binaries |
+| LogHawk, re-run (29 Dec 2026) | commit `c6651b2`, 70 rules | `python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx` |
 
 Chainsaw reads EVTX natively. LogHawk reads `.evtx` with its own reader today; the
 XML conversion below is how the first two runs were made, and the converted files are
@@ -133,7 +134,7 @@ comparison at all - the committed XML files are the rule fixtures, not the input
 ## Where LogHawk holds its ground
 
 * **Alert volume per event.** 10 scored, correlated, ticketed alerts against 20 raw hits on the same 69 events, and the 10 are one per behaviour rather than one per Sigma rule that happens to match the same document.
-* **Every rule is pinned by a real sample.** 30 of the 46 rules have a fixture from these captures or the other public sets, the other 16 have a documented reason, and CI fails when that changes.
+* **Every rule is pinned by a real sample.** 67 of the 70 rules have a fixture from these captures or the other public sets, and CI fails when that changes. The three without one have a documented reason each: `LH-WEB-010` cannot be exercised by widening its pattern, `LH-LNX-003`'s Cowrie JSON has no parser to feed it, and `LH-LNX-004`'s candidate captures were refused as synthetic rather than used to make a number.
 * **Measured quality.** Chainsaw's precision on these captures cannot be measured because the captures are attack-only; LogHawk's web and log-anomaly numbers are measured on labelled data (see the README). That is not a win over Chainsaw, it is a different claim, and it is the one this project makes.
 
 ## What this comparison does not say
