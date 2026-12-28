@@ -148,6 +148,54 @@ class OnCaptures(unittest.TestCase):
         self.assertFalse(report["ok"])
         self.assertIn("parsed to 0 events", report["error"])
 
+    def test_a_capture_of_another_source_is_reported_as_not_exercised(self):
+        # The lab said "nothing matched" when the rule's source was absent from the
+        # capture, which reads as a clean measurement of the rule. It is a
+        # measurement of the input, and the report has to say which.
+        windows = {
+            "id": "LH-LAB-002",
+            "title": "Scheduled task created",
+            "description": "schtasks registered a task.",
+            "source": ["windows"],
+            "match": {"process_name:regex": "schtasks\\.exe$"},
+            "mitre": [{"id": "T1053.005", "tactic": "Persistence", "name": "Scheduled Task"}],
+            "severity": "high",
+            "confidence": 0.7,
+            "entity": "process_name",
+            "false_positives": ["software deployment that registers tasks"],
+            "response": ["Read the task action."],
+        }
+        web = [Event(ts=datetime(2024, 3, 1, 10, 0, 0), source="weblog", host="web-1",
+                     event_type="http_request", src_ip="198.51.100.9",
+                     message="GET /index.html HTTP/1.1")]
+        report = evaluate(windows, web)
+        self.assertTrue(report["ok"])
+        self.assertFalse(report["exercised"])
+        self.assertEqual(["weblog"], report["capture_sources"])
+        self.assertEqual(0, report["alerts"])
+        self.assertIn("the 0 is the capture, not the rule", report["warnings"][0])
+
+    def test_a_capture_of_the_rules_own_source_is_exercised(self):
+        windows = {
+            "id": "LH-LAB-003",
+            "title": "Scheduled task created",
+            "description": "schtasks registered a task.",
+            "source": ["windows"],
+            "match": {"process_name:regex": "schtasks\\.exe$"},
+            "mitre": [{"id": "T1053.005", "tactic": "Persistence", "name": "Scheduled Task"}],
+            "severity": "high",
+            "confidence": 0.7,
+            "entity": "process_name",
+            "false_positives": ["software deployment that registers tasks"],
+            "response": ["Read the task action."],
+        }
+        events = [Event(ts=datetime(2024, 3, 1, 10, 0, 0), source="windows", host="dc-1",
+                        event_type="process_create", fields={"process_name": "C:\\Windows\\schtasks.exe"})]
+        report = evaluate(windows, events)
+        self.assertTrue(report["exercised"])
+        self.assertEqual(1, report["matched"])
+        self.assertNotIn("the 0 is the capture, not the rule", " ".join(report["warnings"]))
+
 
 if __name__ == "__main__":
     unittest.main()

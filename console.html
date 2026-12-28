@@ -1437,11 +1437,20 @@ function labRender(report, label) {
       esc(Object.keys(sample.values).map((k) => k + "=" + (sample.values[k] == null ? "-" : sample.values[k])).join(" · ")) +
       '</td><td class="msg">' + esc(message) + "</td></tr>";
   }).join("");
+  // A rule written for windows cannot fire on a web capture. Saying "nothing matched"
+  // there reads as a clean measurement of the rule when it is a measurement of the
+  // input, so the page says which one it is.
+  const emptyMessage = report.exercised === false
+    ? '<p class="hint mt3"><b>This capture cannot exercise this rule.</b> It holds ' +
+      esc((report.capture_sources || []).join(", ") || "no parsed") + " events and the rule is written for " +
+      esc((r.source || []).join(", ")) + ", so the 0 above is the capture, not the rule. " +
+      "Use &quot;Test on a bundled sample&quot; to run it against a capture of that source.</p>"
+    : '<p class="hint mt3">Nothing in ' + esc(label) + " matched this condition. That is a measurement on this capture only: " +
+      "a rule that matches nothing here may still be right for traffic this capture does not carry.</p>";
   const table = rows
     ? '<table class="mt3"><thead><tr><th>time</th><th>host</th><th>user</th><th>matched values</th><th>message</th></tr></thead><tbody>' +
       rows + "</tbody></table>"
-    : '<p class="hint mt3">Nothing in ' + esc(label) + " matched this condition. That is a measurement on this capture only: " +
-      "a rule that matches nothing here may still be right for traffic this capture does not carry.</p>";
+    : emptyMessage;
   $("labOut").className = "";
   $("labOut").innerHTML =
     '<div class="row between"><h3 class="flush">' + esc(r.id) + " · " + esc(r.title) + "</h3>" +

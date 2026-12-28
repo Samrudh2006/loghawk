@@ -72,6 +72,19 @@ def _warnings(rule, known_ids: Sequence[str]) -> List[str]:
     return out
 
 
+def _cannot_exercise(rule, wanted_sources: Sequence[str], present: Sequence[str]) -> List[str]:
+    """The one warning that says the zero is the capture, not the rule."""
+    if not wanted_sources:
+        return []
+    if any(source in present for source in wanted_sources):
+        return []
+    return ["This capture holds no %s event (%s), so a rule written for %s cannot fire "
+            "here: the 0 is the capture, not the rule. Test it on a capture of that "
+            "source instead."
+            % (", ".join(wanted_sources), ", ".join(present) or "no parsed events",
+               ", ".join(wanted_sources))]
+
+
 def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
              known_ids: Sequence[str] = ()) -> Dict[str, Any]:
     """Validate a candidate rule and report what it does to already-parsed events."""
@@ -83,6 +96,15 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
         return {"ok": False, "error": str(exc), "warnings": []}
 
     events = list(events)
+    # Which sources the capture actually holds. A rule written for windows cannot
+    # fire on a web capture, and the lab used to say "nothing matched" for that,
+    # which reads as a clean measurement of the rule when it is a measurement of
+    # the input. Measured in the console: LH-WIN-019 on the benign HTTP capture
+    # reported 0 alerts, 0.0 per 1,000, and nothing said the capture held no
+    # windows event for the rule to look at.
+    present = sorted({event.source for event in events if event.source})
+    wanted_sources = [source for source in rule.sources if source and source != "any"]
+    exercised = not wanted_sources or any(source in present for source in wanted_sources)
     wanted = _field_names(rule.match)
     matched: List[Dict[str, Any]] = []
     total = 0
@@ -128,7 +150,9 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
         "per_1000": round(1000.0 * len(alerts) / len(events), 3) if events else 0.0,
         "samples": matched,
         "alert_risk": [{"risk": a.risk, "priority": a.priority, "count": a.count} for a in alerts[:5]],
-        "warnings": _warnings(rule, known_ids),
+        "exercised": exercised,
+        "capture_sources": present,
+        "warnings": _cannot_exercise(rule, wanted_sources, present) + _warnings(rule, known_ids),
     }
 
 
