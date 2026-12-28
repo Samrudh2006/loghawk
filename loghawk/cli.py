@@ -183,10 +183,22 @@ def cmd_triage(args: argparse.Namespace) -> int:
             except OSError:
                 continue
         if lines:
-            print("loghawk: %d non-empty line(s) in %s, and 0 events parsed: no parser "
-                  "understood this file, so a zero-alert result would mean nothing.\n"
-                  "pass --format <name> if you know what this file is."
-                  % (lines, ", ".join(args.input)), file=sys.stderr)
+            # The advice has to fit the case: telling someone to pass --format when they
+            # already passed one is the tool not reading its own command line. Measured on
+            # samples/http-capture-sample.txt with --format weblog, which is a combined-log
+            # parser and this file is raw requests: it said "pass --format <name>" back.
+            asked = getattr(args, "format", "auto") or "auto"
+            if asked == "auto":
+                message = ("loghawk: %d non-empty line(s) in %s, and 0 events parsed: no "
+                           "parser understood this file, so a zero-alert result would mean "
+                           "nothing.\npass --format <name> if you know what this file is."
+                           % (lines, ", ".join(args.input)))
+            else:
+                message = ("loghawk: %d non-empty line(s) in %s, and the %s parser read 0 "
+                           "events from them: a zero-alert result would mean nothing. The "
+                           "file may be another shape, so try --format auto, or the format "
+                           "it really is." % (lines, ", ".join(args.input), asked))
+            print(message, file=sys.stderr)
             return 2
 
     # One-line-per-event formats promise an event per line. When some lines

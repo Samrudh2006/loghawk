@@ -118,3 +118,39 @@ class RulesListingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FormatRefusal(unittest.TestCase):
+    """A refusal has to fit the command line it was given."""
+
+    def run_cli(self, argv):
+        import io
+        import contextlib
+        from loghawk import cli
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            code = cli.main(argv)
+        return code, err.getvalue()
+
+    def test_a_named_format_that_reads_nothing_does_not_ask_for_a_format(self):
+        import os
+        import tempfile
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sample = os.path.join(root, "samples", "http-capture-sample.txt")
+        with tempfile.TemporaryDirectory() as tmp:
+            code, err = self.run_cli(["triage", "--input", sample, "--format", "weblog",
+                                      "--out", os.path.join(tmp, "out")])
+        self.assertEqual(code, 2)
+        self.assertIn("the weblog parser read 0 events", err)
+        self.assertNotIn("pass --format <name> if you know what this file is", err)
+
+    def test_an_unrecognised_shape_still_asks_for_one(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "vendor.log")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("nova-api 2024-01-01 nothing a parser knows\n" * 40)
+            code, err = self.run_cli(["triage", "--input", path, "--out", os.path.join(tmp, "out")])
+        self.assertEqual(code, 2)
+        self.assertIn("pass --format <name> if you know what this file is", err)
