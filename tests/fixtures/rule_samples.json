@@ -1,4 +1,16 @@
 {
+  "LH-AUTH-004": {
+    "dataset": "datasets/raw/freebsd/auth.log",
+    "format": "sshd",
+    "line": "Mar 15 22:25:22 f13b sshd[801]: Accepted keyboard-interactive/pam for root from 192.168.1.2 port 14898 ssh2",
+    "source": "sshd"
+  },
+  "LH-AUTH-006": {
+    "dataset": "datasets/raw/freebsd/auth.log",
+    "format": "sshd",
+    "line": "Mar 17 19:57:50 f13b sshd[5720]: error: maximum authentication attempts exceeded for root from 192.168.1.2 port 14898 ssh2 [preauth]",
+    "source": "sshd"
+  },
   "LH-LNX-001": {
     "dataset": "datasets/attack/T1003.008.log",
     "format": "auditd",

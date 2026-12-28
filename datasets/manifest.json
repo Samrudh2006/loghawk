@@ -74,6 +74,15 @@
       "sha256": "978a7cd44a8dfac823922093bc0409fe0404073dd9e27a7d22e796c0d5f38a2c"
     },
     {
+      "name": "freebsd-auth-log",
+      "url": "https://raw.githubusercontent.com/jtmoon79/super-speedy-syslog-searcher/main/logs/FreeBSD13.1/auth.log",
+      "path": "raw/freebsd/auth.log",
+      "format": "sshd",
+      "label": "normal",
+      "bytes": 6307,
+      "sha256": "4265791926ade9950da9d1dc7c6b38893277d8a0e8a2bdad4b7a23aac846f2a6"
+    },
+    {
       "name": "nasa-http-jul95",
       "url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
       "path": "raw/nasa/NASA_access_log_Jul95.gz",

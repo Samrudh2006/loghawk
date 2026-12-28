@@ -61,6 +61,8 @@ LOGHUB_LINUX_SYSLOG = "https://raw.githubusercontent.com/logpai/loghub/master/Li
 # their "suspicious login activity" recipe (Apache-2.0). It is the only capture in
 # the set where the same address both fails and logs in successfully, which is what
 # a false-positive count for the SSH rules needs.
+FBSDD_AUTH_LOG = ("https://raw.githubusercontent.com/jtmoon79/super-speedy-syslog-searcher/"
+                  "main/logs/FreeBSD13.1/auth.log")
 ELASTIC_AUTH_LOG = ("https://raw.githubusercontent.com/elastic/examples/master/"
                     "Machine%20Learning/Security%20Analytics%20Recipes/"
                     "suspicious_login_activity/data/auth.log")
@@ -88,6 +90,10 @@ SOURCES = [
     # plus the accounts that actually work. A label of "normal" would be a claim about
     # the traffic that the capture does not support.
     ("elastic-auth-suspicious-login", ELASTIC_AUTH_LOG, "raw/elastic/auth.log", "syslog", "mixed"),
+    # A real FreeBSD host's auth.log, kept in that repository as a search benchmark.
+    # Eighty lines, one LAN client with a stale key that hits the server's attempt
+    # limit - which is the only real line in reach of LH-AUTH-006.
+    ("freebsd-auth-log", FBSDD_AUTH_LOG, "raw/freebsd/auth.log", "sshd", "normal"),
     # Unseen-data corpus: no rule in this repository was written against it.
     ("nasa-http-jul95", NASA_HTTP, "raw/nasa/NASA_access_log_Jul95.gz", "weblog", ""),
     # Labelled public captures of an authentication bypass, in the two formats

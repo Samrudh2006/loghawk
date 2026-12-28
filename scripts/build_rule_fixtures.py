@@ -25,6 +25,9 @@ import glob
 
 CORPORA = [
     ("sshd", "datasets/raw/openssh/OpenSSH_2k.log", "sshd"),
+    # One LAN client hitting the server's authentication limit: the only real
+    # "maximum authentication attempts exceeded" line in reach of LH-AUTH-006.
+    ("sshd", "datasets/raw/freebsd/auth.log", "sshd"),
     ("weblog", "datasets/raw/csic/anomalousTrafficTest.txt", "httpraw"),
     ("auditd", "datasets/attack/T1003.008.log", "auditd"),
     # The only syslog capture in the downloaded set: 2,000 lines of production

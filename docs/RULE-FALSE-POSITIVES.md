@@ -22,9 +22,9 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
-64 of the 70 rules have a pinned real sample that a test replays; 6 have none, and for those the count below is the whole of their measured record.
+66 of the 70 rules have a pinned real sample that a test replays; 4 have none, and for those the count below is the whole of their measured record.
 
-No pinned sample: `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-006`, `LH-LNX-003`, `LH-LNX-004`, `LH-WEB-010`.
+No pinned sample: `LH-AUTH-003`, `LH-LNX-003`, `LH-LNX-004`, `LH-WEB-010`.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | Real sample | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- | --- |

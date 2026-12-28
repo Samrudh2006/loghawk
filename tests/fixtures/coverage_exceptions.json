@@ -2,8 +2,6 @@
   "note": "Rules that no sample in the downloaded public captures can cover. The regression test asserts this list exactly, so a rule added without a sample fails CI instead of slipping through silently.",
   "rules": {
     "LH-AUTH-003": "needs a successful login from an address that had just failed; the sample's only accepted login comes from an address with no failures",
-    "LH-AUTH-004": "the sample's only accepted login is not root, so the root-login rule has nothing to fire on",
-    "LH-AUTH-006": "no 'maximum authentication attempts exceeded' line appears in the sample",
     "LH-LNX-003": "no curl-pipe-shell command line appears in the downloaded captures",
     "LH-LNX-004": "no cron line appears in the downloaded captures",
     "LH-WEB-010": "the CSIC attack set contains no format-string or oversized-parameter probe"
