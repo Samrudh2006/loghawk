@@ -23,28 +23,51 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
+# (script, flag, what it proves, a file it needs before it can prove it). A check whose
+# corpus is absent is skipped and says so: the captures are fetched separately, so a
+# fresh clone has no CSIC capture, and a guard that fails there would be red for a
+# reason that has nothing to do with the tree.
 CHECKS = [
     ("scripts/stamp_facts.py", "--check",
-     "the facts page cites the commit its numbers came from"),
+     "the facts page cites the commit its numbers came from", "history"),
     ("scripts/build_request_profile.py", "--check",
-     "the shipped request profile is a fresh train of the benign capture"),
+     "the shipped request profile is a fresh train of the benign capture",
+     "datasets/raw/csic/normalTrafficTraining.txt"),
 ]
 
 
 def main() -> int:
     problems = []
-    for script, flag, what in CHECKS:
+    ran, skipped = [], []
+    shallow = subprocess.run(["git", "-C", ROOT, "rev-parse", "--is-shallow-repository"],
+                             capture_output=True, text=True).stdout.strip() == "true"
+    for script, flag, what, needs in CHECKS:
+        if needs == "history" and shallow:
+            skipped.append("%s (this is a shallow clone; the citation needs history, which "
+                           "CI checks out with fetch-depth: 0)" % script)
+            continue
+        if needs and needs != "history" and not os.path.exists(os.path.join(ROOT, needs)):
+            skipped.append("%s (%s is not present; run datasets/fetch.py to claim it)"
+                           % (script, needs))
+            continue
         result = subprocess.run([sys.executable, os.path.join(ROOT, script), flag],
                                 cwd=ROOT, capture_output=True, text=True)
+        ran.append(what)
         if result.returncode != 0:
             problems.append("%s %s: %s\n%s" % (script, flag, what,
                                                (result.stdout + result.stderr).strip()))
+    for item in skipped:
+        print("note: skipped " + item)
     if problems:
         for problem in problems:
             print("FAIL " + problem)
         return 1
+    if not ran:
+        print("skipped: no artefact in this list could be checked here; the drift it "
+              "covers is unclaimed in this checkout")
+        return 0
     print("ok   every generated artefact in this list matches its generator: %s"
-          % "; ".join(what for _script, _flag, what in CHECKS))
+          % "; ".join(ran))
     return 0
 
 
