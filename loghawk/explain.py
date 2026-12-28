@@ -90,9 +90,23 @@ def explain_incident(incident: Incident) -> str:
         lines.append(explain_alert(strongest))
         others = [a for a in incident.alerts if a is not strongest]
         if others:
+            # The same rule can fire more than once in one incident, and listing it twice at
+            # the same score reads as a duplicate alert rather than as two events. Grouped by
+            # rule, with the count said out loud, and ordered by score like the queue.
+            grouped: List[tuple] = []
+            for alert in others:
+                for index, (rule_id, title, risk, count) in enumerate(grouped):
+                    if rule_id == alert.rule_id:
+                        grouped[index] = (rule_id, title, risk, count + 1)
+                        break
+                else:
+                    grouped.append((alert.rule_id, alert.title, alert.risk, 1))
+            grouped.sort(key=lambda item: -item[2])
             lines.append("")
             lines.append("The rest of the incident: " + "; ".join(
-                "%s %s at %.1f" % (a.rule_id, a.title, a.risk) for a in others) + ".")
+                "%s %s at %.1f%s" % (rule_id, title, risk,
+                                     " (%d alerts)" % count if count > 1 else "")
+                for rule_id, title, risk, count in grouped) + ".")
     lines.append("")
     lines.append(
         "The incident's own risk is %.1f (%s), which is the strongest alert's score raised by the "

@@ -114,6 +114,16 @@ class ExplainTests(unittest.TestCase):
             self.assertEqual(incident.data_sources, ["suricata"],
                              "the incident names the source the events came from")
 
+    def test_two_alerts_from_one_rule_are_counted_not_listed_twice(self):
+        """Same rule, same score, twice in a row reads as a duplicate alert."""
+        first = alert(alert_id="A-1", risk=49.0)
+        second = alert(alert_id="A-2", risk=49.0)
+        strongest = alert(alert_id="A-3", risk=70.0, rule_id="LH-WEB-001", title="SQL injection")
+        text = explain.explain_incident(incident([strongest, first, second]))
+        line = [row for row in text.splitlines() if row.startswith("The rest of the incident")][0]
+        self.assertEqual(line.count("LH-AUTH-001"), 1, line)
+        self.assertIn("(2 alerts)", line)
+
 
 if __name__ == "__main__":
     unittest.main()
