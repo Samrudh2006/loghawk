@@ -244,7 +244,18 @@ def suite_csic(data_dir: str, rules: List[Rule]) -> Dict:
         % (totals["requests"] + by_split["dev"]["requests"], normal_total,
            by_split["test"]["requests"] + by_split["dev"]["requests"], by_split["test"]["requests"]),
         **headline,
-        "counts": dict(totals),
+        # The corpus and the evaluated set are two different numbers, and they were one
+        # number in prose only: 61,065 labelled requests, of which 36,000 are benign and
+        # 25,065 are attack, and every attack figure here is measured on the 13,144-request
+        # held-out half. A downstream citation published the corpus size under a label
+        # that said "evaluated", which is what a number with no field invites.
+        "counts": dict(
+            totals,
+            labelled=normal_total + by_split["test"]["requests"] + by_split["dev"]["requests"],
+            labelled_benign=normal_total,
+            labelled_attack=by_split["test"]["requests"] + by_split["dev"]["requests"],
+            attack_heldout=by_split["test"]["requests"],
+        ),
         "split": {
             "key": "sha1(method + target + body) mod 100; below 50 is dev",
             "dev": split_rows["dev"],
