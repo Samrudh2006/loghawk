@@ -23,6 +23,12 @@ SAMPLES = [
     "samples/http-capture-sample.txt",
     "samples/windows-security-sample.txt",
     "samples/evtx/rundll32_cmd_schtask.evtx.xml",
+    # The formats added on 28 Dec 2026 had no sample, so the property these tests
+    # exist for - a different input gives a different result - was unproven for
+    # three of the ten formats the engine claims to read.
+    "samples/syslog-sample.txt",
+    "samples/nginx-kv-sample.log",
+    "samples/suricata-sample.json",
 ]
 
 
@@ -76,6 +82,24 @@ class InputDependenceTests(unittest.TestCase):
         rules = {alert.rule_id for alert in run("samples/http-capture-sample.txt").alerts}
         self.assertIn("LH-WEB-001", rules)  # SQL injection
         self.assertTrue({"LH-WEB-002", "LH-WEB-006"} & rules)
+
+    def test_each_new_format_parses_to_events_and_raises_something(self):
+        # A sample that parses to nothing looks clean, which is the failure the
+        # whole file is about. Each of these is a real capture slice.
+        expected = {
+            "samples/syslog-sample.txt": {"LH-AUTH-006"},
+            "samples/nginx-kv-sample.log": {"LH-WEB-005"},
+            "samples/suricata-sample.json": {"LH-WEB-023"},
+        }
+        for name, rules in expected.items():
+            with self.subTest(sample=name):
+                result = run(name)
+                self.assertGreater(result.stats()["events"], 0,
+                                   "%s parsed to zero events" % name)
+                fired = {alert.rule_id for alert in result.alerts}
+                self.assertTrue(rules <= fired,
+                                "%s raised %r, expected it to include %r"
+                                % (name, sorted(fired), sorted(rules)))
 
     def test_the_ssh_sample_is_not_the_same_verdict(self):
         rules = {alert.rule_id for alert in run("samples/openssh-sample.txt").alerts}
