@@ -35,10 +35,41 @@ def prepare(run_dir: str) -> str:
     return "dashboard.html"
 
 
+def _handler_for(run_dir: str, page: str):
+    """A file handler whose root is the page this run advertises.
+
+    Measured: with dashboard.html built, http://localhost:PORT/ still answered with
+    "Directory listing for /" - a visitor who typed the address the server was
+    listening on got an index of run.json and tickets/ instead of the dashboard.
+    """
+
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def _redirect(self) -> bool:
+            if page and self.path in ("/", ""):
+                self.send_response(302)
+                self.send_header("Location", "/" + page)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return True
+            return False
+
+        def do_GET(self):  # noqa: N802 - the name http.server calls
+            if self._redirect():
+                return
+            super().do_GET()
+
+        def do_HEAD(self):  # noqa: N802
+            if self._redirect():
+                return
+            super().do_HEAD()
+
+    return functools.partial(Handler, directory=run_dir)
+
+
 def run(run_dir: str, port: int = 8000, open_browser: bool = False) -> None:
     run_dir = os.path.abspath(run_dir)
     page = prepare(run_dir)
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=run_dir)
+    handler = _handler_for(run_dir, page)
     with socketserver.TCPServer(("", port), handler) as httpd:
         url = ("http://localhost:%d/%s" % (port, page)) if page else ("http://localhost:%d/" % port)
         print("serving %s at %s" % (run_dir, url))

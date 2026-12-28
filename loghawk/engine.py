@@ -640,8 +640,19 @@ class NoInputFiles(Exception):
     """The input named a directory with nothing in it, or nothing readable."""
 
 
+class NoSuchInput(Exception):
+    """An input path does not exist, so nothing could be read from it."""
+
+
 def expand_paths(paths: List[str]) -> List[str]:
     """Files in, files out: directories become the regular files inside them."""
+    missing = [path for path in paths if not os.path.isdir(path) and not os.path.exists(path)]
+    if missing:
+        # A typo in a path used to surface as a FileNotFoundError traceback from
+        # inside a parser, halfway through a run: the analyst saw Python internals
+        # and no statement of which file was missing. Nothing is read from a path
+        # that is not there, so the run stops before it starts and names them.
+        raise NoSuchInput("no such file: %s (nothing was read)" % ", ".join(sorted(missing)))
     expanded: List[str] = []
     for path in paths:
         if os.path.isdir(path):

@@ -8,8 +8,12 @@ locally") needed a second command nobody was told about.
 """
 import os
 import shutil
+import socketserver
 import tempfile
+import threading
 import unittest
+import urllib.error
+import urllib.request
 
 from loghawk import cli, serve
 
@@ -46,6 +50,39 @@ class Prepare(unittest.TestCase):
         empty = os.path.join(self.dir, "empty")
         os.makedirs(empty)
         self.assertEqual("", serve.prepare(empty))
+
+
+class Root(unittest.TestCase):
+    """The address the server listens on has to open the dashboard, not a file index."""
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.dir, True)
+        self.run_dir = os.path.join(self.dir, "run")
+        self.assertEqual(0, cli.main(["triage", "--input", CAPTURE, "--out", self.run_dir]))
+        self.page = serve.prepare(self.run_dir)
+        self.httpd = socketserver.TCPServer(("127.0.0.1", 0), serve._handler_for(self.run_dir, self.page))
+        self.port = self.httpd.server_address[1]
+        self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)
+        self.thread.start()
+        self.addCleanup(self.httpd.server_close)
+        self.addCleanup(self.httpd.shutdown)
+
+    def test_root_redirects_to_the_dashboard(self):
+        class NoRedirect(urllib.request.HTTPRedirectHandler):
+            def redirect_request(self, *args, **kwargs):
+                return None
+
+        opener = urllib.request.build_opener(NoRedirect)
+        with self.assertRaises(urllib.error.HTTPError) as caught:
+            opener.open("http://127.0.0.1:%d/" % self.port, timeout=10)
+        self.assertEqual(302, caught.exception.code)
+        self.assertEqual("/dashboard.html", caught.exception.headers["Location"])
+
+    def test_root_reaches_the_run_and_not_a_listing(self):
+        body = urllib.request.urlopen("http://127.0.0.1:%d/" % self.port, timeout=10).read().decode()
+        self.assertNotIn("Directory listing", body)
+        self.assertIn("INC-0001", body)
 
 
 if __name__ == "__main__":

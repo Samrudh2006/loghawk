@@ -140,6 +140,9 @@ def cmd_triage(args: argparse.Namespace) -> int:
             profile=profile,
             redact=not getattr(args, "no_redact", False),
         )
+    except engine.NoSuchInput as exc:
+        print("loghawk: %s" % exc, file=sys.stderr)
+        return 2
     except engine.NoInputFiles as exc:
         # A directory with nothing readable in it is a real answer, not a crash: the pages
         # tell a reader to point the tool at a directory of logs.
