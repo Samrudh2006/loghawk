@@ -1,4 +1,4 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/img/loghawk-header.svg" alt="LogHawk: 64 rules each with a false-positive count, 1,026,289 benign events measured at 0.03 alerts per 1,000, and 0 of 11 held-out techniques caught" width="940"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/img/loghawk-header.svg" alt="LogHawk: 70 rules each with a false-positive count, 1,026,289 benign events measured at 0.03 alerts per 1,000, and 0 of 11 held-out techniques caught" width="940"></p>
 
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
@@ -59,7 +59,7 @@ flowchart LR
 
 1. **Sniff.** Each file's format is detected from its first lines; `--format` overrides it when a file is ambiguous.
 2. **Parse.** One parser per format turns lines or EVTX records into events with named fields, keeping the line number so every finding can point back at the line.
-3. **Match.** A rule is a base condition plus an optional window, threshold and "follows" precondition. 64 rules ship in `rules/`.
+3. **Match.** A rule is a base condition plus an optional window, threshold and "follows" precondition. 70 rules ship in `rules/`.
 4. **Correlate.** Events that match one rule inside its window become a finding; findings that share an entity inside a short window become an incident with a priority.
 5. **Score and explain.** Each incident carries a score, and `loghawk explain` turns it into a paragraph that names the floor it crossed.
 6. **Write the ticket.** The run becomes a directory: findings, incidents, a printable ticket, and the run metadata (including whether a request profile was loaded).
@@ -109,7 +109,7 @@ The full table, with the caveat on each number, is under [Measured results](#mea
 * **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP.
 * **Windows precision is one benign corpus, not your estate.** 35 of the 70 rules are Windows rules, and 11 of them fired at least once on ordinary activity.
 * **The 15 of 15 is not a blind test.** Those rules were written while reading those captures. The held-out set is 0 of 11, and that is the number to trust about breadth.
-* **64 rules is a working set, not a detection library.** `docs/DETECTIONS.md` lists every rule.
+* **70 rules is a working set, not a detection library.** `docs/DETECTIONS.md` lists every rule.
 * **No threat-intel enrichment.** Rules fire on behaviour, not on a feed.
 
 ### Roadmap
@@ -123,7 +123,7 @@ The full table, with the caveat on each number, is under [Measured results](#mea
 
 ```
 loghawk/        the engine: parsers, rules, engine, tickets, exports, cli
-rules/          64 rules as JSON, reviewed like code
+rules/          70 rules as JSON, reviewed like code
 eval/           the measurement and the results it writes
 tests/          the suite the badge counts, plus the fixtures that pin rules
 docs/           method, detections, walkthrough, charts
@@ -497,7 +497,7 @@ the engine.
 * **The ATT&CK 15 of 15 is not a blind test.** Those rules were written while reading these captures, so the coverage number is circular: it shows the rules fire on the data they were built from, not that they would catch an attack nobody has seen. The measured precision and recall come from CSIC 2010 and HDFS, which were not used to write rules.
 
   **The honest number is 0 of 11, and it was 0 of 15 before that.** Fifteen techniques were held out first; measured on 23 Dec 2026 before any rule targeted them, the engine raised 42 alerts across 103,153 events and not one mapped to the technique its capture exercises, so coverage was **0 of 15**. Four rules were then written against captures from that set (T1218.010, T1490, T1547.001), which is what makes a set stop being blind, so it is kept as `PREVIOUSLY_HELDOUT` and a new set of 11 techniques that no rule targets was frozen the same day. On 24 Dec three of those twelve got rules (T1197, T1548.002, T1553.004), so they moved into the tuned set, where the matrix reports whether each rule fires on the capture it was written against, and three techniques no rule targets were measured and added in their place (T1036.003, T1218.001, T1218.007). The held-out set is still twelve: T1003.002, T1021.002, T1036.003, T1069.001, T1087.001, T1218.001, T1218.007, T1222.001, T1485, T1546.003, T1550.002, T1562.004. On it the engine raises alerts but maps none of them to the technique, so coverage is **0 of 11**. `tests/test_holdout.py` fails if a rule starts targeting one of those twelve, because a rule for the capture would remove it from the benchmark instead of improving the score. What this says is that the library has precision on the families it targets and almost no breadth, which is the next thing to fix.
-* **Rule coverage is a subset.** 64 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
+* **Rule coverage is a subset.** 70 rules is a working set, not a detection library. `docs/DETECTIONS.md` lists every rule, and the ATT&CK table in `eval/RESULTS.md` shows which techniques are covered.
 * **67 of 70 rules are pinned by a real fixture.** The other 3 have a documented reason in `tests/fixtures/coverage_exceptions.json`, and CI fails when a rule arrives without either.
 * **The HDFS baseline is not a security detector.** It is an anomaly model on a labelled operational dataset, included because it is the largest public labelled log set available and it exercises the same pipeline.
 

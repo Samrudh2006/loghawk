@@ -49,6 +49,13 @@ CHECKS = [
     # theirs, and a detection table says how many rules it covers.
     (re.compile(r"LogHawk's (\d+)"), 1, "total"),
     (re.compile(r"\b(\d+) rules across five log families\b"), 1, "total"),
+    # Four shapes the README uses that nothing read, so it said 64 rules in five
+    # places while rules/ held 70: the header image's alt text, the "ship in rules/"
+    # line, the "working set" bullet and the directory listing.
+    (re.compile(r"LogHawk: (\d+) rules each with a false-positive count"), 1, "total"),
+    (re.compile(r"\b(\d+) rules ship in `rules/`"), 1, "total"),
+    (re.compile(r"\b(\d+) rules is a working set"), 1, "total"),
+    (re.compile(r"\b(\d+) rules as JSON, reviewed like code"), 1, "total"),
 ]
 
 FILES = ("README.md",
