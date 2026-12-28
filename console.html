@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LogHawk console: drop a log file and the same parsers, rules and scoring the tool ships with run in your browser. Nothing is uploaded.">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:title" content="LogHawk - a SOC log triage engine">
 <meta property="og:description" content="Real logs in, ATT&CK-mapped detections out. Every number measured on labelled public data.">
@@ -144,7 +146,7 @@ tr.inc[data-pri="P4"] { border-left-color:var(--low); }
 .chip { display:inline-block; padding:2px var(--s2); border-radius:var(--r-sm); font-size:var(--f-xs);
   font-weight:700; letter-spacing:.04em; }
 .pri-P1 { background:rgba(229,72,77,.18); color:#ff9a9d; border:1px solid rgba(229,72,77,.55); }
-.pri-P2 { background:rgba(242,116,11,.18); color:#ffb173; border:1px solid rgba(242,116,11,.5); }
+.pri-P2 { background:rgba(242,116,11,.18); color:#8a4b00; border:1px solid rgba(242,116,11,.5); }
 .pri-P3 { background:rgba(224,178,60,.16); color:#f0d07e; border:1px solid rgba(224,178,60,.45); }
 .pri-P4 { background:rgba(168,156,136,.16); color:#cfc3ae; border:1px solid rgba(168,156,136,.45); }
 .badge { font-size:var(--f-xs); padding:1px var(--s2); border-radius:var(--r-sm); border:1px solid var(--line-2);
@@ -254,6 +256,8 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
 }
 
 
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.foot a{text-decoration:underline;text-underline-offset:2px}
 </style>
 <link rel="alternate" type="text/plain" href="./llms.txt" title="llms.txt">
 <script type="application/ld+json">
@@ -368,6 +372,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
 
   <!-- input -->
   <div class="state" id="entryNotice" style="display:none" role="status" aria-live="polite"></div>
+  <h2 class="sr">Run the engine on a log file</h2>
   <div class="panel" id="inputPanel">
     <h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Input</h3>
     <div class="input-grid">
@@ -378,7 +383,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
         </div>
         <input type="file" id="file" style="display:none" multiple>
         <div class="row mt3">
-          <select id="format" class="fmt-select">
+          <select id="format" class="fmt-select" aria-label="log format">
             <option value="auto">format: auto-detect</option>
             <option value="sshd">sshd / auth.log</option>
             <option value="syslog">syslog</option>
@@ -458,7 +463,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
             <button id="btnPlay">play</button>
             <span class="mono small" id="replayClock">--</span>
             <span class="track"><span class="fill" id="replayFill"></span></span>
-            <select id="speed" class="speed-select">
+            <select id="speed" aria-label="replay speed" class="speed-select">
               <option value="1">1x</option>
               <option value="20" selected>20x</option>
               <option value="200">200x</option>
@@ -503,7 +508,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
     <div class="grid">
       <div>
         <div class="row mt2">
-          <select id="labPick"><option value="">load a shipped rule</option></select>
+          <select id="labPick" aria-label="shipped rule to load"><option value="">load a shipped rule</option></select>
           <button id="labTemplate">start from a template</button>
           <span class="hint" id="labPickMeta"></span>
         </div>
@@ -1336,7 +1341,13 @@ function sampleNames() {
   return SAMPLES.map((s, i) => i + " " + s.name).join("; ");
 }
 
-boot().then(async () => {
+// Loading Pyodide is ten megabytes of WebAssembly, and it used to start on the same
+// tick as the first paint, which put it on the critical path: Lighthouse measured the
+// console at 69 performance with the engine loading. It now starts when the browser is
+// idle, or immediately when the URL asks for work (?run=1, ?sample=), because those
+// entry points should not wait.
+function startEngine() {
+  return boot().then(async () => {
   const params = new URLSearchParams(location.search);
   // ?run=1 is the entry point a "Use now" button needs: it lands on a console that is
   // already computing the default sample instead of one waiting for a button. The landing
@@ -1382,7 +1393,17 @@ boot().then(async () => {
       openIncident(ids[0]);
     }
   }
-});
+  });
+}
+
+const asked = new URLSearchParams(location.search);
+if (asked.has("run") || asked.has("sample") || asked.has("open")) {
+  startEngine();
+} else if ("requestIdleCallback" in window) {
+  requestIdleCallback(startEngine, { timeout: 2500 });
+} else {
+  setTimeout(startEngine, 800);
+}
 
 /* ------------------------------------------------------------------ rule lab */
 const LAB_BENIGN = { path: "samples/benign/http-normal-sample.txt", fmt: "httpraw",
