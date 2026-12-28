@@ -65,6 +65,24 @@
       "sha256": "199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488"
     },
     {
+      "name": "nginx-kv-confluence-cve-2023-22515",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/confluence/nginx_plus_kv_confluence.log",
+      "path": "raw/external/nginx-kv-confluence.log",
+      "format": "nginxkv",
+      "label": "T1190",
+      "bytes": 15168,
+      "sha256": "937955232a1de0c5f39419c28e5706c19006baa3a2c24255f1ed311e82492cbf"
+    },
+    {
+      "name": "suricata-teamcity-cve-2024-27198",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/jetbrains/teamcity_cve_2024_27198.log",
+      "path": "raw/external/suricata-teamcity.json",
+      "format": "suricata",
+      "label": "T1190",
+      "bytes": 3055,
+      "sha256": "6c66a06f01c7e97118436a6000dc3a17c6bdcba7af992fc2661ed9534225ca26"
+    },
+    {
       "name": "external-T1055",
       "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1055/trickbot_inf/windows-sysmon.log",
       "path": "external/T1055.log",

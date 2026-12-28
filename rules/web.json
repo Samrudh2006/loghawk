@@ -789,5 +789,49 @@
    "Follow the request with curl and read the Location header: a 302 to the supplied host is the vulnerability.",
    "Look for the same parameter used with a host that resembles the site's own name."
   ]
+ },
+ {
+  "id": "LH-WEB-023",
+  "title": "Authentication bypass: setup endpoint or path-parameter bypass",
+  "description": "A request reaches an endpoint that is only legitimate before the application is set up (Confluence /setup/*.action, the path CVE-2023-22515 used to create an administrator), or carries a ';.jsp' path parameter, the TeamCity bypass of CVE-2024-27198 and CVE-2024-27199. Both are requests no authenticated user makes.",
+  "source": [
+   "weblog",
+   "nginxkv",
+   "suricata"
+  ],
+  "match": {
+   "event_type": "http_request",
+   "any_of": [
+    {
+     "url_decoded:regex": "(?i)/setup/(finishsetup|setupadministrator|setupdbtype-start|setupdbconfig|setupstart|setupadministrator-start)\\.action"
+    },
+    {
+     "url_decoded:regex": "(?i);\\.jsp(\\?|$)"
+    }
+   ]
+  },
+  "mitre": [
+   {
+    "id": "T1190",
+    "tactic": "Initial Access",
+    "name": "Exploit Public-Facing Application"
+   },
+   {
+    "id": "T1548",
+    "tactic": "Privilege Escalation",
+    "name": "Abuse Elevation Control Mechanism"
+   }
+  ],
+  "severity": "high",
+  "confidence": 0.7,
+  "entity": "src_ip",
+  "false_positives": [
+   "an administrator completing first-run setup on a fresh instance, which is the same request"
+  ],
+  "response": "Check whether the instance is already configured. A setup request on a configured instance is an attempt to create an administrator.",
+  "references": [
+   "https://nvd.nist.gov/vuln/detail/CVE-2023-22515",
+   "https://nvd.nist.gov/vuln/detail/CVE-2024-27198"
+  ]
  }
 ]

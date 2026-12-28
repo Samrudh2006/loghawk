@@ -71,6 +71,13 @@ SOURCES = [
     ("openssh-sample", LOGHUB_OPENSSH, "raw/openssh/OpenSSH_2k.log", "sshd", ""),
     # Unseen-data corpus: no rule in this repository was written against it.
     ("nasa-http-jul95", NASA_HTTP, "raw/nasa/NASA_access_log_Jul95.gz", "weblog", ""),
+    # Labelled public captures of an authentication bypass, in the two formats
+    # that were added to read them. They stay out of the ATT&CK suite because it
+    # scores technique coverage per capture, and these two are one request each.
+    ("nginx-kv-confluence-cve-2023-22515", ATTACK_BASE + "attack_techniques/T1190/confluence/nginx_plus_kv_confluence.log",
+     "raw/external/nginx-kv-confluence.log", "nginxkv", "T1190"),
+    ("suricata-teamcity-cve-2024-27198", ATTACK_BASE + "attack_techniques/T1190/jetbrains/teamcity_cve_2024_27198.log",
+     "raw/external/suricata-teamcity.json", "suricata", "T1190"),
 ]
 
 ATTACK_SCENARIOS = [

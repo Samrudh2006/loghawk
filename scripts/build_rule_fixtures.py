@@ -56,7 +56,12 @@ CORPORA = [
     # A glob over them has to guess the format, and guessing dropped the open
     # redirect rule's sample the first time this file was regenerated.
     ("weblog", "datasets/raw/external/acunetix-scans.log", "weblog"),
-    ("windows", "datasets/raw/external/T1105-linux.log", "windows")
+    ("windows", "datasets/raw/external/T1105-linux.log", "windows"),
+    # The two labelled authentication-bypass captures, each in the format that was
+    # added to read it. Without these entries the rule they were found for has no
+    # real sample and cannot be published.
+    ("nginxkv", "datasets/raw/external/nginx-kv-confluence.log", "nginxkv"),
+    ("suricata", "datasets/raw/external/suricata-teamcity.json", "suricata")
 ] + [
     ("windows", path, "windows") for path in sorted(glob.glob("samples/evtx/*.xml"))
 ]

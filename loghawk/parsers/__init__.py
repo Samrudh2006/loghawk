@@ -27,7 +27,7 @@ def register(name: str):
 
 def _load():
     # Importing the modules registers their parsers.
-    from . import auditd, hdfs, sshd, suricata, syslog, weblog, windows  # noqa: F401
+    from . import auditd, hdfs, nginxkv, sshd, suricata, syslog, weblog, windows  # noqa: F401
 
 
 def available() -> List[str]:
@@ -186,6 +186,11 @@ def sniff(path: str) -> Optional[str]:
     first_json = next((line for line in head if line.lstrip().startswith("{")), "")
     if first_json and _is_eve_json(first_json):
         return "suricata"
+    if any("uri_path=" in line or "request_uri=" in line for line in head[:5]) and any(
+            "status=" in line for line in head[:5]):
+        # nginx key="value" (NGINX Plus, some WAFs): positional combined-format
+        # parsing reads zero events from it, which looks like a quiet host.
+        return "nginxkv"
     if lower.endswith("eve.json"):
         return "suricata"
     if first_json and _is_event_json(first_json):
@@ -253,7 +258,7 @@ def parse_text(text: str, fmt: str = "auto", suffix: str = ".log", **kwargs) -> 
 # event (the ATT&CK security captures run about 31), so "lines - events" there
 # measures nothing. Measured on every corpus in this repository: OpenSSH_2k
 # 2,000/2,000 lines, HDFS_100k 104,815/104,816, samples/openssh 300/300.
-ONE_LINE_PER_EVENT = frozenset({"sshd", "syslog", "hdfs", "suricata"})
+ONE_LINE_PER_EVENT = frozenset({"sshd", "syslog", "hdfs", "suricata", "nginxkv"})
 
 
 def nonblank_lines(path: str) -> int:
