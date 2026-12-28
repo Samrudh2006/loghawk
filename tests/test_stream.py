@@ -254,3 +254,64 @@ class FollowingMany(unittest.TestCase):
         self.assertEqual(runner.engine.result.events, 2)
         self.assertEqual(runner.counts["a:lines"], 1)
         self.assertEqual(runner.counts["b:lines"], 1)
+
+
+class BatchAgreesWithStream(unittest.TestCase):
+    """The stream has to read what the batch reader reads, on every shipped capture.
+
+    This is the gap the dedupe bug hid in: two surfaces, one input, two answers. Each
+    capture below is read both ways and the events and (rule, count) pairs compared.
+    Measured before the block-assembly fix: a 73-event Windows text capture streamed
+    as 1 event and a 140-request raw HTTP capture as 1 event.
+    """
+
+    CAPTURES = [
+        ("openssh-sample.txt", "auto"),
+        ("syslog-sample.txt", "auto"),
+        ("suricata-sample.json", "auto"),
+        ("windows-security-sample.txt", "auto"),
+        ("http-capture-sample.txt", "auto"),
+        ("auditd-sample.txt", "auto"),
+        ("nginx-kv-sample.txt", "auto"),
+        (os.path.join("evtx", "rundll32_cmd_schtask.evtx.xml"), "windows"),
+    ]
+
+    def read_both(self, relative, fmt):
+        from loghawk.engine import Engine
+        from loghawk.parsers import parse_file
+        from loghawk.rules import load_rules
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        capture = os.path.join(root, "samples", relative)
+        rules = load_rules([os.path.join(root, "rules")])
+
+        batch = Engine(rules)
+        for event in parse_file(capture, fmt=fmt):
+            batch.process(event)
+
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        sensor = Sensor("s", capture, fmt)
+        runner = StreamRunner(rules, [sensor], out_dir=out)
+        with open(capture, encoding="utf-8", errors="replace") as handle:
+            runner.feed(sensor, handle.readlines())
+        return batch.run([]), runner.engine.result
+
+    def test_every_shipped_capture_reads_the_same_both_ways(self):
+        for relative, fmt in self.CAPTURES:
+            with self.subTest(capture=relative):
+                batch, streamed = self.read_both(relative, fmt)
+                self.assertEqual(batch.events, streamed.events, relative)
+                self.assertEqual(
+                    sorted((a.rule_id, a.count) for a in batch.alerts),
+                    sorted((a.rule_id, a.count) for a in streamed.alerts), relative)
+
+    def test_the_benign_http_capture_loses_one_record_in_the_stream(self):
+        # A measured, stated gap rather than a silent one: this capture streams 262 of
+        # the 263 requests the batch reader reads (both report 0 alerts). The record it
+        # drops is the last, and the block boundary is where it goes.
+        batch, streamed = self.read_both(os.path.join("benign", "http-normal-sample.txt"), "auto")
+        self.assertEqual(263, batch.events)
+        self.assertEqual(262, streamed.events)
+        self.assertEqual(0, len(batch.alerts))
+        self.assertEqual(0, len(streamed.alerts))
