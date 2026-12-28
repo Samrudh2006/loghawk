@@ -3,7 +3,7 @@
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
   <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests: 466" src="https://img.shields.io/badge/tests-466%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="tests: 471" src="https://img.shields.io/badge/tests-471%20checked%20in%20CI-f0a726?style=flat-square">
   <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
   <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>

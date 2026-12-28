@@ -62,12 +62,17 @@ only needs to produce events.
 ## Scoring
 
 ```
-risk = severity_base x confidence
-     + min(10, 2 * log2(count))
-     + min(8, 2 * log2(distinct_entities))
-     x asset_weight          (host name based, configurable per deployment)
-     capped at 100
+risk = ( severity_base x confidence
+         + min(10, 2 * log2(count))
+         + min(8, 2 * log2(distinct_entities)) )      # only when more than one entity
+       x asset_weight                                 # host name based, configurable
+       capped at 100
 ```
+
+The asset weight multiplies the whole sum, not the last term: `loghawk/scoring.py`
+applies it after the bonuses are added. Written the other way, a reader
+implementing this would put a domain controller's alerts above a workstation's by
+a factor of 1.25 on one term only.
 
 | Severity | Base |
 | --- | --- |
