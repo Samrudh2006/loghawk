@@ -21,5 +21,23 @@
       "rule": "LH-WEB-003",
       "alerts": 5
     }
-  ]
+  ],
+  "with_csic_profile": {
+    "profile": "request-profile.json",
+    "lines": 50000,
+    "alerts": 4782,
+    "incidents": 4761,
+    "alerts_per_1000_events": 95.837,
+    "seconds": 16.3,
+    "per_rule": [
+      {
+        "rule": "LH-WEB-015",
+        "alerts": 4762
+      },
+      {
+        "rule": "LH-WEB-016",
+        "alerts": 20
+      }
+    ]
+  }
 }
