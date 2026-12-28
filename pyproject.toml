@@ -27,6 +27,14 @@ dependencies = []
 # Ion output is the one thing that needs a dependency. It is optional because the
 # engine itself has none, and a tool that installs nothing is worth keeping that way.
 ion = ["amazon-ion>=0.16"]
+# What the local runner needs beyond the engine, so check_all runs the same checks CI
+# does instead of declaring them: pytest for the suite, and cyclonedx-python-lib for
+# build_sbom.py --check, which validates the generated SBOM against CycloneDX 1.5.
+# The engine still installs nothing: this extra is for the guard run, not for the tool.
+dev = [
+    "pytest",
+    "cyclonedx-python-lib[json-validation]>=11,<12",
+]
 
 [project.urls]
 Homepage = "https://samrudh2006.github.io/loghawk/"

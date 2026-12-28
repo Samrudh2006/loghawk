@@ -62,11 +62,6 @@ def guards() -> list:
             # present and says so when it skips.
             if path.endswith("build_request_profile.py"):
                 continue
-            # build_sbom.py --check validates the SBOM with cyclonedx-python-lib, which
-            # CI installs and a bare checkout does not have; run here it is a false red
-            # for a missing package, so it stays a CI check and is declared as one.
-            if path.endswith("build_sbom.py"):
-                continue
             if _supports(path, "--check"):
                 found.append((path, ["--check"]))
     return found

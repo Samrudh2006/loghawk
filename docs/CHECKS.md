@@ -19,6 +19,24 @@ verifies the restore by sha256, and fails loudly if the working tree is left dir
 commit carries a broken number. It runs inside `scripts/check_all.py`, so a
 generator that cannot fail is caught in the same run that adds it.
 
+## A generated page can still carry a typed number
+
+Generating a page removes the drift between the page and its record. It does not
+remove a number typed into the generator. `docs/UNSEEN.md` is generated, and its
+closing paragraph said "The held-out set is 15 techniques" as a literal while the
+suite it describes held 11: four techniques had been promoted out of the held-out
+set when rules were written for their captures, which the same page explains two
+paragraphs earlier. `--check` could not catch it, because both sides of that
+comparison were the generator's own text - a `--check` that compares generated
+output to generated output proves only that the generator is deterministic.
+
+The rule that follows: a generator reads every number it prints, and the numbers it
+cannot read from a record are the ones to look for by hand. `scripts/check_page.py`
+catches a number on a page that no committed result produces, which is why the
+README's tests badge at 303 was caught only after `check_test_count.py` learned to
+read the badge's alt text and its shields.io URL: a badge states a count inside an
+image URL, and a checker that reads prose sentences cannot see it.
+
 ## What is not in the list, and why
 
 The JSON artefacts under `eval/` (`results.json`, `unseen.json`, `csic-engine.json`)
