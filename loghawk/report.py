@@ -17,12 +17,15 @@ from collections import Counter, defaultdict
 from datetime import datetime
 from typing import Dict, List, Optional
 
+# Gold and near-black on paper, the same tokens the site uses. The dashboard was the last
+# dark surface in the product: a cyan-on-#FCFAF3 panel that a reader reached from a paper
+# page, which is the family boundary this whole pass is about.
 SEVERITY_COLORS = {
-    "critical": "#f0446b",
-    "high": "#ff8a3d",
-    "medium": "#f5c451",
-    "low": "#4cc9f0",
-    "info": "#7d8ea3",
+    "critical": "#8E3B1F",
+    "high": "#A85B12",
+    "medium": "#B8912A",
+    "low": "#6E6656",
+    "info": "#8C8574",
 }
 
 TACTIC_ORDER = [
@@ -58,7 +61,7 @@ def _fmt_ts(value: Optional[str]) -> str:
 
 def _risk_bar(risk: float) -> str:
     width = max(2, min(100, risk))
-    color = "#f0446b" if risk >= 85 else "#ff8a3d" if risk >= 65 else "#f5c451" if risk >= 45 else "#4cc9f0"
+    color = "#8E3B1F" if risk >= 85 else "#A85B12" if risk >= 65 else "#B8912A" if risk >= 45 else "#6E6656"
     return (
         '<span class="riskbar"><span class="riskfill" style="width:%.0f%%;background:%s"></span></span>'
         '<span class="risknum">%.0f</span>' % (width, color, risk)
@@ -127,7 +130,7 @@ def _spark(series: List[Dict], labels: Dict[str, str], width: int = 620, height:
     return (
         '<svg viewBox="0 0 %d %d" class="spark" preserveAspectRatio="none">'
         '<defs><linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">'
-        '<stop offset="0%%" stop-color="#4cc9f0"/><stop offset="100%%" stop-color="#1b6f8a"/>'
+        '<stop offset="0%%" stop-color="#C29A2A"/><stop offset="100%%" stop-color="#8A6A00"/>'
         "</linearGradient></defs>%s</svg>%s" % (width, height, "".join(bars), axis)
     )
 
@@ -372,18 +375,18 @@ def build(run_dir: str, title: str = "LogHawk", eval_path: str = "") -> str:
 <title>{title} - triage dashboard</title>
 <style>
 :root {{
-  --bg:#080c11; --panel:#0f151d; --panel2:#131c26; --line:#1e2a36; --text:#dbe7f1;
-  --muted:#7d8ea3; --accent:#4cc9f0; --critical:#f0446b; --high:#ff8a3d;
-  --medium:#f5c451; --low:#4cc9f0; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#FCFAF3; --panel:#FFFDF7; --panel2:#F7F2E6; --line:#DCD2BC; --text:#141109;
+  --muted:#6E6656; --accent:#8A6A00; --critical:#8E3B1F; --high:#A85B12;
+  --medium:#B8912A; --low:#6E6656; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 }}
 * {{ box-sizing:border-box; }}
-body {{ margin:0; background:radial-gradient(1200px 600px at 20% -10%, #12202c 0%, var(--bg) 60%);
+body {{ margin:0; background:var(--bg);
   color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; font-size:14px; }}
 a {{ color:var(--accent); }}
 .top {{ display:flex; align-items:center; justify-content:space-between; padding:22px 28px 10px; }}
 .brand {{ display:flex; align-items:center; gap:12px; }}
-.logo {{ width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#4cc9f0,#1b6f8a);
-  display:grid; place-items:center; font-weight:700; color:#05131a; font-size:17px; }}
+.logo {{ width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#C29A2A,#8A6A00);
+  display:grid; place-items:center; font-weight:700; color:#FFFDF7; font-size:17px; }}
 h1 {{ font-size:20px; margin:0; letter-spacing:.3px; }}
 .tag {{ color:var(--muted); font-size:12px; margin-top:2px; }}
 .meta {{ text-align:right; color:var(--muted); font-size:12px; line-height:1.5; }}
@@ -400,9 +403,9 @@ h1 {{ font-size:20px; margin:0; letter-spacing:.3px; }}
 table {{ width:100%; border-collapse:collapse; }}
 th {{ text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.07em; color:var(--muted);
   padding:6px 8px; border-bottom:1px solid var(--line); font-weight:600; }}
-td {{ padding:9px 8px; border-bottom:1px solid #16202a; vertical-align:middle; }}
+td {{ padding:9px 8px; border-bottom:1px solid #EFE7D5; vertical-align:middle; }}
 tr.inc {{ cursor:pointer; }}
-tr.inc:hover {{ background:#111b25; }}
+tr.inc:hover {{ background:#F7F2E6; }}
 .title {{ font-weight:550; }}
 .sub {{ color:var(--muted); font-size:11.5px; margin-top:2px; }}
 .mono {{ font-family:var(--mono); font-size:12px; }}
@@ -417,7 +420,7 @@ tr.inc:hover {{ background:#111b25; }}
 .chip.pri-P2 {{ background:rgba(255,138,61,.16); color:#ffb27d; border:1px solid rgba(255,138,61,.45); }}
 .chip.pri-P3 {{ background:rgba(245,196,81,.13); color:#f5d38a; border:1px solid rgba(245,196,81,.35); }}
 .chip.pri-P4 {{ background:rgba(76,201,240,.12); color:#8fd8ea; border:1px solid rgba(76,201,240,.3); }}
-.riskbar {{ display:inline-block; width:70px; height:6px; border-radius:4px; background:#1b2733; vertical-align:middle; overflow:hidden; }}
+.riskbar {{ display:inline-block; width:70px; height:6px; border-radius:4px; background:#EFE7D5; vertical-align:middle; overflow:hidden; }}
 .riskfill {{ display:block; height:100%; }}
 .risknum {{ font-family:var(--mono); font-size:11.5px; color:var(--muted); margin-left:6px; }}
 .spark {{ width:100%; height:96px; display:block; }}
@@ -426,45 +429,45 @@ tr.inc:hover {{ background:#111b25; }}
 .sevrow {{ display:flex; gap:10px; margin-top:6px; }}
 .sevbox {{ display:flex; align-items:center; gap:7px; background:var(--panel2); border:1px solid var(--line);
   border-radius:9px; padding:7px 10px; font-size:12px; }}
-.tacrow {{ display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-bottom:1px dashed #16202a; }}
+.tacrow {{ display:flex; gap:10px; align-items:flex-start; padding:5px 0; border-bottom:1px dashed #EFE7D5; }}
 .tacname {{ width:150px; flex:none; color:var(--muted); font-size:11.5px; }}
 .techs {{ display:flex; flex-wrap:wrap; gap:5px; }}
-.tech {{ font-family:var(--mono); font-size:10.5px; background:#14212c; border:1px solid #1f3140;
-  color:#a9c6d8; padding:1px 6px; border-radius:5px; }}
+.tech {{ font-family:var(--mono); font-size:10.5px; background:#F4EFE2; border:1px solid #DCD2BC;
+  color:#3A3222; padding:1px 6px; border-radius:5px; }}
 .barrow {{ display:flex; align-items:center; gap:10px; margin:7px 0; font-size:12px; }}
-.barlabel {{ width:110px; flex:none; font-family:var(--mono); font-size:11.5px; color:#a9c6d8; }}
-.bar {{ flex:1; height:8px; background:#16202a; border-radius:5px; overflow:hidden; }}
-.bar > span {{ display:block; height:100%; background:linear-gradient(90deg,#4cc9f0,#1b6f8a); }}
+.barlabel {{ width:110px; flex:none; font-family:var(--mono); font-size:11.5px; color:#3A3222; }}
+.bar {{ flex:1; height:8px; background:#EFE7D5; border-radius:5px; overflow:hidden; }}
+.bar > span {{ display:block; height:100%; background:linear-gradient(90deg,#C29A2A,#8A6A00); }}
 .barcount {{ width:44px; text-align:right; font-family:var(--mono); font-size:11.5px; color:var(--muted); }}
-.evalrow {{ display:flex; gap:12px; align-items:baseline; padding:7px 0; border-bottom:1px dashed #16202a; }}
+.evalrow {{ display:flex; gap:12px; align-items:baseline; padding:7px 0; border-bottom:1px dashed #EFE7D5; }}
 .evalname {{ width:180px; font-weight:600; }}
 .evalnum {{ font-family:var(--mono); font-size:12px; color:var(--accent); }}
 .evalsub {{ color:var(--muted); font-size:11.5px; }}
 .detail {{ display:none; position:fixed; inset:4% 6% auto 6%; max-height:88vh; overflow:auto; z-index:20;
-  background:#0d141c; border:1px solid #24384a; border-radius:14px; padding:22px 24px;
-  box-shadow:0 30px 90px rgba(0,0,0,.7); }}
+  background:#FFFDF7; border:1px solid #DCD2BC; border-radius:14px; padding:22px 24px;
+  box-shadow:0 24px 70px rgba(20,17,9,.18); }}
 .detail.open {{ display:block; }}
 .detail header {{ display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }}
 .detail h2 {{ font-size:17px; margin:0; }}
 .detailmeta {{ color:var(--muted); margin:6px 0 0; }}
 .detail h3 {{ margin:16px 0 8px; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }}
 .detailgrid {{ display:grid; grid-template-columns:1fr 1.2fr; gap:24px; }}
-.close {{ background:#16222d; color:var(--text); border:1px solid var(--line); border-radius:8px;
+.close {{ background:#F4EFE2; color:var(--text); border:1px solid var(--line); border-radius:8px;
   padding:5px 12px; cursor:pointer; font-size:12px; }}
-pre {{ background:#0a1017; border:1px solid var(--line); border-radius:8px; padding:10px 12px;
-  font-family:var(--mono); font-size:11.5px; white-space:pre-wrap; color:#b7cddd; }}
+pre {{ background:#F4EFE2; border:1px solid var(--line); border-radius:8px; padding:10px 12px;
+  font-family:var(--mono); font-size:11.5px; white-space:pre-wrap; color:#3A3222; }}
 .mini th, .mini td {{ padding:6px 7px; }}
 .kv {{ display:flex; flex-wrap:wrap; gap:8px; }}
-.kvpair {{ background:#131f2a; border:1px solid var(--line); border-radius:7px; padding:4px 9px; font-size:12px; }}
+.kvpair {{ background:#F4EFE2; border:1px solid var(--line); border-radius:7px; padding:4px 9px; font-size:12px; }}
 .kvpair b {{ color:var(--muted); font-weight:600; margin-right:5px; }}
 .actions li {{ margin:4px 0; }}
-.lede {{ color:#b7cddd; line-height:1.55; margin:0; }}
+.lede {{ color:#3A3222; line-height:1.55; margin:0; }}
 .muted {{ color:var(--muted); }}
 .footer {{ color:var(--muted); font-size:11.5px; padding:6px 28px 30px; max-width:1500px; margin:0 auto; }}
 .filters {{ display:flex; gap:6px; margin-bottom:10px; }}
-.filters button {{ background:#131f2a; color:var(--muted); border:1px solid var(--line); border-radius:999px;
+.filters button {{ background:#F4EFE2; color:var(--muted); border:1px solid var(--line); border-radius:999px;
   padding:4px 11px; font-size:11.5px; cursor:pointer; }}
-.filters button.active {{ color:#05131a; background:var(--accent); border-color:var(--accent); font-weight:650; }}
+.filters button.active {{ color:#FFFDF7; background:var(--accent); border-color:var(--accent); font-weight:650; }}
 @media (max-width:1100px) {{ .grid {{ grid-template-columns:1fr; }} .kpis {{ grid-template-columns:repeat(2,1fr); }}
   .detailgrid {{ grid-template-columns:1fr; }} .detail {{ inset:2% 2% auto 2%; }} }}
 </style></head><body>
@@ -473,7 +476,7 @@ pre {{ background:#0a1017; border:1px solid var(--line); border-radius:8px; padd
     <div><h1>{title}</h1><div class="tag">SOC log triage engine &middot; alert queue, ATT&amp;CK mapping, incident tickets</div></div>
   </div>
   <div class="meta">generated {generated}<br>
-    <b>{files}</b> files &middot; <b>{events}</b> events &middot; <b>{rules}</b> rules &middot; <b>{elapsed}s</b> triage time
+    <b>{files}</b> files &middot; <b>{events}</b> events &middot; <b>{rules}</b> rules &middot; <b>{elapsed}s</b> triage time on this machine
   </div>
 </div>
 <div class="wrap">

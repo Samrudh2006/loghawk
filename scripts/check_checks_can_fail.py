@@ -38,6 +38,7 @@ PAIRS = [
     ("scripts/compare_coverage.py", "docs/COMPARISON-COVERAGE.md"),
     ("scripts/build_wazuh.py", "interop/wazuh/loghawk_rules.xml"),
     ("scripts/build_sbom.py", "sbom.cdx.json"),
+    ("scripts/render_report_page.py", "docs/report.html"),
 ]
 
 NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
