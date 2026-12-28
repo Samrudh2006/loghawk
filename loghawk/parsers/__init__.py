@@ -269,6 +269,19 @@ def parse_text(text: str, fmt: str = "auto", suffix: str = ".log", **kwargs) -> 
 ONE_LINE_PER_EVENT = frozenset({"sshd", "syslog", "hdfs", "suricata", "nginxkv"})
 
 
+def empty_read_message(lines: int, fmt: str) -> str:
+    """The sentence for a non-empty file that produced no events under this format.
+
+    Shared by the console and anything else that parses text in memory: the CLI
+    refuses this case with exit 2, and the console used to show "0 events, 0
+    alerts" and call it the expected result for clean traffic, which is the one
+    wrong answer this tool must not give over a non-empty log.
+    """
+    return ("%d non-empty line(s) in this input and 0 events parsed as %s: the format "
+            "selector does not match the file, so a zero-alert result would mean nothing. "
+            "Choose the format the file is in, or auto-detect." % (lines, fmt))
+
+
 def nonblank_lines(path: str) -> int:
     """Non-empty lines in a text file, counted the way a parser reads it."""
     total = 0

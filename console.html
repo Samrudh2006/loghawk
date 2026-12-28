@@ -684,6 +684,15 @@ def loghawk_run(text, fmt, filename):
     for event in parse_file(path, fmt=fmt):
         engine.process(event)
     result = engine.run([])
+    stats = result.stats()
+    if not stats.get("events"):
+        # A file parsed under the wrong format yields no events, and "0 events, 0
+        # alerts" reads as clean traffic. The CLI refuses this with exit 2; the page
+        # has to refuse it too, and name the selector as the fix.
+        from loghawk.parsers import empty_read_message
+        lines = sum(1 for line in text.splitlines() if line.strip())
+        if lines:
+            return json.dumps({"refused": empty_read_message(lines, fmt)})
     incidents = []
     for incident in result.incidents:
         payload = incident.to_dict()
@@ -743,6 +752,14 @@ async function runEngine(text, filename) {
     const started = performance.now();
     const raw = state.py.runPython("loghawk_run(INPUT_TEXT, INPUT_FMT, INPUT_NAME)");
     const payload = JSON.parse(raw);
+    if (payload.refused) {
+      showError("Nothing was read from that file.", payload.refused);
+      $("emptyState").style.display = "";
+      $("btnRun").disabled = false;
+      $("btnRun").textContent = "Run engine";
+      $("runBusy").style.display = "none";
+      return;
+    }
     payload.elapsed = ((performance.now() - started) / 1000).toFixed(2);
     payload.filename = filename || "pasted input";
     payload.format = fmt;

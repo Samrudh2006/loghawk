@@ -97,6 +97,32 @@ class ParseGapTests(unittest.TestCase):
         code = cli.main(["triage", "--input", path, "--out", os.path.join(self.dir, "run2")])
         self.assertEqual(0, code)
 
+    def test_the_console_refuses_a_file_it_read_nothing_out_of(self):
+        # The same guard on the page that runs in the browser. Measured there: the
+        # Suricata sample with the selector forced to Windows Security gave "0 events,
+        # 0 alerts" and the page called it the expected result for clean traffic.
+        from loghawk.parsers import empty_read_message
+
+        message = empty_read_message(5, "windows")
+        self.assertIn("5 non-empty line(s)", message)
+        self.assertIn("0 events parsed as windows", message)
+        self.assertIn("format selector does not match", message)
+        with open(os.path.join(ROOT, "console.html"), encoding="utf-8") as handle:
+            page = handle.read()
+        # The harness calls the same sentence and the page refuses on it, so the two
+        # surfaces cannot drift into different answers for the same file.
+        self.assertIn("empty_read_message(lines, fmt)", page)
+        self.assertIn("if (payload.refused)", page)
+
+    def test_the_refusal_sentence_states_the_lines_and_the_format(self):
+        from loghawk.parsers import empty_read_message
+
+        self.assertEqual(
+            "23 non-empty line(s) in this input and 0 events parsed as weblog: the format "
+            "selector does not match the file, so a zero-alert result would mean nothing. "
+            "Choose the format the file is in, or auto-detect.",
+            empty_read_message(23, "weblog"))
+
 
 if __name__ == "__main__":
     unittest.main()
