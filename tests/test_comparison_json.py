@@ -53,6 +53,11 @@ class Generated(unittest.TestCase):
     def test_check_mode_accepts_the_committed_file(self):
         self.assertEqual(0, builder.main(["--check"]))
 
+    def test_the_source_names_a_digest_of_the_inputs_not_the_commit(self):
+        """A commit name here fails --check in a fresh clone on the commit that adds it."""
+        self.assertNotIn("commit", self.committed["source"])
+        self.assertRegex(self.committed["source"], r"inputs digest [0-9a-f]{16}")
+
 
 if __name__ == "__main__":
     unittest.main()
