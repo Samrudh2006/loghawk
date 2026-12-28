@@ -251,6 +251,47 @@ def main(argv: list[str] | None = None) -> int:
                 if value not in body:
                     failures.append("%s does not state %s, which eval/results.json produces" % (rel, value))
 
+    # The ATT&CK row is published in four shapes and nothing read any of them: the facts
+    # page's JSON-LD said "15 of 15 evaluable" while its own table on the same page said
+    # 17 of 17, and the corpus line still said 16 scenarios, 39,337 events and 64 alerts
+    # after the corpus had grown to 18, 39,339 and 68. A structured block nobody reads is
+    # where a stale figure lives longest, and it is the block a machine reader quotes.
+    attack = next((s for s in results["suites"] if s["name"].startswith("MITRE")), None)
+    if attack:
+        detail = attack.get("detail", "")
+        evaluable = int(re.search(r"(\d+) evaluable", detail).group(1))
+        scenarios = int(re.search(r"(\d+) scenarios", detail).group(1))
+        events = int(re.search(r"([\d]+) events", detail).group(1))
+        alerts = int(re.search(r"(\d+) alerts", detail).group(1))
+        detected = round(attack["coverage"] * evaluable)
+        rate = attack["alerts_per_1000_events"]
+        shapes = [
+            (re.compile(r"(\d+) of (\d+) evaluable"),
+             lambda m: (int(m.group(1)), int(m.group(2))) == (detected, evaluable),
+             "%d of %d evaluable" % (detected, evaluable)),
+            (re.compile(r"(\d+) scenarios, (\d+) evaluable, ([\d,]+) events"),
+             lambda m: (int(m.group(1)), int(m.group(2)), int(m.group(3).replace(",", "")))
+             == (scenarios, evaluable, events),
+             "%d scenarios, %d evaluable, %s events" % (scenarios, evaluable, "{:,}".format(events))),
+            # Anchored on "detected," because the Windows line is also "N alerts, R alerts
+            # per 1,000" and that one is measured on a different corpus.
+            (re.compile(r"detected, (\d+) alerts, (\d+\.\d+) alerts per 1,000"),
+             lambda m: (int(m.group(1)), float(m.group(2))) == (alerts, rate),
+             "detected, %d alerts, %.1f alerts per 1,000" % (alerts, rate)),
+        ]
+        for rel in PUBLISHED:
+            path = os.path.join(ROOT, rel)
+            if not os.path.exists(path):
+                continue
+            body = open(path, encoding="utf-8").read()
+            for pattern, ok, wanted in shapes:
+                for match in pattern.finditer(body):
+                    checks += 1
+                    if not ok(match):
+                        line = body[:match.start()].count("\n") + 1
+                        failures.append("%s:%d states %r, the run states %s"
+                                        % (rel, line, match.group(0).strip(), wanted))
+
     for failure in failures:
         print("FAIL " + failure)
     if failures:
