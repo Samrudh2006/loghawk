@@ -711,6 +711,10 @@ def loghawk_lab(rule_json, text, fmt, name):
     known = [r.id for r in load_rules(["/app/rules"])]
     return json.dumps(run_on_text(payload, text, fmt=fmt, name=name, known_ids=known))
 
+def loghawk_template():
+    from loghawk.lab import template
+    return json.dumps(template())
+
 def loghawk_export(rule_json):
     from loghawk.lab import export_rule
     try:
@@ -1288,23 +1292,6 @@ const LAB_BENIGN = { path: "samples/benign/http-normal-sample.txt", fmt: "httpra
                      name: "benign HTTP traffic" };
 const LAB_FORMAT_FOR = { sshd: "sshd", syslog: "syslog", weblog: "httpraw", windows: "windows",
                          auditd: "auditd", hdfs: "hdfs" };
-const LAB_TEMPLATE = {
-  id: "LH-LAB-001",
-  title: "One address, many accounts, one password",
-  description: "A single source address tried the same password against several accounts in a short window.",
-  source: ["sshd"],
-  match: { event_type: "auth_failure", service: "ssh" },
-  group_by: ["src_ip"],
-  window: 300,
-  threshold: 8,
-  mitre: [{ id: "T1110.001", tactic: "Credential Access", name: "Brute Force: Password Guessing" }],
-  severity: "medium",
-  confidence: 0.6,
-  entity: "src_ip",
-  false_positives: ["a provisioning script that reuses a bootstrap password"],
-  response: ["Check whether any attempted account exists and is in use."],
-};
-
 function labBoot(files) {
   const rules = [];
   for (const [path, text] of Object.entries(files || {})) {
@@ -1327,9 +1314,18 @@ function labBoot(files) {
     labEnable();
   });
   $("labTemplate").addEventListener("click", () => {
-    $("labRule").value = JSON.stringify(LAB_TEMPLATE, null, 2);
-    $("labPickMeta").textContent = "template loaded";
-    labEnable();
+    // The template lives in loghawk/lab.py so the test suite can measure it; the
+    // page asks the engine rather than carrying a second copy that nothing checks.
+    if (!state.ready) { toast("engine still loading"); return; }
+    try {
+      const tmpl = JSON.parse(state.py.runPython("loghawk_template()"));
+      $("labRule").value = JSON.stringify(tmpl, null, 2);
+      $("labPickMeta").textContent = "template loaded";
+      labEnable();
+    } catch (err) {
+      labShowError("The template could not be loaded.", err.message);
+      console.error(err);
+    }
   });
   $("labRule").addEventListener("input", labEnable);
   $("labTestCapture").addEventListener("click", () => labTest("capture"));

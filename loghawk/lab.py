@@ -22,6 +22,36 @@ from .model import Event
 from .parsers import available, parse_file
 from .rules import load_rule, matches
 
+# The rule the page offers as a starting point. It lives here rather than in
+# console.html because nothing could measure it there: a template that stops
+# matching, or that the loader refuses, would have taught a reader the wrong thing
+# silently. tests/test_lab.py runs it over the capture this repository ships for
+# its source, and the console asks the engine for it.
+TEMPLATE: Dict[str, Any] = {
+    "id": "LH-LAB-001",
+    "title": "One address, many accounts, one password",
+    "description": "A single source address tried the same password against several "
+                   "accounts in a short window.",
+    "source": ["sshd"],
+    "match": {"event_type": "auth_failure", "service": "ssh"},
+    "group_by": ["src_ip"],
+    "window": 300,
+    "threshold": 8,
+    "mitre": [{"id": "T1110.001", "tactic": "Credential Access",
+               "name": "Brute Force: Password Guessing"}],
+    "severity": "medium",
+    "confidence": 0.6,
+    "entity": "src_ip",
+    "false_positives": ["a provisioning script that reuses a bootstrap password"],
+    "response": ["Check whether any attempted account exists and is in use."],
+}
+
+
+def template() -> Dict[str, Any]:
+    """A copy of the starting rule the console fills the editor with."""
+    return json.loads(json.dumps(TEMPLATE))
+
+
 # The order rules/*.json uses, so an exported rule diffs cleanly beside them.
 KEY_ORDER = (
     "id", "title", "description", "source", "match", "group_by", "window",

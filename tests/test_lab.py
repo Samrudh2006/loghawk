@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from datetime import datetime, timedelta
 
-from loghawk.lab import evaluate, export_rule, run_on_text
+from loghawk.lab import evaluate, export_rule, run_on_text, template
 from loghawk.model import Event
 from loghawk.rules import load_rule, load_rules
 
@@ -272,6 +272,34 @@ class OnCaptures(unittest.TestCase):
         report = evaluate(windows, events)
         self.assertIsNone(report["exercise_note"])
         self.assertTrue(report["exercised"])
+
+    def test_the_template_the_page_teaches_with_fires_on_the_shipped_capture(self):
+        # The template lived in console.html where nothing could measure it. A
+        # template that stops matching, or that the loader refuses, would teach a
+        # reader the wrong shape without anything noticing.
+        rule = template()
+        self.assertEqual(rule["id"], load_rule(rule, path="the template").id)
+        with open(os.path.join(ROOT, "samples", "openssh-sample.txt"), encoding="utf-8") as handle:
+            text = handle.read()
+        report = run_on_text(rule, text, name="openssh-sample.txt")
+        self.assertTrue(report["exercised"])
+        self.assertGreater(report["matched"], 0)
+        self.assertGreater(report["alerts"], 0)
+        out = export_rule(rule)
+        self.assertTrue(out["ok"])
+        self.assertEqual("LH-LAB-001.json", out["filename"])
+
+    def test_the_console_carries_no_second_copy_of_the_template(self):
+        with open(os.path.join(ROOT, "console.html"), encoding="utf-8") as handle:
+            page = handle.read()
+        self.assertNotIn("LAB_TEMPLATE", page)
+        self.assertIn("loghawk_template()", page)
+
+    def test_the_template_is_not_a_rule_the_repository_ships(self):
+        # An id that already ships makes the engine refuse both files, and the page
+        # would be teaching a duplicate.
+        shipped = {rule.id for rule in load_rules([RULES])}
+        self.assertNotIn(template()["id"], shipped)
 
 
 if __name__ == "__main__":
