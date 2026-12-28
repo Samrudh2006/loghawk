@@ -90,6 +90,44 @@ def collected_tests() -> int | None:
     return int(match.group(1)) if match else None
 
 
+def accounted_tokens(loaded: int, collected: int | None) -> set[str]:
+    """Every number a committed result file produces, in the forms a page prints.
+
+    Exposed so the negative test can pick a probe number that is genuinely absent:
+    it used to hardcode 412, and the day the suite collected 412 tests the guard
+    rightly accepted the number and the test failed instead of the code.
+    """
+    values: list = []
+    for directory in (os.path.join(ROOT, "eval"), os.path.join(ROOT, "docs", "data")):
+        for name in sorted(os.listdir(directory)):
+            if name.endswith(".json"):
+                try:
+                    numbers_in(json.load(open(os.path.join(directory, name), encoding="utf-8")), values)
+                except json.JSONDecodeError:
+                    continue
+    for name in ("wazuh/wazuh-summary.json",):
+        path = os.path.join(ROOT, "interop", name)
+        if os.path.exists(path):
+            numbers_in(json.load(open(path, encoding="utf-8")), values)
+    matrix = os.path.join(ROOT, "docs", "ATTACK-MATRIX.md")
+    if os.path.exists(matrix):
+        heading = re.search(r"## Covered: (\d+) techniques across (\d+) rules",
+                            open(matrix, encoding="utf-8").read())
+        if heading:
+            values.extend([int(heading.group(1)), int(heading.group(2))])
+    for name in ("upstream-pins.json",):
+        path = os.path.join(ROOT, "docs", name)
+        if os.path.exists(path):
+            numbers_in(json.load(open(path, encoding="utf-8")), values)
+    values.extend([loaded, collected or 0])
+    accounted = set()
+    for value in values:
+        accounted |= rendered(value)
+    accounted = {value.replace(",", "").rstrip("%") for value in accounted}
+    allowed = {key.replace(",", "").rstrip("%") for key in ALLOWED}
+    return accounted | allowed
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
@@ -163,43 +201,12 @@ def main(argv: list[str] | None = None) -> int:
                 failures.append("the page does not state the %s as %r" % (what, text))
 
     # Every other number must come from the committed files.
-    values: list = []
-    for directory in (os.path.join(ROOT, "eval"), os.path.join(ROOT, "docs", "data")):
-        for name in sorted(os.listdir(directory)):
-            if name.endswith(".json"):
-                try:
-                    numbers_in(json.load(open(os.path.join(directory, name), encoding="utf-8")), values)
-                except json.JSONDecodeError:
-                    continue
-    # The interop summaries are committed records of their own exports.
-    for name in ("wazuh/wazuh-summary.json",):
-        path = os.path.join(ROOT, "interop", name)
-        if os.path.exists(path):
-            numbers_in(json.load(open(path, encoding="utf-8")), values)
-    # The ATT&CK matrix is generated and guarded, and the page restates its
-    # technique and rule counts, so those numbers are accounted for by the file
-    # the generator writes rather than by a result file.
-    matrix = os.path.join(ROOT, "docs", "ATTACK-MATRIX.md")
-    if os.path.exists(matrix):
-        heading = re.search(r"## Covered: (\d+) techniques across (\d+) rules",
-                            open(matrix, encoding="utf-8").read())
-        if heading:
-            values.extend([int(heading.group(1)), int(heading.group(2))])
-    for name in ("upstream-pins.json",):
-        path = os.path.join(ROOT, "docs", name)
-        if os.path.exists(path):
-            numbers_in(json.load(open(path, encoding="utf-8")), values)
-    values.extend([loaded, collected or 0])
-    accounted = set()
-    for value in values:
-        accounted |= rendered(value)
-    accounted = {value.replace(",", "").rstrip("%") for value in accounted}
-    allowed = {key.replace(",", "").rstrip("%") for key in ALLOWED}
+    allowed = accounted_tokens(loaded, collected)
     unaccounted: dict[str, int] = {}
     for match in TOKEN.finditer(flat):
         raw = match.group(0)
         key = raw.replace(",", "").rstrip("%")
-        if key in accounted or key in allowed:
+        if key in allowed:
             continue
         unaccounted[raw] = unaccounted.get(raw, 0) + 1
     for raw, count in sorted(unaccounted.items()):
@@ -227,7 +234,7 @@ def main(argv: list[str] | None = None) -> int:
         body = open(path, encoding="utf-8").read()
         for found in RATE.finditer(body):
             value = found.group(1) or found.group(2)
-            if value not in accounted and value not in allowed:
+            if value not in allowed:
                 failures.append("%s states the rate %s and no committed result produces it; "
                                 "regenerate it from eval/results.json" % (rel, value))
 
@@ -249,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
     if failures:
         print("%d of %d checks failed" % (len(failures), checks))
         return 1
-    print("page numbers match the committed run (%d checks)" % (checks + len(accounted)))
+    print("page numbers match the committed run (%d checks)" % (checks + len(allowed)))
     return 0
 
 

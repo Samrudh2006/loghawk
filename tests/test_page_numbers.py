@@ -56,7 +56,19 @@ class PageNumberTests(unittest.TestCase):
         self.assert_fails(self.page.replace("19 of 34", "20 of 34", 1), "Wazuh")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
-        self.assert_fails(self.page.replace("Use now", "Use now 412", 1), "412")
+        # The probe used to be the literal 412, and the day the suite collected 412
+        # tests the guard rightly accepted it and this test failed instead of the
+        # code. The probe is now derived: a number the guard's own accounted set
+        # does not contain.
+        sys.path.insert(0, os.path.join(self.root, "scripts"))
+        import check_page
+
+        allowed = check_page.accounted_tokens(0, self.count())
+        probe = 1000
+        while str(probe) in allowed:
+            probe += 1
+        self.assertNotIn(str(probe), self.page)
+        self.assert_fails(self.page.replace("Use now", "Use now %d" % probe, 1), str(probe))
 
 
     def test_the_guard_fails_when_the_alert_total_moves(self):
