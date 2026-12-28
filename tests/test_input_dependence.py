@@ -101,6 +101,14 @@ class InputDependenceTests(unittest.TestCase):
                                 "%s raised %r, expected it to include %r"
                                 % (name, sorted(fired), sorted(rules)))
 
+    def test_an_auth_log_is_sniffed_as_syslog_not_sshd(self):
+        # sudo, useradd and cron write to the same file as sshd. Sniffed as "sshd", the
+        # narrower parser reads it and the account-creation and sudo rules never see
+        # their events: 18 alerts and 10 incidents instead of 20 and 12 on the same 400
+        # lines. The OpenSSH capture, which is sshd only, still sniffs as sshd.
+        self.assertEqual("syslog", sniff(os.path.join(ROOT, "samples/syslog-sample.txt")))
+        self.assertEqual("sshd", sniff(os.path.join(ROOT, "samples/openssh-sample.txt")))
+
     def test_the_ssh_sample_is_not_the_same_verdict(self):
         rules = {alert.rule_id for alert in run("samples/openssh-sample.txt").alerts}
         self.assertIn("LH-AUTH-001", rules)

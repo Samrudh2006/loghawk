@@ -203,6 +203,14 @@ def sniff(path: str) -> Optional[str]:
     if head and head[0].lstrip().startswith("LineId,") or "EventTemplate" in blob:
         return "hdfs"
     if "sshd[" in blob or "Failed password for" in blob or "Accepted publickey" in blob:
+        # An auth.log is not only sshd: sudo, useradd and cron write to the same file,
+        # and the syslog reader delegates the sshd lines to this one while keeping the
+        # rest. Sniffing such a file as "sshd" reads it with the narrower parser and the
+        # account-creation and sudo rules never see their events - measured on
+        # samples/syslog-sample.txt: 18 alerts and 10 incidents as sshd, 20 and 12 as
+        # syslog, from the same 400 lines.
+        if any(marker in blob for marker in ("sudo:", "useradd[", "CRON[", "groupadd[")):
+            return "syslog"
         return "sshd"
     if 'type=EXECVE' in blob or "type=USER_CMD" in blob or "audit(" in blob:
         return "auditd"
