@@ -237,7 +237,7 @@ Read the recall numbers carefully, because they say different things:
 
 * **ATT&CK captures.** These captures contain attacks only, so precision cannot be measured on them. What is measured is whether at least one detection maps to the technique a capture exercises (15 of 15 evaluable) and how much noise the engine produces at realistic volume (1.7 alerts per 1,000 events). One scenario (`T1543.003`, service install) ships no 7045 event, so it is reported as **not evaluable** rather than counted as a miss. Read this as an upper bound: the rules were written while looking at these captures, so it is a coverage check, not a blind test.
 
-`eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold sweep. `eval/gate.json` holds the floors CI enforces.
+`MEASUREMENTS.md` lists every rate this project states with the file it comes from, and is generated from `eval/results.json`. `eval/RESULTS.md` has the full tables, per-rule precision and the HDFS threshold sweep. `eval/gate.json` holds the floors CI enforces.
 
 <img src="https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/windows-benign.svg" alt="False positives per Windows rule over 1,026,289 events of benign Windows activity" width="940">
 

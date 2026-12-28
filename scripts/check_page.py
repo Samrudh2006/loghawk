@@ -221,7 +221,7 @@ def main(argv: list[str] | None = None) -> int:
     # those files after the run behind them had moved to 0.2804 and 0.6202. Every
     # four-decimal rate in a published file must be a value the committed run produces.
     PUBLISHED = ["index.html", "facts.html", "console.html", "llms.txt", "README.md",
-                 "DECISIONS.md", os.path.join("eval", "RESULTS.md")]
+                 "DECISIONS.md", "MEASUREMENTS.md", os.path.join("eval", "RESULTS.md")]
     RATE = re.compile(r"(?<![\w.])(\d\.\d{4})(?![\w])|(?<![\w.])(\d{1,3}\.\d)%")
     for rel in PUBLISHED:
         path = os.path.join(ROOT, rel)
