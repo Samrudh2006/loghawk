@@ -1,10 +1,18 @@
-"""The "N formats through M parsers" sentence must match the parser registry.
+"""The sentences that state how many formats, parsers and rules there are.
 
-That sentence is hand-typed in facts.html and llms.txt, and it went stale the
-first time a parser was added: it said "five source families through six parsers"
-with seven formats registered. A reader checking it against the code finds the
-page wrong, which is the same failure the rule-count and page-number guards exist
-for, in the one place nothing was watching.
+Two sentences are covered. The long one ("Reads log files offline. N formats
+through M parsers: ...") is hand-typed in facts.html and llms.txt, and it went
+stale the first time a parser was added: it said "five source families through six
+parsers" with seven formats registered. The short one is the tagline every page
+carries ("Offline log triage engine: ... runs N detection rules across M
+parsers"), and it went stale twice without anything noticing: it still said six
+parsers after the nginx and Suricata parsers landed, and console.html still said
+64 rules while the repository held 70, because console.html was not on the
+rule-count guard's file list either.
+
+A reader checking either sentence against the code finds the page wrong, which is
+the same failure the rule-count and page-number guards exist for, in the one place
+nothing was watching.
 
 Both numbers are counted from ``loghawk.parsers``: a format is a name the registry
 answers to, and a parser is the module that registers it. A new parser module
@@ -12,7 +20,7 @@ fails this check until it is given a description here, so the sentence cannot be
 left behind by adding code.
 
     python3 scripts/check_parser_count.py            # check
-    python3 scripts/check_parser_count.py --write    # rewrite the sentence
+    python3 scripts/check_parser_count.py --write    # rewrite the sentences
 """
 
 from __future__ import annotations
@@ -26,8 +34,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from loghawk.parsers import available, get  # noqa: E402
+from loghawk.rules import load_rules  # noqa: E402
 
 PAGES = ("facts.html", "llms.txt")
+# Every page that carries the one-line tagline. console.html is on this list
+# because it is served, and it said 64 rules and six parsers long after both
+# numbers had moved.
+TAGLINE_PAGES = ("facts.html", "llms.txt", "console.html")
 # How each parser is described to a reader. A module with no entry here fails the
 # check rather than being silently left out of the sentence.
 DESCRIPTIONS = {
@@ -46,6 +59,13 @@ DESCRIPTIONS = {
 # rather than at the first period of any kind.
 SENTENCE = re.compile(
     r"Reads log files offline\.[^\n]*?\.(?=\s|<|$)"
+)
+
+# The tagline is one sentence on one line, from its opening words to the period
+# after "incident ticket", so a rewrite replaces exactly that span and leaves the
+# markup around it (a <p>, a meta attribute, a "> " prefix) untouched.
+TAGLINE = re.compile(
+    r"Offline log triage engine:[^\n]*?incident ticket\."
 )
 
 
@@ -71,6 +91,18 @@ def sentence() -> str:
         len(formats),
         len(modules),
         ", ".join(parts),
+    )
+
+
+def tagline() -> str:
+    """The one-line description every page carries, counted rather than typed."""
+    formats, modules = counts()
+    rules = load_rules([os.path.join(ROOT, "rules")])
+    return (
+        "Offline log triage engine: reads %d log formats through %d parsers, runs %d "
+        "detection rules, maps every alert to a MITRE technique, correlates them into "
+        "incidents and writes an incident ticket."
+        % (len(formats), len(modules), len(rules))
     )
 
 
@@ -110,13 +142,42 @@ def main(argv=None) -> int:
             print("     the registry says %r" % wanted, file=sys.stderr)
             problems += 1
 
+    wanted_tagline = tagline()
+    for name in TAGLINE_PAGES:
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path):
+            print("FAIL %s is missing, so its tagline cannot be checked" % name, file=sys.stderr)
+            problems += 1
+            continue
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        found = TAGLINE.findall(text)
+        if not found:
+            print("FAIL %s carries no 'Offline log triage engine ...' tagline" % name,
+                  file=sys.stderr)
+            problems += 1
+            continue
+        wrong = [one for one in found if one != wanted_tagline]
+        if not wrong:
+            continue
+        if args.write:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(TAGLINE.sub(wanted_tagline, text))
+            print("%s: tagline rewritten (%d occurrence(s))" % (name, len(wrong)))
+        else:
+            for one in wrong:
+                print("FAIL %s says %r" % (name, one), file=sys.stderr)
+            print("     the registry says %r" % wanted_tagline, file=sys.stderr)
+            problems += 1
+
     if problems:
         print("FAIL %d page(s) disagree with the parser registry; run "
               "scripts/check_parser_count.py --write" % problems, file=sys.stderr)
         return 1
     if not args.write:
-        print("ok   the parser sentence matches the registry: %d formats through %d parsers"
-              % (len(available()), len(counts()[1])))
+        print("ok   the parser sentences match the registry: %d formats through %d parsers, "
+              "tagline on %d page(s)"
+              % (len(available()), len(counts()[1]), len(TAGLINE_PAGES)))
     return 0
 
 

@@ -54,6 +54,9 @@ CHECKS = [
 FILES = ("README.md",
          "llms.txt",
          "facts.html",
+         # console.html is served and carries the same tagline. It said 64 rules
+         # while the repository held 70; it was not on this list, so nothing read it.
+         "console.html",
          "index.html",
          "docs/DETECTIONS.md",
          "docs/SCALE.md",

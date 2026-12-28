@@ -18,6 +18,8 @@ sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 SCRIPT = os.path.join(ROOT, "scripts", "check_parser_count.py")
 
+from loghawk.rules import load_rules  # noqa: E402
+
 
 def load_module():
     import importlib.util
@@ -53,6 +55,34 @@ class ParserCountTests(unittest.TestCase):
     def test_the_pages_state_it(self):
         result = subprocess.run([sys.executable, SCRIPT, "--check"], capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_the_tagline_states_the_registry_counts(self):
+        # The tagline is the sentence every page carries and the one a search
+        # result shows. It said "six parsers" after the nginx and Suricata parsers
+        # landed, and console.html said 64 rules, with nothing reading either.
+        module = load_module()
+        formats, modules = module.counts()
+        text = module.tagline()
+        self.assertIn("%d log formats through %d parsers" % (len(formats), len(modules)), text)
+        self.assertIn("%d detection rules" % len(load_rules([os.path.join(ROOT, "rules")])), text)
+
+    def test_every_tagline_page_carries_the_derived_tagline(self):
+        module = load_module()
+        wanted = module.tagline()
+        for name in module.TAGLINE_PAGES:
+            with open(os.path.join(ROOT, name), encoding="utf-8") as handle:
+                text = handle.read()
+            found = module.TAGLINE.findall(text)
+            self.assertTrue(found, "%s carries no tagline" % name)
+            self.assertEqual([wanted] * len(found), found, "%s tagline is stale" % name)
+
+    def test_a_page_with_a_stale_tagline_fails(self):
+        module = load_module()
+        stale = ("Offline log triage engine: parses sshd, runs 64 detection rules across 6 parsers, "
+                 "maps alerts to MITRE ATT&CK, correlates them into incidents and writes an "
+                 "incident ticket.")
+        self.assertIsNotNone(module.TAGLINE.search(stale))
+        self.assertNotEqual(module.tagline(), module.TAGLINE.search(stale).group(0))
 
     def test_a_page_with_a_stale_sentence_fails(self):
         module = load_module()

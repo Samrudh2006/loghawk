@@ -24,6 +24,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
 
 PAIRS = [
     ("scripts/build_attack_matrix.py", "docs/ATTACK-MATRIX.md"),
@@ -37,6 +38,66 @@ PAIRS = [
 ]
 
 NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
+
+# The page guards read a page, not an artefact a generator wrote, so breaking "the
+# first number in the file" would usually break something they never look at. Each
+# of these breaks the number the guard is actually about, and the number is taken
+# from the guard's own derivation rather than typed here: a breaker that names 70
+# would go stale the moment a rule landed and would then be breaking nothing.
+def derived_tagline_rule_count(path: str) -> bool:
+    module = load_guard("check_parser_count.py")
+    wanted = module.tagline()
+    broken = re.sub(r"(\d+)( detection rules)", lambda m: "%d%s" % (int(m.group(1)) + 1, m.group(2)),
+                    wanted, count=1)
+    return replace_once(path, wanted, broken)
+
+
+def derived_tagline_parser_count(path: str) -> bool:
+    module = load_guard("check_parser_count.py")
+    wanted = module.tagline()
+    broken = re.sub(r"(through )(\d+)( parsers)",
+                    lambda m: "%s%d%s" % (m.group(1), int(m.group(2)) + 1, m.group(3)),
+                    wanted, count=1)
+    return replace_once(path, wanted, broken)
+
+
+def rule_count_sentence(path: str) -> bool:
+    from loghawk.rules import load_rules
+
+    total = len(load_rules([os.path.join(ROOT, "rules")]))
+    text = open(path, encoding="utf-8").read()
+    match = re.search(r"\b%d detection rules\b" % total, text)
+    if not match:
+        return False
+    open(path, "w", encoding="utf-8").write(
+        text[:match.start()] + "%d detection rules" % (total + 1) + text[match.end():])
+    return True
+
+
+def load_guard(name: str):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name.replace(".py", ""),
+                                                  os.path.join(ROOT, "scripts", name))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def replace_once(path: str, wanted: str, broken: str) -> bool:
+    text = open(path, encoding="utf-8").read()
+    if wanted not in text or wanted == broken:
+        return False
+    open(path, "w", encoding="utf-8").write(text.replace(wanted, broken, 1))
+    return True
+
+
+# (guard script, page, breaker). The guard must reject the page after the break.
+TARGETED = [
+    ("scripts/check_parser_count.py", "facts.html", derived_tagline_rule_count),
+    ("scripts/check_parser_count.py", "llms.txt", derived_tagline_parser_count),
+    ("scripts/check_rule_count.py", "console.html", rule_count_sentence),
+]
 
 
 def digest(text: str) -> str:
@@ -89,7 +150,29 @@ def main() -> int:
                 # Loud, not a note: a file left altered is worse than a check that
                 # missed a drift, because the next commit would carry it.
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
-    artefacts = [artefact for _, artefact in PAIRS]
+    for script, artefact, breaker in TARGETED:
+        path = os.path.join(ROOT, artefact)
+        if not os.path.exists(path):
+            skipped.append("%s (%s missing)" % (script, artefact))
+            continue
+        original = open(path, encoding="utf-8").read()
+        before = digest(original)
+        try:
+            if not breaker(path):
+                skipped.append("%s (%s has nothing of the shape it guards)" % (script, artefact))
+                continue
+            run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                                 capture_output=True, text=True)
+            checked += 1
+            if run.returncode == 0:
+                weak.append("%s --check passed with %s altered" % (script, artefact))
+        finally:
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(original)
+            if digest(open(path, encoding="utf-8").read()) != before:
+                raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
+
+    artefacts = [artefact for _, artefact in PAIRS] + [artefact for _, artefact, _ in TARGETED]
     if not tree_is_clean(artefacts):
         print("FAIL the working tree is not clean after the audit; an artefact was left modified")
         return 1
@@ -100,7 +183,7 @@ def main() -> int:
             print("FAIL " + item)
         return 1
     print("ok   every generator check rejects a broken artefact: %d of %d checked"
-          % (checked, len(PAIRS)))
+          % (checked, len(PAIRS) + len(TARGETED)))
     return 0
 
 
