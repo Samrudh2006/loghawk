@@ -27,7 +27,10 @@ RESULTS = os.path.join(ROOT, "eval", "results.json")
 PUBLISHED = ["index.html", "facts.html", "console.html", "llms.txt", "README.md",
              "docs/UNSEEN.md"]
 
-RATE = re.compile(r"(\d{1,4}\.\d{1,3})\s*(?:\*\*)?\s*alerts per 1,000")
+# The rate is written two ways on the pages: "0.046 alerts per 1,000" and "95.837 per
+# 1,000". The second form was unguarded, and the facts page carried 95.573 in it for a
+# day after the profile measurement moved to 95.837.
+RATE = re.compile(r"(\d{1,4}\.\d{1,3})\s*(?:\*\*)?\s*(?:alerts\s+)?per\s+1,000")
 COUNTS = re.compile(r"(\d{1,3}(?:,\d{3})+)\s+of\s+the\s+(\d{1,3}(?:,\d{3})+)")
 
 
