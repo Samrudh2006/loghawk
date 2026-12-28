@@ -153,6 +153,45 @@ class TextParsing(unittest.TestCase):
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0].host, "host1")
 
+class DedupeUnderSensors(unittest.TestCase):
+    """A rule's dedupe window has to hold in the stream, not only in a batch run.
+
+    The group key includes the sensor name, and the window that fires kept a trimmed
+    record with no sensor on it, so the key a rule stored its last-fired time under
+    never matched the key the next event was checked under. Measured on
+    samples/openssh-sample.txt: the stream reported 11 alerts where the batch engine
+    reported 4, six of them one rule firing every ten seconds inside a 3,600-second
+    dedupe window.
+    """
+
+    def test_the_stream_reports_what_the_batch_engine_reports(self):
+        from loghawk.engine import Engine
+        from loghawk.parsers import parse_file
+        from loghawk.rules import load_rules
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        capture = os.path.join(root, "samples", "openssh-sample.txt")
+        rules = load_rules([os.path.join(root, "rules")])
+
+        batch = Engine(rules)
+        for event in parse_file(capture):
+            batch.process(event)
+        batch_result = batch.run([])
+
+        out = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, out, True)
+        sensor = Sensor("ssh", capture, "auto")
+        runner = StreamRunner(rules, [sensor], out_dir=out)
+        with open(capture, encoding="utf-8", errors="replace") as handle:
+            runner.feed(sensor, handle.readlines())
+
+        self.assertEqual(batch_result.events, runner.engine.result.events)
+        self.assertEqual(len(batch_result.alerts), len(runner.engine.result.alerts))
+        self.assertEqual(
+            [(a.rule_id, a.count) for a in batch_result.alerts],
+            [(a.rule_id, a.count) for a in runner.engine.result.alerts])
+        self.assertEqual(4, len(runner.engine.result.alerts))
+
 
 if __name__ == "__main__":
     unittest.main()

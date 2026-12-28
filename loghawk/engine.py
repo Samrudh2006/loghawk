@@ -41,12 +41,19 @@ class _Window:
     the ticket prints. Nothing else survives the append.
     """
 
-    __slots__ = ("ts", "source", "host", "user", "src_ip", "dst_ip", "service",
-                 "status", "message", "raw", "values")
+    # `sensor` is here because the group key includes it: without it the key a
+    # window reports back has no sensor in it, so a rule's last-fired record (stored
+    # from the window's event) never matched the key the next event was checked
+    # under. Measured on samples/openssh-sample.txt through the stream runner: 11
+    # alerts where the batch engine reports 4, six of them one rule firing every ten
+    # seconds inside a 3,600-second dedupe window.
+    __slots__ = ("ts", "source", "sensor", "host", "user", "src_ip", "dst_ip",
+                 "service", "status", "message", "raw", "values")
 
     def __init__(self, event: Event, values: Dict[str, object]) -> None:
         self.ts = event.ts
         self.source = event.source
+        self.sensor = getattr(event, "sensor", "")
         self.host = event.host
         self.user = event.user
         self.src_ip = event.src_ip
@@ -60,6 +67,7 @@ class _Window:
     def flat(self) -> Dict[str, object]:
         out: Dict[str, object] = {
             "source": self.source,
+            "sensor": self.sensor,
             "host": self.host,
             "user": self.user,
             "src_ip": self.src_ip,
