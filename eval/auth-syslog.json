@@ -24,6 +24,12 @@
       "distinct_source_hour": 142,
       "distinct_source_user": 155,
       "distinct_sources": 141
+    },
+    "LH-LNX-005": {
+      "alerts": 10,
+      "distinct_source_hour": 1,
+      "distinct_source_user": 10,
+      "distinct_sources": 1
     }
   },
   "alerts_on_authenticated_addresses": 2,
@@ -43,9 +49,10 @@
     "LH-AUTH-001": 45,
     "LH-AUTH-002": 1,
     "LH-AUTH-003": 1,
-    "LH-AUTH-006": 156
+    "LH-AUTH-006": 156,
+    "LH-LNX-005": 10
   },
-  "alerts_total": 203,
+  "alerts_total": 213,
   "auth_failures": 1206,
   "auth_successes": 226,
   "capture": "datasets/raw/elastic/auth.log",

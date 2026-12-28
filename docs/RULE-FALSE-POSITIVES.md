@@ -22,9 +22,9 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
-62 of the 70 rules have a pinned real sample that a test replays; 8 have none, and for those the count below is the whole of their measured record.
+63 of the 70 rules have a pinned real sample that a test replays; 7 have none, and for those the count below is the whole of their measured record.
 
-No pinned sample: `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-010`.
+No pinned sample: `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-WEB-010`.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | Real sample | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ note its author wrote about what would make it fire wrongly.
 | LH-LNX-004 | Cron job that fetches or runs from a temporary path | syslog | housekeeping scripts that live in /tmp by design |
 | LH-LNX-005 | New local user added | syslog | onboarding automation |
 
-## The SSH rules on a real host's auth.log: 203 alerts, 2 from an address that also authenticated
+## The SSH rules on a real host's auth.log: 213 alerts, 2 from an address that also authenticated
 
 datasets/raw/elastic/auth.log (github.com/elastic/examples, Machine Learning / suspicious_login_activity, Apache-2.0), 7,121 lines through the syslog parser, 7,121 events, 0 dropped. It holds 1,206 failed authentications and 226 successful ones from 4 addresses.
 
@@ -127,6 +127,7 @@ How many distinct things those alerts are, rule by rule. This is the difference 
 | LH-AUTH-002 | 1 | 1 | 1 | 1 |
 | LH-AUTH-003 | 1 | 1 | 1 | 1 |
 | LH-AUTH-006 | 156 | 141 | 155 | 142 |
+| LH-LNX-005 | 10 | 1 | 10 | 1 |
 
 LH-AUTH-006 was examined for over-firing, because 156 alerts looks like a rule reporting one event again and again. It is not: the 156 alerts are 141 distinct sources, and its 900-second window already collapses the repeats (142 distinct source-hours). A window change was measured against that and not made, because the rule is not the problem the number suggested.
 
