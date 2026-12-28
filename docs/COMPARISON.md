@@ -127,7 +127,7 @@ comparison at all - the committed XML files are the rule fixtures, not the input
 
 ## Where Chainsaw still wins
 
-* **Breadth.** 2,349 Sigma rules against 46 LogHawk rules. Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
+* **Breadth.** 2,349 Sigma rules against 46 LogHawk rules (46 at the time of the runs above; the tree carries 70 today, and the re-run on 29 December 2026 uses them). Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
 * **A mature EVTX parser.** Chainsaw's reader is Rust, widely deployed and exercised on formats this one is not. LogHawk's EVTX reader is its own, checked against these six captures and the 1,026,289-event Windows benign corpus, which is a narrower claim than Chainsaw's.
 * **Community maintenance.** Sigma rules carry authors, references, status and false-positive notes; LogHawk's rule set is one person's.
 
