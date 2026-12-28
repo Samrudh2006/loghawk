@@ -38,6 +38,17 @@ class LandingEntryPoint(unittest.TestCase):
                       "console.html does not read the run flag the landing page sends")
         self.assertIn("await loadSample()", console)
 
+    def test_an_unknown_sample_name_is_reported_not_silently_defaulted(self):
+        console = self.page("console.html")
+        self.assertIn("No sample called", console,
+                      "an unrecognised ?sample= must say so instead of running the default quietly")
+        self.assertIn("sampleNames()", console, "it must list the samples it does have")
+
+    def test_an_unknown_incident_id_is_reported(self):
+        console = self.page("console.html")
+        self.assertIn("No incident", console,
+                      "an unrecognised ?open= must say so instead of doing nothing")
+
 
 if __name__ == "__main__":
     unittest.main()

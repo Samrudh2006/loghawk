@@ -367,6 +367,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
   </div>
 
   <!-- input -->
+  <div class="state" id="entryNotice" style="display:none" role="status" aria-live="polite"></div>
   <div class="panel" id="inputPanel">
     <h3><svg class="ico" aria-hidden="true"><use href="#i-log"/></svg>Input</h3>
     <div class="input-grid">
@@ -1315,6 +1316,16 @@ async function loadArchitecture() {
 
 loadEval();
 loadArchitecture();
+function entryNotice(text) {
+  const box = $("entryNotice");
+  box.textContent = text;
+  box.style.display = "";
+}
+
+function sampleNames() {
+  return SAMPLES.map((s, i) => i + " " + s.name).join("; ");
+}
+
 boot().then(async () => {
   const params = new URLSearchParams(location.search);
   // ?run=1 is the entry point a "Use now" button needs: it lands on a console that is
@@ -1322,17 +1333,43 @@ boot().then(async () => {
   // page's primary button pointed at an anchor on itself, so a reader who clicked it got a
   // scroll and had to guess which of several controls runs the tool.
   const autoRun = params.has("run") && params.get("run") !== "0";
-  if (autoRun && !params.has("sample")) {
+  if (params.has("sample")) {
+    const which = (params.get("sample") || "").trim();
+    let found = -1;
+    if (/^\d+$/.test(which)) {
+      const index = parseInt(which, 10);
+      if (index >= 0 && index < SAMPLES.length) found = index;
+    } else if (which) {
+      const needle = which.toLowerCase();
+      found = SAMPLES.findIndex((s) => s.path.toLowerCase().includes(needle)
+        || s.name.toLowerCase().includes(needle));
+    }
+    // A name this console does not have used to fall through to the default and say
+    // nothing, so a link saying ?sample=hdfs ran sshd and looked like it had run hdfs. It
+    // still runs something useful, but it says so first and lists what it does have.
+    if (found >= 0) {
+      sampleIndex = found;
+    } else {
+      entryNotice('No sample called "' + which + '" in this console, so it ran the default ('
+        + SAMPLES[0].name + '). It has: ' + sampleNames() + ".");
+    }
+    await loadSample();
+  } else if (autoRun) {
     await loadSample();
     return;
   }
-  if (params.has("sample")) {
-    const which = params.get("sample");
-    const found = SAMPLES.findIndex((s) => s.path.includes(which));
-    if (found >= 0) sampleIndex = found;
-    await loadSample();
-    if (params.has("open") && state.run && state.run.incidents.length) {
-      openIncident(params.get("open") || state.run.incidents[0].incident_id);
+  if (params.has("open") && state.run) {
+    const want = params.get("open") || "";
+    const ids = (state.run.incidents || []).map((i) => i.incident_id);
+    const exact = ids.find((id) => id.toLowerCase() === want.toLowerCase());
+    if (!ids.length) {
+      entryNotice("There is no incident in this run to open.");
+    } else if (exact) {
+      openIncident(exact);
+    } else {
+      entryNotice('No incident "' + want + '" in this run, so it opened ' + ids[0]
+        + ". This run has: " + ids.join(", ") + ".");
+      openIncident(ids[0]);
     }
   }
 });
