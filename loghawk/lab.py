@@ -188,6 +188,7 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
     field_note = _cannot_read_fields(rule, events, required) if exercised else None
     if field_note:
         exercised = False
+    source_note = _cannot_exercise(rule, wanted_sources, present)
 
     return {
         "ok": True,
@@ -214,7 +215,10 @@ def evaluate(payload: Dict[str, Any], events: Iterable[Event], limit: int = 20,
         # Kept out of `warnings` on purpose: the console prints this one under the
         # counts, where the zero is, and printing it in both places said the same
         # sentence twice on one screen.
-        "exercise_note": field_note or _cannot_exercise(rule, wanted_sources, present),
+        # Which gap the note is about, so the page can give the right next step: a
+        # capture of that source, or one that carries the fields the rule reads.
+        "exercise_gap": "fields" if field_note else ("source" if source_note else None),
+        "exercise_note": field_note or source_note,
         "warnings": _warnings(rule, known_ids),
     }
 

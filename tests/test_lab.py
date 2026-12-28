@@ -174,6 +174,7 @@ class OnCaptures(unittest.TestCase):
         self.assertEqual(["weblog"], report["capture_sources"])
         self.assertEqual(0, report["alerts"])
         self.assertIn("the 0 above is the capture, not the rule", report["exercise_note"])
+        self.assertEqual("source", report["exercise_gap"])
         # Printed once, under the counts. In `warnings` as well it said the same
         # sentence twice on one screen.
         self.assertNotIn("the 0 above is the capture, not the rule", " ".join(report["warnings"]))
@@ -223,6 +224,7 @@ class OnCaptures(unittest.TestCase):
         # Only the field no event carries is named: the capture does carry event_id,
         # and saying otherwise would be the same mistake in the other direction.
         self.assertIn("carries process_name", report["exercise_note"])
+        self.assertEqual("fields", report["exercise_gap"])
         self.assertNotIn("event_id", report["exercise_note"])
 
     def test_fields_split_across_events_are_reported_as_never_all_at_once(self):

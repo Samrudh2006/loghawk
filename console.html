@@ -1440,9 +1440,12 @@ function labRender(report, label) {
   // A rule written for windows cannot fire on a web capture. Saying "nothing matched"
   // there reads as a clean measurement of the rule when it is a measurement of the
   // input, so the page says which one it is.
+  const nextStep = report.exercise_gap === "fields"
+    ? " Test it on a capture that carries them, or on a bundled sample of the same source."
+    : " Use &quot;Test on a bundled sample&quot; to run it against a capture of that source.";
   const emptyMessage = report.exercise_note
     ? '<p class="hint mt3"><b>This capture cannot exercise this rule.</b> ' + esc(report.exercise_note) +
-      " Use &quot;Test on a bundled sample&quot; to run it against a capture of that source.</p>"
+      nextStep + "</p>"
     : '<p class="hint mt3">Nothing in ' + esc(label) + " matched this condition. That is a measurement on this capture only: " +
       "a rule that matches nothing here may still be right for traffic this capture does not carry.</p>";
   const table = rows
