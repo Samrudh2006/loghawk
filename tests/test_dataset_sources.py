@@ -59,5 +59,37 @@ class ProbeTests(unittest.TestCase):
         self.assertIn("Network is unreachable", detail)
 
 
+class EvtxBaselineArchives(unittest.TestCase):
+    """The benign Windows corpus is where the published false-positive rate comes from."""
+
+    def test_every_archive_carries_a_hash_and_a_size(self):
+        from datasets import fetch
+        self.assertEqual(2, len(fetch.EVTX_BASELINE_ARCHIVES))
+        for name, rel, digest, size in fetch.EVTX_BASELINE_ARCHIVES:
+            self.assertTrue(name.endswith(".tgz"), name)
+            self.assertIn(name, rel, rel)
+            self.assertRegex(digest, r"^[0-9a-f]{64}$", name)
+            self.assertGreater(size, 1000000, name)
+
+    def test_a_changed_archive_is_reported_and_a_missing_one_is_named(self):
+        import os, tempfile, shutil
+        from datasets import fetch
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        problems = fetch.verify_evtx_baseline(directory)
+        self.assertEqual(2, len(problems))
+        self.assertTrue(all("missing" in problem for problem in problems), problems)
+        name, rel, _digest, _size = fetch.EVTX_BASELINE_ARCHIVES[0]
+        os.makedirs(os.path.dirname(os.path.join(directory, rel)), exist_ok=True)
+        with open(os.path.join(directory, rel), "wb") as handle:
+            handle.write(b"not the archive")
+        problems = fetch.verify_evtx_baseline(directory)
+        self.assertEqual(2, len(problems), problems)
+        changed = [problem for problem in problems if name in problem][0]
+        self.assertIn("sha256", changed)
+        self.assertIn("pinned archive", changed)
+        self.assertTrue(any("missing" in problem for problem in problems), problems)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

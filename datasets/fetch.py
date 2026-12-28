@@ -258,10 +258,21 @@ def _url(technique: str, relative: str) -> str:
 
 
 EVTX_BASELINE_BASE = "https://github.com/NextronSystems/evtx-baseline/releases/download/v0.8.5/"
+# The version in the URL pins which release this is; the hash pins the bytes. The
+# false-positive rate published in the README is measured on exactly these two
+# archives, so a re-uploaded release asset - or a truncated download - would move
+# a published number without anything noticing. Measured 2026-12-29 on the copies
+# the numbers were produced from.
 EVTX_BASELINE_ARCHIVES = [
-    ("win2022-evtx.tgz", "raw/evtx-baseline/win2022-evtx.tgz"),
-    ("win10-client.tgz", "raw/evtx-baseline/win10-client.tgz"),
+    ("win2022-evtx.tgz", "raw/evtx-baseline/win2022-evtx.tgz",
+     "29406757f9761b56372d40550c9bef4eb2bf82ec21ba15115910742b03c4aab2", 27433731),
+    ("win10-client.tgz", "raw/evtx-baseline/win10-client.tgz",
+     "d48f1b328d48db6c6dfaa9b6e232dbb454d93e833c6e1248efc0faf690b6808e", 70844052),
 ]
+
+
+class ArchiveMismatch(Exception):
+    """A downloaded corpus archive is not the bytes the numbers were measured on."""
 
 
 def fetch_evtx_baseline(data_dir: str) -> int:
@@ -271,7 +282,7 @@ def fetch_evtx_baseline(data_dir: str) -> int:
     root = os.path.join(data_dir, "raw", "evtx-baseline")
     os.makedirs(root, exist_ok=True)
     total = 0
-    for name, rel in EVTX_BASELINE_ARCHIVES:
+    for name, rel, expected, expected_size in EVTX_BASELINE_ARCHIVES:
         dest = os.path.join(data_dir, rel)
         if not os.path.exists(dest) or os.path.getsize(dest) == 0:
             url = EVTX_BASELINE_BASE + name
@@ -279,6 +290,18 @@ def fetch_evtx_baseline(data_dir: str) -> int:
             total += download(url, dest)
         else:
             print("%-22s present    %s (%d bytes)" % (name, rel, os.path.getsize(dest)))
+        # The benign Windows corpus is where the published false-positive rate comes
+        # from. A file that is not the pinned archive is deleted rather than unpacked:
+        # a corpus that silently changed under a number is worse than a failed fetch.
+        actual = sha256(dest)
+        size = os.path.getsize(dest) if os.path.exists(dest) else 0
+        if actual != expected or size != expected_size:
+            if os.path.exists(dest):
+                os.remove(dest)
+            raise SystemExit(
+                "fetch: %s is %d bytes, sha256 %s; the pinned archive is %d bytes, sha256 %s"
+                % (name, size, actual, expected_size, expected))
+        print("%-22s hash ok    %s" % (name, actual[:12]))
         unpacked = os.path.join(root, name[: -len(".tgz")])
         if not os.path.isdir(unpacked):
             with tarfile.open(dest) as archive:
@@ -286,6 +309,22 @@ def fetch_evtx_baseline(data_dir: str) -> int:
         files = sum(1 for _ in os.scandir(unpacked)) if os.path.isdir(unpacked) else 0
         print("%-22s unpacked   %s (%d files)" % (name, unpacked, files))
     return total
+
+
+def verify_evtx_baseline(data_dir: str) -> list:
+    """Check the two benign-Windows archives against their pinned hashes."""
+    problems = []
+    for name, rel, expected, expected_size in EVTX_BASELINE_ARCHIVES:
+        path = os.path.join(data_dir, rel)
+        if not os.path.exists(path):
+            problems.append("%s is missing (%s)" % (name, rel))
+            continue
+        size = os.path.getsize(path)
+        actual = sha256(path)
+        if size != expected_size or actual != expected:
+            problems.append("%s is %d bytes, sha256 %s; the pinned archive is %d bytes, sha256 %s"
+                            % (name, size, actual, expected_size, expected))
+    return problems
 
 
 def all_sources():
@@ -434,6 +473,14 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     if args.only and "evtx-baseline" in args.only:
+        if args.verify:
+            problems = verify_evtx_baseline(args.data)
+            for problem in problems:
+                print("fetch: %s" % problem, file=sys.stderr)
+            if problems:
+                return 2
+            print("both archives match the pinned hashes")
+            return 0
         total = fetch_evtx_baseline(args.data)
         print("done, %d bytes downloaded" % total)
         return 0
