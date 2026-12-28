@@ -27,7 +27,7 @@ SAMPLES = [
     # exist for - a different input gives a different result - was unproven for
     # three of the ten formats the engine claims to read.
     "samples/syslog-sample.txt",
-    "samples/nginx-kv-sample.log",
+    "samples/nginx-kv-sample.txt",
     "samples/suricata-sample.json",
 ]
 
@@ -88,7 +88,7 @@ class InputDependenceTests(unittest.TestCase):
         # whole file is about. Each of these is a real capture slice.
         expected = {
             "samples/syslog-sample.txt": {"LH-AUTH-006"},
-            "samples/nginx-kv-sample.log": {"LH-WEB-005"},
+            "samples/nginx-kv-sample.txt": {"LH-WEB-005"},
             "samples/suricata-sample.json": {"LH-WEB-023"},
         }
         for name, rules in expected.items():
