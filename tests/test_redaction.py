@@ -112,3 +112,21 @@ class Redaction(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RedactionMode(unittest.TestCase):
+    """The run has to record the mode it used, not the default."""
+
+    def test_no_redact_records_the_mode_off(self):
+        import os
+        from loghawk.engine import triage_files
+        from loghawk.rules import load_rules
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        sample = os.path.join(root, "samples", "syslog-sample.txt")
+        rules = load_rules([os.path.join(root, "rules")])
+        off = triage_files([sample], rules, redact=False).stats()
+        on = triage_files([sample], rules, redact=True).stats()
+        self.assertEqual(off["redaction"], "off")
+        self.assertEqual(on["redaction"], "on")
+        self.assertEqual(off["redacted_values"], 0)
+        self.assertGreater(on["redacted_values"], 0, "the syslog sample carries secret-shaped values")

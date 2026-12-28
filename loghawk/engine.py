@@ -171,7 +171,10 @@ class Engine:
         ]
         self.asset_weights = asset_weights or {}
         self.correlate_window = correlate_window
-        self.result = RunResult()
+        # The stats field has to record the mode that ran, not the default: with
+        # --no-redact the run still said "redaction is on" and told the reader that
+        # --no-redact turns the mode off, in the same sentence.
+        self.result = RunResult(redaction=redact)
         self._windows: Dict[Tuple[str, str], collections.deque] = {}
         self._last_fired: Dict[Tuple[str, str], SortKey] = {}
         self._pre_history: Dict[Tuple[str, str], collections.deque] = {}
