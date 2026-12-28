@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Write results/figures.json: every figure this tool publishes, and where it lives.
+
+A citation reads this file at HEAD and needs no commit: each figure names the file
+that owns the number, the key inside it, and the value as it is printed. The commit
+is provenance, not the gate.
+
+Generated, never typed. Each entry's value is resolved from its own file at build
+time, so a figure that drifts is a figure this script prints differently - and
+`--check` fails on the difference.
+
+    python scripts/render_figures.py --write
+    python scripts/render_figures.py --check
+
+A figure with no field to read - the collected test count, the Sigma round trip that
+only CI runs - is marked `derivable: false` with the reason, and is still listed so a
+reader can see every number the tool publishes in one place.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "results", "figures.json")
+
+RESULTS = "eval/results.json"
+SCALE = "bench/scale.json"
+STREAM = "eval/stream.json"
+
+# name, file, keys, note, format. The format is part of the figure: it is the string
+# a citation prints, and the page prints the same one.
+FIGURES = [
+    ("Rules in the rule set", RESULTS, ["rules_loaded"],
+     "rules/*.json, one rule per object, reviewed like code", "{:,}"),
+    ("Windows rules", RESULTS, ["suites.4.rules_in_family"],
+     "the family the benign Windows corpus measures", "{:,}"),
+    ("CSIC precision", RESULTS, ["suites.0.precision"],
+     "labelled CSIC 2010 HTTP requests, test split", "%.3f"),
+    ("CSIC recall", RESULTS, ["suites.0.recall"],
+     "labelled CSIC 2010 HTTP requests, test split", "%g"),
+    ("CSIC F1", RESULTS, ["suites.0.f1"],
+     "labelled CSIC 2010 HTTP requests, test split", "%.3f"),
+    ("ATT&CK technique coverage", RESULTS, ["suites.2.coverage"],
+     "17 of 17 evaluable scenarios detected, out of 18 scenarios in the corpus", "%.3f"),
+    ("ATT&CK capture events", RESULTS, ["suites.2.counts.events"],
+     "Splunk attack_data Windows Security and Sysmon captures", "{:,}"),
+    ("Benign Windows alerts per 1,000 events", RESULTS, ["suites.4.alerts_per_1000_events"],
+     "34 alerts over 1,026,289 events of ordinary Windows activity", "%.2f"),
+    ("Benign Windows events scanned", RESULTS, ["suites.4.events"],
+     "682 evtx files from trial Windows VMs, Nextron evtx-baseline (Apache-2.0)", "{:,}"),
+    ("Parse throughput, lines per second", SCALE, ["triage_lines_per_second"],
+     "1,000,000 CSIC lines, single run, peak RSS in the same file", "{:,}"),
+    ("Events parsed from 1,000,000 lines", SCALE, ["events_parsed"],
+     "the same run as the throughput figure", "{:,}"),
+    ("Stream throughput, events per second", STREAM, ["result.events_per_second"],
+     "10,000,000 events through the bounded-state follower", "{:,}"),
+]
+
+# Numbers the tool publishes that no field owns. They stay in the file so a citation
+# can see the whole surface, and say why they cannot be resolved.
+NOT_DERIVABLE = [
+    ("Tests collected", "460",
+     "collected by pytest at run time; scripts/check_test_count.py holds the README and "
+     "the page to the number the suite collects, and this file would have to run the suite"),
+    ("Sigma exports the reference parser accepts", "70/70",
+     "checked in CI with pySigma, which is not a dependency of this repository; the count "
+     "moves with the rule set"),
+]
+
+
+def resolve(document, key: str):
+    """Follow a dotted key, with numeric segments indexing lists."""
+    node = document
+    for part in key.split("."):
+        if isinstance(node, list):
+            node = node[int(part)]
+        else:
+            node = node[part]
+    return node
+
+
+def format_value(value, fmt: str) -> str:
+    if fmt == "%g":
+        return "%g" % value
+    if fmt.startswith("%"):
+        return fmt % value
+    return fmt.format(value)
+
+
+def build() -> dict:
+    cache = {}
+    figures = []
+    for name, path, keys, note, fmt in FIGURES:
+        full = os.path.join(ROOT, path)
+        if full not in cache:
+            with open(full, encoding="utf-8") as handle:
+                cache[full] = json.load(handle)
+        values = [resolve(cache[full], key) for key in keys]
+        if len(values) == 1:
+            shown = format_value(values[0], fmt)
+            computed = values[0]
+        else:
+            shown = "/".join(format_value(value, fmt) for value in values)
+            computed = None
+        figures.append({
+            "name": name,
+            "value": shown,
+            "file": path,
+            "keys": keys,
+            "computed": computed,
+            "note": note,
+            "derivable": True,
+        })
+    for name, value, note in NOT_DERIVABLE:
+        figures.append({
+            "name": name,
+            "value": value,
+            "file": None,
+            "keys": [],
+            "computed": None,
+            "note": note,
+            "derivable": False,
+        })
+    with open(os.path.join(ROOT, RESULTS), encoding="utf-8") as handle:
+        generated = json.load(handle).get("generated_at", "")
+    return {
+        "_comment": "Every figure this tool publishes, with the file it lives in and the key "
+                    "inside it. A citation reads this file at HEAD; a commit is provenance, "
+                    "not the gate. Generated by scripts/render_figures.py.",
+        "tool": "loghawk",
+        "version": "1.0.0",
+        "measurement_generated": generated,
+        "figures": figures,
+    }
+
+
+def render(document: dict) -> str:
+    return json.dumps(document, indent=1) + "\n"
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args(argv)
+    body = render(build())
+    if args.write:
+        os.makedirs(os.path.dirname(OUT), exist_ok=True)
+        with open(OUT, "w", encoding="utf-8") as handle:
+            handle.write(body)
+        print("wrote results/figures.json (%d figures)" % len(build()["figures"]))
+        return 0
+    try:
+        with open(OUT, encoding="utf-8") as handle:
+            committed = handle.read()
+    except OSError as exc:
+        print("check: cannot read %s (%s)" % (OUT, exc), file=sys.stderr)
+        return 2
+    if committed == body:
+        print("ok   results/figures.json matches the files that own its numbers")
+        return 0
+    published = json.loads(committed)["figures"]
+    fresh = json.loads(body)["figures"]
+    for old, new in zip(published, fresh):
+        if old.get("value") != new.get("value"):
+            print("figures: '%s' publishes %s; %s says %s"
+                  % (old.get("name"), old.get("value"), new.get("file"), new.get("value")),
+                  file=sys.stderr)
+    if len(published) != len(fresh):
+        print("figures: the file lists %d figures, the generator produces %d"
+              % (len(published), len(fresh)), file=sys.stderr)
+    print("run scripts/render_figures.py --write", file=sys.stderr)
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
