@@ -101,6 +101,19 @@ class ExplainTests(unittest.TestCase):
         self.assertIn("3600-second correlation window", lonely)
         self.assertIn("2 alerts fired", nothing_to_explain(9, 2, 600))
 
+    def test_an_incident_names_the_events_source_not_the_rule_family(self):
+        """A Suricata capture raises web rules; the incident must not say across weblog."""
+        import os
+        from loghawk.engine import triage_files
+        from loghawk.rules import load_rules
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        result = triage_files([os.path.join(root, "samples", "suricata-sample.json")],
+                              load_rules([os.path.join(root, "rules")]))
+        self.assertTrue(result.incidents, "the suricata sample raises an incident")
+        for incident in result.incidents:
+            self.assertEqual(incident.data_sources, ["suricata"],
+                             "the incident names the source the events came from")
+
 
 if __name__ == "__main__":
     unittest.main()

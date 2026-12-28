@@ -588,6 +588,14 @@ class Engine:
                     entities.setdefault(name, value)
                 if alert.data_source not in sources:
                     sources.append(alert.data_source)
+            # alert.data_source is the rule's family, not where the events came from, so a
+            # Suricata capture raised web-application rules and the incident reported
+            # "across weblog" - a sentence about the rules that reads as a sentence about
+            # the evidence. When the run read exactly one source, the events and the source
+            # are the same thing, so name the events; a mixed run keeps the rule families
+            # because there is no single source to name.
+            if len(self.result.by_source) == 1:
+                sources = list(self.result.by_source)
             top = max(group, key=lambda a: a.risk)
             risk = min(100.0, top.risk + 4.0 * max(0, len(techniques) - 1))
             first = min((a.first_seen for a in group if a.first_seen), default=None)
