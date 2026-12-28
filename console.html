@@ -864,7 +864,9 @@ function render() {
   }).join("");
   $("queue").querySelector("tbody").innerHTML = rows;
   $("queueEmpty").style.display = rows || !incidents.length ? "none" : "";
-  $("queueMeta").textContent = "(" + visibleIncidents().length + " shown, " + fpCount + " false positive, " + closed + " closed)";
+  // Counts, so the nouns have to agree: "(2 shown, 0 false positives, 0 closed)".
+  $("queueMeta").textContent = "(" + visibleIncidents().length + " shown, " + fpCount
+    + (fpCount === 1 ? " false positive, " : " false positives, ") + closed + " closed)";
 
   // technique grid
   const byTactic = {};
