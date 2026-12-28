@@ -77,6 +77,12 @@ SEQUENCES = [
     {"rule": "LH-AUTH-002", "source": "sshd", "format": "sshd", "same_field": "src_ip",
      "dataset": "datasets/raw/openssh/OpenSSH_2k.log",
      "picks": [{"event_type": "auth_failure", "distinct": "user"}] * 5},
+    # Five reverse-DNS warnings from one address inside the 600-second window: the
+    # OpenSSH sample holds a run of 80 from 187.141.143.180 at five-second spacing,
+    # so this is the capture's own burst rather than a line copied five times.
+    {"rule": "LH-AUTH-005", "source": "sshd", "format": "sshd", "same_field": "src_ip",
+     "dataset": "datasets/raw/openssh/OpenSSH_2k.log",
+     "picks": [{"event_type": "reverse_dns_failure"}] * 5},
     {"rule": "LH-WIN-001", "source": "windows", "format": "windows", "repeat": True,
      "dataset": "datasets/attack/T1110.003.log",
      "picks": [{"event_id": 4625}] * 10},
