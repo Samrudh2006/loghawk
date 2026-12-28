@@ -13,7 +13,8 @@
    ],
    "computed": 70,
    "note": "rules/*.json, one rule per object, reviewed like code",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "Windows rules",
@@ -24,7 +25,20 @@
    ],
    "computed": 35,
    "note": "the family the benign Windows corpus measures",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Web requests evaluated",
+   "value": "49,144",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.0.counts.requests"
+   ],
+   "computed": 49144,
+   "note": "CSIC 2010 test split: 36,000 normal requests and 13,144 held-out attacks; the labelled corpus is 61,065, which results.json states in suites.0.detail as prose and nowhere as a field",
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "CSIC precision",
@@ -35,7 +49,8 @@
    ],
    "computed": 1.0,
    "note": "labelled CSIC 2010 HTTP requests, test split",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Web precision"
   },
   {
    "name": "CSIC recall",
@@ -46,7 +61,8 @@
    ],
    "computed": 0.9628,
    "note": "labelled CSIC 2010 HTTP requests, test split",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Web recall"
   },
   {
    "name": "CSIC F1",
@@ -57,7 +73,68 @@
    ],
    "computed": 0.981,
    "note": "labelled CSIC 2010 HTTP requests, test split",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "CSIC payload-bearing recall",
+   "value": "0.9883",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.0.payload_bearing_recall"
+   ],
+   "computed": 0.9883,
+   "note": "2,448 of the 2,477 attacks that carry a payload, scored apart from the rest",
+   "derivable": true,
+   "hub_name": "CSIC payload-bearing recall"
+  },
+  {
+   "name": "HDFS precision",
+   "value": "1.000",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.precision"
+   ],
+   "computed": 1.0,
+   "note": "labelled HDFS blocks, threshold fixed on the training half",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "HDFS recall",
+   "value": "0.4928",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.recall"
+   ],
+   "computed": 0.4928,
+   "note": "labelled HDFS blocks, threshold fixed on the training half",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "HDFS F1",
+   "value": "0.6602",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.f1"
+   ],
+   "computed": 0.6602,
+   "note": "labelled HDFS blocks, threshold fixed on the training half",
+   "derivable": true,
+   "hub_name": "HDFS F1"
+  },
+  {
+   "name": "HDFS test blocks",
+   "value": "1,561",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.test_blocks"
+   ],
+   "computed": 1561,
+   "note": "1,561 test blocks, 69 of them anomalous, out of 7,940 labelled blocks",
+   "derivable": true,
+   "hub_name": "HDFS test blocks"
   },
   {
    "name": "ATT&CK technique coverage",
@@ -68,7 +145,20 @@
    ],
    "computed": 1.0,
    "note": "17 of 17 evaluable scenarios detected, out of 18 scenarios in the corpus",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "ATT&CK scenarios detected",
+   "value": "17",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.2.counts.detected"
+   ],
+   "computed": 17,
+   "note": "of 17 evaluable scenarios in 18; one scenario has no evaluable capture",
+   "derivable": true,
+   "hub_name": "ATT&CK scenarios detected"
   },
   {
    "name": "ATT&CK capture events",
@@ -79,7 +169,20 @@
    ],
    "computed": 39339,
    "note": "Splunk attack_data Windows Security and Sysmon captures",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "ATT&CK alerts per 1,000 events",
+   "value": "1.7",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.2.alerts_per_1000_events"
+   ],
+   "computed": 1.7,
+   "note": "68 alerts over 39,339 events of attack captures",
+   "derivable": true,
+   "hub_name": "ATT&CK alerts per 1,000 events"
   },
   {
    "name": "Benign Windows alerts per 1,000 events",
@@ -90,7 +193,8 @@
    ],
    "computed": 0.03,
    "note": "34 alerts over 1,026,289 events of ordinary Windows activity",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Windows benign alerts per 1,000 events"
   },
   {
    "name": "Benign Windows events scanned",
@@ -101,7 +205,8 @@
    ],
    "computed": 1026289,
    "note": "682 evtx files from trial Windows VMs, Nextron evtx-baseline (Apache-2.0)",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "Parse throughput, lines per second",
@@ -112,7 +217,8 @@
    ],
    "computed": 102127,
    "note": "1,000,000 CSIC lines, single run, peak RSS in the same file",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "Events parsed from 1,000,000 lines",
@@ -123,7 +229,8 @@
    ],
    "computed": 73128,
    "note": "the same run as the throughput figure",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "Stream throughput, events per second",
@@ -134,7 +241,8 @@
    ],
    "computed": 148297,
    "note": "10,000,000 events through the bounded-state follower",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Streaming events per second"
   },
   {
    "name": "Held-out technique coverage",
@@ -145,7 +253,8 @@
    ],
    "computed": 0.0,
    "note": "0 of 11 techniques written up on purpose to stay blind, 153,824 events",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "Held-out alerts per 1,000 events",
@@ -156,7 +265,8 @@
    ],
    "computed": 0.2,
    "note": "the volume the rules produce on traffic they were not written for",
-   "derivable": true
+   "derivable": true,
+   "hub_name": ""
   },
   {
    "name": "Tests collected",
@@ -165,7 +275,8 @@
    "keys": [],
    "computed": null,
    "note": "collected by pytest at run time; scripts/check_test_count.py holds the README and the page to the number the suite collects, and this file would have to run the suite",
-   "derivable": false
+   "derivable": false,
+   "hub_name": ""
   },
   {
    "name": "Sigma exports the reference parser accepts",
@@ -174,7 +285,8 @@
    "keys": [],
    "computed": null,
    "note": "checked in CI with pySigma, which is not a dependency of this repository; the count moves with the rule set",
-   "derivable": false
+   "derivable": false,
+   "hub_name": ""
   }
  ]
 }

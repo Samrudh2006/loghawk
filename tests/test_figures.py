@@ -49,6 +49,15 @@ class Figures(unittest.TestCase):
         self.assertEqual("102,127", self.by_name["Parse throughput, lines per second"]["value"])
         self.assertEqual("0.000", self.by_name["Held-out technique coverage"]["value"])
 
+    def test_every_hub_label_is_unique_and_points_at_a_derivable_figure(self):
+        """The hub reads these by name; two entries claiming one label is a coin toss."""
+        labels = [figure["hub_name"] for figure in self.document["figures"] if figure.get("hub_name")]
+        self.assertEqual(len(labels), len(set(labels)), labels)
+        for figure in self.document["figures"]:
+            if figure.get("hub_name"):
+                self.assertTrue(figure["derivable"], figure["name"])
+                self.assertTrue(figure["file"], figure["name"])
+
     def test_check_mode_accepts_the_committed_file(self):
         self.assertEqual(0, render_figures.main(["--check"]))
 

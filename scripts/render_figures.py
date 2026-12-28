@@ -33,34 +33,60 @@ STREAM = "eval/stream.json"
 # name, file, keys, note, format. The format is part of the figure: it is the string
 # a citation prints, and the page prints the same one.
 FIGURES = [
+    # name, file, keys, note, format, hub label (empty when the hub does not cite it)
     ("Rules in the rule set", RESULTS, ["rules_loaded"],
-     "rules/*.json, one rule per object, reviewed like code", "{:,}"),
+     "rules/*.json, one rule per object, reviewed like code", "{:,}", ""),
     ("Windows rules", RESULTS, ["suites.4.rules_in_family"],
-     "the family the benign Windows corpus measures", "{:,}"),
+     "the family the benign Windows corpus measures", "{:,}", ""),
+    ("Web requests evaluated", RESULTS, ["suites.0.counts.requests"],
+     "CSIC 2010 test split: 36,000 normal requests and 13,144 held-out attacks; the "
+     "labelled corpus is 61,065, which results.json states in suites.0.detail as prose "
+     "and nowhere as a field", "{:,}", ""),
     ("CSIC precision", RESULTS, ["suites.0.precision"],
-     "labelled CSIC 2010 HTTP requests, test split", "%.3f"),
+     "labelled CSIC 2010 HTTP requests, test split", "%.3f", "Web precision"),
     ("CSIC recall", RESULTS, ["suites.0.recall"],
-     "labelled CSIC 2010 HTTP requests, test split", "%g"),
+     "labelled CSIC 2010 HTTP requests, test split", "%g", "Web recall"),
     ("CSIC F1", RESULTS, ["suites.0.f1"],
-     "labelled CSIC 2010 HTTP requests, test split", "%.3f"),
+     "labelled CSIC 2010 HTTP requests, test split", "%.3f", ""),
+    ("CSIC payload-bearing recall", RESULTS, ["suites.0.payload_bearing_recall"],
+     "2,448 of the 2,477 attacks that carry a payload, scored apart from the rest",
+     "%g", "CSIC payload-bearing recall"),
+    ("HDFS precision", RESULTS, ["suites.1.precision"],
+     "labelled HDFS blocks, threshold fixed on the training half", "%.3f", ""),
+    ("HDFS recall", RESULTS, ["suites.1.recall"],
+     "labelled HDFS blocks, threshold fixed on the training half", "%g", ""),
+    ("HDFS F1", RESULTS, ["suites.1.f1"],
+     "labelled HDFS blocks, threshold fixed on the training half", "%g", "HDFS F1"),
+    ("HDFS test blocks", RESULTS, ["suites.1.test_blocks"],
+     "1,561 test blocks, 69 of them anomalous, out of 7,940 labelled blocks",
+     "{:,}", "HDFS test blocks"),
     ("ATT&CK technique coverage", RESULTS, ["suites.2.coverage"],
-     "17 of 17 evaluable scenarios detected, out of 18 scenarios in the corpus", "%.3f"),
+     "17 of 17 evaluable scenarios detected, out of 18 scenarios in the corpus",
+     "%.3f", ""),
+    ("ATT&CK scenarios detected", RESULTS, ["suites.2.counts.detected"],
+     "of 17 evaluable scenarios in 18; one scenario has no evaluable capture",
+     "{:,}", "ATT&CK scenarios detected"),
     ("ATT&CK capture events", RESULTS, ["suites.2.counts.events"],
-     "Splunk attack_data Windows Security and Sysmon captures", "{:,}"),
+     "Splunk attack_data Windows Security and Sysmon captures", "{:,}", ""),
+    ("ATT&CK alerts per 1,000 events", RESULTS, ["suites.2.alerts_per_1000_events"],
+     "68 alerts over 39,339 events of attack captures", "%.1f",
+     "ATT&CK alerts per 1,000 events"),
     ("Benign Windows alerts per 1,000 events", RESULTS, ["suites.4.alerts_per_1000_events"],
-     "34 alerts over 1,026,289 events of ordinary Windows activity", "%.2f"),
+     "34 alerts over 1,026,289 events of ordinary Windows activity", "%.2f",
+     "Windows benign alerts per 1,000 events"),
     ("Benign Windows events scanned", RESULTS, ["suites.4.events"],
-     "682 evtx files from trial Windows VMs, Nextron evtx-baseline (Apache-2.0)", "{:,}"),
+     "682 evtx files from trial Windows VMs, Nextron evtx-baseline (Apache-2.0)", "{:,}", ""),
     ("Parse throughput, lines per second", SCALE, ["triage_lines_per_second"],
-     "1,000,000 CSIC lines, single run, peak RSS in the same file", "{:,}"),
+     "1,000,000 CSIC lines, single run, peak RSS in the same file", "{:,}", ""),
     ("Events parsed from 1,000,000 lines", SCALE, ["events_parsed"],
-     "the same run as the throughput figure", "{:,}"),
+     "the same run as the throughput figure", "{:,}", ""),
     ("Stream throughput, events per second", STREAM, ["result.events_per_second"],
-     "10,000,000 events through the bounded-state follower", "{:,}"),
+     "10,000,000 events through the bounded-state follower", "{:,}",
+     "Streaming events per second"),
     ("Held-out technique coverage", RESULTS, ["suites.3.coverage"],
-     "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f"),
+     "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f", ""),
     ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
-     "the volume the rules produce on traffic they were not written for", "%.1f"),
+     "the volume the rules produce on traffic they were not written for", "%.1f", ""),
 ]
 
 # Numbers the tool publishes that no field owns. They stay in the file so a citation
@@ -97,7 +123,7 @@ def format_value(value, fmt: str) -> str:
 def build() -> dict:
     cache = {}
     figures = []
-    for name, path, keys, note, fmt in FIGURES:
+    for name, path, keys, note, fmt, hub_name in FIGURES:
         full = os.path.join(ROOT, path)
         if full not in cache:
             with open(full, encoding="utf-8") as handle:
@@ -117,6 +143,7 @@ def build() -> dict:
             "computed": computed,
             "note": note,
             "derivable": True,
+            "hub_name": hub_name,
         })
     for name, value, note in NOT_DERIVABLE:
         figures.append({
@@ -127,6 +154,7 @@ def build() -> dict:
             "computed": None,
             "note": note,
             "derivable": False,
+            "hub_name": "",
         })
     with open(os.path.join(ROOT, RESULTS), encoding="utf-8") as handle:
         generated = json.load(handle).get("generated_at", "")
