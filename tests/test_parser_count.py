@@ -1,0 +1,72 @@
+"""The "N formats through M parsers" sentence is counted, not typed.
+
+It said "five source families through six parsers" with seven formats registered,
+and nothing was watching that sentence. These tests keep it derived: the numbers
+come from the parser registry, every parser module has to be described, and a page
+that states a different sentence fails.
+"""
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+
+SCRIPT = os.path.join(ROOT, "scripts", "check_parser_count.py")
+
+
+def load_module():
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("parser_count", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ParserCountTests(unittest.TestCase):
+    def test_the_counts_come_from_the_registry(self):
+        module = load_module()
+        formats, modules = module.counts()
+        self.assertEqual(formats, __import__("loghawk.parsers", fromlist=["available"]).available())
+        self.assertEqual(len(modules), len(set(modules)))
+
+    def test_every_parser_module_has_a_description(self):
+        # A new parser module fails here until it is described, which is what stops
+        # the published sentence from being left behind by adding code.
+        module = load_module()
+        _formats, modules = module.counts()
+        self.assertEqual(sorted(set(modules) - set(module.DESCRIPTIONS)), [])
+
+    def test_the_sentence_states_the_registry_counts(self):
+        module = load_module()
+        formats, modules = module.counts()
+        text = module.sentence()
+        self.assertIn("%d formats through %d parsers" % (len(formats), len(modules)), text)
+        for description in module.DESCRIPTIONS.values():
+            self.assertIn(description, text)
+
+    def test_the_pages_state_it(self):
+        result = subprocess.run([sys.executable, SCRIPT, "--check"], capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+
+    def test_a_page_with_a_stale_sentence_fails(self):
+        module = load_module()
+        handle = tempfile.NamedTemporaryFile("w", suffix=".html", delete=False, encoding="utf-8")
+        handle.write("<li>Reads log files offline. Five source families through six parsers: sshd.</li>")
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        with open(handle.name, encoding="utf-8") as fh:
+            text = fh.read()
+        self.assertNotIn(module.sentence(), text)
+        # The pattern the guard uses still matches the stale sentence, so the check
+        # can name it rather than silently finding nothing.
+        self.assertIsNotNone(module.SENTENCE.search(text))
+
+
+if __name__ == "__main__":
+    unittest.main()

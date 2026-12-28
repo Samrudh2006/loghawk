@@ -1,5 +1,5 @@
 {
  "self_test_floor": 5,
  "note": "the number of broken figures the self-test proves today, and the number of guards this repository has; raising either is welcome, lowering either is a red build. The floor is kept equal to the guard count on purpose: a floor below the count lets the most inconvenient guard be deleted without a failure",
- "min_guards": 15
+ "min_guards": 16
 }
