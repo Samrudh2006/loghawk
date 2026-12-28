@@ -88,6 +88,15 @@ def pinned_samples() -> set:
     return found
 
 
+def auth_measurement():
+    """The auth.log measurement, when scripts/measure_auth_syslog.py has been run."""
+    path = os.path.join(ROOT, "eval", "auth-syslog.json")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 def build() -> str:
     rules = load_rules()
     sampled = pinned_samples()
@@ -158,6 +167,27 @@ def build() -> str:
         lines.append("| %s | %s | %s | %s |"
                      % (rid, rules[rid]["title"], rules[rid]["source"], rules[rid]["note"] or "-"))
     lines.append("")
+    auth = auth_measurement()
+    if auth is not None:
+        lines.append("## The SSH rules on a real host's auth.log: %d alerts, %d from an address "
+                     "that also authenticated" % (auth["alerts_total"],
+                                                  auth["alerts_on_authenticated_addresses"]))
+        lines.append("")
+        lines.append("%s (%s, %s), %s lines through the syslog parser, %s events, %d dropped. "
+                     "It holds %s failed authentications and %s successful ones from %d addresses."
+                     % (auth["capture"], auth["source"], auth["licence"],
+                        format(auth["lines"], ","), format(auth["events"], ","),
+                        auth["dropped_lines"], format(auth["auth_failures"], ","),
+                        format(auth["auth_successes"], ","), auth["addresses_that_authenticated"]))
+        lines.append("")
+        lines.append("An alert from an address that never authenticated is a scan against an "
+                     "exposed host, not a false positive. The number that matters is the %d that "
+                     "landed on an address which also logged in successfully: %s."
+                     % (auth["alerts_on_authenticated_addresses"],
+                        "; ".join("%s from %s (%s)"
+                                  % (row["rule"], row["src_ip"], row["user"])
+                                  for row in auth["alerts_on_authenticated_detail"]) or "none"))
+        lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 

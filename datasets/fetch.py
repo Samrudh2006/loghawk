@@ -57,6 +57,13 @@ CSIC_BASE = (
 LOGLIZER_BASE = "https://raw.githubusercontent.com/logpai/loglizer/master/data/HDFS/"
 LOGHUB_OPENSSH = "https://raw.githubusercontent.com/logpai/loghub/master/OpenSSH/OpenSSH_2k.log"
 LOGHUB_LINUX_SYSLOG = "https://raw.githubusercontent.com/logpai/loghub/master/Linux/Linux_2k.log"
+# A real internet-facing SSH host's auth.log, published by Elastic as the data for
+# their "suspicious login activity" recipe (Apache-2.0). It is the only capture in
+# the set where the same address both fails and logs in successfully, which is what
+# a false-positive count for the SSH rules needs.
+ELASTIC_AUTH_LOG = ("https://raw.githubusercontent.com/elastic/examples/master/"
+                    "Machine%20Learning/Security%20Analytics%20Recipes/"
+                    "suspicious_login_activity/data/auth.log")
 NASA_HTTP = "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz"
 ATTACK_BASE = (
     "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
@@ -77,6 +84,10 @@ SOURCES = [
     # normal. It holds no cron and no account-creation line, so it is a false-positive
     # baseline for the syslog parser, not evidence about those two rules.
     ("loghub-linux-syslog", LOGHUB_LINUX_SYSLOG, "raw/syslog/Linux_2k.log", "syslog", "normal"),
+    # Labelled "mixed" rather than normal: one real host, weeks of internet scanning
+    # plus the accounts that actually work. A label of "normal" would be a claim about
+    # the traffic that the capture does not support.
+    ("elastic-auth-suspicious-login", ELASTIC_AUTH_LOG, "raw/elastic/auth.log", "syslog", "mixed"),
     # Unseen-data corpus: no rule in this repository was written against it.
     ("nasa-http-jul95", NASA_HTTP, "raw/nasa/NASA_access_log_Jul95.gz", "weblog", ""),
     # Labelled public captures of an authentication bypass, in the two formats

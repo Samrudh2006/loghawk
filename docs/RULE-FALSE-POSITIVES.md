@@ -112,3 +112,9 @@ note its author wrote about what would make it fire wrongly.
 | LH-LNX-003 | Remote script piped straight into a shell | syslog, auditd | install scripts run from a documented bootstrap URL |
 | LH-LNX-004 | Cron job that fetches or runs from a temporary path | syslog | housekeeping scripts that live in /tmp by design |
 | LH-LNX-005 | New local user added | syslog | onboarding automation |
+
+## The SSH rules on a real host's auth.log: 203 alerts, 2 from an address that also authenticated
+
+datasets/raw/elastic/auth.log (github.com/elastic/examples, Machine Learning / suspicious_login_activity, Apache-2.0), 7,121 lines through the syslog parser, 7,121 events, 0 dropped. It holds 1,206 failed authentications and 226 successful ones from 4 addresses.
+
+An alert from an address that never authenticated is a scan against an exposed host, not a false positive. The number that matters is the 2 that landed on an address which also logged in successfully: LH-AUTH-001 from 24.151.103.17 (elastic_user_0); LH-AUTH-003 from 24.151.103.17 (elastic_user_0).

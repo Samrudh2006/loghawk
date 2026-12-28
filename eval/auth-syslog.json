@@ -1,0 +1,39 @@
+{
+  "addresses_that_authenticated": 4,
+  "alerts_on_authenticated_addresses": 2,
+  "alerts_on_authenticated_detail": [
+    {
+      "rule": "LH-AUTH-001",
+      "src_ip": "24.151.103.17",
+      "user": "elastic_user_0"
+    },
+    {
+      "rule": "LH-AUTH-003",
+      "src_ip": "24.151.103.17",
+      "user": "elastic_user_0"
+    }
+  ],
+  "alerts_per_rule": {
+    "LH-AUTH-001": 45,
+    "LH-AUTH-002": 1,
+    "LH-AUTH-003": 1,
+    "LH-AUTH-006": 156
+  },
+  "alerts_total": 203,
+  "auth_failures": 1206,
+  "auth_successes": 226,
+  "capture": "datasets/raw/elastic/auth.log",
+  "capture_sha256": "978a7cd44a8dfac823922093bc0409fe0404073dd9e27a7d22e796c0d5f38a2c",
+  "dropped_lines": 0,
+  "events": 7121,
+  "label": "mixed: one internet-facing host, scanning plus the accounts that work",
+  "licence": "Apache-2.0",
+  "lines": 7121,
+  "note": "An alert from an address that never authenticated is scanning against an exposed host, not a false positive. The count that matters is the last one: alerts from an address that also logged in successfully.",
+  "source": "github.com/elastic/examples, Machine Learning / suspicious_login_activity",
+  "watched_rules": [
+    "LH-AUTH-001",
+    "LH-AUTH-002",
+    "LH-AUTH-003"
+  ]
+}
