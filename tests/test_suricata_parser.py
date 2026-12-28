@@ -132,9 +132,10 @@ class SuricataParserTests(unittest.TestCase):
         self.assertEqual([], result.stats()["parse_gaps"])
 
     def test_a_format_this_repository_cannot_read_is_still_refused(self):
-        # nginx key="value" pairs: no parser, so sniff returns None and the CLI
-        # refuses the file instead of reporting a clean run over it.
-        path = self.write("nginx.log", ['site="x" src_ip="1.2.3.4" uri_path="/setup" status="200"'])
+        # A JSON array of objects is not eve.json (one object per line) and no
+        # other parser claims it, so sniff returns None and the CLI refuses the
+        # file instead of reporting a clean run over it.
+        path = self.write("bundle.json", ['[{"event_type": "http"}, {"event_type": "http"}]'])
         self.assertIsNone(sniff(path))
 
 

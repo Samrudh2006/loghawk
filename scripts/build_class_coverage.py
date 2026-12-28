@@ -119,7 +119,7 @@ CLASSES = [
     ("Web: forced browsing / file discovery", [], ["LH-WEB-006", "LH-WEB-015", "LH-WEB-018"]),
     ("Web: SSRF", [], ["LH-WEB-021"]),
     ("Web: insecure deserialization", [], []),
-    ("Web: authentication bypass", [], []),
+    ("Web: authentication bypass", [], ["LH-WEB-023"]),
     ("Web: open redirect", [], ["LH-WEB-022"]),
 ]
 

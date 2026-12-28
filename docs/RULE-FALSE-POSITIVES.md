@@ -22,7 +22,7 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
 
-59 of the 69 rules have a pinned real sample that a test replays; 10 have none, and for those the count below is the whole of their measured record.
+60 of the 70 rules have a pinned real sample that a test replays; 10 have none, and for those the count below is the whole of their measured record.
 
 No pinned sample: `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `LH-LNX-002`, `LH-LNX-003`, `LH-LNX-004`, `LH-LNX-005`, `LH-WEB-005`, `LH-WEB-010`.
 
@@ -91,6 +91,7 @@ No pinned sample: `LH-AUTH-003`, `LH-AUTH-004`, `LH-AUTH-005`, `LH-AUTH-006`, `L
 | LH-WEB-020 | Path traversal hidden by an encoding | 0 | 55 | 1.0000 |
 | LH-WEB-021 | Request parameter carries an absolute URL | 0 | 1 | 1.0000 |
 | LH-WEB-022 | Redirect parameter pointed off-site | 0 | 0 | - |
+| LH-WEB-023 | Authentication bypass: setup endpoint or path-parameter bypass | 0 | 0 | - |
 
 ## Not measured here: 11 rules with no benign corpus
 

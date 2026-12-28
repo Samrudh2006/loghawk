@@ -22,9 +22,9 @@ and more, and counting it once would report eight exploits as one.
 | | |
 | --- | --- |
 | Classes in this matrix | 22 |
-| Covered, with a real sample | **19** |
+| Covered, with a real sample | **20** |
 | Covered, no real sample (counted as uncovered) | **0** |
-| Not covered | **3** |
+| Not covered | **2** |
 
 ## The matrix
 
@@ -50,7 +50,7 @@ and more, and counting it once would report eight exploits as one.
 | Web: forced browsing / file discovery | - | LH-WEB-006, LH-WEB-015, LH-WEB-018 | LH-WEB-006, LH-WEB-015, LH-WEB-018 | covered |
 | Web: SSRF | - | LH-WEB-021 | LH-WEB-021 | covered |
 | Web: insecure deserialization | - | **none** | - | not covered |
-| Web: authentication bypass | - | **none** | - | not covered |
+| Web: authentication bypass | - | LH-WEB-023 | LH-WEB-023 | covered |
 | Web: open redirect | - | LH-WEB-022 | LH-WEB-022 | covered |
 
 ## What this does not claim
@@ -61,7 +61,7 @@ requests this rule set still misses on CSIC and says why. A class marked *not
 covered* is a boundary, not a bug report: the parser reads the format and the
 rule has not been written yet.
 
-## Why three classes are still open, and what would close them
+## Why two classes are still open, and what would close them
 
 Each was looked for in the corpora this repository already carries and not
 found, which is why no rule was written for it: a rule with no real sample is a
@@ -82,21 +82,6 @@ guess with a rule file around it.
   coincidence rather than a payload and the reason a bare substring signature would
   ship with a false positive. It needs a public capture of a serialized-object
   payload on the wire, in a format one of the parsers reads.
-* **Authentication bypass**. No rule targets it. Labelled public captures of a
-  bypass do exist and were searched for on 2026-12-28: `splunk/attack_data` T1190
-  holds Confluence CVE-2023-22515 (`.../T1190/confluence/confluence_cve-2023-22515.log`)
-  and TeamCity CVE-2024-27198 (`.../T1190/jetbrains/teamcity_cve_2024_27198.log`).
-  They are not in the corpus because of their shape, not their content: the
-  Confluence capture is nginx `key="value"` pairs and the TeamCity ones are
-  Suricata `event_type: fileinfo` JSON. The Suricata format is read now
-  (`loghawk/parsers/suricata.py`, tested in `tests/test_suricata_parser.py`: the
-  TeamCity capture parses to 5 http_request events, and an unmapped event type is
-  counted as a dropped line rather than dropped in silence). The nginx key=value
-  format still has no parser, so `sniff()` returns no format for the Confluence
-  capture and the tool refuses it instead of reading zero events. What keeps this
-  class open is the benign corpus: a rule for the bypass needs a false-positive
-  count measured on benign eve.json, and this repository carries none, so the rule
-  is not shipped.
 
 One gap is a shape rather than a class: `LH-LNX-006` (a download piped into an
 interpreter) reads the command line of a process-creation record, which is what the

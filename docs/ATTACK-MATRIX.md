@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 42 techniques across 69 rules
+## Covered: 43 techniques across 70 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -49,7 +49,7 @@ makes no claim about data sources it cannot parse.
 | [T1110.001](https://attack.mitre.org/techniques/T1110/001/) | Credential Access | LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WIN-001, LH-WIN-002, LH-WIN-013 | not in the tuned set |
 | [T1110.003](https://attack.mitre.org/techniques/T1110/003/) | Credential Access | LH-WIN-017 | yes |
 | [T1136.001](https://attack.mitre.org/techniques/T1136/001/) | Persistence | LH-LNX-005, LH-WIN-004 | yes |
-| [T1190](https://attack.mitre.org/techniques/T1190/) | Initial Access | LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, LH-WEB-020, LH-WEB-021, LH-WEB-022 | not in the tuned set |
+| [T1190](https://attack.mitre.org/techniques/T1190/) | Initial Access | LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, LH-WEB-020, LH-WEB-021, LH-WEB-022, LH-WEB-023 | not in the tuned set |
 | [T1197](https://attack.mitre.org/techniques/T1197/) | Persistence | LH-WIN-033 | yes |
 | [T1218.004](https://attack.mitre.org/techniques/T1218/004/) | Defense Evasion | LH-WIN-027 | not in the tuned set |
 | [T1218.005](https://attack.mitre.org/techniques/T1218/005/) | Defense Evasion | LH-WIN-012 | yes |
@@ -58,6 +58,7 @@ makes no claim about data sources it cannot parse.
 | [T1490](https://attack.mitre.org/techniques/T1490/) | Impact | LH-WIN-029, LH-WIN-030 | not in the tuned set |
 | [T1543.003](https://attack.mitre.org/techniques/T1543/003/) | Persistence | LH-WIN-007 | no |
 | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Persistence | LH-WIN-031 | not in the tuned set |
+| [T1548](https://attack.mitre.org/techniques/T1548/) | Privilege Escalation | LH-WEB-023 | not in the tuned set |
 | [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | Privilege Escalation | LH-WIN-034 | yes |
 | [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Privilege Escalation | LH-LNX-002 | not in the tuned set |
 | [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | Defense Evasion | LH-WIN-032 | yes |
@@ -103,12 +104,13 @@ column says whether any rule attributed an alert to that technique.
 - T1083 (File and Directory Discovery): rule LH-WEB-006, LH-WEB-015, LH-WEB-018, no public capture in the tuned suite.
 - T1110 (Brute Force): rule LH-WEB-007, no public capture in the tuned suite.
 - T1110.001 (Brute Force: Password Guessing): rule LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WIN-001, LH-WIN-002, LH-WIN-013, no public capture in the tuned suite.
-- T1190 (Exploit Public-Facing Application): rule LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, LH-WEB-020, LH-WEB-021, LH-WEB-022, no public capture in the tuned suite.
+- T1190 (Exploit Public-Facing Application): rule LH-WEB-001, LH-WEB-008, LH-WEB-009, LH-WEB-010, LH-WEB-011, LH-WEB-012, LH-WEB-013, LH-WEB-014, LH-WEB-016, LH-WEB-017, LH-WEB-019, LH-WEB-020, LH-WEB-021, LH-WEB-022, LH-WEB-023, no public capture in the tuned suite.
 - T1218.004 (System Binary Proxy Execution: InstallUtil): rule LH-WIN-027, no public capture in the tuned suite.
 - T1218.010 (System Binary Proxy Execution: Regsvr32): rule LH-WIN-028, no public capture in the tuned suite.
 - T1218.011 (System Binary Proxy Execution: Rundll32): rule LH-WIN-020, no public capture in the tuned suite.
 - T1490 (Inhibit System Recovery): rule LH-WIN-029, LH-WIN-030, no public capture in the tuned suite.
 - T1547.001 (Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder): rule LH-WIN-031, no public capture in the tuned suite.
+- T1548 (Abuse Elevation Control Mechanism): rule LH-WEB-023, no public capture in the tuned suite.
 - T1548.003 (Abuse Elevation Control Mechanism: Sudo and Sudo Caching): rule LH-LNX-002, no public capture in the tuned suite.
 - T1564.003 (Hide Artifacts: Hidden Window): rule LH-WIN-016, no public capture in the tuned suite.
 - T1564.004 (Hide Artifacts: NTFS File Attributes): rule LH-WIN-025, no public capture in the tuned suite.

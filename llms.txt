@@ -1,13 +1,13 @@
 # LogHawk
 
-> Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 69 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.
+> Offline log triage engine: parses sshd, syslog, web access logs, Windows Security/Sysmon EVTX and Linux auditd, runs 70 detection rules across 6 parsers, maps alerts to MITRE ATT&CK, correlates them into incidents and writes an incident ticket.
 
 Part of the SOC analyst suite: https://samrudh2006.github.io/soc-suite/
 
 ## What it does
 
 - Reads log files offline. Six source families through seven parsers: sshd, syslog, raw HTTP access logs, Windows Security/Sysmon EVTX, Linux auditd and Suricata eve.json.
-- 69 rules in JSON (auth, Linux, web and 35 Windows rules), immediate, rolling-window and sequence matches.
+- 70 rules in JSON (auth, Linux, web and 35 Windows rules), immediate, rolling-window and sequence matches.
 - Alerts carry a MITRE ATT&CK technique, a risk score and the evidence lines; alerts close in time and sharing source IP, account plus host are correlated into one incident.
 - Writes a ticket per incident, and a triage report as JSON, Markdown or HTML.
 
