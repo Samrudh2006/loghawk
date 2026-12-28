@@ -108,6 +108,13 @@ def main() -> int:
         for problem in problems:
             print("FAIL " + problem)
         return 1
+    if checked == 0:
+        # A guard that checked nothing must not read as a pass. The captures are
+        # fetched separately, so this is the state of a fresh clone and of CI: the
+        # rule is unclaimed here, and saying so is the whole point.
+        print("skipped: no capture is present, so no pattern was checked and the strip "
+              "rule is unclaimed in this checkout (run datasets/fetch.py to claim it)")
+        return 0
     print("ok   every pattern pointed at the stripped text can still match: %d pattern(s) "
           "over %d parser(s); no strip step in %s"
           % (checked, len(PARSERS), ", ".join(NO_STRIP)))
