@@ -53,6 +53,21 @@ def measure() -> dict:
         engine.process(event)
     alerts = engine.result.alerts
     per_rule = collections.Counter(alert.rule_id for alert in alerts)
+    # How many distinct things the alerts actually are. A rule that fires once per
+    # event on a host being scanned reports the same finding many times; a rule whose
+    # alerts are one per source is reporting distinct sources. This is the difference
+    # between alert volume and findings, measured rather than assumed.
+    collapse = {}
+    for rule_id in sorted(per_rule):
+        rows = [alert for alert in alerts if alert.rule_id == rule_id]
+        collapse[rule_id] = {
+            "alerts": len(rows),
+            "distinct_sources": len({alert.entities.get("src_ip") for alert in rows}),
+            "distinct_source_user": len({(alert.entities.get("src_ip"),
+                                          alert.entities.get("user")) for alert in rows}),
+            "distinct_source_hour": len({(alert.entities.get("src_ip"),
+                                          alert.ts.strftime("%Y-%m-%dT%H")) for alert in rows}),
+        }
     on_authenticated = [
         alert for alert in alerts
         if alert.rule_id in WATCHED and alert.entities.get("src_ip") in authenticated
@@ -73,6 +88,7 @@ def measure() -> dict:
         "addresses_that_authenticated": len(authenticated),
         "alerts_total": len(alerts),
         "alerts_per_rule": dict(sorted(per_rule.items())),
+        "alerts_collapse": collapse,
         "watched_rules": list(WATCHED),
         "alerts_on_authenticated_addresses": len(on_authenticated),
         "alerts_on_authenticated_detail": [

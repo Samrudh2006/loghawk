@@ -1,5 +1,31 @@
 {
   "addresses_that_authenticated": 4,
+  "alerts_collapse": {
+    "LH-AUTH-001": {
+      "alerts": 45,
+      "distinct_source_hour": 45,
+      "distinct_source_user": 45,
+      "distinct_sources": 45
+    },
+    "LH-AUTH-002": {
+      "alerts": 1,
+      "distinct_source_hour": 1,
+      "distinct_source_user": 1,
+      "distinct_sources": 1
+    },
+    "LH-AUTH-003": {
+      "alerts": 1,
+      "distinct_source_hour": 1,
+      "distinct_source_user": 1,
+      "distinct_sources": 1
+    },
+    "LH-AUTH-006": {
+      "alerts": 156,
+      "distinct_source_hour": 142,
+      "distinct_source_user": 155,
+      "distinct_sources": 141
+    }
+  },
   "alerts_on_authenticated_addresses": 2,
   "alerts_on_authenticated_detail": [
     {

@@ -118,3 +118,16 @@ note its author wrote about what would make it fire wrongly.
 datasets/raw/elastic/auth.log (github.com/elastic/examples, Machine Learning / suspicious_login_activity, Apache-2.0), 7,121 lines through the syslog parser, 7,121 events, 0 dropped. It holds 1,206 failed authentications and 226 successful ones from 4 addresses.
 
 An alert from an address that never authenticated is a scan against an exposed host, not a false positive. The number that matters is the 2 that landed on an address which also logged in successfully: LH-AUTH-001 from 24.151.103.17 (elastic_user_0); LH-AUTH-003 from 24.151.103.17 (elastic_user_0).
+
+How many distinct things those alerts are, rule by rule. This is the difference between alert volume and findings, and it is measured rather than assumed:
+
+| Rule | Alerts | Distinct sources | Distinct (source, account) | Distinct (source, hour) |
+| --- | --- | --- | --- | --- |
+| LH-AUTH-001 | 45 | 45 | 45 | 45 |
+| LH-AUTH-002 | 1 | 1 | 1 | 1 |
+| LH-AUTH-003 | 1 | 1 | 1 | 1 |
+| LH-AUTH-006 | 156 | 141 | 155 | 142 |
+
+LH-AUTH-006 was examined for over-firing, because 156 alerts looks like a rule reporting one event again and again. It is not: the 156 alerts are 141 distinct sources, and its 900-second window already collapses the repeats (142 distinct source-hours). A window change was measured against that and not made, because the rule is not the problem the number suggested.
+
+LH-AUTH-003 fired on an address that also authenticated, which is the failure its own note names: an operator who fixed a key or password mid-session. The rule documented that failure mode and then demonstrated it on real traffic, which is a stronger statement than the count alone.

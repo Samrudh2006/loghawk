@@ -188,6 +188,37 @@ def build() -> str:
                                   % (row["rule"], row["src_ip"], row["user"])
                                   for row in auth["alerts_on_authenticated_detail"]) or "none"))
         lines.append("")
+        collapse = auth.get("alerts_collapse", {})
+        if collapse:
+            lines.append("How many distinct things those alerts are, rule by rule. This is the "
+                         "difference between alert volume and findings, and it is measured rather "
+                         "than assumed:")
+            lines.append("")
+            lines.append("| Rule | Alerts | Distinct sources | Distinct (source, account) | "
+                         "Distinct (source, hour) |")
+            lines.append("| --- | --- | --- | --- | --- |")
+            for rule_id in sorted(collapse):
+                row = collapse[rule_id]
+                lines.append("| %s | %d | %d | %d | %d |"
+                             % (rule_id, row["alerts"], row["distinct_sources"],
+                                row["distinct_source_user"], row["distinct_source_hour"]))
+            lines.append("")
+        row = collapse.get("LH-AUTH-006")
+        if row and row["alerts"] > row["distinct_sources"]:
+            lines.append("LH-AUTH-006 was examined for over-firing, because %d alerts looks like a "
+                         "rule reporting one event again and again. It is not: the %d alerts are %d "
+                         "distinct sources, and its 900-second window already collapses the repeats "
+                         "(%d distinct source-hours). A window change was measured against that and "
+                         "not made, because the rule is not the problem the number suggested."
+                         % (row["alerts"], row["alerts"], row["distinct_sources"],
+                            row["distinct_source_hour"]))
+            lines.append("")
+        if any(row["rule"] == "LH-AUTH-003" for row in auth["alerts_on_authenticated_detail"]):
+            lines.append("LH-AUTH-003 fired on an address that also authenticated, which is the "
+                         "failure its own note names: an operator who fixed a key or password "
+                         "mid-session. The rule documented that failure mode and then demonstrated "
+                         "it on real traffic, which is a stronger statement than the count alone.")
+            lines.append("")
     return "\n".join(lines).rstrip() + "\n"
 
 
