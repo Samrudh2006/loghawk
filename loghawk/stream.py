@@ -41,6 +41,24 @@ def _text_record_start(text: str) -> bool:
     return bool(windows_parser.TEXT_RECORD_RE.search(text))
 
 
+def _effective_format(fmt: str, buffer: List[str], text: str) -> str:
+    """The format to read this buffer as, resolving a sensor left on auto-detect.
+
+    A sensor on "auto" cannot assemble a block it has not recognised: fed one line at
+    a time, a raw request capture streamed 262 records of the 263 the batch reader
+    reads, because the request lines parsed alone and their headers and bodies did
+    not. The first line of a block says what the block is.
+    """
+    if fmt and fmt != "auto":
+        return fmt
+    head = buffer[0].strip() if buffer else ""
+    if weblog_parser.REQUEST_LINE_RE.match(head):
+        return "httpraw"
+    if _text_record_start(text):
+        return "windows"
+    return "auto"
+
+
 def _line_count(text: str) -> int:
     return text.count("\n")
 
@@ -271,11 +289,9 @@ class StreamRunner:
             self.counts[name + ":lines"] += 1
             buffer = by_sensor[name]
             buffer.append(line)
-            event = self._parse_block(self._sensor(name), buffer)
-            if event is None:
-                continue
-            parsed += 1
-            self.engine.process(event)
+            for event in self._parse_block(self._sensor(name), buffer):
+                parsed += 1
+                self.engine.process(event)
             if self.status_every and self.engine.result.events % self.status_every == 0:
                 self.report()
         return parsed
@@ -293,78 +309,80 @@ class StreamRunner:
         for line in lines:
             self.counts[sensor.name + ":lines"] += 1
             buffer.append(line)
-            event = self._parse_block(sensor, buffer)
-            if event is None:
-                continue
+            for event in self._parse_block(sensor, buffer):
+                parsed += 1
+                self.engine.process(event)
+                if self.status_every and self.engine.result.events % self.status_every == 0:
+                    self.report()
+        # A block format holds its last record until the next one starts: read it now.
+        for event in self.flush(sensor, buffer):
             parsed += 1
             self.engine.process(event)
-            if self.status_every and self.engine.result.events % self.status_every == 0:
-                self.report()
-        # A block format holds its last record until the next one starts: read it now.
-        last = self.flush(sensor, buffer)
-        if last is not None:
-            parsed += 1
-            self.engine.process(last)
         return parsed
 
-    def _parse_block(self, sensor: Sensor, buffer: List[str]) -> Optional[Event]:
-        """Parse the buffer, or return None when it is an incomplete record.
+    def _parse_block(self, sensor: Sensor, buffer: List[str]) -> List[Event]:
+        """The records the buffer now completes, or [] when it holds an incomplete one.
 
         A single line is the normal case. Some formats are multi-line records - Windows
         XML, the Splunk text rendering of a Windows event, and a raw HTTP request - and
         each says a record has started in its own way. Measured before this existed: a
         73-event Windows text capture streamed as 1 event, and a 140-request raw HTTP
         capture as 1 event, while the batch reader read both in full.
+
+        A completed span can hold more than one record (a batch of requests can arrive
+        between two calls), so every event the span produces is returned. Taking only
+        the first silently dropped the rest: measured on the benign HTTP capture, 262
+        records read where the batch reader reads 263.
         """
         text = "".join(buffer)
-        if sensor.fmt in ("windows", "evtx") or "<Event" in text or _text_record_start(text):
+        fmt = _effective_format(sensor.fmt, buffer, text)
+        if fmt in ("windows", "evtx") or "<Event" in text or _text_record_start(text):
             if "</Event>" in text:
-                pass
-            elif _text_record_start(text):
+                del buffer[:]
+                return self._events_from(text, sensor, fmt)
+            if _text_record_start(text):
                 # The Splunk text rendering has no closing tag: a record ends where
                 # the next one's timestamp line begins.
                 cuts = [match.start() for match in windows_parser.TEXT_RECORD_RE.finditer(text)]
                 if len(cuts) < 2:
-                    return None
+                    return []
                 complete = text[: cuts[-1]]
                 del buffer[: _line_count(complete)]
-                return self._event_from(complete, sensor)
-            else:
-                if len(buffer) > 200:      # a record that never closes is not a record
-                    buffer.clear()
-                return None
-        elif sensor.fmt == "httpraw":
+                return self._events_from(complete, sensor, fmt)
+            if len(buffer) > 200:      # a record that never closes is not a record
+                buffer.clear()
+            return []
+        if fmt == "httpraw":
             # A request block ends where the next request line begins.
             start = weblog_parser.REQUEST_LINE_RE
             cuts = [i for i, line in enumerate(buffer) if i and start.match(line.strip())]
             if not cuts:
-                return None
+                return []
             complete = "".join(buffer[: cuts[-1]])
             del buffer[: cuts[-1]]
-            return self._event_from(complete, sensor)
+            return self._events_from(complete, sensor, fmt)
         # One line is one record: take it and leave the buffer empty.
         del buffer[:]
-        return self._event_from(text, sensor)
+        return self._events_from(text, sensor, fmt)
 
-    def _event_from(self, text: str, sensor: Sensor) -> Optional[Event]:
-        """One record through the parser, tagged with its sensor."""
+    def _events_from(self, text: str, sensor: Sensor, fmt: str = "") -> List[Event]:
+        """Every record the parser reads from this span, each tagged with its sensor."""
         try:
-            events = list(parsers.parse_text(text, fmt=sensor.fmt))
+            events = list(parsers.parse_text(text, fmt=fmt or sensor.fmt))
         except Exception:
-            return None
-        if not events:
-            return None
-        event = events[0]
-        event.sensor = sensor.name
-        return event
+            return []
+        for event in events:
+            event.sensor = sensor.name
+        return events
 
-    def flush(self, sensor: Sensor, buffer: List[str]) -> Optional[Event]:
-        """Parse what is left in a block buffer, at the end of a feed."""
+    def flush(self, sensor: Sensor, buffer: List[str]) -> List[Event]:
+        """Read what is left in a block buffer, at the end of a feed."""
         if not buffer:
-            return None
+            return []
         text = "".join(buffer)
+        fmt = _effective_format(sensor.fmt, buffer, text)
         del buffer[:]
-        return self._event_from(text, sensor)
+        return self._events_from(text, sensor, fmt)
 
     def report(self) -> Dict[str, object]:
         """A status line's worth of truth, including what the bounds did."""

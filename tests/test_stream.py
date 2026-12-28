@@ -274,6 +274,7 @@ class BatchAgreesWithStream(unittest.TestCase):
         ("auditd-sample.txt", "auto"),
         ("nginx-kv-sample.txt", "auto"),
         (os.path.join("evtx", "rundll32_cmd_schtask.evtx.xml"), "windows"),
+        (os.path.join("benign", "http-normal-sample.txt"), "auto"),
     ]
 
     def read_both(self, relative, fmt):
@@ -306,12 +307,12 @@ class BatchAgreesWithStream(unittest.TestCase):
                     sorted((a.rule_id, a.count) for a in batch.alerts),
                     sorted((a.rule_id, a.count) for a in streamed.alerts), relative)
 
-    def test_the_benign_http_capture_loses_one_record_in_the_stream(self):
-        # A measured, stated gap rather than a silent one: this capture streams 262 of
-        # the 263 requests the batch reader reads (both report 0 alerts). The record it
-        # drops is the last, and the block boundary is where it goes.
+    def test_the_benign_http_capture_reads_every_request_both_ways(self):
+        # This capture streamed 262 of the 263 requests until the block reader resolved
+        # a sensor left on auto-detect: the request lines parsed alone and one block
+        # starting with a blank line parsed to nothing. Both numbers are pinned.
         batch, streamed = self.read_both(os.path.join("benign", "http-normal-sample.txt"), "auto")
         self.assertEqual(263, batch.events)
-        self.assertEqual(262, streamed.events)
+        self.assertEqual(263, streamed.events)
         self.assertEqual(0, len(batch.alerts))
         self.assertEqual(0, len(streamed.alerts))
