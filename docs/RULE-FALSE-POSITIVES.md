@@ -101,9 +101,9 @@ note its author wrote about what would make it fire wrongly.
 
 | Rule | What it detects | Source | What the rule says would make it fire |
 | --- | --- | --- | --- |
-| LH-AUTH-001 | SSH password guessing from a single source | sshd | a jump host retrying with a stale key |
-| LH-AUTH-002 | SSH username enumeration from a single source | sshd | an internal inventory tool that probes default accounts |
-| LH-AUTH-003 | Successful SSH login after repeated failures | sshd | an operator who fixed a key or password mid-session |
+| LH-AUTH-001 | SSH password guessing from a single source | sshd, syslog | a jump host retrying with a stale key |
+| LH-AUTH-002 | SSH username enumeration from a single source | sshd, syslog | an internal inventory tool that probes default accounts |
+| LH-AUTH-003 | Successful SSH login after repeated failures | sshd, syslog | an operator who fixed a key or password mid-session |
 | LH-AUTH-004 | Direct root login over SSH | sshd | break-glass access during an incident |
 | LH-AUTH-005 | Reverse DNS failures during SSH negotiation | sshd | hosts on networks without working reverse DNS |
 | LH-AUTH-006 | SSH session dropped after too many authentication attempts | sshd | a client with many keys loaded in an agent |

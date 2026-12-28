@@ -39,7 +39,11 @@ def parse_syslog(
                 event = parse_sshd_line(line, idx, name, assume_year)
                 if event:
                     yield event
-                continue
+                    continue
+                # Delegation is a guess about the line, not a licence to drop it:
+                # a line the sshd reader declines still goes through the generic
+                # path below, so a hint that misfires costs a wrong event_type,
+                # never a missing event.
 
             ts = None
             host = ""

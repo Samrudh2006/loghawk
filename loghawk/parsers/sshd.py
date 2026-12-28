@@ -31,6 +31,13 @@ MAXATT_RE = re.compile(
 )
 BREAKIN_RE = re.compile(r"POSSIBLE BREAK-IN ATTEMPT")
 PAM_FAIL_RE = re.compile(r"pam_unix\(sshd:auth\): authentication failure;.*?rhost=(?P<ip>[\d.:a-fA-F]+)")
+# The older pam-wrapped form: "sshd(pam_unix)[19939]: authentication failure; ...
+# rhost=218.188.2.4 user=root". It carries the same event as the PAM_FAIL_RE shape
+# and was read as a sudo failure by the syslog parser, which threw the address away.
+PAM_WRAPPED_RE = re.compile(
+    r"sshd\(pam_unix\)\[\d+\]: authentication failure;(?P<rest>.*)$")
+RHOST_RE = re.compile(r"rhost=(?P<host>\S+)")
+RUSER_RE = re.compile(r"\buser=(?P<user>\S+)")
 DISCONNECT_RE = re.compile(
     r"(?:Disconnected from|Connection closed by)(?: invalid| authenticating)? user (?P<user>\S+)? ?(?P<ip>[\d.:a-fA-F]+)?"
 )
@@ -38,6 +45,8 @@ ROOT_LOGIN_RE = re.compile(r"Accepted \S+ for root from")
 
 SSHD_HINTS = (
     "sshd[",
+    # pam-wrapped sshd lines carry the process as "sshd(pam_unix)[pid]", not "sshd[pid]".
+    "sshd(", 
     "Failed password",
     "Accepted password",
     "Accepted publickey",
@@ -130,6 +139,22 @@ def parse_line(line: str, idx: int, dataset: str, assume_year: int = 2024) -> Op
         event.event_type = "auth_failure"
         event.src_ip = match.group("ip")
         event.fields["pam"] = True
+    elif PAM_WRAPPED_RE.search(message):
+        match = PAM_WRAPPED_RE.search(message)
+        event.event_type = "auth_failure"
+        event.fields["pam"] = True
+        address = RHOST_RE.search(match.group("rest"))
+        if address and address.group("host"):
+            value = address.group("host")
+            # The address is kept as the log wrote it, hostname or not, because a
+            # rule that aggregates per source has to group per source: leaving it
+            # empty pools every unnamed client into one group and fires on them.
+            event.src_ip = value
+            event.fields["src_host"] = value
+            event.fields["src_is_hostname"] = not bool(re.match(r"^\d{1,3}(\.\d{1,3}){3}$", value))
+        account = RUSER_RE.search(match.group("rest"))
+        if account and account.group("user"):
+            event.user = account.group("user")
     elif DISCONNECT_RE.search(message):
         match = DISCONNECT_RE.search(message)
         event.event_type = "disconnect"
