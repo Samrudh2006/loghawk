@@ -26,3 +26,6 @@ venv/
 
 # local screenshots
 screenshots/
+
+# GPL-3.0 corpora fetched by scripts/fetch_evtx_corpus.py, never redistributed here
+datasets/raw/evtx-attack-samples/

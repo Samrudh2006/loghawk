@@ -14,7 +14,9 @@ An honest comparison on the same events, run twice, with pinned versions. It is 
 | LogHawk, second run | commit `7c81b1d`, 46 rules | `python -m loghawk.cli triage` |
 | EVTX to XML for LogHawk | `python-evtx` 0.7.4 | `pip install python-evtx` |
 
-Chainsaw reads EVTX natively. LogHawk reads the same events after a lossless conversion to XML:
+Chainsaw reads EVTX natively. LogHawk reads `.evtx` with its own reader today; the
+XML conversion below is how the first two runs were made, and the converted files are
+kept in `samples/evtx/` as fixtures. The conversion was lossless:
 
 ```bash
 python - <<'PY'
@@ -86,10 +88,46 @@ The LogHawk alerts are one per rule per file, from `LH-WIN-003`, `LH-WIN-009` an
 
 Matched at family level, LogHawk now reports every technique Chainsaw named on these captures: Chainsaw's T1059 and T1564 are parents, and LogHawk reports T1059.003 and T1564.004 under them. It also reports one thing Chainsaw does not on these files, the log-cleared event in the Kerberos capture, which is noise rather than a win.
 
+## Re-run on the binaries, 29 December 2026
+
+The comparison above was made before LogHawk could read `.evtx`, so it used XML
+conversions. Chainsaw reads `.evtx` and nothing else, which meant the section could
+not be re-run from this repository once those binaries were gone. They are fetched
+again by `scripts/fetch_evtx_corpus.py` at the pinned upstream commit
+`4ceed2f4706daf601c212a8f91c113dd85349a2c` and checked against their MD5s, so the
+whole thing runs again with one command per tool:
+
+```bash
+python scripts/fetch_evtx_corpus.py
+chainsaw hunt datasets/raw/evtx-attack-samples -s sigma/rules/windows \
+  -m sigma-event-logs-all.yml --json -o chainsaw.json
+python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx
+```
+
+Run on 29 December 2026 at Chainsaw 2.18.1 and SigmaHQ `r2026-01-01`, on the
+binaries themselves:
+
+| Capture | Chainsaw 2.18.1 detections | LogHawk alerts (70 rules) | LogHawk techniques |
+| --- | --- | --- | --- |
+| `4794_DSRM_password_change_t1098.evtx` | 1 | 1 | T1098 |
+| `CA_DCSync_4662.evtx` | 6 | 1 | T1003.006 |
+| `CA_hashdump_4663_4656_lsass_access.evtx` | 3 | 1 | T1003.001 |
+| `kerberos_pwd_spray_4771.evtx` | 0 | 1 | T1070.001 |
+| `rundll32_cmd_schtask.evtx` | 9 | 5 | T1036.005, T1053.005, T1059.003, T1218.011, T1564.004 |
+| `sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx` | 1 | 1 | T1003.001 |
+| **Total** | **20 detections on 13 documents** | **10** | **9 technique tags** |
+
+`[!] Loaded 2349 detection rules (30 not loaded)` on that run, the same line the
+first run printed. Every Chainsaw number and every LogHawk alert count is identical
+to the tables above: the captures did not change, and the 24 rules added since the
+46-rule run did not fire on them. What changed is that both tools can now be pointed
+at the same `.evtx` files, and the XML conversion is no longer a step in the
+comparison at all - the committed XML files are the rule fixtures, not the input.
+
 ## Where Chainsaw still wins
 
 * **Breadth.** 2,349 Sigma rules against 46 LogHawk rules. Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
-* **Native EVTX.** Chainsaw reads `.evtx` directly. LogHawk needs a conversion step, which is a real deployment cost.
+* **A mature EVTX parser.** Chainsaw's reader is Rust, widely deployed and exercised on formats this one is not. LogHawk's EVTX reader is its own, checked against these six captures and the 1,026,289-event Windows benign corpus, which is a narrower claim than Chainsaw's.
 * **Community maintenance.** Sigma rules carry authors, references, status and false-positive notes; LogHawk's rule set is one person's.
 
 ## Where LogHawk holds its ground

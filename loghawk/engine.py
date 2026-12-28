@@ -633,7 +633,19 @@ GAP_MIN_SHARE = 0.1
 # of real logs" and the limits say "You point it at a directory of logs" - and until this
 # existed, pointing triage at one raised IsADirectoryError from the format sniffer. It
 # expands to the files inside, in a stable order, so the run is reproducible.
-SKIP_NAMES = {".DS_Store", "Thumbs.db"}
+SKIP_NAMES = {".DS_Store", "Thumbs.db", "README.md", "PROVENANCE.md", "LICENSE", "LICENSE.GPL",
+              "LICENSE.md", "NOTICE", "NOTICE.md"}
+
+
+def _is_documentation(name: str) -> bool:
+    """A note filed beside a capture is not a log, and must not be read as one.
+
+    Measured: adding samples/evtx/PROVENANCE.md made `triage --input samples/evtx`
+    read seven files instead of six, and the note was parsed as a log with no
+    events. Notes and licences sit beside captures in every corpus directory, so
+    the walk skips them by name and by the .md suffix.
+    """
+    return name in SKIP_NAMES or name.lower().endswith(".md")
 
 
 class NoInputFiles(Exception):
@@ -659,7 +671,7 @@ def expand_paths(paths: List[str]) -> List[str]:
             for root, dirs, files in os.walk(path):
                 dirs[:] = sorted(d for d in dirs if not d.startswith("."))
                 for name in sorted(files):
-                    if name.startswith(".") or name in SKIP_NAMES:
+                    if name.startswith(".") or _is_documentation(name):
                         continue
                     candidate = os.path.join(root, name)
                     if os.path.isfile(candidate):

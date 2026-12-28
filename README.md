@@ -9,7 +9,7 @@
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**443 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**451 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,127 lines/s and 18.9 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -114,8 +114,8 @@ The full table, with the caveat on each number, is under [Measured results](#mea
 
 ### Roadmap
 
-* Import SigmaHQ rules into the rule model so the community set and these 64 can be scored on the same captures.
-* Read EVTX directly instead of requiring a conversion step.
+* Import SigmaHQ rules into the rule model so the community set and these 70 hand-written rules can be scored on the same captures.
+* Read a live EVTX file while Windows is still writing it, which `stream` cannot do today.
 * Measure Windows precision on a second benign corpus.
 * Raise HDFS recall with a sequence-aware model, on its own held-out split.
 
@@ -617,13 +617,13 @@ Every log line used here is public and listed in `datasets/manifest.json` with i
 | [LogHub / Loglizer HDFS](https://github.com/logpai/loglizer) | 100k structured HDFS log lines plus the 575k-block label file; the 7,940 labelled blocks present in the sample are the ones scored | anomaly baseline precision and recall |
 | [LogHub OpenSSH](https://github.com/logpai/loghub) | 2,000 real sshd lines from a 28-day capture | parser and SSH rule smoke test (no labels, not scored) |
 | [Splunk attack_data](https://github.com/splunk/attack_data) | Windows Security / Sysmon and auditd captures, one directory per ATT&CK technique | technique coverage and alert volume |
-| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) (GPL-3.0) | six EVTX captures used for the Chainsaw comparison, converted to XML in `samples/evtx/`; the upstream binaries are GPL-3.0 and are fetched, not committed | rule fixtures and the comparison |
+| [EVTX-ATTACK-SAMPLES](https://github.com/sbousseaden/EVTX-ATTACK-SAMPLES) (GPL-3.0) | six EVTX captures used for the Chainsaw comparison, converted to XML in `samples/evtx/`; the upstream binaries are GPL-3.0 and are fetched, not committed (see `samples/evtx/PROVENANCE.md` and `scripts/fetch_evtx_corpus.py`) | rule fixtures and the comparison |
 | [Nextron evtx-baseline](https://github.com/NextronSystems/evtx-baseline) (Apache-2.0) | goodware evtx from trial Windows VMs: software installs and ordinary user work, Sysmon and default audit policy on. 682 files, 1,026,289 events | Windows false-positive rate |
 
 ## Roadmap
 
 * Import SigmaHQ rules into the rule model so the 70 hand-written rules and the community set can be scored on the same captures.
-* Read EVTX directly, instead of requiring a conversion step.
+* Read a live EVTX file while Windows is still writing it, which `stream` cannot do today.
 * Measure Windows precision on a benign Windows corpus, which is the number this project cannot currently produce.
 * Tail mode for a live file, keeping the same parsers and rules.
 * Export an ATT&CK Navigator layer from a run, so coverage can be read as a heat map.

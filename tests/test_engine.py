@@ -1,6 +1,9 @@
 """Engine tests: windowing, preconditions, scoring and correlation."""
+import os
 import unittest
 from datetime import datetime, timedelta
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 from loghawk import scoring
 from loghawk.engine import Engine
@@ -190,6 +193,17 @@ class DirectoryInput(unittest.TestCase):
         found = expand_paths([path])
         self.assertEqual(len(found), 6, found)
         self.assertEqual(found, sorted(found), "the order must not depend on the filesystem")
+
+    def test_a_note_beside_the_captures_is_not_read_as_a_log(self):
+        """samples/evtx/PROVENANCE.md is documentation, not a capture."""
+        directory = os.path.join(ROOT, "samples", "evtx")
+        with open(os.path.join(directory, "README.md"), "w", encoding="utf-8") as handle:
+            handle.write("# not a log\n")
+        self.addCleanup(os.remove, os.path.join(directory, "README.md"))
+        from loghawk.engine import expand_paths
+        found = expand_paths([directory])
+        self.assertEqual(6, len(found), found)
+        self.assertFalse(any(path.endswith(".md") for path in found), found)
 
     def test_triage_reads_every_file_in_a_directory(self):
         import os
