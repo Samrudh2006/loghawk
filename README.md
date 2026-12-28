@@ -9,7 +9,7 @@
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**392 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**396 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,127 lines/s and 18.9 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -569,7 +569,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 
 ![LogHawk architecture](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/architecture.svg)
 
-1. **Parse.** Six parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines.
+1. **Parse.** 8 parsers, tolerant of the real formats: syslog without a year, Windows records in XML and in the Splunk text rendering, double-URL-encoded web payloads, auditd records split across `type=` lines, Suricata `eve.json` and NGINX `key=value` access logs.
 2. **Detect.** 70 rules in JSON. A rule is a match spec plus optional window, threshold, distinct-field count and a `follows` precondition, so "success after five failures" is one readable object rather than code.
 3. **Score.** `severity x confidence + volume bonus + distinct-entity bonus`, multiplied by an asset weight, capped at 100, banded into P1-P4.
 4. **Correlate.** Alerts merge into one incident when they share a source address, or the same account on the same host, inside the window. Account alone is deliberately not enough, or every alert naming `Administrator` becomes one incident.
@@ -578,7 +578,7 @@ python docs/build_charts.py && python docs/build_readme_assets.py
 Scoring maths, correlation rule and extension points: [`docs/ARCHITECTURE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/ARCHITECTURE.md).
 
 ```
-loghawk/     parsers/ (sshd, syslog, weblog, windows, auditd, hdfs, suricata), rules, engine, scoring, tickets, report, baseline, cli, serve
+loghawk/     parsers/ (auditd, hdfs, nginxkv, sshd, suricata, syslog, weblog, windows), rules, engine, scoring, tickets, report, baseline, cli, serve
 rules/       70 detection rules as JSON
 eval/        suites (csic, hdfs, attack), runner, gate, results
 datasets/    fetch.py, manifest.json, downloaded data (gitignored)

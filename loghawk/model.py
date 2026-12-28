@@ -39,7 +39,7 @@ class Event:
 
     seq: int = 0
     ts: Optional[datetime] = None
-    source: str = ""          # sshd | syslog | weblog | windows | auditd | hdfs
+    source: str = ""          # a name from loghawk.parsers.available()
     host: str = ""
     event_type: str = ""      # auth_failure | http_request | process_create | ...
     user: Optional[str] = None

@@ -92,11 +92,43 @@ def replace_once(path: str, wanted: str, broken: str) -> bool:
     return True
 
 
+def architecture_format_list(path: str) -> bool:
+    """Drop one format from the architecture page's source line."""
+    text = open(path, encoding="utf-8").read()
+    match = re.search(r"(source,\s*#\s*)(.+)$", text, re.M)
+    if not match:
+        return False
+    names = [name.strip() for name in match.group(2).split("|") if name.strip()]
+    if len(names) < 2:
+        return False
+    broken = " | ".join(names[:-1])
+    open(path, "w", encoding="utf-8").write(
+        text[: match.start(2)] + broken + text[match.end(2):])
+    return True
+
+
+def cli_format_help_hand_typed(path: str) -> bool:
+    """Put a hand-typed, stale --format list back into the command line help.
+
+    The help is derived from the registry now; the guard has to notice a
+    regression to typing it, which is how it went stale the first time.
+    """
+    text = open(path, encoding="utf-8").read()
+    wanted = 'help=_format_help()'
+    if wanted not in text:
+        return False
+    open(path, "w", encoding="utf-8").write(
+        text.replace(wanted, 'help="sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto"', 1))
+    return True
+
+
 # (guard script, page, breaker). The guard must reject the page after the break.
 TARGETED = [
     ("scripts/check_parser_count.py", "facts.html", derived_tagline_rule_count),
     ("scripts/check_parser_count.py", "llms.txt", derived_tagline_parser_count),
     ("scripts/check_rule_count.py", "console.html", rule_count_sentence),
+    ("scripts/check_parser_count.py", "docs/ARCHITECTURE.md", architecture_format_list),
+    ("scripts/check_parser_count.py", "loghawk/cli.py", cli_format_help_hand_typed),
 ]
 
 

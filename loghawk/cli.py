@@ -34,6 +34,17 @@ def _default_rules_dir() -> str:
 DEFAULT_RULES = _default_rules_dir()
 
 
+def _format_help() -> str:
+    """The ``--format`` list, taken from the parser registry.
+
+    It was hand-typed and it went stale: it named seven of the ten formats, so an
+    analyst holding an eve.json or an NGINX Plus access log read the help, found no
+    format for their file and concluded the tool could not read it. Adding a parser
+    is the only thing that should ever change this list, so the registry supplies it.
+    """
+    return " | ".join(parsers.available() + ["auto"])
+
+
 def _load_assets(path: str = "") -> Dict[str, float]:
     if not path:
         return dict(scoring.DEFAULT_ASSET_WEIGHTS)
@@ -377,7 +388,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     triage = sub.add_parser("triage", help="run detections over log files")
     triage.add_argument("--input", nargs="+", required=True, help="log files to triage")
-    triage.add_argument("--format", default="auto", help="sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto")
+    triage.add_argument("--format", default="auto", help=_format_help())
     triage.add_argument("--rules", nargs="+", default=[DEFAULT_RULES], help="rule directory or files")
     triage.add_argument("--out", default="runs/latest", help="output directory")
     triage.add_argument("--config", default="", help="JSON file with asset weights")
@@ -413,7 +424,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     explain_cmd = sub.add_parser("explain", help="say what a finding means, in plain language")
     explain_cmd.add_argument("--input", nargs="+", required=True, help="log files to triage first")
-    explain_cmd.add_argument("--format", default="auto", help="sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto")
+    explain_cmd.add_argument("--format", default="auto", help=_format_help())
     explain_cmd.add_argument("--rules", nargs="+", default=[DEFAULT_RULES], help="rule directory or files")
     explain_cmd.add_argument("--config", default="", help="JSON file with asset weights")
     explain_cmd.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
@@ -425,7 +436,8 @@ def build_parser() -> argparse.ArgumentParser:
     streaming.add_argument("--sensor", nargs="+", required=True, metavar="NAME=PATH",
                            help="a sensor name and the file it writes, repeatable")
     streaming.add_argument("--sensor-format", default="",
-                           help="name=format pairs or a JSON file, when auto-detection cannot tell")
+                           help="name=format pairs or a JSON file, when auto-detection "
+                                "cannot tell (formats: %s)" % _format_help())
     streaming.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])
     streaming.add_argument("--out", default="runs/live", help="directory for alerts.jsonl")
     streaming.add_argument("--max-hosts", type=int, default=4096,

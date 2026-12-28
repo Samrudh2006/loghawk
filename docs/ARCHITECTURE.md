@@ -17,7 +17,7 @@ files ─► sniff ─► parser ─► Event ─► rule matcher ─► Alert �
 ```python
 Event(
     ts,                 # datetime or None when the source has no timestamps
-    source,             # sshd | syslog | weblog | windows | auditd | hdfs
+    source,             # auditd | evtx | hdfs | httpraw | nginxkv | sshd | suricata | syslog | weblog | windows
     host, event_type,   # auth_failure | http_request | process_create | log_cleared | ...
     user, src_ip, dst_ip,
     service, status,

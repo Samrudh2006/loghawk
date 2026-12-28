@@ -97,6 +97,55 @@ class ParserCountTests(unittest.TestCase):
         # can name it rather than silently finding nothing.
         self.assertIsNotNone(module.SENTENCE.search(text))
 
+    def test_a_spelled_out_parser_count_is_read_as_a_number(self):
+        # "Six parsers" sat in the README while the registry held eight, and a
+        # digit-shaped guard reads a word as no count at all. The pattern has to
+        # match the word and the check has to fail on it.
+        module = load_module()
+        stale = "1. **Parse.** Six parsers, tolerant of the real formats: syslog."
+        match = module.PARSE_STEP.search(stale)
+        self.assertIsNotNone(match)
+        self.assertEqual(6, module._as_number(match.group(1)))
+        self.assertNotEqual(module._as_number(match.group(1)), len(module.counts()[1]))
+
+    def test_the_readme_lists_every_parser_module(self):
+        module = load_module()
+        _formats, modules = module.counts()
+        with open(os.path.join(ROOT, module.README), encoding="utf-8") as handle:
+            text = handle.read()
+        listing = module.PARSERS_DIR.search(text)
+        self.assertIsNotNone(listing, "the README has no parsers/ listing")
+        self.assertEqual(sorted(modules), sorted(n.strip() for n in listing.group(1).split(",")))
+        step = module.PARSE_STEP.search(text)
+        self.assertIsNotNone(step, "the README has no '**Parse.** N parsers' step")
+        self.assertEqual(len(modules), module._as_number(step.group(1)))
+
+    def test_the_cli_help_names_every_format(self):
+        # The help named seven of the ten formats, so an analyst holding an eve.json
+        # read it and concluded the tool could not read their file.
+        module = load_module()
+        from loghawk import cli
+
+        wanted = " | ".join(module.available() + ["auto"])
+        built = cli.build_parser()
+        seen = []
+        for action in built._subparsers._group_actions:
+            for _name, sub in getattr(action, "choices", {}).items():
+                for opt in sub._actions:
+                    if opt.dest == "sensor_format" or (
+                            opt.dest == "format" and opt.default == "auto"):
+                        seen.append(opt.help or "")
+        self.assertTrue(seen, "no --format option was found")
+        for text in seen:
+            self.assertIn(wanted, text)
+
+    def test_a_hand_typed_stale_format_list_fails_the_check(self):
+        module = load_module()
+        stale = "sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto"
+        wanted = " | ".join(module.available() + ["auto"])
+        self.assertNotEqual(wanted, stale)
+        self.assertNotIn(wanted, stale)
+
 
 if __name__ == "__main__":
     unittest.main()

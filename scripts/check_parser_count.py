@@ -14,6 +14,15 @@ A reader checking either sentence against the code finds the page wrong, which i
 the same failure the rule-count and page-number guards exist for, in the one place
 nothing was watching.
 
+A third list is covered, and it is not a sentence: the ``--format`` list in the
+command line help and the ``source`` line in docs/ARCHITECTURE.md. Both were
+hand-typed and both were wrong. The help named seven of the ten formats, so an
+analyst holding an eve.json or an NGINX Plus access log read it, found no format
+for their file and concluded the tool could not read it; ARCHITECTURE.md named six.
+The help is now derived from the registry, and this check fails if it ever stops
+being derived or if the architecture line drifts from the registry in either
+direction.
+
 Both numbers are counted from ``loghawk.parsers``: a format is a name the registry
 answers to, and a parser is the module that registers it. A new parser module
 fails this check until it is given a description here, so the sentence cannot be
@@ -106,6 +115,159 @@ def tagline() -> str:
     )
 
 
+# The architecture page lists the formats a parsed event can carry, on the line
+# that documents the Event schema. It is prose a reader checks against the code,
+# so it is held to the registry the same way the sentences are.
+ARCHITECTURE = "docs/ARCHITECTURE.md"
+SOURCE_LINE = re.compile(r"^(\s*source,?\s*#\s*)(.+)$", re.M)
+
+
+def architecture_formats() -> list:
+    """The format names on the architecture page's ``source`` line, or []."""
+    path = os.path.join(ROOT, ARCHITECTURE)
+    if not os.path.exists(path):
+        return []
+    match = SOURCE_LINE.search(open(path, encoding="utf-8").read())
+    if not match:
+        return []
+    return [name.strip() for name in match.group(2).split("|") if name.strip()]
+
+
+def format_lists(write: bool) -> int:
+    """The command line's --format help and the architecture page against the registry."""
+    from loghawk import cli
+
+    problems = 0
+    formats = available()
+    wanted = " | ".join(formats + ["auto"])
+
+    built = cli.build_parser()
+    helps = {}
+    for action in built._subparsers._group_actions:
+        for name, sub in getattr(action, "choices", {}).items():
+            for opt in sub._actions:
+                # `export --format` chooses an interchange format (sigma, stix,
+                # navigator), not a log format; only the options that default to
+                # "auto" and the sensor override name log formats.
+                if opt.dest == "sensor_format" or (
+                        opt.dest == "format" and opt.default == "auto"):
+                    helps["%s %s" % (name, opt.dest)] = opt.help or ""
+    if not helps:
+        print("FAIL no --format option was found on any subcommand, so the help cannot "
+              "be checked", file=sys.stderr)
+        return 1
+    for where, text in sorted(helps.items()):
+        if wanted in text:
+            continue
+        print("FAIL `loghawk %s` help does not carry the registry's list" % where,
+              file=sys.stderr)
+        print("     it says %r; the registry says %r" % (text, wanted), file=sys.stderr)
+        print("     the help is derived with cli._format_help(); do not hand-type it",
+              file=sys.stderr)
+        problems += 1
+
+    listed = architecture_formats()
+    if not listed:
+        print("FAIL %s carries no 'source,  # <formats>' line, so its list cannot be "
+              "checked" % ARCHITECTURE, file=sys.stderr)
+        problems += 1
+    elif sorted(listed) != sorted(formats):
+        missing = sorted(set(formats) - set(listed))
+        extra = sorted(set(listed) - set(formats))
+        if write:
+            path = os.path.join(ROOT, ARCHITECTURE)
+            text = open(path, encoding="utf-8").read()
+            open(path, "w", encoding="utf-8").write(
+                SOURCE_LINE.sub(lambda m: m.group(1) + " | ".join(formats), text, count=1))
+            print("%s: format list rewritten" % ARCHITECTURE)
+        else:
+            print("FAIL %s lists %d format(s); the registry has %d"
+                  % (ARCHITECTURE, len(listed), len(formats)), file=sys.stderr)
+            if missing:
+                print("     missing: %s" % ", ".join(missing), file=sys.stderr)
+            if extra:
+                print("     not a registered format: %s" % ", ".join(extra), file=sys.stderr)
+            problems += 1
+
+    if not problems:
+        print("ok   every --format help and the architecture page name all %d formats"
+              % len(formats))
+    return problems
+
+
+# The README's architecture section carries the same two facts in prose: how many
+# parsers the Parse step has, and which modules live in parsers/. Both were
+# hand-typed and both were stale - it said six parsers with eight registered, and
+# its parsers/ listing named httpraw, which is not a module, while omitting
+# nginxkv. A reader comparing the README with the tree finds the tree unexplained.
+README = "README.md"
+# The count may be spelled out. It was: "Six parsers" sat in the README while the
+# registry held eight, and a digit-shaped guard reads a word as no count at all.
+PARSE_STEP = re.compile(r"\*\*Parse\.\*\* ([A-Za-z0-9-]+) parsers")
+NUMBER_WORDS = {
+    "one": 1, "two": 2, "three": 3, "four": 4, "five": 5,
+    "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10,
+    "eleven": 11, "twelve": 12,
+}
+PARSERS_DIR = re.compile(r"parsers/ \(([^)]*)\)")
+
+
+def _as_number(token: str):
+    """The count a token states, whether it is written as a digit or as a word."""
+    if token.isdigit():
+        return int(token)
+    return NUMBER_WORDS.get(token.lower())
+
+
+def readme_lists(write: bool) -> int:
+    """The README's parser count and parsers/ listing against the registry."""
+    path = os.path.join(ROOT, README)
+    if not os.path.exists(path):
+        print("FAIL %s is missing, so its parser count cannot be checked" % README,
+              file=sys.stderr)
+        return 1
+    formats, modules = counts()
+    text = open(path, encoding="utf-8").read()
+    original = text
+    wanted_modules = ", ".join(sorted(modules))
+    problems = 0
+
+    step = PARSE_STEP.search(text)
+    if not step:
+        print("FAIL %s has no '**Parse.** N parsers' step, so its count cannot be "
+              "checked" % README, file=sys.stderr)
+        problems += 1
+    elif _as_number(step.group(1)) != len(modules):
+        if write:
+            text = text[: step.start(1)] + str(len(modules)) + text[step.end(1):]
+            print("%s: parser count rewritten to %d" % (README, len(modules)))
+        else:
+            print("FAIL %s says %s parsers; the registry has %d"
+                  % (README, step.group(1), len(modules)), file=sys.stderr)
+            problems += 1
+
+    listing = PARSERS_DIR.search(text)
+    if not listing:
+        print("FAIL %s has no 'parsers/ (...)' listing, so its modules cannot be "
+              "checked" % README, file=sys.stderr)
+        problems += 1
+    elif listing.group(1) != wanted_modules:
+        if write:
+            text = (text[: listing.start(1)] + wanted_modules + text[listing.end(1):])
+            print("%s: parsers/ listing rewritten" % README)
+        else:
+            print("FAIL %s lists %r; the registry registers %r"
+                  % (README, listing.group(1), wanted_modules), file=sys.stderr)
+            problems += 1
+
+    if write and text != original:
+        open(path, "w", encoding="utf-8").write(text)
+
+    if not problems:
+        print("ok   the README names all %d parsers and lists their modules" % len(modules))
+    return problems
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group()
@@ -169,6 +331,9 @@ def main(argv=None) -> int:
                 print("FAIL %s says %r" % (name, one), file=sys.stderr)
             print("     the registry says %r" % wanted_tagline, file=sys.stderr)
             problems += 1
+
+    problems += format_lists(args.write)
+    problems += readme_lists(args.write)
 
     if problems:
         print("FAIL %d page(s) disagree with the parser registry; run "
