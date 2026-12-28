@@ -31,6 +31,7 @@ sys.path.insert(0, ROOT)
 
 PAIRS = [
     ("scripts/build_attack_matrix.py", "docs/ATTACK-MATRIX.md"),
+    ("scripts/build_comparison_json.py", "docs/data/comparison.json"),
     ("scripts/build_class_coverage.py", "docs/CLASS-COVERAGE.md"),
     ("scripts/build_rule_fps.py", "docs/RULE-FALSE-POSITIVES.md"),
     ("scripts/build_unseen_page.py", "docs/UNSEEN.md"),

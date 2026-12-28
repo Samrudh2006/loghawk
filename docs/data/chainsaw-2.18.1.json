@@ -1,0 +1,53 @@
+{
+  "tool": "chainsaw",
+  "version": "2.18.1",
+  "sigma_rules": "SigmaHQ/sigma r2026-01-01",
+  "mapping": "mappings/sigma-event-logs-all.yml (v2.18.1)",
+  "command": "chainsaw hunt datasets/raw/evtx-attack-samples -s sigma/rules/windows -m sigma-event-logs-all.yml --json -o chainsaw.json",
+  "rules_loaded": 2349,
+  "rules_not_loaded": 30,
+  "run_at": "2026-12-29",
+  "detections_total": 20,
+  "documents": 13,
+  "captures": {
+    "4794_DSRM_password_change_t1098.evtx": {
+      "detections": 1,
+      "techniques": [
+        "T1098"
+      ]
+    },
+    "CA_DCSync_4662.evtx": {
+      "detections": 6,
+      "techniques": [
+        "T1003.006"
+      ]
+    },
+    "CA_hashdump_4663_4656_lsass_access.evtx": {
+      "detections": 3,
+      "techniques": [
+        "T1003.001"
+      ]
+    },
+    "kerberos_pwd_spray_4771.evtx": {
+      "detections": 0,
+      "techniques": []
+    },
+    "rundll32_cmd_schtask.evtx": {
+      "detections": 9,
+      "techniques": [
+        "T1036.005",
+        "T1053.005",
+        "T1059",
+        "T1218.011",
+        "T1564",
+        "T1564.004"
+      ]
+    },
+    "sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx": {
+      "detections": 1,
+      "techniques": [
+        "T1003.001"
+      ]
+    }
+  }
+}

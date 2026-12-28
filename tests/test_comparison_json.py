@@ -1,0 +1,58 @@
+"""docs/data/comparison.json is generated, not typed.
+
+The README and the comparison chart publish per-capture numbers from this file.
+It used to be hand-written: its source line named a commit that had stopped being
+the latest run, and nothing checked its rows against the captures or against
+Chainsaw's output. These tests hold the generator to the numbers both tools
+actually produced.
+"""
+import json
+import os
+import unittest
+
+from scripts import build_comparison_json as builder
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+class Generated(unittest.TestCase):
+    def setUp(self):
+        with open(os.path.join(ROOT, "docs", "data", "comparison.json"), encoding="utf-8") as handle:
+            self.committed = json.load(handle)
+        self.built = builder.build()
+
+    def test_the_committed_file_is_what_the_generator_produces(self):
+        strip = lambda doc: {k: v for k, v in doc.items() if k != "source"}
+        self.assertEqual(strip(self.built), strip(self.committed))
+
+    def test_every_capture_carries_both_tools_numbers(self):
+        self.assertEqual(6, len(self.built["captures"]))
+        for row in self.built["captures"]:
+            for field in ("capture", "events", "loghawk_alerts", "chainsaw_detections"):
+                self.assertIn(field, row)
+            self.assertGreater(row["events"], 0, row["capture"])
+
+    def test_the_totals_are_the_sums_of_the_rows(self):
+        rows = self.built["captures"]
+        self.assertEqual(sum(row["events"] for row in rows), self.built["totals"]["events"])
+        self.assertEqual(sum(row["loghawk_alerts"] for row in rows), self.built["totals"]["loghawk_alerts"])
+        self.assertEqual(sum(row["chainsaw_detections"] for row in rows),
+                         self.built["totals"]["chainsaw_detections"])
+
+    def test_the_published_totals_are_69_events_10_alerts_20_detections(self):
+        self.assertEqual(69, self.built["totals"]["events"])
+        self.assertEqual(10, self.built["totals"]["loghawk_alerts"])
+        self.assertEqual(20, self.built["totals"]["chainsaw_detections"])
+
+    def test_chainsaw_is_recorded_with_the_version_and_rule_count_it_ran_with(self):
+        chainsaw = self.built["chainsaw"]
+        self.assertEqual("2.18.1", chainsaw["version"])
+        self.assertEqual(2349, chainsaw["rules_loaded"])
+        self.assertEqual(chainsaw["detections_total"], self.built["totals"]["chainsaw_detections"])
+
+    def test_check_mode_accepts_the_committed_file(self):
+        self.assertEqual(0, builder.main(["--check"]))
+
+
+if __name__ == "__main__":
+    unittest.main()

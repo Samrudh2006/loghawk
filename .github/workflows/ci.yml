@@ -44,6 +44,8 @@ jobs:
         run: python scripts/check_page.py
       - name: the ATT&CK matrix matches the rules and results
         run: python scripts/build_attack_matrix.py --check
+      - name: the comparison numbers match the captures and Chainsaw's output
+        run: python scripts/build_comparison_json.py --check
       - name: the per-rule false-positive page matches the rules and results
         run: python scripts/build_rule_fps.py --check
       - name: the scale benchmark artefacts are present
