@@ -117,6 +117,11 @@ class ParseGapTests(unittest.TestCase):
         # cannot be applied to it: "Run engine" reads pendingText and toasted
         # "drop a file or paste some lines first" after every sample load.
         self.assertIn("pendingName = sample.path.split(\"/\").pop();", page)
+        # A refusal must not sit above the previous run's counters: the page dropped
+        # the old run and says the panel is empty because this attempt read nothing.
+        self.assertIn("state.run = null;", page)
+        self.assertIn('$("results").style.display = "none";', page)
+        self.assertIn("the previous run was cleared rather than left beside this message", page)
 
     def test_the_refusal_sentence_states_the_lines_and_the_format(self):
         from loghawk.parsers import empty_read_message

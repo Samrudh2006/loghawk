@@ -753,8 +753,19 @@ async function runEngine(text, filename) {
     const raw = state.py.runPython("loghawk_run(INPUT_TEXT, INPUT_FMT, INPUT_NAME)");
     const payload = JSON.parse(raw);
     if (payload.refused) {
-      showError("Nothing was read from that file.", payload.refused);
+      // A refusal must not sit above the previous run's numbers: "nothing was read"
+      // with 5 EVENTS PARSED under it is the page asserting a result it did not
+      // produce, which is the same defect one layer down. The old run is dropped
+      // and the panel says why it is empty.
+      state.run = null;
+      state.selected = null;
+      $("results").style.display = "none";
       $("emptyState").style.display = "";
+      $("emptyState").querySelector("h4").textContent = "Nothing was read from this file";
+      $("emptyState").querySelector("p").textContent =
+        payload.refused + " The counters and the queue are empty because this attempt produced no events; " +
+        "the previous run was cleared rather than left beside this message.";
+      showError("Nothing was read from that file.", payload.refused);
       $("btnRun").disabled = false;
       $("btnRun").textContent = "Run engine";
       $("runBusy").style.display = "none";
@@ -811,6 +822,9 @@ function render() {
   const run = state.run;
   $("emptyState").style.display = run ? "none" : "";
   if (!run) return;
+  $("emptyState").querySelector("h4").textContent = "No capture loaded yet";
+  $("emptyState").querySelector("p").textContent =
+    "The engine is ready in this tab. Drop a log file above, paste lines, or load a sample capture to see the queue fill in.";
   $("noAlerts").style.display = run.alerts.length ? "none" : "";
   if (!run.alerts.length) {
     $("noAlertsText").textContent = "The engine parsed " + run.stats.events.toLocaleString() +
