@@ -1,5 +1,7 @@
 """Evidence masks secret-shaped values, says so, and changes no detection."""
 
+import contextlib
+import io
 import os
 import sys
 import tempfile
@@ -7,6 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from loghawk import cli
 from loghawk.engine import triage_files
 from loghawk.redact import redact
 from loghawk.rules import load_rules
@@ -78,6 +81,33 @@ class Redaction(unittest.TestCase):
                 item["raw"] + item["message"] for item in on.alerts[0].evidence))
             self.assertIn("hunter2", "".join(
                 item["raw"] + item["message"] for item in off.alerts[0].evidence))
+
+    def test_a_run_that_masked_nothing_does_not_claim_it_masked_evidence(self):
+        """The mode being on is not the same sentence as a value having been masked."""
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "clean.log")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("Dec 10 08:24:32 host sshd[1]: Failed password for invalid"
+                             " user bob from 198.51.100.7 port 22 ssh2\n")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                cli.main(["triage", "--input", path, "--out", os.path.join(tmp, "out")])
+            text = err.getvalue()
+            self.assertNotIn("evidence redacted, 0", text,
+                             "a run that masked nothing must not say it redacted evidence")
+            self.assertIn("nothing needed masking", text)
+
+    def test_a_run_that_masked_a_value_says_how_many(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "leak.log")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(CAPTURE)
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                cli.main(["triage", "--input", path, "--out", os.path.join(tmp, "out")])
+            text = err.getvalue()
+            self.assertRegex(text, r"evidence redacted, [1-9]\d* value\(s\) masked",
+                             "a run that masked values must say how many")
 
 
 if __name__ == "__main__":

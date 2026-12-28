@@ -49,6 +49,17 @@ class DemoTests(unittest.TestCase):
             self.assertIn("demo-out/tickets/", text)
             self.assertIn("loghawk explain --input", text)
 
+    def test_the_demo_output_is_ignored_by_git(self):
+        """Run inside a checkout, demo must not leave a committable directory."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if not os.path.isdir(os.path.join(root, ".git")):
+            self.skipTest("not a checkout")
+        import subprocess
+        result = subprocess.run(["git", "check-ignore", "-q", "loghawk-demo/run.json"],
+                                cwd=root)
+        self.assertEqual(result.returncode, 0,
+                         "loghawk-demo/ is run output and must not be committable")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -151,9 +151,17 @@ def cmd_triage(args: argparse.Namespace) -> int:
     # ones an analyst shares, and masked evidence is not reproducible byte for
     # byte. Printed next to where the dedupe override prints.
     if stats.get("redaction") == "on":
-        print("loghawk: evidence redacted, %d value(s) masked as [redacted:N chars] "
-              "(--no-redact keeps exact bytes)" % stats.get("redacted_values", 0),
-              file=sys.stderr)
+        masked = stats.get("redacted_values", 0)
+        if masked:
+            print("loghawk: evidence redacted, %d value(s) masked as [redacted:N chars] "
+                  "(--no-redact keeps exact bytes)" % masked, file=sys.stderr)
+        else:
+            # "evidence redacted, 0 value(s) masked" says a thing happened when
+            # nothing did. The mode is on and the files are byte-exact, which is
+            # worth saying in those words instead.
+            print("loghawk: evidence redaction is on and nothing needed masking in "
+                  "this run, so the files are byte-exact (--no-redact turns the mode off)",
+                  file=sys.stderr)
     if not stats.get("events"):
         # A file the parsers accepted but produced nothing from is the quietest
         # wrong answer this tool can give: "0 alerts" over a non-empty log reads

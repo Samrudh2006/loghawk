@@ -5,6 +5,7 @@ datasets/attack/
 # run output
 runs/*/
 !runs/.gitkeep
+loghawk-demo/
 
 # python
 __pycache__/
