@@ -97,6 +97,13 @@ SEQUENCES = [
     {"rule": "LH-AUTH-005", "source": "sshd", "format": "sshd", "same_field": "src_ip",
      "dataset": "datasets/raw/openssh/OpenSSH_2k.log",
      "picks": [{"event_type": "reverse_dns_failure"}] * 5},
+    # Five failures from one address, then a success from that same address: the shape
+    # LH-AUTH-003 is about. The OpenSSH sample has no such address, which is why the
+    # rule sat on the exception list; the Elastic host has one, an account owner whose
+    # client failed 306 times and then logged in 47.
+    {"rule": "LH-AUTH-003", "source": "sshd", "format": "sshd", "same_field": "src_ip",
+     "dataset": "datasets/raw/elastic/auth.log",
+     "picks": [{"event_type": "auth_failure"}] * 5 + [{"event_type": "auth_success"}]},
     {"rule": "LH-WIN-001", "source": "windows", "format": "windows", "repeat": True,
      "dataset": "datasets/attack/T1110.003.log",
      "picks": [{"event_id": 4625}] * 10},

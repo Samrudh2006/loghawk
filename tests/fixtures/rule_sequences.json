@@ -26,6 +26,19 @@
     ],
     "source": "sshd"
   },
+  "LH-AUTH-003": {
+    "dataset": "datasets/raw/elastic/auth.log",
+    "format": "sshd",
+    "lines": [
+      "Mar 29 17:48:33 ip-10-77-20-248 sshd[4988]: Failed password for elastic_user_3 from 24.151.103.17 port 50739 ssh2",
+      "Mar 29 17:48:33 ip-10-77-20-248 sshd[4988]: Failed password for elastic_user_3 from 24.151.103.17 port 50739 ssh2",
+      "Mar 29 19:30:17 ip-10-77-20-248 sshd[5743]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=24.151.103.17  user=elastic_user_4",
+      "Mar 29 19:30:18 ip-10-77-20-248 sshd[5743]: Failed password for elastic_user_4 from 24.151.103.17 port 52124 ssh2",
+      "Mar 30 13:15:45 ip-10-77-20-248 sshd[13511]: Failed password for elastic_user_5 from 24.151.103.17 port 56250 ssh2",
+      "Mar 29 14:16:10 ip-10-77-20-248 sshd[2477]: Accepted password for elastic_user_8 from 24.151.103.17 port 64554 ssh2"
+    ],
+    "source": "sshd"
+  },
   "LH-AUTH-005": {
     "dataset": "datasets/raw/openssh/OpenSSH_2k.log",
     "format": "sshd",
