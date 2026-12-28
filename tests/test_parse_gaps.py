@@ -113,6 +113,10 @@ class ParseGapTests(unittest.TestCase):
         # surfaces cannot drift into different answers for the same file.
         self.assertIn("empty_read_message(lines, fmt)", page)
         self.assertIn("if (payload.refused)", page)
+        # A loaded sample has to stay the runnable input, or the format selector
+        # cannot be applied to it: "Run engine" reads pendingText and toasted
+        # "drop a file or paste some lines first" after every sample load.
+        self.assertIn("pendingName = sample.path.split(\"/\").pop();", page)
 
     def test_the_refusal_sentence_states_the_lines_and_the_format(self):
         from loghawk.parsers import empty_read_message

@@ -1126,9 +1126,17 @@ async function loadSample() {
   const res = await fetch("./" + sample.path);
   if (!res.ok) { toast("sample not found: " + sample.path); return; }
   const text = await res.text();
+  // Remember the sample as the runnable input. Without this a loaded sample could
+  // not be re-run: "Run engine" reads pendingText, so it toasted "drop a file or
+  // paste some lines first" and the format selector did nothing at all after a
+  // sample load. Measured on the deployed page by forcing Windows Security on the
+  // Suricata sample: the run never happened, so the mismatched-format refusal could
+  // not be reached from the page.
+  pendingText = text;
+  pendingName = sample.path.split("/").pop();
   $("inputMeta").textContent = sample.name;
   $("format").value = sample.fmt;
-  runEngine(text, sample.path.split("/").pop());
+  runEngine(text, pendingName);
 }
 
 const measured = { byRule: {}, loaded: false };
