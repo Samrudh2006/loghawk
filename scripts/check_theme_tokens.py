@@ -92,6 +92,16 @@ def main(argv=None) -> int:
     parser.add_argument("--file", default=None,
                         help="check one page instead of the six the site ships")
     args = parser.parse_args(argv)
+    # The generator that writes the control is checked here rather than being left
+    # with a --check nothing runs: a patch script whose drift is unmeasured is a
+    # patch script that will drift.
+    if args.file is None:
+        import subprocess
+        run = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "apply_theme_control.py"),
+                              "--check"], capture_output=True, text=True)
+        if run.returncode != 0:
+            print(run.stdout.strip() or run.stderr.strip(), file=sys.stderr)
+            return 1
     pages = (args.file,) if args.file else PAGES
     problems = 0
     themed = 0
