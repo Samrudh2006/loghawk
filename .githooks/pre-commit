@@ -9,4 +9,4 @@
 #    skips it silently, and the commit ships without the edit while `git status` says
 #    clean.
 python3 scripts/check_commit_identity.py --staged-identity || exit 1
-python3 scripts/shared/check_staged.py --intends-all || exit 1
+python3 scripts/check_staged.py --intends-all || exit 1
