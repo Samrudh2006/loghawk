@@ -161,3 +161,50 @@ class RecordGroupingTests(unittest.TestCase):
         self.assertEqual(1, len(events))
         self.assertEqual("curl -o", events[0].fields["command_line"],
                          "the rewritten proctitle replaced the argv that was executed")
+
+
+class AusearchEnvelopeTests(unittest.TestCase):
+    """A capture rewritten by ausearch -i must parse, not disappear.
+
+    The epoch envelope is not the only one in circulation: ausearch and some
+    capture pipelines write a wall-clock stamp instead,
+    ``audit(10/31/26 10:44:53.481:2000345)``. The public Linux enumeration
+    capture is in that shape, and a reader that only knows the epoch form returns
+    zero events for ninety-five lines of real activity - a silent drop, not an
+    error, which is the worst way to lose a file.
+    """
+
+    def _parse(self, lines):
+        import tempfile
+
+        from loghawk.parsers import parse_file
+
+        handle = tempfile.NamedTemporaryFile("w", suffix=".log", delete=False)
+        handle.write("\n".join(lines) + "\n")
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        return list(parse_file(handle.name, fmt="auditd"))
+
+    def test_a_wall_clock_envelope_is_read_and_grouped(self):
+        events = self._parse([
+            "type=EXECVE msg=audit(10/31/26 10:44:53.481:2000345) : argc=2 "
+            "a0=/usr/bin/locale-check a1=C.UTF-8",
+            "type=EXECVE msg=audit(10/31/26 10:44:53.485:2000346) : argc=1 a0=locale",
+        ])
+        self.assertEqual(2, len(events), "the wall-clock envelope produced no events")
+        self.assertEqual("2000345", events[0].fields["audit_id"])
+        self.assertEqual("/usr/bin/locale-check", events[0].fields["process_name"])
+        self.assertEqual("/usr/bin/locale-check C.UTF-8", events[0].fields["command_line"])
+        self.assertEqual("process_create", events[0].event_type)
+        self.assertIsNotNone(events[0].ts, "the wall-clock stamp was not turned into a time")
+
+    def test_a_syscall_that_is_not_an_exec_is_not_a_process_creation(self):
+        rename = ('type=SYSCALL msg=audit(1722942252.642:3108): arch=c000003e syscall=82 '
+                  'success=yes exit=0 comm="crontab" exe="/usr/bin/crontab" key="cron"')
+        exec_ = ('type=SYSCALL msg=audit(1723035666.627:3663): arch=c000003e syscall=59 '
+                 'success=yes exit=0 comm="lsmod" exe="/usr/sbin/lsmod" key="exec"')
+        events = self._parse([rename, exec_])
+        kinds = {event.fields["syscall"]: event.event_type for event in events}
+        self.assertEqual("audit_event", kinds["82"],
+                         "a rename was published as a process creation")
+        self.assertEqual("process_create", kinds["59"])

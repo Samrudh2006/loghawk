@@ -14,6 +14,40 @@ from ..model import Event
 from . import register, text_open
 
 AUDIT_TS_RE = re.compile(r"audit\((?P<ts>\d+(?:\.\d+)?):(?P<serial>\d+)\)")
+# ``ausearch -i`` and some capture pipelines rewrite the envelope as a wall-clock
+# stamp instead of an epoch: ``audit(10/31/26 10:44:53.481:2000345)``. A reader that
+# only knows the epoch form produces nothing at all for those files, which is a
+# silent drop of every event rather than a parse error.
+AUSEARCH_TS_RE = re.compile(
+    r"audit\((?P<stamp>\d{1,2}/\d{1,2}/\d{2,4} \d{1,2}:\d{2}:\d{2}(?:\.\d+)?):(?P<serial>\d+)\)"
+)
+AUSEARCH_FORMATS = ("%m/%d/%y %H:%M:%S.%f", "%m/%d/%y %H:%M:%S",
+                    "%m/%d/%Y %H:%M:%S.%f", "%m/%d/%Y %H:%M:%S")
+
+
+def _envelope(line: str):
+    """(audit serial, timestamp) from either envelope shape, or ("", None).
+
+    The wall-clock form carries no zone - ``ausearch -i`` prints the local time of
+    the machine that ran it - so the timestamp stays naive rather than being given
+    a timezone it does not have.
+    """
+    match = AUDIT_TS_RE.search(line)
+    if match:
+        try:
+            return match.group("serial"), datetime.fromtimestamp(
+                float(match.group("ts")), tz=timezone.utc).replace(tzinfo=None)
+        except (ValueError, OverflowError, OSError):
+            return match.group("serial"), None
+    match = AUSEARCH_TS_RE.search(line)
+    if match:
+        for shape in AUSEARCH_FORMATS:
+            try:
+                return match.group("serial"), datetime.strptime(match.group("stamp"), shape)
+            except ValueError:
+                continue
+        return match.group("serial"), None
+    return "", None
 KV_RE = re.compile(r'(\w+)=("([^"]*)"|\S+)')
 
 
@@ -88,7 +122,12 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
             event_type = "auth_event"
         elif "SERVICE_START" in types:
             event_type = "service_start"
-        elif any(kind in ("SYSCALL", "EXECVE", "PROCTITLE") for kind in types):
+        elif "EXECVE" in types or "PROCTITLE" in types:
+            event_type = "process_create"
+        elif "SYSCALL" in types and group["syscall"] in ("59", "322"):
+            # execve and execveat. Any other syscall is a file, socket or signal
+            # event that happens to be recorded in the same shape, and calling a
+            # rename a process creation puts an event in a suite it never belonged to.
             event_type = "process_create"
         else:
             event_type = "audit_event"
@@ -129,15 +168,7 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
             if not line.strip():
                 continue
             fields = _kv(line)
-            audit_id = ""
-            ts = None
-            ts_match = AUDIT_TS_RE.search(line)
-            if ts_match:
-                audit_id = ts_match.group("serial")
-                try:
-                    ts = datetime.fromtimestamp(float(ts_match.group("ts")), tz=timezone.utc).replace(tzinfo=None)
-                except (ValueError, OverflowError, OSError):
-                    ts = None
+            audit_id, ts = _envelope(line)
             record_type = fields.get("type", "")
 
             if not audit_id:
