@@ -227,7 +227,35 @@ def convert(rule: dict) -> dict:
         "match": match,
         "severity": str(rule.get("level", "medium")),
         "sigma_id": str(rule.get("id", "")),
+        "mitre": mitre_from_tags(rule.get("tags")),
     }
+
+
+ATTACK_TAG = __import__("re").compile(r"^attack\.(t\d{4}(?:\.\d{3})?)$", __import__("re").IGNORECASE)
+
+
+def mitre_from_tags(tags) -> list:
+    """ATT&CK ids from a Sigma rule's ``attack.tXXXX`` tags.
+
+    Carried through because a detection that fires without naming the technique is
+    scored as a miss on this engine's ATT&CK suite, which matches a scenario's
+    technique against the alerts' ATT&CK entries. Measured before this existed: the
+    converted set raised 60 alerts on the 18 scenarios and scored 0 of 17 techniques,
+    against 17 of 17 for the hand-written rules. The tactic and name are left empty
+    here and filled by whatever catalogue the reader has; the id is what is matched.
+    """
+    out = []
+    seen = set()
+    for tag in tags or []:
+        match = ATTACK_TAG.match(str(tag).strip())
+        if not match:
+            continue
+        identifier = match.group(1).upper()
+        if identifier in seen:
+            continue
+        seen.add(identifier)
+        out.append({"id": identifier, "tactic": "", "name": ""})
+    return out
 
 
 def scan(directory: str) -> dict:

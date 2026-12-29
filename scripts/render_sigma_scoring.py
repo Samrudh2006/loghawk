@@ -83,6 +83,39 @@ def render(document: dict) -> str:
                      "the rest."
                      % (top_three, total_alerts, len(per_rule) - 3, total_alerts - top_three))
         lines.append("")
+    scenarios = document.get("attack_scenarios") or {}
+    if scenarios.get("converted"):
+        converted = scenarios["converted"]
+        shipped = scenarios.get("hand_written", {})
+        lines.append("## Detection, on the same 18 ATT&CK scenarios")
+        lines.append("")
+        lines.append("The benign corpus says how noisy the imported rules are. This says what "
+                     "they would catch, on the corpus the hand-written rules score 17 of 17 on.")
+        lines.append("")
+        lines.append("| | scenarios | evaluable | techniques detected | events | alerts |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        lines.append("| converted SigmaHQ rules | %d | %d | %d | %s | %d |" % (
+            converted["scenarios"], converted["evaluable"], converted["detected"],
+            "{:,}".format(converted["events"]), converted["alerts"]))
+        if shipped:
+            lines.append("| hand-written rules | %d | %d | %d | %s | %d |" % (
+                shipped["scenarios"], shipped["evaluable"], shipped["detected"],
+                "{:,}".format(shipped["events"]), shipped["alerts"]))
+        lines.append("")
+        if converted.get("missed"):
+            lines.append("Missed by the converted set: %s."
+                         % ", ".join("`%s`" % code for code in converted["missed"]))
+            lines.append("")
+        lines.append("One correction worth recording, because it changed this number: the first "
+                     "run scored the converted set 0 of 17 while it was raising 60 alerts. The "
+                     "converter was dropping Sigma's `attack.tXXXX` tags, and this engine scores "
+                     "a technique from the ATT&CK entries on the alert, so a rule that fired "
+                     "without naming its technique counted as a miss. Carrying the tags through "
+                     "moved it to %d of 17. The remaining gap is real: the converted subset is "
+                     "process-creation and Security-event rules, and most of these scenarios are "
+                     "credential and service events the hand-written rules were written for."
+                     % converted["detected"])
+        lines.append("")
     suppression = document.get("suppression") or {}
     if suppression.get("reporting"):
         tune = suppression["tuning"]

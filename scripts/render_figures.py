@@ -189,6 +189,10 @@ FIGURES = [
     ("Hand-written rules on the same reporting half", "results/sigma-scoring.json",
      ["suppression.hand_written_reporting.alerts_per_1000_events"],
      "the 35 hand-written Windows rules over the same 351 files, for scale", "{:.2f}", ""),
+    ("ATT&CK techniques the SigmaHQ rules detect", "results/sigma-scoring.json",
+     ["attack_scenarios.converted.detected", "attack_scenarios.converted.evaluable"],
+     "the 18-scenario set the hand-written rules score 17 of 17 on; the imported set is "
+     "process-creation and Security-event rules only", ("{:,}", "{:,}"), ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

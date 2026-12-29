@@ -46,7 +46,8 @@ def converted_rules(directory: str):
         sigma_id = rule.get("sigma_id") or "rule-%04d" % index
         rules.append(Rule(id="SIGMA-" + str(sigma_id)[:8], title=rule["title"],
                           match=rule["match"], sources=rule["source"],
-                          severity=rule.get("severity", "medium")))
+                          severity=rule.get("severity", "medium"),
+                          mitre=rule.get("mitre", [])))
     return rules, result
 
 
@@ -150,6 +151,12 @@ def main(argv=None) -> int:
         args.data, shipped, skip=args.skip, with_scan_metadata=True,
         name="hand-written Windows rules on the same benign files")
     shipped_attack = score_attack_captures(shipped)
+
+    # The 18-scenario ATT&CK set is the corpus the hand-written rules are scored on
+    # (17 of 17 techniques). Scoring the converted set on the same scenarios says what
+    # the imported rules would cover if they were shipped, on the same terms.
+    attack_corpus = suites.suite_attack(args.data, rules)
+    shipped_attack_corpus = suites.suite_attack(args.data, shipped)
     tune, report = split_halves(benign.get("per_file", {}))
     suppressed = suppression_list(tune) if tune else []
     document = {
@@ -182,6 +189,26 @@ def main(argv=None) -> int:
                  if REPORT_MARKER in key}) if shipped_benign.get("per_file") else None,
         },
         "attack": attack,
+        "attack_scenarios": {
+            "converted": {
+                "scenarios": attack_corpus["counts"]["scenarios"],
+                "evaluable": attack_corpus["counts"]["evaluable"],
+                "detected": attack_corpus["counts"]["detected"],
+                "events": attack_corpus["counts"]["events"],
+                "alerts": attack_corpus["counts"]["alerts"],
+                "coverage": attack_corpus["coverage"],
+                "missed": [row["technique"] for row in attack_corpus["scenarios"]
+                           if row["evaluable"] and not row["detected"]],
+            },
+            "hand_written": {
+                "scenarios": shipped_attack_corpus["counts"]["scenarios"],
+                "evaluable": shipped_attack_corpus["counts"]["evaluable"],
+                "detected": shipped_attack_corpus["counts"]["detected"],
+                "events": shipped_attack_corpus["counts"]["events"],
+                "alerts": shipped_attack_corpus["counts"]["alerts"],
+                "coverage": shipped_attack_corpus["coverage"],
+            },
+        },
         "hand_written": {
             "rules": shipped_benign.get("rules_in_family"),
             "events": shipped_benign.get("events"),

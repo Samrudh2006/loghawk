@@ -626,13 +626,29 @@
    "hub_name": ""
   },
   {
+   "name": "ATT&CK techniques the SigmaHQ rules detect",
+   "value": "3/17",
+   "file": "results/sigma-scoring.json",
+   "keys": [
+    "attack_scenarios.converted.detected",
+    "attack_scenarios.converted.evaluable"
+   ],
+   "computed": [
+    3,
+    17
+   ],
+   "note": "the 18-scenario set the hand-written rules score 17 of 17 on; the imported set is process-creation and Security-event rules only",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Tests collected",
-   "value": "543",
+   "value": "546",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 543,
+   "computed": 546,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

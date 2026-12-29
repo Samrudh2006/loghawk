@@ -45,6 +45,27 @@ class DependencyTests(unittest.TestCase):
         self.assertIn("pyyaml", block.lower())
 
 
+class TagTests(unittest.TestCase):
+    def test_attack_tags_become_mitre_ids(self):
+        tags = ["attack.credential_access", "attack.t1003.001", "attack.T1059", "cve.2020.1"]
+        self.assertEqual(import_sigma.mitre_from_tags(tags),
+                         [{"id": "T1003.001", "tactic": "", "name": ""},
+                          {"id": "T1059", "tactic": "", "name": ""}])
+
+    def test_a_rule_with_no_tags_has_no_mitre(self):
+        self.assertEqual(import_sigma.mitre_from_tags(None), [])
+        self.assertEqual(import_sigma.mitre_from_tags(["attack.persistence"]), [])
+
+    def test_a_converted_rule_carries_its_technique(self):
+        converted = import_sigma.convert({
+            "title": "a tagged rule", "level": "high",
+            "logsource": {"product": "windows", "category": "process_creation"},
+            "detection": {"selection": {"CommandLine|contains": "x"}, "condition": "selection"},
+            "tags": ["attack.t1059.001"],
+        })
+        self.assertEqual(converted["mitre"], [{"id": "T1059.001", "tactic": "", "name": ""}])
+
+
 class ConverterTests(unittest.TestCase):
     def test_a_single_selection_becomes_one_alternative(self):
         converted = import_sigma.convert(rule({"selection": {"Image|endswith": "\\7z.exe"},
