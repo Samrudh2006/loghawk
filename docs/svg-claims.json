@@ -1,12 +1,6 @@
 {
   "docs/charts/header-animated.svg": [
-    {
-      "figure": "Rules in the rule set",
-      "label": "rules"
-    },
-    {
-      "figure": "Benign Windows events scanned",
-      "label": "benign events measured"
-    }
+    "Rules in the rule set",
+    "Benign Windows events scanned"
   ]
 }

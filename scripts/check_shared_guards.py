@@ -9,10 +9,9 @@ Three guards arrived from soc-suite as files, and each needs a different moment:
                                  run here: there is nothing to check until a commit is
                                  being made, and a run with no arguments examines
                                  nothing and would pass as if it had.
-  shared/check_svg_claims.py     against origin/main, because it reads the SVGs and
-                                 results/figures.json at that ref on purpose: a stale
-                                 checkout must not answer for the pushed tree. Run
-                                 after pushing, which is when this file runs.
+  shared/check_svg_claims.py     reads HEAD, so a fix is checkable before it is
+                                 pushed. It sweeps every SVG for a number no claim
+                                 accounts for.
   shared/check_readme_row_numbers.py a report, not a guard: its own docstring says so. It
                                  reads README rows against the file each row names, and
                                  on this repository it reports STALE verdicts for
@@ -50,8 +49,8 @@ def main() -> int:
         for line in svg.stdout.strip().splitlines()[:-1]:
             print("     " + line)
     elif "0 number(s) checked" in tail:
-        failures.append("the SVG claims guard examined nothing against origin/main "
-                        "(docs/svg-claims.json is not in the pushed tree yet)")
+        failures.append("the SVG claims guard examined nothing (docs/svg-claims.json "
+                        "claims no figure, so this is not a pass)")
 
     readme = run("check_readme_row_numbers.py", "--repo", ".")
     summary = [line for line in readme.stdout.splitlines() if line.startswith("loghawk")]
