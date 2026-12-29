@@ -178,6 +178,17 @@ FIGURES = [
      ["attack.captures_with_an_alert", "attack.captures"],
      "the six captures in samples/evtx; the hand-written rules alert on all six",
      ("{:,}", "{:,}"), ""),
+    # The suppression policy: chosen on one Windows VM, reported on the other, with the
+    # hand-written set on the same half for scale.
+    ("SigmaHQ rules on the reporting half, before and after suppression",
+     "results/sigma-scoring.json",
+     ["suppression.reporting.alerts_per_1000_events",
+      "suppression.reporting_without_suppressed.alerts_per_1000_events"],
+     "alerts per 1,000 benign events on the Logs_Client VM: every converted rule, then "
+     "with the rules the win2022 VM flagged suppressed", ("{:.2f}", "{:.2f}"), ""),
+    ("Hand-written rules on the same reporting half", "results/sigma-scoring.json",
+     ["suppression.hand_written_reporting.alerts_per_1000_events"],
+     "the 35 hand-written Windows rules over the same 351 files, for scale", "{:.2f}", ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

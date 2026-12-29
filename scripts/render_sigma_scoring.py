@@ -83,6 +83,52 @@ def render(document: dict) -> str:
                      "the rest."
                      % (top_three, total_alerts, len(per_rule) - 3, total_alerts - top_three))
         lines.append("")
+    suppression = document.get("suppression") or {}
+    if suppression.get("reporting"):
+        tune = suppression["tuning"]
+        report = suppression["reporting"]
+        filtered = suppression["reporting_without_suppressed"]
+        hand_half = suppression.get("hand_written_reporting") or {}
+        lines.append("## A suppression policy chosen on one machine, reported on another")
+        lines.append("")
+        lines.append("Dropping rules because they were noisy on the corpus they are then "
+                     "reported on would measure nothing: they were chosen for being quiet "
+                     "there. The corpus holds two different Windows machines, so the policy "
+                     "is chosen on one and reported on the other.")
+        lines.append("")
+        lines.append("| | files | events | alerts | alerts per 1,000 | rules fired |")
+        lines.append("| --- | --- | --- | --- | --- | --- |")
+        lines.append("| tuning half (`%s`) | %s | %s | %d | %.2f | %d |" % (
+            suppression["tune_half"], "{:,}".format(tune["files"]),
+            "{:,}".format(tune["events"]), tune["alerts"],
+            tune["alerts_per_1000_events"] or 0.0, tune["rules_fired"]))
+        lines.append("| reporting half (`%s`), everything | %s | %s | %d | %.2f | %d |" % (
+            suppression["report_half"], "{:,}".format(report["files"]),
+            "{:,}".format(report["events"]), report["alerts"],
+            report["alerts_per_1000_events"] or 0.0, report["rules_fired"]))
+        lines.append("| reporting half, %d rules suppressed | %s | %s | %d | %.2f | %d |" % (
+            len(suppression["suppressed"]), "{:,}".format(filtered["files"]),
+            "{:,}".format(filtered["events"]), filtered["alerts"],
+            filtered["alerts_per_1000_events"] or 0.0, filtered["rules_fired"]))
+        if hand_half:
+            lines.append("| reporting half, hand-written rules | %s | %s | %d | %.2f | %d |" % (
+                "{:,}".format(hand_half["files"]), "{:,}".format(hand_half["events"]),
+                hand_half["alerts"], hand_half["alerts_per_1000_events"] or 0.0,
+                hand_half["rules_fired"]))
+        lines.append("")
+        lines.append("The policy: a rule with %d or more alerts on the tuning half is "
+                     "suppressed. On the reporting half that takes the rate from %.2f alerts "
+                     "per 1,000 events to %.2f."
+                     % (suppression["threshold_alerts"],
+                        report["alerts_per_1000_events"] or 0.0,
+                        filtered["alerts_per_1000_events"] or 0.0))
+        lines.append("")
+        if suppression.get("suppressed_counts"):
+            lines.append("Suppressed, with the count that suppressed each one on the tuning "
+                         "half: " + ", ".join("`%s` (%d)" % (rule, count) for rule, count
+                                              in sorted(suppression["suppressed_counts"].items()))
+                         + ".")
+            lines.append("")
     lines.append("## What this does and does not say")
     lines.append("")
     lines.append("* These are SigmaHQ's rules as written for a generic estate, not tuned for this "

@@ -472,6 +472,7 @@ def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN
 
     events = 0
     alerts = 0
+    per_file: Dict[str, Dict] = {}
     fired = Counter()
     fired_files = defaultdict(set)
     examples: List[Dict] = []
@@ -500,6 +501,9 @@ def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN
             with open(cache_path, "w", encoding="utf-8") as handle:
                 json.dump({"fingerprint": fingerprint, "files": cache}, handle)
         scanned += 1
+        if with_scan_metadata:
+            per_file[key] = {"events": entry["events"],
+                             "alerts": [alert["rule"] for alert in entry["alerts"]]}
         events += entry["events"]
         for alert in entry["alerts"]:
             alerts += 1
@@ -559,6 +563,7 @@ def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN
         result["files_scanned"] = scanned
         result["files_total"] = len(files)
         result["files_excluded"] = [os.path.relpath(path, root) for path in excluded]
+        result["per_file"] = per_file
     return result
 
 

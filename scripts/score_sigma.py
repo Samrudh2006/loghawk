@@ -50,6 +50,54 @@ def converted_rules(directory: str):
     return rules, result
 
 
+TUNE_MARKER = "win2022"
+REPORT_MARKER = "Logs_Client"
+SUPPRESS_AT = 5
+
+
+def summarise(files: dict) -> dict:
+    """Events, alerts and the rules that fired, over a set of files."""
+    import collections
+    events = sum(row["events"] for row in files.values())
+    alerts = sum(len(row["alerts"]) for row in files.values())
+    per_rule = collections.Counter(rule for row in files.values() for rule in row["alerts"])
+    return {
+        "files": len(files),
+        "events": events,
+        "alerts": alerts,
+        "alerts_per_1000_events": round(1000.0 * alerts / events, 2) if events else None,
+        "rules_fired": len(per_rule),
+        "per_rule": dict(per_rule.most_common()),
+    }
+
+
+def split_halves(per_file: dict):
+    """The two VMs in the corpus, as a tuning half and a reporting half.
+
+    Suppressing rules because they were noisy on the corpus they are then reported
+    on would measure nothing: the rule was chosen for being quiet there. The
+    corpus happens to hold two different machines, so the policy is chosen on one
+    and reported on the other.
+    """
+    tune = {key: row for key, row in per_file.items() if TUNE_MARKER in key}
+    report = {key: row for key, row in per_file.items() if REPORT_MARKER in key}
+    return tune, report
+
+
+def suppression_list(tune: dict, threshold: int = SUPPRESS_AT) -> list:
+    """Rules to drop, chosen on the tuning half only."""
+    counts = summarise(tune)["per_rule"]
+    return sorted(rule for rule, count in counts.items() if count >= threshold)
+
+
+def without(files: dict, suppressed) -> dict:
+    """The same files with the suppressed rules' alerts removed."""
+    drop = set(suppressed)
+    return {key: {"events": row["events"],
+                  "alerts": [rule for rule in row["alerts"] if rule not in drop]}
+            for key, row in files.items()}
+
+
 def score_attack_captures(rules) -> dict:
     """Which ATT&CK captures a converted rule fires on."""
     from loghawk.engine import Engine
@@ -102,6 +150,8 @@ def main(argv=None) -> int:
         args.data, shipped, skip=args.skip, with_scan_metadata=True,
         name="hand-written Windows rules on the same benign files")
     shipped_attack = score_attack_captures(shipped)
+    tune, report = split_halves(benign.get("per_file", {}))
+    suppressed = suppression_list(tune) if tune else []
     document = {
         "sigma_rules": import_result["sigma_rules"],
         "expressible": import_result["expressible"],
@@ -115,6 +165,21 @@ def main(argv=None) -> int:
             "alerts_per_1000_events": benign.get("alerts_per_1000_events"),
             "rules_fired": benign.get("rules_fired"),
             "per_rule": [row for row in benign.get("per_rule", []) if row["alerts"]][:20],
+        },
+        "suppression": {
+            "tune_half": TUNE_MARKER,
+            "report_half": REPORT_MARKER,
+            "threshold_alerts": SUPPRESS_AT,
+            "tuning": summarise(tune) if tune else None,
+            "reporting": summarise(report) if report else None,
+            "suppressed": suppressed,
+            "suppressed_counts": {rule: summarise(tune)["per_rule"][rule]
+                                  for rule in suppressed} if tune else {},
+            "reporting_without_suppressed": summarise(without(report, suppressed))
+                                            if report else None,
+            "hand_written_reporting": summarise(
+                {key: row for key, row in shipped_benign.get("per_file", {}).items()
+                 if REPORT_MARKER in key}) if shipped_benign.get("per_file") else None,
         },
         "attack": attack,
         "hand_written": {

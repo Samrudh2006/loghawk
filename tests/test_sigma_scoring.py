@@ -24,6 +24,35 @@ PAGE = os.path.join(ROOT, "docs", "SIGMA-SCORING.md")
 SOURCE = os.path.join(ROOT, "results", "sigma-scoring.json")
 
 
+PATH_SCORE = os.path.join(ROOT, "scripts", "score_sigma.py")
+spec_score = importlib.util.spec_from_file_location("score_sigma_policy", PATH_SCORE)
+score_sigma = importlib.util.module_from_spec(spec_score)
+spec_score.loader.exec_module(score_sigma)
+
+
+class SuppressionPolicyTests(unittest.TestCase):
+    """The policy is chosen on one half and reported on the other, and that order matters."""
+
+    def test_suppression_is_chosen_on_the_tuning_half_only(self):
+        tune = {"win2022/a.evtx": {"events": 100, "alerts": ["R-1"] * 6 + ["R-2"]}}
+        suppressed = score_sigma.suppression_list(tune, threshold=5)
+        self.assertEqual(suppressed, ["R-1"])
+        # R-2 is noisy on the reporting half in the real corpus, and it is not
+        # suppressed, because the policy never looks at that half.
+        self.assertNotIn("R-2", suppressed)
+
+    def test_the_reporting_half_is_counted_without_the_suppressed_rules(self):
+        report = {"Logs_Client/b.evtx": {"events": 100, "alerts": ["R-1"] * 6 + ["R-2"]}}
+        summary = score_sigma.summarise(score_sigma.without(report, ["R-1"]))
+        self.assertEqual(summary["alerts"], 1)
+        self.assertEqual(summary["alerts_per_1000_events"], 10.0)
+        self.assertEqual(score_sigma.summarise(report)["alerts"], 7)
+
+    def test_a_rule_at_the_threshold_is_suppressed_and_one_below_is_not(self):
+        tune = {"win2022/a.evtx": {"events": 10, "alerts": ["R-1"] * 5 + ["R-2"] * 4}}
+        self.assertEqual(score_sigma.suppression_list(tune, threshold=5), ["R-1"])
+
+
 class SigmaScoringPageTests(unittest.TestCase):
     def setUp(self):
         with open(SOURCE, encoding="utf-8") as handle:

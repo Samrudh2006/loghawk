@@ -598,13 +598,41 @@
    "hub_name": ""
   },
   {
+   "name": "SigmaHQ rules on the reporting half, before and after suppression",
+   "value": "3.25/1.41",
+   "file": "results/sigma-scoring.json",
+   "keys": [
+    "suppression.reporting.alerts_per_1000_events",
+    "suppression.reporting_without_suppressed.alerts_per_1000_events"
+   ],
+   "computed": [
+    3.25,
+    1.41
+   ],
+   "note": "alerts per 1,000 benign events on the Logs_Client VM: every converted rule, then with the rules the win2022 VM flagged suppressed",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Hand-written rules on the same reporting half",
+   "value": "0.52",
+   "file": "results/sigma-scoring.json",
+   "keys": [
+    "suppression.hand_written_reporting.alerts_per_1000_events"
+   ],
+   "computed": 0.52,
+   "note": "the 35 hand-written Windows rules over the same 351 files, for scale",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Tests collected",
-   "value": "540",
+   "value": "543",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 540,
+   "computed": 543,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

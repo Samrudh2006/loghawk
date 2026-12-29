@@ -176,6 +176,112 @@
       }
     ]
   },
+  "suppression": {
+    "tune_half": "win2022",
+    "report_half": "Logs_Client",
+    "threshold_alerts": 5,
+    "tuning": {
+      "files": 329,
+      "events": 71115,
+      "alerts": 56,
+      "alerts_per_1000_events": 0.79,
+      "rules_fired": 17,
+      "per_rule": {
+        "SIGMA-23b71bc5": 11,
+        "SIGMA-57b649ef": 7,
+        "SIGMA-e2b5163d": 6,
+        "SIGMA-8ac03a65": 5,
+        "SIGMA-401e5d00": 4,
+        "SIGMA-951f8d29": 3,
+        "SIGMA-00bb5bd5": 3,
+        "SIGMA-1a4bd6e3": 3,
+        "SIGMA-98c3bcf1": 3,
+        "SIGMA-bc92ca75": 3,
+        "SIGMA-2afe6582": 2,
+        "SIGMA-02c39d30": 1,
+        "SIGMA-7ec15688": 1,
+        "SIGMA-557e3bd3": 1,
+        "SIGMA-693a44e9": 1,
+        "SIGMA-0badd08f": 1,
+        "SIGMA-58c0bff0": 1
+      }
+    },
+    "reporting": {
+      "files": 351,
+      "events": 34719,
+      "alerts": 113,
+      "alerts_per_1000_events": 3.25,
+      "rules_fired": 18,
+      "per_rule": {
+        "SIGMA-23b71bc5": 26,
+        "SIGMA-57b649ef": 21,
+        "SIGMA-8ac03a65": 11,
+        "SIGMA-0badd08f": 8,
+        "SIGMA-e2b5163d": 6,
+        "SIGMA-bc92ca75": 6,
+        "SIGMA-951f8d29": 5,
+        "SIGMA-6d444368": 5,
+        "SIGMA-98c3bcf1": 5,
+        "SIGMA-00bb5bd5": 4,
+        "SIGMA-401e5d00": 3,
+        "SIGMA-c43c26be": 3,
+        "SIGMA-66b6be3d": 3,
+        "SIGMA-2afe6582": 2,
+        "SIGMA-02c39d30": 2,
+        "SIGMA-58c0bff0": 1,
+        "SIGMA-1a4bd6e3": 1,
+        "SIGMA-557e3bd3": 1
+      }
+    },
+    "suppressed": [
+      "SIGMA-23b71bc5",
+      "SIGMA-57b649ef",
+      "SIGMA-8ac03a65",
+      "SIGMA-e2b5163d"
+    ],
+    "suppressed_counts": {
+      "SIGMA-23b71bc5": 11,
+      "SIGMA-57b649ef": 7,
+      "SIGMA-8ac03a65": 5,
+      "SIGMA-e2b5163d": 6
+    },
+    "reporting_without_suppressed": {
+      "files": 351,
+      "events": 34719,
+      "alerts": 49,
+      "alerts_per_1000_events": 1.41,
+      "rules_fired": 14,
+      "per_rule": {
+        "SIGMA-0badd08f": 8,
+        "SIGMA-bc92ca75": 6,
+        "SIGMA-951f8d29": 5,
+        "SIGMA-6d444368": 5,
+        "SIGMA-98c3bcf1": 5,
+        "SIGMA-00bb5bd5": 4,
+        "SIGMA-401e5d00": 3,
+        "SIGMA-c43c26be": 3,
+        "SIGMA-66b6be3d": 3,
+        "SIGMA-2afe6582": 2,
+        "SIGMA-02c39d30": 2,
+        "SIGMA-58c0bff0": 1,
+        "SIGMA-1a4bd6e3": 1,
+        "SIGMA-557e3bd3": 1
+      }
+    },
+    "hand_written_reporting": {
+      "files": 351,
+      "events": 34719,
+      "alerts": 18,
+      "alerts_per_1000_events": 0.52,
+      "rules_fired": 4,
+      "per_rule": {
+        "LH-WIN-008": 8,
+        "LH-WIN-007": 5,
+        "LH-WIN-004": 3,
+        "LH-WIN-005": 2
+      }
+    }
+  },
   "attack": {
     "captures": 6,
     "events": 69,
