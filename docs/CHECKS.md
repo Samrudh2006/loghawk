@@ -55,3 +55,32 @@ to be noticed by the page checks, not by the measurement, and that is what those
 3. Run `python3 scripts/check_checks_can_fail.py`. If it prints
    `--check passed with ... altered`, the new check is the kind this page is
    about, and the fix is step 1, not a lower bar.
+
+## The shared guards and when each one runs
+
+Three guards are shared with soc-suite's lanes and kept in `scripts/shared/`, run
+through `scripts/check_shared_guards.py` because each needs a different moment:
+
+`check_staged.py` runs **before a commit** with `--root . --intends` or
+`--root . --intends-all` (the `--root` is needed because the shared file sits one
+directory deeper than its own root calculation expects). It
+compares `git hash-object` against HEAD's blob per file, so a same-size edit cannot
+slip past a stat cache that believes the file is unchanged, and it prints the
+`core.checkStat` value it found. With no arguments it examines nothing, which is why
+it is not part of `check_all.py`: a guard that examines nothing must not report a
+pass.
+
+`check_svg_claims.py` runs **after a push**, against `origin/main`, because it reads
+the SVGs and `results/figures.json` at that ref on purpose - a stale checkout must
+not answer for the pushed tree. `docs/svg-claims.json` names, per SVG, the figures it
+draws; the header animations are claimed, the generated charts are not, and an
+unclaimed SVG is reported as advisory rather than failed.
+
+`check_readme_numbers.py` is a **report**. It reads README rows against the file each
+row names; `docs/readme-check-findings.md` records its first run here, what was a
+real defect (a source cell naming one key while the row states numbers from the whole
+suite node) and what is still noise.
+
+`scripts/check_header_svg.py` stays as the failing guard for the header image,
+because it reads the working tree and holds the drawn numbers to the figures and the
+README alt text. The shared SVG guard is the wider net at the pushed ref; both run.
