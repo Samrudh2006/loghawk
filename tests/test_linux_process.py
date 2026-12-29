@@ -84,3 +84,80 @@ class NoSilentMatchTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RecordGroupingTests(unittest.TestCase):
+    """An audit id's arguments belong to that audit id and to nothing else.
+
+    auditd writes the SYSCALL record before the EXECVE record that carries the
+    arguments, so a reader that keeps the last argv it saw gives every process
+    the arguments of the process recorded before it. On the public benign
+    capture that showed up as a chmod event whose command line was somebody
+    else's ``mkdir``, which is how a rule about chmod ends up firing on mkdir.
+    """
+
+    def _parse(self, lines):
+        import tempfile
+
+        from loghawk.parsers import parse_file
+
+        handle = tempfile.NamedTemporaryFile("w", suffix=".log", delete=False)
+        handle.write("\n".join(lines) + "\n")
+        handle.close()
+        self.addCleanup(os.unlink, handle.name)
+        return list(parse_file(handle.name, fmt="auditd"))
+
+    def test_a_syscall_does_not_borrow_the_arguments_of_the_record_before_it(self):
+        events = self._parse([
+            'type=SYSCALL msg=audit(1723042099.100:1): arch=c000003e syscall=59 success=yes '
+            'exit=0 comm="mkdir" exe="/usr/bin/mkdir" key="exec"',
+            'type=EXECVE msg=audit(1723042099.100:1): argc=3 a0="mkdir" a1="-p" a2="/tmp/x"',
+            'type=SYSCALL msg=audit(1723042099.100:2): arch=c000003e syscall=59 success=yes '
+            'exit=0 comm="chmod" exe="/usr/bin/chmod" key="exec"',
+        ])
+        by_name = {event.fields["process_name"]: event for event in events}
+        self.assertEqual("mkdir -p /tmp/x", by_name["/usr/bin/mkdir"].fields["command_line"])
+        self.assertEqual("", by_name["/usr/bin/chmod"].fields["command_line"],
+                         "a syscall with no argument record of its own took another id's argv")
+
+    def test_one_audit_id_becomes_one_event_holding_both_records(self):
+        events = self._parse([
+            'type=SYSCALL msg=audit(1723042099.100:7): arch=c000003e syscall=59 success=yes '
+            'exit=0 comm="cat" exe="/bin/cat" key="exec"',
+            'type=EXECVE msg=audit(1723042099.100:7): argc=2 a0="cat" a1="/etc/hosts"',
+        ])
+        self.assertEqual(1, len(events), "the records of one audit id became separate events")
+        self.assertEqual("/bin/cat", events[0].fields["process_name"])
+        self.assertEqual("cat /etc/hosts", events[0].fields["command_line"])
+        self.assertEqual("process_create", events[0].event_type)
+
+    def test_a_command_line_split_across_execve_records_is_assembled_in_order(self):
+        args = ["tar", "-czf", "/tmp/out.tgz", "/etc", "/var/log", "--exclude=/var/log/lastlog",
+                "--warning=no-file-changed", "--ignore-failed-read", "-C", "/"]
+        first = 'type=EXECVE msg=audit(1723042099.100:9): argc=10 ' + " ".join(
+            'a%d="%s"' % (i, value) for i, value in enumerate(args[:4]))
+        second = 'type=EXECVE msg=audit(1723042099.100:9): ' + " ".join(
+            'a%d="%s"' % (i, value) for i, value in enumerate(args[4:7], start=4))
+        third = 'type=EXECVE msg=audit(1723042099.100:9): ' + " ".join(
+            'a%d="%s"' % (i, value) for i, value in enumerate(args[7:], start=7))
+        events = self._parse([
+            'type=SYSCALL msg=audit(1723042099.100:9): arch=c000003e syscall=59 success=yes '
+            'exit=0 comm="tar" exe="/usr/bin/tar" key="exec"',
+            first, second, third,
+        ])
+        self.assertEqual(1, len(events), "the split EXECVE records did not become one event")
+        self.assertEqual(" ".join(args), events[0].fields["command_line"],
+                         "the argument list was not assembled across every EXECVE record")
+
+    def test_the_executed_argv_wins_over_a_rewritten_proctitle(self):
+        argv = 'type=EXECVE msg=audit(1723042099.100:11): argc=2 a0="curl" a1="-o"'
+        title = "proctitle=" + "68696464656E002D6F002F746D70".replace("", "")
+        events = self._parse([
+            'type=SYSCALL msg=audit(1723042099.100:11): arch=c000003e syscall=59 success=yes '
+            'exit=0 comm="curl" exe="/usr/bin/curl" key="exec"',
+            argv,
+            "type=PROCTITLE msg=audit(1723042099.100:11): " + title,
+        ])
+        self.assertEqual(1, len(events))
+        self.assertEqual("curl -o", events[0].fields["command_line"],
+                         "the rewritten proctitle replaced the argv that was executed")

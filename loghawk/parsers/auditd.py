@@ -37,9 +37,93 @@ def _kv(line: str) -> dict:
 
 @register("auditd")
 def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
+    """One event per audit id, carrying that group's own fields and no other's.
+
+    auditd writes one logical event as several ``type=`` lines sharing an audit
+    id, and the order matters: the SYSCALL record arrives before the EXECVE
+    record that carries the arguments. Reading line by line and keeping the last
+    argv seen hands a process the arguments of whichever process was recorded
+    before it, which is how a chmod event ends up with somebody else's mkdir on
+    its command line. So records are grouped by audit id and a group is emitted
+    when the next id starts or the file ends. If auditd interleaves two ids, the
+    later records of the first become their own event with only what was seen:
+    an argument list is never borrowed from another id.
+
+    Two shapes of the same record decide the command line, and they can
+    disagree: EXECVE carries the argv that was actually executed, in as many
+    records as it needs (a long command line is split, a3 onward arriving in a
+    later EXECVE line for the same id), while PROCTITLE is the NUL-separated
+    string the process rewrote its own title to and can be shortened or changed
+    after the exec. argv wins when EXECVE is present and the proctitle is the
+    fallback, because argv is what ran.
+    """
     name = dataset or path.rsplit("/", 1)[-1]
-    argv: dict = {}
+    pending: dict = {}
+
+    def blank(seq: int, ts, node: str) -> dict:
+        return {"seq": seq, "ts": ts, "node": node, "audit_id": "", "types": [],
+                "argv": {}, "exe": "", "comm": "", "key": "", "terminal": "",
+                "syscall": "", "success": "", "proctitle": "", "cmd": "",
+                "user": "", "raw": ""}
+
+    def build(group: dict) -> Event:
+        types = group["types"]
+        command = ""
+        if group["argv"]:
+            parts = [_decode_hex(group["argv"][key]) or group["argv"][key]
+                     for key in sorted(group["argv"], key=lambda x: int(x[1:]))]
+            command = " ".join(parts)
+        if not command and group["proctitle"]:
+            command = _decode_hex(group["proctitle"]) or group["proctitle"]
+        if not command and group["cmd"]:
+            command = _decode_hex(group["cmd"]) or group["cmd"]
+        # exe is the kernel's path for the binary and comm its short name; with
+        # neither, the first token of the command line is the best the record
+        # offers. There is no parent path in an audit record, only a pid, so
+        # parent_process stays absent rather than being guessed.
+        process = group["exe"] or group["comm"] or (command.split(" ")[0] if command else "")
+        if "USER_CMD" in types:
+            event_type = "sudo_command"
+        elif "USER_LOGIN" in types or "USER_AUTH" in types:
+            event_type = "auth_event"
+        elif "SERVICE_START" in types:
+            event_type = "service_start"
+        elif any(kind in ("SYSCALL", "EXECVE", "PROCTITLE") for kind in types):
+            event_type = "process_create"
+        else:
+            event_type = "audit_event"
+        return Event(
+            seq=group["seq"],
+            ts=group["ts"],
+            host=group["node"],
+            source="auditd",
+            event_type=event_type,
+            user=group["user"] or None,
+            service="auditd",
+            message=(command or group["exe"] or group["raw"])[:400],
+            raw=group["raw"],
+            dataset=name,
+            fields={
+                "audit_id": group["audit_id"],
+                "record_type": types[0] if types else "",
+                "record_types": "+".join(types),
+                "exe": group["exe"],
+                "comm": group["comm"],
+                "command": command,
+                "key": group["key"],
+                "terminal": group["terminal"],
+                "syscall": group["syscall"],
+                "success": group["success"],
+                # The same two names the Sysmon parser fills, so a Sigma rule
+                # written for process creation reads the same fields whichever
+                # operating system produced the event.
+                "process_name": process,
+                "command_line": command,
+            },
+        )
+
     with text_open(path) as handle:
+        current = ""
         for idx, line in enumerate(handle, 1):
             line = line.rstrip("\n")
             if not line.strip():
@@ -56,83 +140,49 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
                     ts = None
             record_type = fields.get("type", "")
 
-            if record_type == "EXECVE":
-                argv = {k: v for k, v in fields.items() if re.fullmatch(r"a\d+", k)}
-                continue
-
-            if record_type == "PROCTITLE":
-                command = _decode_hex(fields.get("proctitle", "")) or fields.get("proctitle", "")
+            if not audit_id:
+                # No envelope, so nothing to group it with. An argument record
+                # on its own is dropped rather than emitted as a half event; any
+                # other line stands alone, as it did before grouping.
+                if record_type == "EXECVE":
+                    continue
                 yield Event(
-                    seq=idx,
-                    ts=ts,
-                    host=fields.get("node", ""),
-                    source="auditd",
-                    event_type="process_create",
-                    user=fields.get("auid") or None,
-                    service="auditd",
-                    message=command[:400],
-                    raw=line,
-                    dataset=name,
-                    fields={
-                        "audit_id": audit_id,
-                        "record_type": record_type,
-                        "command": command,
-                        "exe": command.split(" ")[0] if command else "",
-                        "key": fields.get("key", ""),
-                        # The same two names the Sysmon parser fills, so a Sigma rule
-                        # written for process creation reads the same fields whichever
-                        # operating system produced the event.
-                        "process_name": command.split(" ")[0] if command else "",
-                        "command_line": command,
-                    },
+                    seq=idx, ts=None, host=fields.get("node", ""), source="auditd",
+                    event_type="audit_event", user=fields.get("auid") or fields.get("uid") or None,
+                    service="auditd", message=line[:400], raw=line, dataset=name,
+                    fields={"audit_id": "", "record_type": record_type,
+                            "exe": fields.get("exe", ""), "comm": fields.get("comm", ""),
+                            "command": "", "key": fields.get("key", ""),
+                            "process_name": fields.get("exe") or fields.get("comm", ""),
+                            "command_line": ""},
                 )
                 continue
 
-            exe = fields.get("exe", "")
-            if argv:
-                parts = [_decode_hex(argv[k]) or argv[k] for k in sorted(argv, key=lambda x: int(x[1:]))]
-                command = " ".join(parts)
+            if audit_id != current:
+                if current and current in pending:
+                    yield build(pending.pop(current))
+                current = audit_id
+            group = pending.get(audit_id)
+            if group is None:
+                group = pending[audit_id] = blank(idx, ts, fields.get("node", ""))
+                group["audit_id"] = audit_id
+            group["types"].append(record_type)
+            if ts is not None and group["ts"] is None:
+                group["ts"] = ts
+            if record_type == "EXECVE":
+                group["argv"].update({key: value for key, value in fields.items()
+                                      if re.fullmatch(r"a\d+", key)})
+            elif record_type == "PROCTITLE":
+                group["proctitle"] = fields.get("proctitle", "")
             else:
-                command = _decode_hex(fields.get("cmd", "")) or fields.get("cmd", "")
-            event_type = "audit_event"
-            if record_type == "USER_CMD":
-                event_type = "sudo_command"
-            elif record_type in ("SYSCALL", "EXECVE"):
-                event_type = "process_create"
-            elif record_type in ("USER_LOGIN", "USER_AUTH"):
-                event_type = "auth_event"
-            elif record_type == "SERVICE_START":
-                event_type = "service_start"
-
-            yield Event(
-                seq=idx,
-                ts=ts,
-                source="auditd",
-                host=fields.get("node", ""),
-                event_type=event_type,
-                user=fields.get("auid") or fields.get("uid") or None,
-                service="auditd",
-                message=(command or exe or line)[:400],
-                raw=line,
-                dataset=name,
-                fields={
-                    "audit_id": audit_id,
-                    "record_type": record_type,
-                    "exe": exe,
-                    "comm": fields.get("comm", ""),
-                    "command": command,
-                    "key": fields.get("key", ""),
-                    "terminal": fields.get("terminal", ""),
-                    "syscall": fields.get("syscall", ""),
-                    "success": fields.get("success", ""),
-                    # Process creation, in the names this engine's rules match on. exe is
-                    # the kernel's own path for the binary and comm is its short name; the
-                    # argv values joined are the command line the process was started with.
-                    # There is no parent path in an audit record - only a pid - so
-                    # parent_process stays absent rather than being guessed.
-                    "process_name": exe or fields.get("comm", ""),
-                    "command_line": command,
-                },
-            )
-            if record_type in ("SYSCALL", "EXECVE"):
-                argv = {}
+                for key in ("exe", "comm", "key", "terminal", "syscall", "success", "cmd"):
+                    if fields.get(key):
+                        group[key] = fields[key]
+                if fields.get("auid"):
+                    group["user"] = fields["auid"]
+                elif fields.get("uid") and not group["user"]:
+                    group["user"] = fields["uid"]
+            if not group["raw"] or record_type in ("SYSCALL", "PROCTITLE"):
+                group["raw"] = line
+        for audit_id in list(pending):
+            yield build(pending.pop(audit_id))
