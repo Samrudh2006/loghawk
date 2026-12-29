@@ -439,9 +439,6 @@
       "path": "raw/linux-auditd-benign/linux_python_hidden_extensionless_script.log",
       "format": "auditd",
       "label": "benign",
-      "scenario": "python hidden extensionless script",
-      "license": "Apache-2.0",
-      "source": "visiutrgv/visi-detections, benign-auditd.log recorded on Debian 13 alongside the attack emulation",
       "bytes": 961110,
       "sha256": "efa97490799e967bbdd4527255bdcfb339859d8c8047f5b392c3aab7006cb69a"
     },
@@ -451,9 +448,6 @@
       "path": "raw/linux-auditd-benign/linux_xmrig_style_miner_execution.log",
       "format": "auditd",
       "label": "benign",
-      "scenario": "xmrig style miner execution",
-      "license": "Apache-2.0",
-      "source": "visiutrgv/visi-detections, benign-auditd.log recorded on Debian 13 alongside the attack emulation",
       "bytes": 874055,
       "sha256": "bed816479d9cc010f6a060cb4f81a1481bf952ca3543c3eadd06a9f9d937214a"
     },
@@ -463,9 +457,6 @@
       "path": "raw/linux-auditd-benign/linux_competing_cryptominer_purge.log",
       "format": "auditd",
       "label": "benign",
-      "scenario": "competing cryptominer purge",
-      "license": "Apache-2.0",
-      "source": "visiutrgv/visi-detections, benign-auditd.log recorded on Debian 13 alongside the attack emulation",
       "bytes": 644245,
       "sha256": "c41e461b97f1b93af727390d9224fbd6cf9400bd8b394a816448d9713bbf248d"
     },
@@ -475,9 +466,6 @@
       "path": "raw/linux-auditd-benign/linux_selinux_context_change_on_temp_path.log",
       "format": "auditd",
       "label": "benign",
-      "scenario": "selinux context change on temp path",
-      "license": "Apache-2.0",
-      "source": "visiutrgv/visi-detections, benign-auditd.log recorded on Debian 13 alongside the attack emulation",
       "bytes": 388852,
       "sha256": "c1078f349a21f2c2c889309ab806acc3a1752b9d931b19234ca6478f1df08ec7"
     },
@@ -487,9 +475,6 @@
       "path": "raw/linux-auditd-benign/linux_shell_vmware_esxi_version_check.log",
       "format": "auditd",
       "label": "benign",
-      "scenario": "shell vmware esxi version check",
-      "license": "Apache-2.0",
-      "source": "visiutrgv/visi-detections, benign-auditd.log recorded on Debian 13 alongside the attack emulation",
       "bytes": 298103,
       "sha256": "bf33ff26dc1c8b89fbc43b07d6cdfa7fe4867a26bd57018062920d15a9d4a8ad"
     }

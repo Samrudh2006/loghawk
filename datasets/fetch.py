@@ -28,6 +28,14 @@ Splunk attack_data
     the technique in a lab, one directory per ATT&CK technique. The directory
     name is the label.
 
+visiutrgv/visi-detections (benign Linux activity)
+    github.com/visiutrgv/visi-detections, Apache-2.0. Five auditd captures from a
+    Debian 13 host, the benign run of each attack scenario the lab recorded. The
+    lab's attack emulations use stand-ins (copies of /bin/true and /bin/sleep given
+    miner-style names and arguments), so the benign capture contains the shapes a
+    name-matching rule fires on without anything malicious happening. This is the
+    corpus the Linux process-creation false-positive rate is measured on.
+
 Nextron evtx-baseline (benign Windows activity)
     github.com/NextronSystems/evtx-baseline, Apache-2.0, release v0.8.5. Goodware
     evtx logs from trial Windows VMs doing software installation and ordinary
@@ -70,6 +78,12 @@ NASA_HTTP = "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz"
 ATTACK_BASE = (
     "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/"
 )
+# Benign Linux activity, recorded with auditd on Debian 13. The lab recorded its
+# attack emulations on the same host with stand-ins - copies of /bin/true and
+# /bin/sleep given miner-style names and arguments - so the benign capture holds
+# the shapes that make a name-matching rule fire on harmless activity, which is
+# the case a false-positive count has to survive.
+LINUX_BENIGN_BASE = "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/"
 
 # (name, url, destination relative to the data directory, format, label)
 SOURCES = [
@@ -103,6 +117,20 @@ SOURCES = [
      "raw/external/nginx-kv-confluence.log", "nginxkv", "T1190"),
     ("suricata-teamcity-cve-2024-27198", ATTACK_BASE + "attack_techniques/T1190/jetbrains/teamcity_cve_2024_27198.log",
      "raw/external/suricata-teamcity.json", "suricata", "T1190"),
+    # The benign half of visiutrgv/visi-detections (Apache-2.0): five auditd captures
+    # from a Debian 13 host, one per attack scenario that lab recorded, each the
+    # benign run of that session. This is the corpus scripts/score_linux.py measures
+    # the converted linux/process_creation rules on.
+    ("benign-auditd-competing-cryptominer-purge", LINUX_BENIGN_BASE + "linux_competing_cryptominer_purge/benign-auditd.log",
+     "raw/linux-auditd-benign/linux_competing_cryptominer_purge.log", "auditd", "benign"),
+    ("benign-auditd-python-hidden-extensionless-script", LINUX_BENIGN_BASE + "linux_python_hidden_extensionless_script/benign-auditd.log",
+     "raw/linux-auditd-benign/linux_python_hidden_extensionless_script.log", "auditd", "benign"),
+    ("benign-auditd-selinux-context-change-on-temp-path", LINUX_BENIGN_BASE + "linux_selinux_context_change_on_temp_path/benign-auditd.log",
+     "raw/linux-auditd-benign/linux_selinux_context_change_on_temp_path.log", "auditd", "benign"),
+    ("benign-auditd-shell-vmware-esxi-version-check", LINUX_BENIGN_BASE + "linux_shell_vmware_esxi_version_check/benign-auditd.log",
+     "raw/linux-auditd-benign/linux_shell_vmware_esxi_version_check.log", "auditd", "benign"),
+    ("benign-auditd-xmrig-style-miner-execution", LINUX_BENIGN_BASE + "linux_xmrig_style_miner_execution/benign-auditd.log",
+     "raw/linux-auditd-benign/linux_xmrig_style_miner_execution.log", "auditd", "benign"),
 ]
 
 ATTACK_SCENARIOS = [
