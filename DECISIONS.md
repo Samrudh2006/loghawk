@@ -490,3 +490,24 @@ under legitimate parameter names, and segments appended to a served path) were
 identified by inspecting the held-out half after it was measured. Rules written
 against that half would make the published number stop being held out, so they are
 written down in `NEXT.md` with their counts and the split the next measurement needs.
+
+## A number is quoted from the committed file, never from a run's stdout
+
+**The drift.** The commit message of be38709 and the report that accompanied it
+quoted the Windows directory run as 15.02 s, and the many-files pair as 17.07 s and
+17.06 s. The committed record (`bench/many-files.json`, and therefore
+`docs/MANY-FILES.md` and `results/figures.json`) says 15.27 s at 15,861 events/s for
+the Windows directory, and 16.76 s against 16.99 s with a 0.14 s run-to-run spread
+for the many-files pair. Both wrong figures came from earlier standalone runs whose
+output was still on screen when the message was written; the benchmark re-runs each
+measurement twice and publishes the median, so its numbers are the ones that exist.
+
+**The rule.** A benchmark's numbers are quoted from the file it writes, not from the
+stdout of a run that preceded it, because a re-run changes them and only the file
+carries the run that was published. The two surfaces that can drift this way are the
+ones no guard reads - a commit message and a report - and the check on them is the
+habit, not a script: read `bench/*.json` before writing either.
+
+**Why it is worth a paragraph.** Every number in this repository has a file behind
+it and a guard in front of it. The one time one did not, it was in prose about the
+numbers rather than in them, which is where a reader is least able to check it.
