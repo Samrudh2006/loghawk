@@ -85,6 +85,15 @@ FIGURES = [
      "1,000,000 CSIC lines, single run, peak RSS in the same file", "{:,}", ""),
     ("Events parsed from 1,000,000 lines", SCALE, ["events_parsed"],
      "the same run as the throughput figure", "{:,}", ""),
+    # Published in SCALE.md and the README since the throughput figure was split: a
+    # lines/s number on its own is a property of the input, and these are what make it
+    # comparable, so they are figures in their own right.
+    ("Throughput, events per second", SCALE, ["triage_events_per_second"],
+     "the same run as the lines/s figure: 73,128 events through parse, rules, scoring "
+     "and correlation", "{:,}", ""),
+    ("Events per line", SCALE, ["events_per_line"],
+     "how many of the input's lines become events, which is what makes a lines/s figure "
+     "comparable or not", "%g", ""),
     ("Stream throughput, events per second", STREAM, ["result.events_per_second"],
      "10,000,000 events through the bounded-state follower", "{:,}",
      "Streaming events per second"),

@@ -257,6 +257,30 @@
    "hub_name": ""
   },
   {
+   "name": "Throughput, events per second",
+   "value": "7,741",
+   "file": "bench/scale.json",
+   "keys": [
+    "triage_events_per_second"
+   ],
+   "computed": 7741,
+   "note": "the same run as the lines/s figure: 73,128 events through parse, rules, scoring and correlation",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Events per line",
+   "value": "0.0731",
+   "file": "bench/scale.json",
+   "keys": [
+    "events_per_line"
+   ],
+   "computed": 0.0731,
+   "note": "how many of the input's lines become events, which is what makes a lines/s figure comparable or not",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Stream throughput, events per second",
    "value": "148,297",
    "file": "eval/stream.json",
