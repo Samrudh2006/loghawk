@@ -76,12 +76,16 @@ def main() -> int:
     args = parser.parse_args()
     data = run()
     failures = []
-    for width in ("w1440", "w390"):
-        v = data[width]
-        label = "1440" if width == "w1440" else "390"
+    for width in ("w1440dark", "w390dark", "w1440light", "w390light"):
+        v = data.get(width)
+        if not v:
+            continue
+        label = {"w1440dark": "1440 dark", "w390dark": "390 dark",
+                 "w1440light": "1440 light", "w390light": "390 light"}[width]
         print("%s: build %s | page %d tall | scrollWidth %d at clientWidth %d"
               % (label, v["build"], v["docHeight"], v["pageScrollWidth"], v["viewportWidth"]))
-        print("   contrast failures: %d" % len(v["contrast"]))
+        print("   contrast failures: %d (worst ratio %.2f on %r)"
+              % (len(v["contrast"]), v.get("minRatio", 0), v.get("minRatioText", "")))
         if v["contrast"]:
             failures.append("%s: %d text node(s) under the contrast floor" % (label, len(v["contrast"])))
         over = [b for b in v["bands"] if b["band"] > args.max_band]

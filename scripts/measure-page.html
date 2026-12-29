@@ -12,9 +12,27 @@ function lum(rgb){var m=rgb.match(/[\d.]+/g);if(!m)return null;
  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];}
 function ratio(a,b){var la=lum(a),lb=lum(b);if(la===null||lb===null)return null;
  var hi=Math.max(la,lb),lo=Math.min(la,lb);return (hi+0.05)/(lo+0.05);}
-function bgOf(doc,el){var n=el;while(n&&n!==doc.documentElement){var st=doc.defaultView.getComputedStyle(n);
- var bg=st.backgroundColor;if(bg&&bg!=='rgba(0, 0, 0, 0)'&&bg!=='transparent')return bg;n=n.parentElement;}
- return 'rgb(255,255,255)';}
+function parseColor(str){var m=String(str).match(/[\d.]+/g);if(!m)return null;
+ return {r:parseFloat(m[0]),g:parseFloat(m[1]),b:parseFloat(m[2]),a:m.length>3?parseFloat(m[3]):1};}
+function over(fg,bg){ // fg over bg, both {r,g,b,a}; returns an opaque rgb() string
+ if(!fg)return null; if(!bg)bg={r:255,g:255,b:255,a:1};
+ var a=fg.a===undefined?1:fg.a;
+ return 'rgb(' + Math.round(fg.r*a+bg.r*(1-a)) + ', ' + Math.round(fg.g*a+bg.g*(1-a)) + ', ' + Math.round(fg.b*a+bg.b*(1-a)) + ')';}
+// A semi-transparent ink scores as solid if it is read as written: --muted at 70%
+// over a light page paints 4.4:1 and reads as the 0.70 ink, and the same token over
+// a dark page paints 1.1:1 while the ratio function reports the ink's own colour.
+// So the background is resolved by compositing every translucent layer up to the
+// page, and the text colour is composited over the result before the ratio.
+function bgOf(doc,el){var layers=[],n=el;
+ while(n&&n!==doc.documentElement){var st=doc.defaultView.getComputedStyle(n);
+  var c=parseColor(st.backgroundColor);
+  if(c&&c.a>0){layers.push(c); if(c.a>=1)break;}
+  n=n.parentElement;}
+ var base=parseColor(doc.defaultView.getComputedStyle(doc.documentElement).backgroundColor);
+ if(!base||base.a<1)base={r:255,g:255,b:255,a:1};
+ var out=base;
+ for(var i=layers.length-1;i>=0;i--){out=parseColor(over(layers[i],out));}
+ return 'rgb(' + out.r + ', ' + out.g + ', ' + out.b + ')';}
 function painted(doc, el){
   var st = doc.defaultView.getComputedStyle(el);
   if (st.display === 'none' || st.visibility === 'hidden' || parseFloat(st.opacity) === 0) return false;
@@ -100,8 +118,10 @@ function columnFaults(doc){
   return out;
 }
 
-function measure(frame){
+function measure(frame, theme){
+ var doc0=frame.contentDocument;
  var doc=frame.contentDocument, win=frame.contentWindow;
+ if (theme) { doc.documentElement.setAttribute('data-theme', theme); }
  // Scroll the whole page once before measuring: an image that has not been
  // reached reports naturalWidth 0, which reads as a blank band that is not there.
  try { var total = doc.documentElement.scrollHeight;
@@ -144,8 +164,11 @@ function measure(frame){
   var st=win.getComputedStyle(el);if(st.visibility==='hidden'||st.display==='none')continue;
   var size=parseFloat(st.fontSize),weight=parseInt(st.fontWeight,10)||400;
   var large=size>=24||(size>=18.66&&weight>=700);
-  var rt=ratio(st.color,bgOf(doc,el));
-  if(rt!==null&&rt<(large?3:4.5))out.contrast.push({text:t.slice(0,30),ratio:Math.round(rt*100)/100,size:size});
+  var bg=bgOf(doc,el);
+  var ink=over(parseColor(st.color),parseColor(bg));
+  var rt=ratio(ink,bg);
+  if(rt!==null){ if(out.minRatio===undefined||rt<out.minRatio){out.minRatio=Math.round(rt*100)/100; out.minRatioText=t.slice(0,30);}
+   if(rt<(large?3:4.5))out.contrast.push({text:t.slice(0,30),ratio:Math.round(rt*100)/100,size:size}); }
   n++;}
  out.docHeight=Math.round(doc.body.scrollHeight);
  out.pageScrollWidth=doc.documentElement.scrollWidth;
@@ -157,8 +180,10 @@ var done=0;
 function go(){ if(++done<2) return;
  setTimeout(function(){
  document.getElementById('out').textContent=JSON.stringify({
-   w1440:measure(document.getElementById('f1440')),
-   w390:measure(document.getElementById('f390'))});}, 2500);}
+   w1440dark:measure(document.getElementById('f1440'), 'dark'),
+   w390dark:measure(document.getElementById('f390'), 'dark'),
+   w1440light:measure(document.getElementById('f1440'), 'light'),
+   w390light:measure(document.getElementById('f390'), 'light')});}, 2500);}
 document.getElementById('f1440').addEventListener('load',go);
 document.getElementById('f390').addEventListener('load',go);
 </script>
