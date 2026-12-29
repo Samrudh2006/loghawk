@@ -13,8 +13,8 @@ import os
 import unittest
 
 from loghawk.parsers import parse_file
-from loghawk.rules import (compile_spec, load_rules, matches, matches_reference,
-                           _REGEX)
+from loghawk.rules import (compile_spec, load_rules, matches, matches_compiled,
+                           matches_reference, _REGEX)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLES = os.path.join(ROOT, "samples")
@@ -101,6 +101,20 @@ class CompiledMatcherTests(unittest.TestCase):
         with self.assertRaises(ValueError) as raised:
             load_rule(payload, "test.json")
         self.assertIn("LH-TEST-BADRE", str(raised.exception))
+
+    def test_a_rule_built_by_hand_still_holds_its_compiled_tree(self):
+        # The engine reads rule.compiled_match, not the JSON, so a Rule built
+        # anywhere - a test, the lab, a stream runner - has to carry the tree too.
+        # Without it the engine would evaluate an empty condition list and match
+        # every event, which is the quietest way to lose a detection set.
+        from loghawk.rules import Rule
+        rule = Rule(id="LH-TEST-001", title="hand built", match={"user": "root"})
+        self.assertTrue(matches_compiled({"user": "root"}, rule.compiled_match))
+        self.assertFalse(matches_compiled({"user": "admin"}, rule.compiled_match))
+        self.assertIsNone(rule.compiled_follows)
+        followed = Rule(id="LH-TEST-002", title="hand built", match={"user": "root"},
+                        follows={"match": {"host": "web1"}})
+        self.assertTrue(matches_compiled({"host": "web1"}, followed.compiled_follows))
 
     def test_the_awkward_specs_decide_the_same(self):
         for spec in AWKWARD:

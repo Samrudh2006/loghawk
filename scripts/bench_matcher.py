@@ -54,23 +54,30 @@ def measure(lines: list) -> dict:
     with open(path, "w", encoding="utf-8") as handle:
         handle.writelines(lines)
 
-    compiled = engine.matches
-    reference = rules_mod.matches_reference
+    # The engine walks each rule's compiled tree. To measure the dict walk it
+    # replaced, the same engine is pointed at a function that takes the tree back
+    # to the spec it came from and runs the uncompiled matcher on that.
+    compiled = engine.matches_compiled
+    spec_of = {id(rule.compiled_match): rule.match for rule in rules}
+
+    def reference(flat, node):
+        return rules_mod.matches_reference(flat, spec_of[id(node)])
+
     slow, fast, answers = [], [], set()
     try:
         for _ in range(RUNS):
-            engine.matches = reference
+            engine.matches_compiled = reference
             start = time.perf_counter()
             result = engine.triage_files([path], rules, fmt="weblog")
             slow.append(time.perf_counter() - start)
             answers.add((result.stats()["events"], len(result.alerts)))
-            engine.matches = compiled
+            engine.matches_compiled = compiled
             start = time.perf_counter()
             result = engine.triage_files([path], rules, fmt="weblog")
             fast.append(time.perf_counter() - start)
             answers.add((result.stats()["events"], len(result.alerts)))
     finally:
-        engine.matches = compiled
+        engine.matches_compiled = compiled
         os.unlink(path)
     if len(answers) != 1:
         raise SystemExit("the two matchers did not agree on the run: %s" % sorted(answers))

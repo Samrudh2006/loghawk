@@ -15,7 +15,7 @@ from .profile import RequestProfile, profile_fields
 from .redact import redact as _redact
 from .model import Alert, Event, Incident
 from .parsers import ONE_LINE_PER_EVENT, nonblank_lines, parse_file, sniff
-from .rules import Rule, matches
+from .rules import Rule, matches_compiled
 
 SortKey = float
 
@@ -459,7 +459,7 @@ class Engine:
             if rule.kind == "baseline":
                 self._check_baseline(rule, event, flat, key)
                 continue
-            if not matches(flat, rule.match):
+            if not matches_compiled(flat, rule.compiled_match):
                 continue
             group = self._group_key(rule, flat)
             pre_key = (rule.id, group)
@@ -514,7 +514,7 @@ class Engine:
 
         # Remember events that later rules may require as a precondition.
         for rule in self._rules_for(event.source):
-            if rule.follows and matches(flat, rule.follows.get("match", {})):
+            if rule.follows and matches_compiled(flat, rule.compiled_follows):
                 pre_key = (rule.id, self._group_key(rule, flat))
                 if pre_key not in self._pre_history:
                     self._pre_history[pre_key] = collections.deque(

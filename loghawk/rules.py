@@ -68,6 +68,17 @@ class Rule:
     # parameters are in ``baseline`` so they are reviewable in the same file.
     kind: str = "match"
     baseline: Dict[str, Any] = field(default_factory=dict)
+    # The compiled form of ``match`` and of ``follows.match``, built once here so
+    # the engine never pays for a lookup per event. A rule built by hand in a test
+    # gets it too, which is the point: there is no way to hold a Rule whose
+    # conditions are still JSON.
+    compiled_match: tuple = field(default=(), repr=False, compare=False)
+    compiled_follows: Optional[tuple] = field(default=None, repr=False, compare=False)
+
+    def __post_init__(self) -> None:
+        self.compiled_match = compile_spec(self.match or {})
+        follows = self.follows.get("match") if isinstance(self.follows, dict) else None
+        self.compiled_follows = compile_spec(follows) if follows else None
 
     @property
     def data_source(self) -> str:
@@ -281,6 +292,11 @@ def _compiled(spec: Dict[str, Any]) -> tuple:
 def matches(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
     """Evaluate one condition spec against a flattened event."""
     return _match_node(flat, _compiled(spec))
+
+
+def matches_compiled(flat: Dict[str, Any], node: tuple) -> bool:
+    """Evaluate a node from :func:`compile_spec` - the path the engine takes."""
+    return _match_node(flat, node)
 
 
 def matches_reference(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
