@@ -100,6 +100,10 @@ class RunResult:
     # Files where the format promised one event per line and some lines produced
     # none. A dropped line is a missed attack that looks like clean traffic.
     parse_gaps: List[Dict[str, object]] = field(default_factory=list)
+    # Entries inside a directory that are not files at all - a pipe, a socket, a
+    # device. They are not logs and cannot be read, but skipping them in silence
+    # means a directory was only partly covered without saying so.
+    skipped_inputs: List[Dict[str, str]] = field(default_factory=list)
 
     def stats(self) -> Dict[str, object]:
         return {
@@ -115,6 +119,7 @@ class RunResult:
             "redacted_values": self.redacted_values,
             "dropped_lines": sum(int(gap["dropped"]) for gap in self.parse_gaps),
             "parse_gaps": self.parse_gaps,
+            "skipped_inputs": self.skipped_inputs,
             "elapsed_seconds": round(self.elapsed_seconds, 2),
         }
 
@@ -676,8 +681,15 @@ def _file_kind(mode: int) -> str:
     return "not a regular file"
 
 
-def expand_paths(paths: List[str]) -> List[str]:
-    """Files in, files out: directories become the regular files inside them."""
+def expand_paths(paths: List[str], skipped: Optional[List[Dict[str, str]]] = None
+                 ) -> List[str]:
+    """Files in, files out: directories become the regular files inside them.
+
+    A directory can hold things that are not files - a pipe a capture is writing
+    into, a socket. They are left out of the run, and named in `skipped` when the
+    caller asks for them, because a directory that was only partly read must not
+    look like a directory that was fully read.
+    """
     missing = [path for path in paths if not os.path.isdir(path) and not os.path.exists(path)]
     if missing:
         # A typo in a path used to surface as a FileNotFoundError traceback from
@@ -717,6 +729,12 @@ def expand_paths(paths: List[str]) -> List[str]:
                     candidate = os.path.join(root, name)
                     if os.path.isfile(candidate):
                         expanded.append(candidate)
+                    elif skipped is not None:
+                        try:
+                            skipped.append({"path": candidate,
+                                            "kind": _file_kind(os.stat(candidate).st_mode)})
+                        except OSError:
+                            skipped.append({"path": candidate, "kind": "unreadable"})
         else:
             expanded.append(path)
     return expanded
@@ -734,7 +752,8 @@ def triage_files(
 ) -> RunResult:
     engine = Engine(rules, asset_weights=asset_weights, correlate_window=correlate_window,
                     profile=profile, redact=redact)
-    paths = expand_paths(list(paths))
+    skipped: List[Dict[str, str]] = []
+    paths = expand_paths(list(paths), skipped)
     if not paths:
         raise NoInputFiles("no files to read: that path is a directory with nothing in it")
     if fmt == "auto":
@@ -795,7 +814,9 @@ def triage_files(
                         }
                     )
 
-    return engine.run(stream())
+    result = engine.run(stream())
+    result.skipped_inputs = skipped
+    return result
 
 
 def write_run(result: RunResult, out_dir: str, meta: Optional[Dict[str, object]] = None) -> str:

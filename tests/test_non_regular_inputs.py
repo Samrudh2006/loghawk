@@ -46,6 +46,21 @@ class NonRegular(unittest.TestCase):
         self.assertNotIn("wait on a pipe", run.stderr)
         self.assertIn("loghawk reads files, and this is not one", run.stderr)
 
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "no named pipes on this platform")
+    def test_a_pipe_inside_a_directory_is_skipped_by_name_not_silently(self):
+        # A capture writing into a directory leaves a fifo there. The walk left it out
+        # without a word, so a directory that was only partly read looked fully read.
+        directory = os.path.join(self.dir, "logs")
+        os.makedirs(directory)
+        shutil.copy(os.path.join(ROOT, "samples", "openssh-sample.txt"),
+                    os.path.join(directory, "auth.log"))
+        os.mkfifo(os.path.join(directory, "live.pipe"))
+        run = _triage(directory, timeout=60)
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertIn("skipped", run.stderr)
+        self.assertIn("live.pipe", run.stderr)
+        self.assertIn("a named pipe is not a regular file", run.stderr)
+
     def test_a_regular_file_beside_nothing_odd_still_runs(self):
         path = os.path.join(self.dir, "auth.log")
         shutil.copy(os.path.join(ROOT, "samples", "openssh-sample.txt"), path)
