@@ -98,7 +98,7 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
         return {"seq": seq, "ts": ts, "node": node, "audit_id": "", "types": [],
                 "argv": {}, "exe": "", "comm": "", "key": "", "terminal": "",
                 "syscall": "", "success": "", "proctitle": "", "cmd": "",
-                "user": "", "raw": ""}
+                "pid": "", "ppid": "", "user": "", "raw": ""}
 
     def build(group: dict) -> Event:
         types = group["types"]
@@ -153,6 +153,11 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
                 "terminal": group["terminal"],
                 "syscall": group["syscall"],
                 "success": group["success"],
+                # The pid and its parent, which auditd records and nothing else on
+                # this side carries: a rule about a burst of commands from one
+                # parent has nothing to group by without them.
+                "pid": group["pid"],
+                "ppid": group["ppid"],
                 # The same two names the Sysmon parser fills, so a Sigma rule
                 # written for process creation reads the same fields whichever
                 # operating system produced the event.
@@ -206,7 +211,8 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
             elif record_type == "PROCTITLE":
                 group["proctitle"] = fields.get("proctitle", "")
             else:
-                for key in ("exe", "comm", "key", "terminal", "syscall", "success", "cmd"):
+                for key in ("exe", "comm", "key", "terminal", "syscall", "success", "cmd",
+                            "pid", "ppid"):
                     if fields.get(key):
                         group[key] = fields[key]
                 if fields.get("auid"):

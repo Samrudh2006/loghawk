@@ -208,3 +208,11 @@ class AusearchEnvelopeTests(unittest.TestCase):
         self.assertEqual("audit_event", kinds["82"],
                          "a rename was published as a process creation")
         self.assertEqual("process_create", kinds["59"])
+
+    def test_the_record_s_pid_and_parent_pid_are_carried(self):
+        events = self._parse([
+            'type=SYSCALL msg=audit(1723042099.100:21): arch=c000003e syscall=59 success=yes '
+            'exit=0 ppid=1300 pid=1301 comm="lsmod" exe="/usr/sbin/lsmod" key="exec"',
+        ])
+        self.assertEqual("1301", events[0].fields["pid"])
+        self.assertEqual("1300", events[0].fields["ppid"])
