@@ -169,3 +169,27 @@ So the numbers this page's own measure prints are corroborated where they matter
 120px floor. They disagree in one place - the page measure also prints a 34px
 trailing emptiness on `button.searchbtn`, which the proven tool does not treat as
 a column - and where they disagree the proven tool is the one to believe.
+
+## Probe notes: three ways a check answers a question nobody asked
+
+Every one of these produced a confident, plausible, wrong answer today.
+
+**A file:// probe cannot read an http iframe.** A probe page opened from disk and
+pointing an iframe at a served page gets `contentDocument === null`, so every
+lookup inside it returns null and the probe reports "no toggle" on a page that has
+one. Serve the probe from the same origin as the page, or the answer is about the
+origin, not the page.
+
+**A CDP `Page.navigate` can leave the target on about:blank.** The evaluate then
+runs against a blank document - `document.scripts.length === 0` is the tell - and
+every element you look for is missing. Print one fact you know must be true (the
+script count, the title, the URL) beside the fact you are testing, so a blank page
+cannot pass for an empty result.
+
+**A check that passes on something that decides nothing.** The theme guard's first
+version looked for `prefers-color-scheme: dark` anywhere in the page and found it
+in `<meta name="theme-color" media="(prefers-color-scheme: dark)">`, which colours
+the browser chrome and decides nothing about the page. It has to match the
+`matchMedia` call inside the script that sets the attribute. The same shape as
+`--muted` scoring 7:1 while painting 2.8: a check on the token instead of on what
+the token does.

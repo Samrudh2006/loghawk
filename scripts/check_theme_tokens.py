@@ -41,16 +41,15 @@ def tokens(block: str) -> dict:
             re.findall(r"(--[a-z0-9-]+)\s*:\s*([^;}]+)", block)}
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--file", default=PAGE)
-    args = parser.parse_args(argv)
-    html = open(args.file, encoding="utf-8").read()
+PAGES = ("index.html", "privacy.html", "terms.html", "404.html", "console.html", "facts.html")
+
+
+def page_problems(path: str) -> tuple:
+    """What a page is missing, and whether it has a dark palette to hold at all."""
+    html = open(os.path.join(ROOT, path), encoding="utf-8").read()
+    problems = []
     styles = STYLE.findall(html)
-    if not styles:
-        print("FAIL %s has no <style> block" % os.path.basename(args.file), file=sys.stderr)
-        return 1
-    problems = 0
+    dark_palette = bool(re.search(r'html\[data-theme="dark"\]', html))
     checked = 0
     for css in styles:
         roots = ROOT_BLOCK.findall(css)
@@ -68,34 +67,55 @@ def main(argv=None) -> int:
                 continue
             checked += 1
             if name not in dark:
-                print("FAIL %s is set in :root (%s) and never in the dark theme, so the "
-                      "light value paints on the dark page" % (name, light[name]),
-                      file=sys.stderr)
-                problems += 1
-    # A palette nobody can reach is not a feature. The page must carry a control
-    # for it and must fall back to the operating system's preference, or the dark
-    # theme is dead code that only a forced attribute can show.
+                problems.append("%s is set in :root (%s) and never in the dark theme, so the "
+                                "light value paints on the dark page" % (name, light[name]))
+    if not dark_palette:
+        return problems, checked, False
+    # A palette nobody can reach is not a feature: the page needs a control, a
+    # stored choice, and the system preference as the fallback.
     if not re.search(r"className\s*=\s*'sys-theme'|class=\"sys-theme\"", html):
-        print("FAIL no theme control: nothing on the page can switch the palette",
-              file=sys.stderr)
-        problems += 1
+        problems.append("no theme control: nothing on the page can switch the palette")
     if not re.search(r"localStorage\.setItem\(['\"]theme", html):
-        print("FAIL the theme control never records the choice, so the next page "
-              "cannot follow it", file=sys.stderr)
-        problems += 1
-    # Not the <meta name="theme-color" media="(prefers-color-scheme: dark)"> tag:
-    # that colours the browser chrome and decides nothing. The fallback has to be
-    # in the script that sets the attribute.
+        problems.append("the theme control never records the choice, so the next page "
+                        "cannot follow it")
+    # Not the <meta name="theme-color" media="(prefers-color-scheme: dark)"> tag: that
+    # colours the browser chrome and decides nothing. The fallback has to be the
+    # matchMedia call in the script that sets the attribute.
     if not re.search(r"matchMedia\(\s*['\"]\(prefers-color-scheme:\s*dark\)", html):
-        print("FAIL the theme is only ever read from storage: a visitor whose system "
-              "is dark gets light", file=sys.stderr)
-        problems += 1
+        problems.append("the theme is only ever read from storage: a visitor whose system "
+                        "is dark gets light")
+    return problems, checked, True
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--file", default=None,
+                        help="check one page instead of the six the site ships")
+    args = parser.parse_args(argv)
+    pages = (args.file,) if args.file else PAGES
+    problems = 0
+    themed = 0
+    tokens_checked = 0
+    for path in pages:
+        full = os.path.join(ROOT, path) if args.file is None else args.file
+        if not os.path.exists(full):
+            continue
+        found, checked, dark = page_problems(path if args.file is None else path)
+        tokens_checked += checked
+        if not dark:
+            print("note %s has no dark palette, so it has no control to hold" % path)
+            continue
+        themed += 1
+        for line in found:
+            print("FAIL %s: %s" % (path, line), file=sys.stderr)
+            problems += 1
     if problems:
         print("  fix: give the dark theme its own value for each token, and a control "
-              "that reaches it", file=sys.stderr)
+              "that reaches it (scripts/apply_theme_control.py)", file=sys.stderr)
         return 1
-    print("%d colour token(s) in both themes; theme control present, records its choice, "
-          "and falls back to the system preference" % checked)
+    print("%d page(s) with a dark palette, each with a control that records its choice "
+          "and falls back to the system preference; %d colour token(s) in both themes"
+          % (themed, tokens_checked))
     return 0
 
 
