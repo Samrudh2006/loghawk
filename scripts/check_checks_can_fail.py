@@ -55,6 +55,17 @@ NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
 # the start of the next run.
 BACKUP_DIR = os.path.join(tempfile.gettempdir(), "loghawk-audit-backup")
 MANIFEST = os.path.join(BACKUP_DIR, "manifest.json")
+# A marker that exists only while an artefact is mutated. A kill leaves it behind,
+# which is a positive statement that the last audit died mid-mutation - more reliable
+# than inferring it from a file's contents, and it lets the next run say what happened
+# instead of guessing.
+MARKER_NAME = "in-progress"
+
+
+def marker() -> str:
+    """The marker's path, derived from BACKUP_DIR so a test that moves the backup
+    directory moves the marker with it."""
+    return os.path.join(BACKUP_DIR, MARKER_NAME)
 
 
 def backup(artefact: str, original: str) -> None:
@@ -68,6 +79,8 @@ def backup(artefact: str, original: str) -> None:
     entries[artefact] = name
     with open(MANIFEST, "w", encoding="utf-8") as handle:
         json.dump(entries, handle, indent=1, sort_keys=True)
+    with open(marker(), "a", encoding="utf-8") as handle:
+        handle.write(artefact + "\n")
 
 
 def drop_backup(artefact: str) -> None:
@@ -81,8 +94,29 @@ def drop_backup(artefact: str) -> None:
     if entries:
         with open(MANIFEST, "w", encoding="utf-8") as handle:
             json.dump(entries, handle, indent=1, sort_keys=True)
+        if os.path.exists(marker()):
+            keep = [line for line in open(marker(), encoding="utf-8").read().splitlines()
+                    if line and line != artefact]
+            with open(marker(), "w", encoding="utf-8") as handle:
+                handle.write("".join(line + "\n" for line in keep))
     else:
         shutil.rmtree(BACKUP_DIR, ignore_errors=True)
+
+
+def restore_before_anything():
+    """The first thing a full gate run does: report a killed audit and undo it.
+
+    A killed run can leave a tracked artefact holding a number the audit wrote on
+    purpose, and the tree then carries it into the next commit. Restoring only when
+    this guard happens to run again is too late, so the gate calls this before any
+    other guard starts and the report says the previous audit died rather than
+    leaving the next reader to work out why a file looks wrong.
+    """
+    if not os.path.exists(BACKUP_DIR):
+        return {"killed": False, "restored": []}
+    killed = os.path.exists(marker())
+    restored = restore_leftovers()
+    return {"killed": killed, "restored": restored}
 
 
 def restore_leftovers() -> list:

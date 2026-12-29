@@ -281,3 +281,17 @@ reason is the corpus itself: it is attack traffic, 39,856 pattern matches over 1
 events, so gates rarely fire and their cost is pure overhead. With two-character literals
 the gates almost never rejected anything; with longer ones they cost more than the scan
 they saved. Best case over every pattern was 0.018s of 0.416s. It stays out.
+
+**A killed gate run must not change the repository.** `check_checks_can_fail.py` writes a
+wrong number into a tracked artefact on purpose and restores it in a `finally`; a kill can
+outrun the `finally`. On 30 December that happened four times in one night: `llms.txt` came
+back stating a stale recall of 0.2804 after killed `check_all` runs, and nothing caught it
+except the page guard that happens to read that file - so the next commit would have carried
+a wrong published number. Two things now hold it. The audit writes a marker while an artefact
+is mutated and removes it when the audit finishes, so a marker that outlives a run is a
+positive statement that the last run died mid-audit. And `check_all` undoes any leftover
+*before the first guard runs*, printing that a previous audit was killed rather than leaving
+the next reader to work out why a file looks wrong. `tests/test_killed_audit.py` holds both
+halves. A SIGKILL can still leave the file mutated - the marker is what makes the next run
+say so instead of inheriting it silently. The rule is the same family as never reading a
+gate through a pipe: a run's own machinery must not be able to alter the thing it measures.

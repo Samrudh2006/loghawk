@@ -355,6 +355,33 @@ def self_test() -> int:
     return 1
 
 
+def undo_a_killed_audit() -> int:
+    """Before any guard runs: put back anything a killed audit left mutated.
+
+    The audit in check_checks_can_fail.py writes a wrong number into a tracked
+    artefact on purpose and restores it in a finally. A kill can outrun the finally,
+    and then the repository carries the wrong number - once tonight a published rate
+    sat at a stale 0.2804 in llms.txt until a page guard caught it. This runs first
+    so the leftover is reported and undone before anything measures the tree.
+    """
+    path = os.path.join(ROOT, "scripts", "check_checks_can_fail.py")
+    if not os.path.exists(path):
+        return 0
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("check_checks_can_fail", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    outcome = module.restore_before_anything()
+    if outcome["killed"]:
+        print("note a previous audit was killed mid-mutation; restored %s"
+              % (", ".join(outcome["restored"]) or "nothing"))
+    elif outcome["restored"]:
+        print("note restored %s left altered by an audit"
+              % ", ".join(outcome["restored"]))
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--self-test", action="store_true",
@@ -363,6 +390,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
+    undo_a_killed_audit()
     return run_all(verbose=not args.quiet)
 
 
