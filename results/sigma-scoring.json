@@ -1,0 +1,200 @@
+{
+  "sigma_rules": 3163,
+  "expressible": 197,
+  "scored_rules": 197,
+  "benign": {
+    "files_scanned": 680,
+    "files_total": 680,
+    "files_excluded": [
+      "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx",
+      "win2022-evtx/Microsoft-Windows-Sysmon%4Operational.evtx"
+    ],
+    "events": 105834,
+    "alerts": 169,
+    "alerts_per_1000_events": 1.6,
+    "rules_fired": 20,
+    "per_rule": [
+      {
+        "rule": "SIGMA-23b71bc5",
+        "title": "Sysmon Blocked Executable",
+        "severity": "high",
+        "alerts": 37,
+        "files": 6,
+        "events_per_alert": 2860.3783783783783
+      },
+      {
+        "rule": "SIGMA-57b649ef",
+        "title": "Windows Defender Threat Detected",
+        "severity": "high",
+        "alerts": 28,
+        "files": 9,
+        "events_per_alert": 3779.785714285714
+      },
+      {
+        "rule": "SIGMA-8ac03a65",
+        "title": "Sysmon Configuration Change",
+        "severity": "medium",
+        "alerts": 16,
+        "files": 5,
+        "events_per_alert": 6614.625
+      },
+      {
+        "rule": "SIGMA-e2b5163d",
+        "title": "Certificate Private Key Acquired",
+        "severity": "medium",
+        "alerts": 12,
+        "files": 3,
+        "events_per_alert": 8819.5
+      },
+      {
+        "rule": "SIGMA-0badd08f",
+        "title": "User Logoff Event",
+        "severity": "informational",
+        "alerts": 9,
+        "files": 2,
+        "events_per_alert": 11759.333333333334
+      },
+      {
+        "rule": "SIGMA-bc92ca75",
+        "title": "Win Defender Restored Quarantine File",
+        "severity": "high",
+        "alerts": 9,
+        "files": 2,
+        "events_per_alert": 11759.333333333334
+      },
+      {
+        "rule": "SIGMA-951f8d29",
+        "title": "CodeIntegrity - Unsigned Kernel Module Loaded",
+        "severity": "high",
+        "alerts": 8,
+        "files": 2,
+        "events_per_alert": 13229.25
+      },
+      {
+        "rule": "SIGMA-98c3bcf1",
+        "title": "NTLM Logon",
+        "severity": "low",
+        "alerts": 8,
+        "files": 3,
+        "events_per_alert": 13229.25
+      },
+      {
+        "rule": "SIGMA-00bb5bd5",
+        "title": "Windows Firewall Settings Have Been Changed",
+        "severity": "low",
+        "alerts": 7,
+        "files": 6,
+        "events_per_alert": 15119.142857142857
+      },
+      {
+        "rule": "SIGMA-401e5d00",
+        "title": "AppLocker Prevented Application or Script from Running",
+        "severity": "medium",
+        "alerts": 7,
+        "files": 4,
+        "events_per_alert": 15119.142857142857
+      },
+      {
+        "rule": "SIGMA-6d444368",
+        "title": "Failed DNS Zone Transfer",
+        "severity": "medium",
+        "alerts": 5,
+        "files": 1,
+        "events_per_alert": 21166.8
+      },
+      {
+        "rule": "SIGMA-1a4bd6e3",
+        "title": "USB Device Plugged",
+        "severity": "low",
+        "alerts": 4,
+        "files": 3,
+        "events_per_alert": 26458.5
+      },
+      {
+        "rule": "SIGMA-2afe6582",
+        "title": "Windows Defender Malware Detection History Deletion",
+        "severity": "informational",
+        "alerts": 4,
+        "files": 3,
+        "events_per_alert": 26458.5
+      },
+      {
+        "rule": "SIGMA-02c39d30",
+        "title": "A Member Was Removed From a Security-Enabled Global Group",
+        "severity": "low",
+        "alerts": 3,
+        "files": 3,
+        "events_per_alert": 35278.0
+      },
+      {
+        "rule": "SIGMA-66b6be3d",
+        "title": "Local User Creation",
+        "severity": "low",
+        "alerts": 3,
+        "files": 1,
+        "events_per_alert": 35278.0
+      },
+      {
+        "rule": "SIGMA-c43c26be",
+        "title": "A Member Was Added to a Security-Enabled Global Group",
+        "severity": "low",
+        "alerts": 3,
+        "files": 1,
+        "events_per_alert": 35278.0
+      },
+      {
+        "rule": "SIGMA-557e3bd3",
+        "title": "AppLocker Application Would Have Been Blocked",
+        "severity": "low",
+        "alerts": 2,
+        "files": 2,
+        "events_per_alert": 52917.0
+      },
+      {
+        "rule": "SIGMA-58c0bff0",
+        "title": "Certificate Exported From Local Certificate Store",
+        "severity": "medium",
+        "alerts": 2,
+        "files": 2,
+        "events_per_alert": 52917.0
+      },
+      {
+        "rule": "SIGMA-693a44e9",
+        "title": "Sysmon File Executable Creation Detected",
+        "severity": "medium",
+        "alerts": 1,
+        "files": 1,
+        "events_per_alert": 105834.0
+      },
+      {
+        "rule": "SIGMA-7ec15688",
+        "title": "The Windows Defender Firewall Service Failed To Load Group Policy",
+        "severity": "low",
+        "alerts": 1,
+        "files": 1,
+        "events_per_alert": 105834.0
+      }
+    ]
+  },
+  "attack": {
+    "captures": 6,
+    "events": 69,
+    "captures_with_an_alert": 1,
+    "rules_that_fired": 1,
+    "by_rule": {
+      "SIGMA-53ad8e36": [
+        "4794_DSRM_password_change_t1098.evtx.xml"
+      ]
+    }
+  },
+  "hand_written": {
+    "rules": 35,
+    "events": 105834,
+    "alerts": 22,
+    "alerts_per_1000_events": 0.21,
+    "rules_fired": 4,
+    "captures_with_an_alert": 6,
+    "captures": 6
+  },
+  "benign_complete": true
+}

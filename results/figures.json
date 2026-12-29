@@ -554,13 +554,57 @@
    "hub_name": ""
   },
   {
+   "name": "SigmaHQ rules, alerts per 1,000 benign events",
+   "value": "1.60",
+   "file": "results/sigma-scoring.json",
+   "keys": [
+    "benign.alerts_per_1000_events"
+   ],
+   "computed": 1.6,
+   "note": "197 converted SigmaHQ rules over the same 680 benign evtx files the hand-written Windows rules are measured on",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "SigmaHQ rules that fired on benign activity",
+   "value": "20/197",
+   "file": "results/sigma-scoring.json",
+   "keys": [
+    "benign.rules_fired",
+    "scored_rules"
+   ],
+   "computed": [
+    20,
+    197
+   ],
+   "note": "of the rules scored; the hand-written Windows set fires 4 of 35 on the same files",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "ATT&CK captures alerted by the SigmaHQ rules",
+   "value": "1/6",
+   "file": "results/sigma-scoring.json",
+   "keys": [
+    "attack.captures_with_an_alert",
+    "attack.captures"
+   ],
+   "computed": [
+    1,
+    6
+   ],
+   "note": "the six captures in samples/evtx; the hand-written rules alert on all six",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Tests collected",
-   "value": "532",
+   "value": "534",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 532,
+   "computed": 534,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

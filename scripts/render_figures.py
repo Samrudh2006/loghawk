@@ -163,6 +163,21 @@ FIGURES = [
      ["expressible", "sigma_rules"],
      "scripts/import_sigma.py over a SigmaHQ checkout; the rest are counted by reason "
      "in docs/SIGMA-IMPORT.md", ("{:,}", "{:,}"), ""),
+    # The SigmaHQ set scored on the same benign files and the same captures as the
+    # hand-written rules: noise per 1,000 events, and how much of the attack set it
+    # caught.
+    ("SigmaHQ rules, alerts per 1,000 benign events", "results/sigma-scoring.json",
+     ["benign.alerts_per_1000_events"],
+     "197 converted SigmaHQ rules over the same 680 benign evtx files the hand-written "
+     "Windows rules are measured on", "{:.2f}", ""),
+    ("SigmaHQ rules that fired on benign activity", "results/sigma-scoring.json",
+     ["benign.rules_fired", "scored_rules"],
+     "of the rules scored; the hand-written Windows set fires 4 of 35 on the same files",
+     ("{:,}", "{:,}"), ""),
+    ("ATT&CK captures alerted by the SigmaHQ rules", "results/sigma-scoring.json",
+     ["attack.captures_with_an_alert", "attack.captures"],
+     "the six captures in samples/evtx; the hand-written rules alert on all six",
+     ("{:,}", "{:,}"), ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

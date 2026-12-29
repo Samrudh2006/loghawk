@@ -401,7 +401,9 @@ WINDOWS_BENIGN_SOURCE = {
 }
 
 
-def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
+def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN-",
+                         name: str = "Windows false positives (benign corpus)",
+                         skip: str = "") -> Dict:
     """Measure the false-positive rate of the Windows rule family on benign activity.
 
     Every event in this corpus is goodware, so every alert a Windows rule raises
@@ -409,11 +411,13 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
     over the same events the engine actually read.
     """
     root = os.path.join(data_dir, "raw", "evtx-baseline")
-    windows_rules = [rule for rule in rules if rule.id.startswith("LH-WIN-")]
+    windows_rules = [rule for rule in rules if rule.id.startswith(prefix)]
     files = sorted(glob.glob(os.path.join(root, "**", "*.evtx"), recursive=True))
+    excluded = [path for path in files if skip and skip in path]
+    files = [path for path in files if not (skip and skip in path)]
     if not files:
         return {
-            "name": "Windows false positives (benign corpus)",
+            "name": name,
             "detail": "corpus not downloaded: run python datasets/fetch.py --only evtx-baseline",
             "precision": None,
             "recall": None,
@@ -426,9 +430,9 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
 
     if not windows_rules:
         return {
-            "name": "Windows false positives (benign corpus)",
-            "detail": "no LH-WIN rules were loaded, so the scan is refused rather than "
-            "cached as zero alerts",
+            "name": name,
+            "detail": "no rules matched the %s prefix, so the scan is refused rather than "
+            "cached as zero alerts" % prefix,
             "precision": None,
             "recall": None,
             "f1": None,
@@ -449,7 +453,13 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
     fingerprint = hashlib.sha256(
         json.dumps([rule.__dict__ for rule in windows_rules], sort_keys=True, default=str).encode("utf-8")
     ).hexdigest()
-    cache_path = os.path.join(root, ".scan-cache.json")
+    # The default prefix keeps the cache file it has always used, so the million-event
+    # scan that produced the published Windows figure is not thrown away; any other
+    # rule set gets its own cache, because a cached count is only valid for the rules
+    # that produced it.
+    cache_path = os.path.join(
+        root, ".scan-cache.json" if prefix == "LH-WIN-"
+        else ".scan-cache-%s.json" % prefix.strip("-").lower())
     cache: Dict[str, Dict] = {}
     if os.path.exists(cache_path):
         try:
@@ -514,7 +524,12 @@ def suite_windows_benign(data_dir: str, rules: List[Rule]) -> Dict:
     per_rule.sort(key=lambda item: (-item["alerts"], item["rule"]))
 
     return {
-        "name": "Windows false positives (benign corpus)",
+        "name": name,
+        "files_scanned": scanned,
+        "files_total": len(files),
+        "files_excluded": [os.path.relpath(path, root) for path in excluded],
+        "rules": len(windows_rules),
+        "rules_fired": sum(1 for rule in windows_rules if fired.get(rule.id, 0)),
         "detail": "%d evtx files, %d events of ordinary Windows activity from %s (%s). Every alert "
         "raised on this corpus is a false positive by construction: %d alerts, %.2f per 1,000 events, "
         "%d of %d Windows rules fired."

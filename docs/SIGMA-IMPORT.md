@@ -46,3 +46,32 @@ test for the behaviour it was supposed to have:
 Scoring the converted rules on the same captures as the hand-written set is the next
 step, and it needs this number first: 197 rules is a set worth measuring, and the 2,966
 refusals are a work list rather than a gap in the count.
+
+## Scored on the same captures as the hand-written set
+
+`scripts/score_sigma.py` runs those 197 converted rules over the corpora the 70 hand-written
+rules are already measured on, and runs the hand-written Windows rules over the same files in
+the same pass, so the comparison is like for like:
+
+| | hand-written Windows rules | converted SigmaHQ rules |
+| --- | --- | --- |
+| rules | 35 | 197 |
+| events | 105,834 | 105,834 |
+| alerts on benign activity | 22 | 169 |
+| alerts per 1,000 events | 0.21 | 1.60 |
+| rules that fired at least once | 4 | 20 |
+| ATT&CK captures alerted (of 6) | 6 | 1 |
+
+Two honest readings. The community rules are **7.6 times noisier** on ordinary Windows
+activity than the hand-written set, and on these six ATT&CK captures they catch one where
+the hand-written rules catch all six. That is not an argument that Sigma's rules are bad:
+it is what a generic rule set does on a corpus it was not written against, and it is
+measured on 197 of 3,163 rules, the subset this model can express at all.
+
+The scan covers 680 of the corpus's 682 files. The two `Microsoft-Windows-Sysmon%4Operational.evtx`
+logs - 763 MB and 199 MB, the bulk of the corpus's events - are excluded and named in
+`results/sigma-scoring.json`, because a single file that large does not finish inside one
+bounded command, and a partial scan is not published as a number: `--write` exits 3 until
+`files_scanned` equals `files_total`. The published Windows figure of 1,026,289 events does
+include them; this comparison deliberately uses the subset both sides can cover in the same
+run, which is why its event count is 105,834.
