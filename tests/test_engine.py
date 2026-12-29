@@ -220,3 +220,41 @@ class DirectoryInput(unittest.TestCase):
             with self.assertRaises(NoInputFiles) as caught:
                 triage_files([empty], self.rules)
         self.assertIn("directory with nothing in it", str(caught.exception))
+
+
+class SniffOncePerFile(unittest.TestCase):
+    """The pre-pass already sniffed each file; the stream must not sniff it again.
+
+    Measured on 50,000 single-line files: a directory took 5.47 s against 2.41 s for
+    the same 50,000 events in one file, and every file was opened for sniffing twice.
+    Carrying the detection over took the directory to 4.87 s. This holds the reuse in
+    place, because the second sniff is invisible in the output and easy to reintroduce.
+    """
+
+    def test_each_file_is_sniffed_once(self):
+        import shutil
+        import tempfile
+        from unittest import mock
+
+        from loghawk import parsers
+        from loghawk.engine import triage_files
+        from loghawk.rules import load_rules
+
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        rules = load_rules([os.path.join(root, "rules")])
+        calls = []
+        real = parsers.sniff
+
+        def counting(path):
+            calls.append(path)
+            return real(path)
+
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        for index in range(3):
+            shutil.copy(os.path.join(root, "samples", "openssh-sample.txt"),
+                        os.path.join(directory, "host%d.log" % index))
+        with mock.patch.object(parsers, "sniff", counting):
+            result = triage_files([directory], rules)
+        self.assertEqual(3, len(calls), calls)
+        self.assertEqual(900, result.stats()["events"])

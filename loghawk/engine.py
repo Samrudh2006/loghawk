@@ -782,6 +782,11 @@ def triage_files(
 
         unreadable = []
         empty_in_walk: set = set()
+        # The pre-pass already sniffed every file that has a shape. Sniffing again in
+        # the stream opens each file a second time: measured on 50,000 single-line
+        # files, that was part of 3.07 s of per-file overhead over the same events in
+        # one file. The answer is carried over instead of recomputed.
+        detected_by_path: Dict[str, str] = {}
         needs_format_advice = False
         for path in paths:
             try:
@@ -791,8 +796,11 @@ def triage_files(
                 size = os.path.getsize(path)
                 head = [] if size == 0 else parsers_mod._head(path, 1)
                 first = head[0] if head else ""
-                if size > 0 and parsers_mod.sniff(path) is not None:
-                    continue
+                if size > 0:
+                    shape = parsers_mod.sniff(path)
+                    if shape is not None:
+                        detected_by_path[path] = shape
+                        continue
             except PermissionError:
                 # Measured: a file the run may not open fell through this pre-pass and
                 # raised a bare traceback from inside the sniffer - Python internals and
@@ -835,10 +843,12 @@ def triage_files(
     def stream() -> Iterator[Event]:
         for path in paths:
             engine.result.files.append(path)
-            detected = fmt if fmt != "auto" else sniff(path)
+            detected = fmt if fmt != "auto" else (detected_by_path.get(path) or sniff(path))
             size_at_open = _size(path)
             produced = 0
-            for event in parse_file(path, fmt=fmt, assume_year=assume_year):
+            # parse_file sniffs again when it is handed "auto", so the detection made
+            # here is passed through instead: one sniff per file, not two.
+            for event in parse_file(path, fmt=detected or fmt, assume_year=assume_year):
                 produced += 1
                 yield event
             size_after = _size(path)
