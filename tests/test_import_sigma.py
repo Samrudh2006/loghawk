@@ -27,6 +27,28 @@ def rule(detection, category="process_creation", product="windows"):
             "detection": detection}
 
 
+class FixtureTests(unittest.TestCase):
+    """The converter's decisions are pinned on ten real Sigma rules in the tree."""
+
+    def test_the_fixture_matches_the_recorded_decisions(self):
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "scripts", "verify_sigma_import.py")
+        spec = importlib.util.spec_from_file_location("verify_sigma_import", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertEqual(0, module.main(["--check"]))
+
+    def test_the_fixture_covers_each_kind_of_decision(self):
+        import json
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "results", "sigma-import-fixture.json")
+        with open(path, encoding="utf-8") as handle:
+            recorded = json.load(handle)
+        self.assertGreaterEqual(recorded["expressible"], 1)
+        self.assertGreaterEqual(len(recorded["refused"]), 8,
+                                "the fixture stopped covering the refusal reasons")
+
+
 class DependencyTests(unittest.TestCase):
     def test_the_dev_extra_declares_pyyaml(self):
         # CI installs -e ".[dev]" and nothing else, so a test that reads Sigma YAML
