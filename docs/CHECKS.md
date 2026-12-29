@@ -193,3 +193,25 @@ the browser chrome and decides nothing about the page. It has to match the
 `matchMedia` call inside the script that sets the attribute. The same shape as
 `--muted` scoring 7:1 while painting 2.8: a check on the token instead of on what
 the token does.
+
+## Decision: two pages are deliberately light
+
+`console.html` and `facts.html` ship one palette. They have no dark block, so they
+have no control, and the theme guard prints "note console.html has no dark palette,
+so it has no control to hold" on every run.
+
+That line is a statement of fact, not a fault, and this is the record of the
+decision so a later pass does not reopen it as a gap:
+
+- The rule settled for this site is that a page which ships a dark palette must let
+  a visitor reach it. It is not that every page must ship one.
+- A one-palette page is a finished page. Adding a dark theme to an 84KB application
+  surface - panels, drawers, a log viewer - to make a column of a table read evenly
+  would be inventing a requirement rather than meeting one.
+- If either page ever grows a dark block, the guard holds it automatically: the
+  control, the stored choice and the system-preference fallback are required of
+  every page that has a palette, with no list to update.
+
+The four pages that do ship a palette - index, privacy, terms, 404 - carry the
+control, record the choice, and fall back to `prefers-color-scheme`, and all four
+measure 0 nodes under 4.5:1 in both themes at both widths.

@@ -113,6 +113,9 @@ def main(argv=None) -> int:
         found, checked, dark = page_problems(path if args.file is None else path)
         tokens_checked += checked
         if not dark:
+            # A statement of fact, not a fault: this site's rule is that a page
+            # shipping a palette must let a visitor reach it, not that every page
+            # must ship one. docs/CHECKS.md records the decision for these two.
             print("note %s has no dark palette, so it has no control to hold" % path)
             continue
         themed += 1
