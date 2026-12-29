@@ -513,5 +513,14 @@ python -m eval.run_eval --suite windows-benign \
 
 <script src="mech.js" defer></script>
 <script>setTimeout(function(){document.documentElement.classList.add("mo-done")},600)</script>
+<script>
+// The page names its own build: build.json is a digest of this file and the figures
+// it draws, so a served page can be matched to a commit without trusting a cache or a
+// timestamp. Regenerate it with scripts/stamp_build.py --write.
+fetch('./build.json', {cache: 'no-store'}).then(function(r){return r.json()}).then(function(b){
+  document.documentElement.setAttribute('data-build', b.digest);
+  document.documentElement.setAttribute('data-build-files', Object.keys(b.files).length);
+}).catch(function(){});
+</script>
 </body>
 </html>

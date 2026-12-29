@@ -1,0 +1,80 @@
+"""Stamp the page with a digest of its own bytes, so a served page names its build.
+
+The whole argument about a stale deploy comes from not being able to say which build
+a page is. GitHub Pages here serves from the branch with max-age=600 and no deploy
+step to write a commit into the HTML, so the page cannot carry its own SHA at build
+time. It can carry a digest of the files that make it up: this writes build.json from
+index.html and the figures it draws, the page reads it on load and sets
+data-build on the document, and any measurement records what it measured.
+
+    python3 scripts/stamp_build.py --write    # after changing index.html or a figure
+    python3 scripts/stamp_build.py --check    # fails when build.json is stale
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = "index.html"
+OUT = os.path.join(ROOT, "build.json")
+ASSET = re.compile(r'(?:src|href)="(\./docs/[^"]+)"')
+
+
+def assets(page: str) -> list:
+    text = open(os.path.join(ROOT, page), encoding="utf-8").read()
+    return sorted(set(ASSET.findall(text)))
+
+
+def digest() -> dict:
+    files = [PAGE] + assets(PAGE)
+    parts = {}
+    total = hashlib.sha256()
+    for rel in files:
+        raw = open(os.path.join(ROOT, rel), "rb").read()
+        parts[rel] = hashlib.sha256(raw).hexdigest()[:16]
+        total.update(rel.encode() + b"\0" + hashlib.sha256(raw).digest())
+    return {"digest": total.hexdigest()[:16], "files": parts,
+            "note": "sha256 over index.html and the docs/ assets it references, in name "
+                    "order; the page reads this file and sets data-build"}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if not (args.write or args.check):
+        parser.error("pass --write or --check")
+
+    current = digest()
+    if args.write:
+        with open(OUT, "w", encoding="utf-8") as fh:
+            json.dump(current, fh, indent=2)
+            fh.write("\n")
+        print("build.json: digest %s over %d file(s)" % (current["digest"], len(current["files"])))
+        return 0
+
+    if not os.path.exists(OUT):
+        print("build.json is missing; run scripts/stamp_build.py --write")
+        return 1
+    stored = json.load(open(OUT, encoding="utf-8"))
+    if stored.get("digest") != current["digest"]:
+        changed = sorted(set(current["files"]) | set(stored.get("files") or {})
+                         - set(current["files"]))
+        drifted = [f for f in current["files"]
+                   if (stored.get("files") or {}).get(f) != current["files"][f]]
+        print("build.json is stale: the page digest is %s and build.json says %s (%s)"
+              % (current["digest"], stored.get("digest"), ", ".join(drifted) or "file list"))
+        return 1
+    print("build.json names this page: digest %s over %d file(s)"
+          % (current["digest"], len(current["files"])))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

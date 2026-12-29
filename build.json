@@ -1,0 +1,15 @@
+{
+  "digest": "652bde5bd9db0c02",
+  "files": {
+    "index.html": "c9a7d13618efe2ab",
+    "./docs/CLASS-COVERAGE.md": "98eed828e2a12b61",
+    "./docs/charts/architecture.svg": "c76a2657420346de",
+    "./docs/charts/comparison.svg": "2178635773924a66",
+    "./docs/charts/payload-recall.svg": "0c306dada7f7a659",
+    "./docs/charts/precision-recall.svg": "f2edd1f013a72ee9",
+    "./docs/charts/terminal.svg": "1dddc205bed328ca",
+    "./docs/screen-console.png": "ba85ead76307a0f5",
+    "./docs/screen-ticket.png": "b05b4e76659b13bc"
+  },
+  "note": "sha256 over index.html and the docs/ assets it references, in name order; the page reads this file and sets data-build"
+}
