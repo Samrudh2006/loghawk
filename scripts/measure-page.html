@@ -29,6 +29,77 @@ function painted(doc, el){
   }
   return hasBg || hasBorder || media || text;
 }
+
+// Column faults, using kapala's definitions. Trailing emptiness is the space below
+// the last painted thing inside a column's own box, and it only counts where the box
+// paints there (a background unlike its parent's, or a border). Column imbalance is
+// the region where only the taller column has content. A child wider than two thirds
+// of its grid spans columns, and a column whose whole text is a word or two is a
+// label rail: neither is a column, and comparing against one reports a fault that is
+// not there.
+function columnFaults(doc){
+  var out = {grids: 0, columns: 0, trailing: [], imbalance: []};
+  function paints(el, parentBg){
+    var cs = doc.defaultView.getComputedStyle(el), bg = cs.backgroundColor;
+    var opaque = bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && bg !== parentBg;
+    var border = parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.borderBottomWidth) > 0;
+    return opaque || border;
+  }
+  function contentBottom(el){
+    var bottom = el.getBoundingClientRect().top, kids = el.querySelectorAll('*');
+    for (var i = 0; i < kids.length; i++){
+      if (!painted(doc, kids[i])) continue;
+      var r = kids[i].getBoundingClientRect();
+      if (r.width > 0 || r.height > 0) bottom = Math.max(bottom, r.bottom);
+    }
+    return bottom;
+  }
+  function label(el){
+    var t = (el.innerText || '').trim();
+    return el.tagName.toLowerCase() + '.' + String(el.className || '').split(' ')[0];
+  }
+  var all = doc.querySelectorAll('*');
+  for (var i = 0; i < all.length; i++){
+    var grid = all[i], cs = doc.defaultView.getComputedStyle(grid);
+    var gr = grid.getBoundingClientRect();
+    if (gr.width <= 0 || gr.height <= 0) continue;
+    if (!(cs.display.indexOf('grid') === 0 || (cs.display.indexOf('flex') === 0 && cs.flexDirection === 'row'))) continue;
+    var parentBg = cs.backgroundColor, cols = [];
+    for (var k = 0; k < grid.children.length; k++){
+      var kid = grid.children[k], r = kid.getBoundingClientRect();
+      if (r.width <= 0) continue;
+      if (r.width > gr.width * 2 / 3) continue;
+      var text = (kid.innerText || '').trim();
+      if (text && text.split(/\s+/).length <= 2 && text.length <= 20) continue;
+      var cb = contentBottom(kid);
+      cols.push({tag: label(kid), top: r.top, bottom: r.bottom, cb: cb,
+                 trail: Math.round(r.bottom - cb), paints: paints(kid, parentBg)});
+    }
+    if (cols.length < 2) continue;
+    out.grids++; out.columns += cols.length;
+    var rows = [], row = null;
+    for (var c = 0; c < cols.length; c++){
+      if (row === null || Math.abs(cols[c].top - row[0].top) > 40){ row = []; rows.push(row); }
+      row.push(cols[c]);
+    }
+    for (var ri = 0; ri < rows.length; ri++){
+      var items = rows[ri];
+      if (items.length < 2) continue;
+      var maxC = Math.max.apply(null, items.map(function(x){ return x.cb; }));
+      for (var ii = 0; ii < items.length; ii++){
+        var it = items[ii], gap = Math.round(maxC - it.cb);
+        if (gap > 0) out.imbalance.push({px: gap, tag: it.tag, y: Math.round(it.cb)});
+        if (it.paints && it.trail > 0) out.trailing.push({px: it.trail, tag: it.tag, y: Math.round(it.cb)});
+      }
+    }
+  }
+  out.imbalance.sort(function(a, b){ return b.px - a.px; });
+  out.trailing.sort(function(a, b){ return b.px - a.px; });
+  out.imbalance = out.imbalance.slice(0, 8);
+  out.trailing = out.trailing.slice(0, 8);
+  return out;
+}
+
 function measure(frame){
  var doc=frame.contentDocument, win=frame.contentWindow;
  // Scroll the whole page once before measuring: an image that has not been
@@ -37,6 +108,12 @@ function measure(frame){
    for (var y = 0; y < total; y += 400) { win.scrollTo(0, y); } win.scrollTo(0, 0);
  } catch (e) {}
  var out={viewport:frame.style.width, images:[], sections:[], bands:[], contrast:[], wide:[]};
+ out.columns = columnFaults(doc);
+ var dbg={gridsAll:0, kids:[]};
+ for (var di=0; di<doc.querySelectorAll('*').length; di++){ var de=doc.querySelectorAll('*')[di];
+   var ds=doc.defaultView.getComputedStyle(de); if (ds.display.indexOf('grid')===0){ dbg.gridsAll++;
+     dbg.kids.push(de.children.length + '/' + Math.round(de.getBoundingClientRect().width)); } }
+ out.dbg=dbg;
  var imgs=doc.querySelectorAll('img');
  for(var i=0;i<imgs.length;i++){var r=imgs[i].getBoundingClientRect();
   out.images.push({src:imgs[i].getAttribute('src'),
@@ -81,7 +158,7 @@ function go(){ if(++done<2) return;
  setTimeout(function(){
  document.getElementById('out').textContent=JSON.stringify({
    w1440:measure(document.getElementById('f1440')),
-   w390:measure(document.getElementById('f390'))});}, 700);}
+   w390:measure(document.getElementById('f390'))});}, 2500);}
 document.getElementById('f1440').addEventListener('load',go);
 document.getElementById('f390').addEventListener('load',go);
 </script>

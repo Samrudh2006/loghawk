@@ -69,6 +69,8 @@ def run() -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-band", type=int, default=120)
+    parser.add_argument("--max-column-gap", type=int, default=120,
+                        help="largest allowed column imbalance or painted trailing emptiness")
     parser.add_argument("--min-scale", type=float, default=0.6,
                         help="smallest allowed rendered/natural width for any image")
     args = parser.parse_args()
@@ -111,6 +113,24 @@ def main() -> int:
                 print("      %s at %.2f scale, served %s" % (name, scale, cur or name))
             failures.append("%s: %d image(s) render below %.2f of their natural width"
                             % (label, len(small), args.min_scale))
+        cols = v.get("columns") or {}
+        worst_imb = (cols.get("imbalance") or [{}])[0].get("px", 0)
+        worst_trail = (cols.get("trailing") or [{}])[0].get("px", 0)
+        print("   columns: %d grid(s), %d column(s); worst imbalance %dpx, worst painted "
+              "trailing emptiness %dpx (limit %d)"
+              % (cols.get("grids", 0), cols.get("columns", 0), worst_imb, worst_trail,
+                 args.max_column_gap))
+        for kind in ("imbalance", "trailing"):
+            over = [i for i in (cols.get(kind) or []) if i["px"] > args.max_column_gap]
+            for item in over:
+                print("      %s %dpx at y%d in %s" % (kind, item["px"], item["y"], item["tag"]))
+            if over:
+                failures.append("%s: %d column(s) with %s over %dpx"
+                                % (label, len(over), kind, args.max_column_gap))
+        if not cols.get("grids"):
+            # A measure that sees no grids is not a clean page, it is a broken
+            # measure: this page has eight, and a zero here would be quoted.
+            failures.append("%s: the column measure found no grid at all" % label)
         if v["pageScrollWidth"] > v["viewportWidth"]:
             failures.append("%s: the page scrolls sideways (%d > %d)"
                             % (label, v["pageScrollWidth"], v["viewportWidth"]))

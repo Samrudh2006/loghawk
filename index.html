@@ -96,13 +96,13 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .win{color:var(--fg);font-weight:700}
 .mut{color:var(--muted)}
 .note{margin-top:14px;font-size:13.5px;color:var(--muted);max-width:78ch}
-.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0;align-items:start;border:1px solid var(--rule);border-radius:3px;overflow:hidden}
 .cell{padding:20px;border-right:1px solid var(--rule);background:var(--bg2)}
 .cell:last-child{border-right:none}
 .cell h3,.cell h4{margin-top:0;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
 .cell p{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
 .cell code{font-family:var(--mono);font-size:12px;color:var(--fg)}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
 .card{border:1px solid var(--rule);border-radius:3px;padding:22px;background:var(--bg2)}
 .card h3{font-size:17px;margin-bottom:10px;letter-spacing:-.01em}
 .card p{font-size:14px;color:var(--soft)}
@@ -262,7 +262,9 @@ h1,h2,h3,.brand{font-family:var(--mono);letter-spacing:-.01em}
 .strip>div+div:before{content:"  \00b7  ";color:var(--muted)}
 .strip b{font-weight:700}
 .strip span{color:var(--muted);margin-left:6px}
-.grid3,.grid2{display:block}
+/* .grid3 and .grid2 used to be forced to display:block here, outside any
+   media query, so the three interoperability cells and every two-column grid
+   stacked at every width - the desktop page had no side-by-side columns at all. */
 .cell{border:none;border-top:1px solid var(--rule);padding:12px 0;background:transparent;border-radius:0}
 .cell h3{font-size:13px;margin-bottom:3px}
 .cell p{color:var(--soft);font-size:13px}
@@ -416,7 +418,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 </div></section>
 <section id="interop"><div class="wrap">
   <div class="shead"><div><p class="k">interoperability, measured</p><h2>Where the detections can go</h2></div>
-    <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 70/70</h3><p>All 70 rules export as Sigma, parse with pySigma and convert to a <a class="ext" href="https://docs.splunk.com/Documentation/Splunk">Splunk</a> query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 70 rules, 70 documents, 70 parsed, 70 converted. Measured 2026-12-28 with pySigma and the Splunk backend installed, and recorded in <span class="mono">interop/sigma/sigma-summary.json</span>: pySigma is optional, so the check compares this page with that measurement instead of skipping.</p></div><div class="cell"><h3>Wazuh &middot; 19 of 34</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The other 15 are listed by id in <span class="mono">interop/wazuh/wazuh-summary.json</span>.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate.</p></div></div>
+    <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 70/70</h3><p>All 70 rules export as Sigma, parse with pySigma and convert to a <a class="ext" href="https://docs.splunk.com/Documentation/Splunk">Splunk</a> query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 70 rules, 70 documents, 70 parsed, 70 converted. Measured 2026-12-28 with pySigma and the Splunk backend installed, and recorded in <span class="mono">interop/sigma/sigma-summary.json</span>: pySigma is optional, so the check compares this page with that measurement instead of skipping.</p></div><div class="cell"><h3>Wazuh &middot; 19 of 34</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The other 15 are listed by id in <span class="mono">interop/wazuh/wazuh-summary.json</span>.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate. Point it at one host's logs and the run ends in a ticket with the evidence line attached, so the first thing you can hand a reviewer is the log line that fired rather than a rule id.</p></div></div>
     <p class="note"><b>The whole set leaves as an ATT&amp;CK Navigator layer.</b> Sigma and STIX carry one
       rule at a time; <span class="mono">loghawk export --rules rules --format navigator</span> carries the set as a
       coverage map, 70 rules across 43 techniques, scored by how many rules stand behind a technique and not by how
@@ -438,7 +440,11 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 python -m loghawk.cli triage \
   --input /var/log/auth.log /var/log/nginx/access.log \
   --format auto --out runs/today</pre>
-        <p style="margin-top:10px">Optional <span class="mono">[ion]</span> extra adds ION parsing. Python 3.9+.</p></div>
+        <p style="margin-top:10px">Optional <span class="mono">[ion]</span> extra adds ION parsing. Python 3.9+.</p>
+        <p style="margin-top:10px">Nothing else is needed at run time: no service, no database, no network.
+          <span class="mono">python -m loghawk.cli rules</span> prints the 70 loaded rules, which is the
+          quickest way to see that the install worked, and <span class="mono">--version</span> prints what
+          you are running.</p></div>
       <div class="card"><h3>Rebuild the measurement</h3>
         <pre>python datasets/fetch.py
 python -m eval.run_eval --data datasets --out eval
