@@ -26,17 +26,44 @@ the cost of the files themselves. The input's sha256 is `f21e12f07c53e7b9edda030
 | Lines | 200,000 |
 | Events parsed | 199,672 (the same in both runs) |
 | Alerts | 4 (the same in both runs) |
-| One file | 16.67 s - **11,997 lines/s** |
-| 1,000 files | 16.75 s - **11,942 lines/s** |
-| Per-file overhead | **77.0 us** |
+| One file | 16.76 s - **11,936 lines/s** |
+| 1,000 files | 16.99 s - **11,774 lines/s** |
+| Per file, end to end | **17.0 ms** |
+
+## A directory of Windows captures
+
+| | |
+| --- | --- |
+| Files | 330 real Windows Server 2022 event logs |
+| Events parsed | 242,133 |
+| Alerts | 6 |
+| Wall time | 15.27 s - **15,861 events/s** |
+| Per file | **46.3 ms** |
+
+These two sets are **not comparable**, and no ratio between them is published here.
+EVTX is compressed binary that has to be inflated and parsed as XML, one record at
+a time; the HTTP capture is already text with one request per line. Per file the
+Windows capture costs 46.3 ms per file against 17.0 ms
+for the HTTP split, and that gap measures the formats, not the engine. Both numbers
+are here so a reader can size a directory of either kind, and neither is a claim
+about the other.
+
+A mixed directory is a third case worth naming: pointing `triage --input` at
+`datasets/raw/evtx-baseline` itself stops with "cannot identify the log format of 2
+of the 684 file(s)" because that directory also holds the two `.tgz` archives the
+captures arrived in. That is the tool refusing to read files it cannot read rather
+than reporting a clean host for them; unpack the archives, or point at the extracted
+directories, and the run goes ahead.
 
 ## What this does and does not say
 
-It says what a directory of logs costs over the same logs in one file: about
-77.0 us per file, which is the open, the format sniff, the
-read and the bookkeeping, on top of the events themselves. A thousand files is
-1.0x the wall time of one file for this content.
+It says what a directory of logs costs over the same logs in one file: the two runs
+differ by 0.23 s, and the run-to-run spread is 0.14 s, so
+the difference is larger than the noise and no per-file overhead is
+claimed from it. What a file costs end to end in the split run is 17.0 ms,
+almost all of it the parsing of its lines. A thousand files is 1.0x the wall time
+of one file for this content.
 
 It does not say the many-files case is slow in absolute terms, and it is one
-machine, one format and one Python. A directory of Windows captures costs more per
-file than these HTTP lines, because each file is decompressed and parsed as XML.
+machine, one format and one Python. The Windows directory above is the same
+measurement on a different format, and it is reported separately for that reason.

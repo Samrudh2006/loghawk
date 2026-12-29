@@ -100,10 +100,10 @@ FIGURES = [
     # The many-files row is one figure with three keys on purpose: a per-file overhead
     # quoted without the two wall times beside it is a number a reader cannot check.
     ("Many files, one file: the same 200,000 lines", MANY,
-     ["one_file_seconds", "many_files_seconds", "per_file_overhead_us"],
+     ["one_file_seconds", "many_files_seconds", "per_file_ms"],
      "200,000 real NASA access-log lines: one file vs 1,000 files, wall seconds, then "
-     "the per-file overhead in microseconds; the same 199,672 events and 4 alerts either "
-     "way", ("%g", "%g", "%.1f"), "Many files, one file: the same 200,000 lines"),
+     "what a file costs end to end in the split run; the same 199,672 events and 4 "
+     "alerts either way", ("%g", "%g", "%.1f"), "Many files, one file: the same 200,000 lines"),
     ("Many files, events parsed", MANY, ["events"],
      "the same run, identical in one file and in 1,000", "{:,}", ""),
     # The header SVG draws "0 of 11", which is a count of scenarios, not the 0.000

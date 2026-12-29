@@ -26,6 +26,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 SOURCE = os.path.join(ROOT, "datasets", "raw", "nasa", "NASA_access_log_Jul95.gz")
+# A real Windows capture set, measured for its own per-file cost. It is not compared
+# with the HTTP split above: EVTX is compressed binary parsed as XML, and a ratio
+# between the two would be a number that reads well and means nothing.
+EVTX = os.path.join(ROOT, "datasets", "raw", "evtx-baseline", "win2022-evtx")
 LINES = 200_000
 SPLIT = 1_000
 WORK = "/tmp/loghawk-many-files"
@@ -69,6 +73,30 @@ def build_input() -> tuple[int, str]:
     return LINES, digest.hexdigest()
 
 
+def measure_evtx(rules) -> dict:
+    """One real Windows capture directory, timed on its own terms."""
+    from loghawk.engine import triage_files
+
+    if not os.path.isdir(EVTX):
+        raise SystemExit("datasets/raw/evtx-baseline/win2022-evtx is missing; run "
+                         "datasets/fetch.py --only evtx")
+    start = time.perf_counter()
+    result = triage_files([EVTX], rules)
+    seconds = time.perf_counter() - start
+    stats = result.stats()
+    files = len(stats["files"])
+    return {
+        "directory": "datasets/raw/evtx-baseline/win2022-evtx (Nextron evtx-baseline, "
+                     "Apache-2.0), Windows Server 2022 event logs",
+        "files": files,
+        "events": stats["events"],
+        "alerts": len(result.alerts),
+        "seconds": round(seconds, 2),
+        "events_per_second": int(stats["events"] / seconds),
+        "per_file_ms": round(seconds / files * 1000, 1),
+    }
+
+
 def cpu_model() -> str:
     try:
         with open("/proc/cpuinfo", encoding="utf-8") as fh:
@@ -108,7 +136,15 @@ def measure() -> dict:
         raise SystemExit("one file gave %d events/%d alerts and %d files gave %d/%d; the "
                          "split is not the same input"
                          % (one_events, one_alerts, SPLIT, many_events, many_alerts))
-    overhead_us = (many_seconds - one_seconds) / SPLIT * 1_000_000
+    # A difference of two wall times is dominated by run-to-run noise: measured once it
+    # came out at -380 us per file, which is a negative cost. The stable number is what
+    # a file in the split run costs end to end, and the split's own cost is reported as
+    # the spread of the two runs rather than as a subtraction.
+    per_file_ms = many_seconds / SPLIT * 1_000
+    spread = max(max(one_runs) - min(one_runs), max(many_runs) - min(many_runs))
+    extra = many_seconds - one_seconds
+    split_costs = abs(extra) > spread
+    evtx = measure_evtx(rules)
     return {
         "source": "datasets/raw/nasa/NASA_access_log_Jul95.gz (NASA Kennedy Space Center "
                   "HTTP access log, July 1995), first %d lines" % LINES,
@@ -122,10 +158,14 @@ def measure() -> dict:
         "one_file_lines_per_second": int(lines / one_seconds),
         "many_files_seconds": round(many_seconds, 2),
         "many_files_lines_per_second": int(lines / many_seconds),
-        "per_file_overhead_us": round(overhead_us, 1),
+        "per_file_ms": round(per_file_ms, 1),
+        "split_extra_seconds": round(extra, 2),
+        "run_spread_seconds": round(spread, 2),
+        "split_costs_more": split_costs,
         "runs": 2,
         "one_file_runs_seconds": [round(x, 2) for x in one_runs],
         "many_files_runs_seconds": [round(x, 2) for x in many_runs],
+        "evtx": evtx,
         "python": platform.python_version(),
         "cpu": cpu_model(),
         "vcpus": os.cpu_count(),
@@ -168,18 +208,45 @@ the cost of the files themselves. The input's sha256 is `{m['sha256']}`.
 | Alerts | {m['alerts']} (the same in both runs) |
 | One file | {m['one_file_seconds']} s - **{m['one_file_lines_per_second']:,} lines/s** |
 | {m['files']:,} files | {m['many_files_seconds']} s - **{m['many_files_lines_per_second']:,} lines/s** |
-| Per-file overhead | **{m['per_file_overhead_us']} us** |
+| Per file, end to end | **{m['per_file_ms']} ms** |
+
+## A directory of Windows captures
+
+| | |
+| --- | --- |
+| Files | {m['evtx']['files']:,} real Windows Server 2022 event logs |
+| Events parsed | {m['evtx']['events']:,} |
+| Alerts | {m['evtx']['alerts']} |
+| Wall time | {m['evtx']['seconds']} s - **{m['evtx']['events_per_second']:,} events/s** |
+| Per file | **{m['evtx']['per_file_ms']} ms** |
+
+These two sets are **not comparable**, and no ratio between them is published here.
+EVTX is compressed binary that has to be inflated and parsed as XML, one record at
+a time; the HTTP capture is already text with one request per line. Per file the
+Windows capture costs {m['evtx']['per_file_ms']} ms per file against {m['per_file_ms']} ms
+for the HTTP split, and that gap measures the formats, not the engine. Both numbers
+are here so a reader can size a directory of either kind, and neither is a claim
+about the other.
+
+A mixed directory is a third case worth naming: pointing `triage --input` at
+`datasets/raw/evtx-baseline` itself stops with "cannot identify the log format of 2
+of the 684 file(s)" because that directory also holds the two `.tgz` archives the
+captures arrived in. That is the tool refusing to read files it cannot read rather
+than reporting a clean host for them; unpack the archives, or point at the extracted
+directories, and the run goes ahead.
 
 ## What this does and does not say
 
-It says what a directory of logs costs over the same logs in one file: about
-{m['per_file_overhead_us']} us per file, which is the open, the format sniff, the
-read and the bookkeeping, on top of the events themselves. A thousand files is
-{ratio}x the wall time of one file for this content.
+It says what a directory of logs costs over the same logs in one file: the two runs
+differ by {m['split_extra_seconds']} s, and the run-to-run spread is {m['run_spread_seconds']} s, so
+the difference is {'larger than' if m['split_costs_more'] else 'inside'} the noise and no per-file overhead is
+claimed from it. What a file costs end to end in the split run is {m['per_file_ms']} ms,
+almost all of it the parsing of its lines. A thousand files is {ratio}x the wall time
+of one file for this content.
 
 It does not say the many-files case is slow in absolute terms, and it is one
-machine, one format and one Python. A directory of Windows captures costs more per
-file than these HTTP lines, because each file is decompressed and parsed as XML.
+machine, one format and one Python. The Windows directory above is the same
+measurement on a different format, and it is reported separately for that reason.
 """
 
 
@@ -197,7 +264,7 @@ def main() -> int:
         except FileNotFoundError:
             print("bench/many-files.json is missing; run scripts/bench_many_files.py --write")
             return 1
-        missing = [k for k in ("lines", "files", "events", "per_file_overhead_us", "sha256")
+        missing = [k for k in ("lines", "files", "events", "per_file_ms", "sha256", "evtx")
                    if k not in data]
         if missing:
             print("bench/many-files.json is missing fields: %s" % ", ".join(missing))
@@ -222,8 +289,10 @@ def main() -> int:
             print("cannot verify the input hash: datasets/raw/nasa is not fetched "
                   "(run datasets/fetch.py --only nasa); the page and its measurement agree")
             return 0
-        print("many-files benchmark matches its page: %d files, %d events, %s us per file"
-              % (data["files"], data["events"], data["per_file_overhead_us"]))
+        print("many-files benchmark matches its page: %d files, %d events, %s us per "
+              "file end to end, %d Windows files at %s ms each"
+              % (data["files"], data["events"], data["per_file_ms"],
+                 data["evtx"]["files"], data["evtx"]["per_file_ms"]))
         return 0
 
     measurement = measure()
