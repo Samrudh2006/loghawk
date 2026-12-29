@@ -156,11 +156,21 @@ def _expand(entry: dict) -> list:
         if needs_all and len(values) > 1 and WEAKEN_ALL:
             values = values[:1]
         if needs_all and len(values) > 1:
-            # Every value has to hold, which is two conditions on one field. This
-            # model holds one condition per field name in a spec, so writing the
-            # second value would silently replace the first and the rule would
-            # match more than it says. Refused instead.
-            raise Refused("|all over several values is two conditions on one field")
+            # Every value has to hold. The model carries that as one condition on one
+            # field - "field:contains_all: [a, b]" - which is what Sigma's
+            # "field|contains|all" means. Plain equality has no such reading: "field is
+            # a and field is b" cannot hold unless the two values are the same one.
+            if operator == "eq":
+                raise Refused("|all on plain equality is two equalities on one field")
+            grown = []
+            for alternative in alternatives:
+                copy = dict(alternative)
+                copy[name + "_all"] = list(values)
+                grown.append(copy)
+            alternatives = grown
+            if len(alternatives) > MAX_ALTERNATIVES:
+                raise Refused("a selection expands past %d alternatives" % MAX_ALTERNATIVES)
+            continue
 
         grown = []
         for item in values:

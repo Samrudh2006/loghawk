@@ -539,14 +539,14 @@
   },
   {
    "name": "SigmaHQ rules this model can express",
-   "value": "651/3,163",
+   "value": "936/3,163",
    "file": "results/sigma-import.json",
    "keys": [
     "expressible",
     "sigma_rules"
    ],
    "computed": [
-    651,
+    936,
     3163
    ],
    "note": "scripts/import_sigma.py over a SigmaHQ checkout; the rest are counted by reason in docs/SIGMA-IMPORT.md",
@@ -567,7 +567,7 @@
   },
   {
    "name": "SigmaHQ rules that fired on benign activity",
-   "value": "22/651",
+   "value": "22/936",
    "file": "results/sigma-scoring.json",
    "keys": [
     "benign.rules_fired",
@@ -575,7 +575,7 @@
    ],
    "computed": [
     22,
-    651
+    936
    ],
    "note": "of the rules scored; the hand-written Windows set fires 4 of 35 on the same files",
    "derivable": true,
@@ -671,12 +671,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "566",
+   "value": "571",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 566,
+   "computed": 571,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

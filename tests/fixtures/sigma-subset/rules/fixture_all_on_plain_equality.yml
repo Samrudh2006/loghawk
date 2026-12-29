@@ -1,0 +1,17 @@
+# Written for this fixture, not copied from SigmaHQ: no rule in the checkout at the
+# commit measured uses |all on a plain equality, and the converter has a refusal that
+# only that shape reaches. It is here so the refusal has a test that needs no clone.
+title: Fixture, all over plain equality
+id: 00000000-0000-4000-8000-00000000f1a1
+status: test
+description: A field that has to equal two different values at once.
+logsource:
+    product: windows
+    category: process_creation
+detection:
+    selection:
+        Image|all:
+            - 'C:\Windows\a.exe'
+            - 'C:\Windows\b.exe'
+    condition: selection
+level: low

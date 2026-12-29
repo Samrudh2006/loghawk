@@ -153,6 +153,7 @@ _IN = 8
 _GTE = 9
 _LTE = 10
 _NEVER = 11     # a comparison whose bound is not a number: it can never hold
+_ALL = 12       # several comparisons on one field, every one of which must hold
 
 _OPERATORS = ("eq", "ne", "regex", "contains", "startswith", "endswith", "in",
               "gte", "lte")
@@ -163,7 +164,39 @@ _OPERATORS = ("eq", "ne", "regex", "contains", "startswith", "endswith", "in",
 _COST = {
     _EQ_EXACT: 0, _EQ_STR: 0, _NEVER: 0, _EQ_LIST: 1, _IN: 1, _GTE: 2, _LTE: 2,
     _STARTSWITH: 3, _ENDSWITH: 3, _CONTAINS: 4, _REGEX: 5, _NE: 6,
+    # An _all runs its inner comparisons in order, so it costs at least as much as
+    # the most expensive one it holds. Last, so a cheap mismatch elsewhere wins.
+    _ALL: 7,
 }
+
+
+def _compile_scalar(op_name: str, expected: Any) -> tuple:
+    """(operator constant, prepared bound) for one comparison."""
+    if op_name == "eq":
+        if isinstance(expected, (list, tuple)):
+            return (_EQ_LIST, tuple(expected))
+        if isinstance(expected, str):
+            return (_EQ_STR, expected.lower())
+        return (_EQ_EXACT, expected)
+    if op_name == "regex":
+        return (_REGEX, re.compile(str(expected), re.IGNORECASE))
+    if op_name == "ne":
+        return (_NE, str(expected).lower())
+    if op_name == "contains":
+        return (_CONTAINS, str(expected).lower())
+    if op_name == "startswith":
+        return (_STARTSWITH, str(expected).lower())
+    if op_name == "endswith":
+        return (_ENDSWITH, str(expected).lower())
+    if op_name == "in":
+        return (_IN, frozenset(str(item).lower() for item in _as_list(expected)))
+    try:
+        bound = float(expected)
+    except (TypeError, ValueError):
+        # float() on the bound fails for every event, so the condition can never
+        # hold; decide that once here instead of once per event.
+        return (_NEVER, None)
+    return (_GTE if op_name == "gte" else _LTE, bound)
 
 
 def _compile_condition(key: str, expected: Any) -> tuple:
@@ -171,6 +204,13 @@ def _compile_condition(key: str, expected: Any) -> tuple:
     name = key
     if ":" in key:
         name, _, op_name = key.rpartition(":")
+        if op_name.endswith("_all") and op_name[:-4] in _OPERATORS:
+            values = _as_list(expected)
+            if not values:
+                # "every one of nothing" would match every event, the opposite of
+                # what a rule that says this meant. It never holds.
+                return (name, _NEVER, None)
+            return (name, _ALL, tuple(_compile_scalar(op_name[:-4], value) for value in values))
         if op_name not in _OPERATORS:
             name, op_name = key, "eq"
     if op_name == "eq":
@@ -248,48 +288,60 @@ def _regex_hit(pattern, value) -> bool:
     return hit
 
 
+def _holds(value: Any, op: int, prepared: Any) -> bool:
+    """One compiled comparison against one field value."""
+    if op == _EQ_STR:
+        if str(value).lower() != prepared:
+            return False
+    elif op == _NEVER:
+        return False
+    elif op == _REGEX:
+        if not _regex_hit(prepared, value):
+            return False
+    elif op == _EQ_EXACT:
+        if value != prepared:
+            return False
+    elif op == _EQ_LIST:
+        if value not in prepared:
+            return False
+    elif op == _IN:
+        if str(value).lower() not in prepared:
+            return False
+    elif op == _CONTAINS:
+        if prepared not in str(value).lower():
+            return False
+    elif op == _STARTSWITH:
+        if not str(value).lower().startswith(prepared):
+            return False
+    elif op == _ENDSWITH:
+        if not str(value).lower().endswith(prepared):
+            return False
+    elif op == _NE:
+        if str(value).lower() == prepared:
+            return False
+    else:
+        try:
+            number = float(value)
+        except (TypeError, ValueError):
+            return False
+        if (number < prepared) if op == _GTE else (number > prepared):
+            return False
+    return True
+
+
 def _match_node(flat: Dict[str, Any], node: tuple) -> bool:
     conditions, branches, excluded, groups = node
     for name, op, prepared in conditions:
         value = flat.get(name)
         if value is None:
             return False
-        if op == _EQ_STR:
-            if str(value).lower() != prepared:
-                return False
-        elif op == _NEVER:
+        if op == _ALL:
+            for inner_op, inner_prepared in prepared:
+                if not _holds(value, inner_op, inner_prepared):
+                    return False
+            continue
+        if not _holds(value, op, prepared):
             return False
-        elif op == _REGEX:
-            if not _regex_hit(prepared, value):
-                return False
-        elif op == _EQ_EXACT:
-            if value != prepared:
-                return False
-        elif op == _EQ_LIST:
-            if value not in prepared:
-                return False
-        elif op == _IN:
-            if str(value).lower() not in prepared:
-                return False
-        elif op == _CONTAINS:
-            if prepared not in str(value).lower():
-                return False
-        elif op == _STARTSWITH:
-            if not str(value).lower().startswith(prepared):
-                return False
-        elif op == _ENDSWITH:
-            if not str(value).lower().endswith(prepared):
-                return False
-        elif op == _NE:
-            if str(value).lower() == prepared:
-                return False
-        else:
-            try:
-                number = float(value)
-            except (TypeError, ValueError):
-                return False
-            if (number < prepared) if op == _GTE else (number > prepared):
-                return False
     if branches:
         for branch in branches:
             if _match_node(flat, branch):

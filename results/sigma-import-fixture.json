@@ -1,10 +1,10 @@
 {
   "fixture": "tests/fixtures/sigma-subset/rules",
-  "rules": 12,
-  "expressible": 3,
+  "rules": 13,
+  "expressible": 4,
   "refused": {
     "a selection expands past 8 alternatives": 2,
-    "|all over several values is two conditions on one field": 1,
+    "|all on plain equality is two equalities on one field": 1,
     "modifier windash has no operator here": 1,
     "a condition that is only a negation": 1,
     "log source windows/registry_set is not one this engine reads": 1,
@@ -12,6 +12,6 @@
     "field Provider_Name is not one this parser fills": 1,
     "a condition that joins clauses with or": 1
   },
-  "converted_that_load": 3,
+  "converted_that_load": 4,
   "converted_that_do_not_load": 0
 }

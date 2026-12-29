@@ -10,6 +10,53 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 
+
+class AllValuesTests(unittest.TestCase):
+    """A list-valued condition on one field: every value has to hold."""
+
+    def test_a_three_value_rule_fails_when_only_two_are_present(self):
+        from loghawk.rules import matches, matches_compiled, compile_spec
+
+        spec = {"command_line:contains_all": ["a", "b", "c"]}
+        self.assertFalse(matches({"command_line": "a b"}, spec),
+                         "two of three values matched a rule that requires all three")
+        self.assertFalse(matches({"command_line": "a c"}, spec))
+        self.assertTrue(matches({"command_line": "a b c"}, spec))
+        self.assertTrue(matches({"command_line": "xa yb zc"}, spec))
+        node = compile_spec(spec)
+        for flat in ({"command_line": "a b"}, {"command_line": "a b c"},
+                     {"command_line": "xa yb zc"}, {"command_line": ""}):
+            self.assertEqual(matches(flat, spec), matches_compiled(flat, node))
+
+    def test_a_single_value_list_is_the_plain_operator(self):
+        from loghawk.rules import matches
+
+        for value in ("a", "xa", "", "A"):
+            flat = {"command_line": value}
+            self.assertEqual(matches(flat, {"command_line:contains": "a"}),
+                             matches(flat, {"command_line:contains_all": ["a"]}),
+                             "a one-value _all is not the same as the plain operator")
+
+    def test_every_operator_has_an_all_form(self):
+        from loghawk.rules import matches
+
+        self.assertTrue(matches({"process_name": "C:\\Windows\\a.exe"},
+                                {"process_name:startswith_all": ["c:\\windows", "c:"]}))
+        self.assertFalse(matches({"process_name": "C:\\Windows\\a.exe"},
+                                 {"process_name:startswith_all": ["c:\\windows", "b:"]}))
+        self.assertTrue(matches({"process_name": "/bin/bash"},
+                                {"process_name:endswith_all": ["/bash", "ash"]}))
+        self.assertTrue(matches({"user": "root"},
+                                {"user:regex_all": ["^ro", "ot$"]}))
+        self.assertFalse(matches({"user": "root"}, {"user:regex_all": ["^ro", "xx$"]}))
+
+    def test_an_empty_list_never_matches(self):
+        from loghawk.rules import matches
+
+        self.assertFalse(matches({"command_line": "anything"},
+                                 {"command_line:contains_all": []}))
+
+
 class AllOfTests(unittest.TestCase):
     """A conjunction of OR-groups: "A and B" where each of A and B is alternatives."""
 

@@ -212,15 +212,19 @@ class ConverterTests(unittest.TestCase):
                 "condition": "selection_a or selection_b"}))
         self.assertIn("or", raised.exception.reason)
 
-    def test_all_of_several_values_on_one_field_is_refused(self):
-        # Two conditions on one field cannot both live in a spec, and writing the
-        # second value would replace the first: the rule would match more than it
-        # says. This test first asserted the wrong behaviour, which is how the
-        # overwrite was found.
-        with self.assertRaises(import_sigma.Refused):
+    def test_all_over_several_values_becomes_a_list_valued_condition(self):
+        converted = import_sigma.convert(rule({
+            "selection": {"CommandLine|contains|all": ["a", "b", "c"]},
+            "condition": "selection"}))
+        self.assertEqual({"command_line:contains_all": ["a", "b", "c"]},
+                         converted["match"])
+
+    def test_all_on_plain_equality_is_still_refused(self):
+        with self.assertRaises(import_sigma.Refused) as raised:
             import_sigma.convert(rule({
-                "selection": {"CommandLine|contains|all": ["a", "b"]},
+                "selection": {"Image|all": ["a.exe", "b.exe"]},
                 "condition": "selection"}))
+        self.assertIn("equality", raised.exception.reason)
 
 
 if __name__ == "__main__":
