@@ -354,6 +354,21 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 .wrap .strip b,.wrap .strip span{display:inline;margin:0;font-size:var(--fs-2)}
 .wrap .strip span{margin-left:6px}
 @media(max-width:900px){.tscroll table,.tscroll.wrap table{min-width:0;width:100%}.tscroll{overflow-x:visible}}
+
+/* The hero's right half was empty: the copy sat in a 1080px column, left-aligned, and the terminal
+   panel ran underneath it, so at 1440 about 500px beside the headline carried nothing. .hero-band
+   already holds both blocks, so the grid goes on it: copy left, the panel it is about on the right.
+   This block is last on purpose - the hero cascade is spread over four earlier rules in the two
+   style blocks, and .stmt and .inset carry max-widths there that would otherwise win by source order.
+   Below 1000px the single centred column is unchanged. */
+@media (min-width:1000px){
+  .hero-band{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+  .hero-band > .stmt{max-width:none;margin:0;padding:40px 20px 40px 32px;text-align:left}
+  .hero-band > .stmt h1{max-width:22ch;font-size:var(--fs-10)}
+  .hero-band > .stmt .cta{justify-content:flex-start}
+  .hero-band > .stmt .note{margin-left:0;margin-right:0}
+  .hero-band > .inset{max-width:none;margin:0;padding:40px 32px 40px 20px}
+}
 </style>
 </head>
 <body>
