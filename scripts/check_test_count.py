@@ -37,12 +37,20 @@ BADGE_ALT = re.compile(r'alt="tests: (\d+)"')
 BADGE_URL = re.compile(r"badge/tests-(\d+)%20checked%20in%20CI")
 
 
-def collected() -> int:
+def collected() -> "int | None":
+    """What the suite collects, or None when pytest is not installed here.
+
+    A fresh clone with no pytest could not check the count at all while this raised:
+    the surfaces went unchecked, which is worse than checking them against the
+    committed file and saying the suite itself was not collected.
+    """
     run = subprocess.run(
         [sys.executable, "-m", "pytest", "--collect-only", "-p", "no:cacheprovider"],
         cwd=ROOT, capture_output=True, text=True)
     match = COLLECTED.search(run.stdout)
     if not match:
+        if "No module named pytest" in (run.stderr or "") or "No module named pytest" in (run.stdout or ""):
+            return None
         sys.stderr.write(run.stdout[-2000:] + run.stderr[-2000:])
         raise SystemExit("could not read a test count from pytest --collect-only")
     return int(match.group(1))
@@ -79,14 +87,27 @@ def main() -> int:
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
 
-    count = collected()
+    live = collected()
     recorded = None
     if os.path.exists(COUNT_FILE):
         try:
             recorded = json.load(open(COUNT_FILE, encoding="utf-8")).get("collected")
         except (OSError, ValueError):
             recorded = None
-    if recorded != count:
+    if live is None:
+        # No pytest here: the committed file is what the surfaces are checked
+        # against, and this says so rather than passing as if it had collected.
+        if recorded is None:
+            print("results/test-count.json is missing and pytest is not installed, so there "
+                  "is no test count to check; run scripts/check_test_count.py --write where "
+                  "pytest is available")
+            return 1
+        print("note pytest is not installed here, so the suite was not collected; the count "
+              "on every surface is checked against results/test-count.json (%d tests)" % recorded)
+        count = recorded
+    else:
+        count = live
+    if live is not None and recorded != count:
         if args.write:
             os.makedirs(os.path.dirname(COUNT_FILE), exist_ok=True)
             with open(COUNT_FILE, "w", encoding="utf-8") as fh:

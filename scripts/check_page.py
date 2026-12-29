@@ -83,7 +83,24 @@ def rendered(value) -> set[str]:
     return forms
 
 
+def committed_tests() -> int | None:
+    """The test count from results/test-count.json, which is committed.
+
+    The page's number has to come from a file the repository carries, the way every
+    other number on it does. Collecting the suite here meant a clone without pytest
+    failed this check outright, and a number no committed file produces is the fault
+    this project has now closed twice.
+    """
+    path = os.path.join(ROOT, "results", "test-count.json")
+    try:
+        with open(path, encoding="utf-8") as handle:
+            return int(json.load(handle)["collected"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def collected_tests() -> int | None:
+    """What the suite collects right now, when pytest is installed."""
     out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q"],
                          cwd=ROOT, capture_output=True, text=True)
     match = re.search(r"(\d+) tests? collected", out.stdout) or re.search(r"collected (\d+) items", out.stdout)
@@ -156,12 +173,18 @@ def main(argv: list[str] | None = None) -> int:
         failures.append("eval/results.json was produced with %s rules and the engine now loads %d; "
                         "re-run the measurement" % (results.get("rules_loaded"), loaded))
 
-    # The test count is collected, not typed.
-    collected = collected_tests()
+    # The test count is read from a committed file, and the suite is collected here
+    # when pytest is present to prove the file still matches it.
+    collected = committed_tests()
+    live = collected_tests()
+    if collected is not None and live is not None and live != collected:
+        failures.append("results/test-count.json says %d tests and the suite collects %d; "
+                        "run scripts/check_test_count.py --write" % (collected, live))
     checks += 1
     stated = re.findall(r"(\d[\d,]*) tests", flat)
     if collected is None:
-        failures.append("could not read a test count from pytest")
+        failures.append("results/test-count.json is missing, so the page's test count has "
+                        "no committed source")
     elif not stated:
         failures.append("the page states no test count")
     else:
