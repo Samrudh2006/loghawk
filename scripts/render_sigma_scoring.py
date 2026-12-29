@@ -131,6 +131,10 @@ def render(document: dict) -> str:
         lines.append("")
         lines.append("| | files | events | alerts | alerts per 1,000 | rules fired |")
         lines.append("| --- | --- | --- | --- | --- | --- |")
+        lines.append("| whole corpus, every rule | %s | %s | %d | %.2f | %d |" % (
+            "{:,}".format(benign.get("files_scanned") or 0),
+            "{:,}".format(benign.get("events") or 0), benign.get("alerts") or 0,
+            benign.get("alerts_per_1000_events") or 0.0, benign.get("rules_fired") or 0))
         lines.append("| tuning half (`%s`) | %s | %s | %d | %.2f | %d |" % (
             suppression["tune_half"], "{:,}".format(tune["files"]),
             "{:,}".format(tune["events"]), tune["alerts"],
@@ -143,23 +147,49 @@ def render(document: dict) -> str:
             len(suppression["suppressed"]), "{:,}".format(filtered["files"]),
             "{:,}".format(filtered["events"]), filtered["alerts"],
             filtered["alerts_per_1000_events"] or 0.0, filtered["rules_fired"]))
+        tune_filtered = suppression.get("tuning_without_suppressed")
+        if tune_filtered:
+            lines.append("| tuning half, %d rules suppressed | %s | %s | %d | %.2f | %d |" % (
+                len(suppression["suppressed"]), "{:,}".format(tune_filtered["files"]),
+                "{:,}".format(tune_filtered["events"]), tune_filtered["alerts"],
+                tune_filtered["alerts_per_1000_events"] or 0.0, tune_filtered["rules_fired"]))
         if hand_half:
             lines.append("| reporting half, hand-written rules | %s | %s | %d | %.2f | %d |" % (
                 "{:,}".format(hand_half["files"]), "{:,}".format(hand_half["events"]),
                 hand_half["alerts"], hand_half["alerts_per_1000_events"] or 0.0,
                 hand_half["rules_fired"]))
         lines.append("")
-        lines.append("The policy: a rule with %d or more alerts on the tuning half is "
-                     "suppressed. On the reporting half that takes the rate from %.2f alerts "
-                     "per 1,000 events to %.2f."
-                     % (suppression["threshold_alerts"],
-                        report["alerts_per_1000_events"] or 0.0,
-                        filtered["alerts_per_1000_events"] or 0.0))
+        lines.append("The headline figure is the whole corpus with every rule: **%.2f alerts "
+                     "per 1,000 events**. The suppressed figure, **%.2f**, is the reporting "
+                     "half only - the half that did not choose the policy - and it holds there: "
+                     "the same half with every rule is %.2f."
+                     % (benign.get("alerts_per_1000_events") or 0.0,
+                        filtered["alerts_per_1000_events"] or 0.0,
+                        report["alerts_per_1000_events"] or 0.0))
+        lines.append("")
+        lines.append("The policy, as a rule you can apply yourself: **a rule that raises %d or "
+                     "more alerts on the tuning machine is suppressed.** That threshold is the "
+                     "only input; the rules it selects are listed below with the count that "
+                     "selected each one, so the list can be recomputed from the per-rule table "
+                     "rather than trusted. The tuning half improves by construction - it chose "
+                     "the policy - which is why the figure to judge it by is the reporting half."
+                     % suppression["threshold_alerts"])
+        lines.append("")
+        lines.append("If you do not want the policy, nothing is hidden from you: every rule is "
+                     "still imported and every count above is published with it. Apply the "
+                     "opposite rule - ship all %d - and read the reporting half's %.2f as the "
+                     "rate you are accepting."
+                     % (document.get("scored_rules") or 0,
+                        report["alerts_per_1000_events"] or 0.0))
         lines.append("")
         if suppression.get("suppressed_counts"):
-            lines.append("Suppressed, with the count that suppressed each one on the tuning "
-                         "half: " + ", ".join("`%s` (%d)" % (rule, count) for rule, count
-                                              in sorted(suppression["suppressed_counts"].items()))
+            titles = {row["rule"]: row["title"] for row in benign.get("per_rule") or []
+                      if row.get("title")}
+            lines.append("Suppressed, with the rule it names and the count that suppressed it on "
+                         "the tuning half: " + ", ".join(
+                             "`%s` \"%s\" (%d)" % (rule, titles.get(rule, "not in the per-rule table"),
+                                                    count)
+                             for rule, count in sorted(suppression["suppressed_counts"].items()))
                          + ".")
             lines.append("")
     lines.append("## What this does and does not say")

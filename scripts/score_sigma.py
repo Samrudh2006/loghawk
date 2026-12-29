@@ -191,6 +191,9 @@ def main(argv=None) -> int:
                                   for rule in suppressed} if tune else {},
             "reporting_without_suppressed": summarise(without(report, suppressed))
                                             if report else None,
+            # The policy's effect where it was chosen, so a reader can see that the
+            # tuning half improves by construction and the reporting half is the test.
+            "tuning_without_suppressed": summarise(without(tune, suppressed)) if tune else None,
             "hand_written_reporting": summarise(
                 {key: row for key, row in shipped_benign.get("per_file", {}).items()
                  if REPORT_MARKER in key}) if shipped_benign.get("per_file") else None,

@@ -63,14 +63,20 @@ Dropping rules because they were noisy on the corpus they are then reported on w
 
 | | files | events | alerts | alerts per 1,000 | rules fired |
 | --- | --- | --- | --- | --- | --- |
+| whole corpus, every rule | 680 | 105,834 | 179 | 1.69 | 22 |
 | tuning half (`win2022`) | 329 | 71,115 | 64 | 0.90 | 19 |
 | reporting half (`Logs_Client`), everything | 351 | 34,719 | 115 | 3.31 | 19 |
 | reporting half, 5 rules suppressed | 351 | 34,719 | 49 | 1.41 | 14 |
+| tuning half, 5 rules suppressed | 329 | 71,115 | 29 | 0.41 | 14 |
 | reporting half, hand-written rules | 351 | 34,719 | 18 | 0.52 | 4 |
 
-The policy: a rule with 5 or more alerts on the tuning half is suppressed. On the reporting half that takes the rate from 3.31 alerts per 1,000 events to 1.41.
+The headline figure is the whole corpus with every rule: **1.69 alerts per 1,000 events**. The suppressed figure, **1.41**, is the reporting half only - the half that did not choose the policy - and it holds there: the same half with every rule is 3.31.
 
-Suppressed, with the count that suppressed each one on the tuning half: `SIGMA-23b71bc5` (11), `SIGMA-57b649ef` (7), `SIGMA-8ac03a65` (5), `SIGMA-be58d2e2` (6), `SIGMA-e2b5163d` (6).
+The policy, as a rule you can apply yourself: **a rule that raises 5 or more alerts on the tuning machine is suppressed.** That threshold is the only input; the rules it selects are listed below with the count that selected each one, so the list can be recomputed from the per-rule table rather than trusted. The tuning half improves by construction - it chose the policy - which is why the figure to judge it by is the reporting half.
+
+If you do not want the policy, nothing is hidden from you: every rule is still imported and every count above is published with it. Apply the opposite rule - ship all 936 - and read the reporting half's 3.31 as the rate you are accepting.
+
+Suppressed, with the rule it names and the count that suppressed it on the tuning half: `SIGMA-23b71bc5` "Sysmon Blocked Executable" (11), `SIGMA-57b649ef` "Windows Defender Threat Detected" (7), `SIGMA-8ac03a65` "Sysmon Configuration Change" (5), `SIGMA-be58d2e2` "Suspicious Process Masquerading As SvcHost.EXE" (6), `SIGMA-e2b5163d` "Certificate Private Key Acquired" (6).
 
 ## What this does and does not say
 

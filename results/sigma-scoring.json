@@ -273,6 +273,29 @@
         "SIGMA-557e3bd3": 1
       }
     },
+    "tuning_without_suppressed": {
+      "files": 329,
+      "events": 71115,
+      "alerts": 29,
+      "alerts_per_1000_events": 0.41,
+      "rules_fired": 14,
+      "per_rule": {
+        "SIGMA-401e5d00": 4,
+        "SIGMA-951f8d29": 3,
+        "SIGMA-00bb5bd5": 3,
+        "SIGMA-1a4bd6e3": 3,
+        "SIGMA-98c3bcf1": 3,
+        "SIGMA-bc92ca75": 3,
+        "SIGMA-2afe6582": 2,
+        "SIGMA-d3bf399f": 2,
+        "SIGMA-02c39d30": 1,
+        "SIGMA-7ec15688": 1,
+        "SIGMA-557e3bd3": 1,
+        "SIGMA-693a44e9": 1,
+        "SIGMA-0badd08f": 1,
+        "SIGMA-58c0bff0": 1
+      }
+    },
     "hand_written_reporting": {
       "files": 351,
       "events": 34719,
