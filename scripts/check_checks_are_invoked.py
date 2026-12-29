@@ -30,6 +30,14 @@ WAIVERS = {
         "the committed run and the pages that quote it instead",
     "scripts/check_all.py":
         "it is the runner, not a guard",
+    "scripts/bench_weblog_ts.py":
+        "its --check re-measures wall time, which cannot pass on a loaded box - the "
+        "same run took 1.3s and then 17s twenty minutes later while this was written; "
+        "render_figures.py --check holds the published numbers to this file instead",
+    "scripts/bench_many_files.py":
+        "a benchmark, not a guard: --check re-runs a two-minute measurement whose "
+        "numbers move with the machine's load; docs/CHECKS.md records when it was "
+        "last measured and that it needs an idle box",
 }
 
 DEFINES_CHECK = re.compile(r'add_argument\(\s*"--check"')
