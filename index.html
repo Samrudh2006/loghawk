@@ -58,8 +58,19 @@ h1{font-size:var(--fs-12);line-height:1.02;letter-spacing:-.032em;font-weight:70
 .lede{font-size:var(--fs-5);line-height:1.62;color:var(--soft);max-width:46ch}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
 .btn{font-family:var(--mono);font-size:var(--fs-2);font-weight:600;padding:13px 18px;border-radius:2px;
- background:var(--accent);color:var(--bg);letter-spacing:.01em}
+ background:var(--accent);color:var(--bg);letter-spacing:.01em;
+ transition:filter .16s ease,transform .16s ease,border-color .16s ease,color .16s ease,background-color .16s ease}
+.btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+.btn:active{filter:brightness(.94);transform:translateY(0)}
 .btn.alt{background:transparent;border:1px solid var(--rule2);color:var(--fg)}
+.btn.alt:hover{filter:none;border-color:var(--accent);color:var(--accent)}
+/* .btn.alt:hover is 0,3,0 and .btn:active is 0,2,0, so without this the press kept the hover's filter and
+   label colour and only the transform moved, on a source-order tie. Same specificity, later in the sheet. */
+.btn.alt:active{filter:none;border-color:var(--accent);color:var(--fg);background:var(--bg2)}
+/* The CTAs join the focus idiom already used by the theme button, the search box and the skip target. */
+.btn:focus-visible,.btn.alt:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+/* The lift is decoration; the filter and the colour carry the feedback. */
+@media (prefers-reduced-motion:reduce){.btn:hover,.btn:active,.btn.alt:hover,.btn.alt:active{transform:none}}
 .inst{margin-top:16px;border:1px solid var(--rule);background:var(--bg2);display:flex;flex-wrap:wrap;align-items:center;
  justify-content:space-between;gap:12px;padding:11px 12px;border-radius:2px;font-family:var(--mono);font-size:var(--fs-2);color:var(--soft)}
 .inst span{min-width:0;overflow-wrap:anywhere}
