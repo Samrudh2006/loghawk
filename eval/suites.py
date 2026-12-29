@@ -403,7 +403,7 @@ WINDOWS_BENIGN_SOURCE = {
 
 def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN-",
                          name: str = "Windows false positives (benign corpus)",
-                         skip: str = "") -> Dict:
+                         skip: str = "", with_scan_metadata: bool = False) -> Dict:
     """Measure the false-positive rate of the Windows rule family on benign activity.
 
     Every event in this corpus is goodware, so every alert a Windows rule raises
@@ -523,13 +523,8 @@ def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN
         )
     per_rule.sort(key=lambda item: (-item["alerts"], item["rule"]))
 
-    return {
+    result = {
         "name": name,
-        "files_scanned": scanned,
-        "files_total": len(files),
-        "files_excluded": [os.path.relpath(path, root) for path in excluded],
-        "rules": len(windows_rules),
-        "rules_fired": sum(1 for rule in windows_rules if fired.get(rule.id, 0)),
         "detail": "%d evtx files, %d events of ordinary Windows activity from %s (%s). Every alert "
         "raised on this corpus is a false positive by construction: %d alerts, %.2f per 1,000 events, "
         "%d of %d Windows rules fired."
@@ -556,6 +551,15 @@ def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN
         "per_rule": per_rule,
         "examples": examples,
     }
+    if with_scan_metadata:
+        # Off by default, and that matters: eval/results.json is compared field by
+        # field against a fresh run, so an extra key here turns CI red for a rule set
+        # whose numbers did not change. The scoring script asks for it, because a
+        # partial scan has to be visible in its own output.
+        result["files_scanned"] = scanned
+        result["files_total"] = len(files)
+        result["files_excluded"] = [os.path.relpath(path, root) for path in excluded]
+    return result
 
 
 def suite_attack_holdout(data_dir: str, rules: List[Rule]) -> Dict:

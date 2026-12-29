@@ -90,7 +90,7 @@ def main(argv=None) -> int:
     if not rules:
         raise SystemExit("no converted rules to score")
     benign = suites.suite_windows_benign(
-        args.data, rules, prefix="SIGMA-", skip=args.skip,
+        args.data, rules, prefix="SIGMA-", skip=args.skip, with_scan_metadata=True,
         name="SigmaHQ rules on benign Windows activity")
     attack = score_attack_captures(rules)
 
@@ -99,7 +99,7 @@ def main(argv=None) -> int:
     from loghawk import rules as rules_module
     shipped = rules_module.load_rules([os.path.join(ROOT, "rules")])
     shipped_benign = suites.suite_windows_benign(
-        args.data, shipped, skip=args.skip,
+        args.data, shipped, skip=args.skip, with_scan_metadata=True,
         name="hand-written Windows rules on the same benign files")
     shipped_attack = score_attack_captures(shipped)
     document = {
