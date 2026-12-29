@@ -159,7 +159,7 @@ The T1082 capture is 95 executions of one host being enumerated, and no rule in 
 | benign `linux_shell_vmware_esxi_version_check.log` | 27 | 1 |
 | benign `linux_xmrig_style_miner_execution.log` | 72 | 1 |
 
-Fifteen against a benign maximum of 2, so any threshold in that gap separates these corpora; a threshold of ten sits well above the benign maximum and catches the one capture that is a burst by nature. Raw volume does not separate them at all - the benign captures run more discovery executions each than the attack does, and the T1548.003 capture's 108 executions are all `sudo`, one distinct command - which is why the rule keys on distinctness and not on a count. The threshold is a property of these nine captures and not a constant: `scripts/score_linux.py` re-derives it on any other corpus.
+Fifteen against a benign maximum of 2, so any threshold in that gap separates these corpora; a threshold of ten sits well above the benign maximum and catches the one capture that is a burst by nature. Raw volume does not separate them at all - the benign captures run more discovery executions each than the attack does, and the T1548.003 capture's 108 executions are all `sudo`, one distinct command - which is why the rule keys on distinctness and not on a count. The threshold is a property of these nine captures and not a constant: `scripts/score_linux.py` re-derives it on any other corpus. One correction for anyone who read an earlier version of this page: the benign maximum was 5 before the reader carried the parent on the event, because that figure was scraped off each raw line rather than read from the grouped event's own ppid; with the field in place the same measurement gives 2.
 
 ## What this does and does not say
 

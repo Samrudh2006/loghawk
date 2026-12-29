@@ -130,7 +130,11 @@ def render_linux_attack(attack: dict) -> list:
                      "executions are all `sudo`, one distinct command - which is why the rule "
                      "keys on distinctness and not on a count. The threshold is a property of "
                      "these nine captures and not a constant: `scripts/score_linux.py` "
-                     "re-derives it on any other corpus."
+                     "re-derives it on any other corpus. One correction for anyone who read an "
+                     "earlier version of this page: the benign maximum was 5 before the reader "
+                     "carried the parent on the event, because that figure was scraped off each "
+                     "raw line rather than read from the grouped event's own ppid; with the "
+                     "field in place the same measurement gives 2."
                      % sizing["benign"]["largest_any"])
         lines.append("")
     return lines
