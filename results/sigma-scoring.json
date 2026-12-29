@@ -1,7 +1,7 @@
 {
   "sigma_rules": 3163,
-  "expressible": 936,
-  "scored_rules": 936,
+  "expressible": 1034,
+  "scored_rules": 1034,
   "benign": {
     "files_scanned": 680,
     "files_total": 680,

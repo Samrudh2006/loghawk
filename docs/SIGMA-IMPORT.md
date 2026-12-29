@@ -6,8 +6,8 @@ that job: a converter (`scripts/import_sigma.py`) that maps a Sigma rule onto th
 engine's rule model, and a count of the rules it cannot map with the reason for each, so
 the size of the remaining work is a number rather than an impression.
 
-Measured on SigmaHQ/sigma at the commit checked out for this run: **936 of 3,163 rules
-are expressible (29.6%)**. Every converted rule is built into a `Rule` before it is
+Measured on SigmaHQ/sigma at the commit checked out for this run: **1,034 of 3,163 rules
+are expressible (32.7%)**. Every converted rule is built into a `Rule` before it is
 counted, so the number is of rules that load, not rules that parsed.
 
 The refusals, largest first:
@@ -15,17 +15,17 @@ The refusals, largest first:
 | Reason | Rules |
 | --- | --- |
 | log source `windows/registry_set` is not one this engine reads | 207 |
-| a selection expands past 8 alternatives | 185 |
+| a selection expands past 8 alternatives | 205 |
 | log source `windows/file_event` is not one this engine reads | 167 |
 | log source `windows/ps_script` is not one this engine reads | 165 |
 | log source `azure/-` is not one this engine reads | 123 |
-| log source `linux/process_creation` is not one this engine reads | 123 |
 | log source `windows/image_load` is not one this engine reads | 101 |
-| a condition that joins clauses with or | 87 |
+| a condition that joins clauses with or | 90 |
 | field Provider_Name is not one this parser fills | 78 |
 | log source `linux/-` is not one this engine reads | 75 |
 | modifier windash has no operator here | 71 |
 | log source `macos/process_creation` is not one this engine reads | 67 |
+| log source `aws/-` is not one this engine reads | 58 |
 
 The field map is measured, not assumed. Every Sigma field this engine maps to itself is
 one `scripts/measure_sigma_fields.py` saw in parsed events (310 field names over 39,408
@@ -78,7 +78,7 @@ Two honest readings. The community rules are **7.6 times noisier** on ordinary W
 activity than the hand-written set, and on these six ATT&CK captures they catch one where
 the hand-written rules catch all six. That is not an argument that Sigma's rules are bad:
 it is what a generic rule set does on a corpus it was not written against, and it is
-measured on 936 of 3,163 rules, the subset this model can express at all.
+measured on 1,034 of 3,163 rules, the subset this model can express at all.
 
 The scan covers 680 of the corpus's 682 files. The two `Microsoft-Windows-Sysmon%4Operational.evtx`
 logs - 763 MB and 199 MB, the bulk of the corpus's events - are excluded and named in
@@ -121,6 +121,14 @@ reach 1,120 rules (35.4%), so almost the whole remaining gain is in the first th
 three Windows channels that look largest in the refusal table add nothing without new readers.
 
 One caveat stated rather than buried: pointing a Linux or macOS rule at the Windows parser
-is a stand-in for "the field names overlap", not a claim that the events parse the same way.
-A Linux reader would still have to be written; what this measures is that its rules would
-need no new fields once it existed.
+measures that its fields overlap, not that its events parse the same way. A Linux reader
+would still have to be written; what the sizing measured is that its rules would need no new
+fields once it existed.
+
+The Linux reader exists now, and it converted exactly what the sizing predicted: the auditd
+parser fills `process_name` from the record's `exe` (or `comm`) and `command_line` from its
+argv, under the same names the Sysmon parser uses, and `linux/process_creation` maps to that
+reader. The import went from 936 rules to 1,034 - the 98 the sizing said, not one fewer -
+which is the prediction holding rather than being adjusted to. What the reader does not
+invent is a parent path: an audit record carries a parent pid, not a parent image, so
+`parent_process` stays absent and a rule needing `ParentImage` is refused for that field.

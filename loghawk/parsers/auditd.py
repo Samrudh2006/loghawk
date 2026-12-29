@@ -79,6 +79,11 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
                         "command": command,
                         "exe": command.split(" ")[0] if command else "",
                         "key": fields.get("key", ""),
+                        # The same two names the Sysmon parser fills, so a Sigma rule
+                        # written for process creation reads the same fields whichever
+                        # operating system produced the event.
+                        "process_name": command.split(" ")[0] if command else "",
+                        "command_line": command,
                     },
                 )
                 continue
@@ -120,6 +125,13 @@ def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Itera
                     "terminal": fields.get("terminal", ""),
                     "syscall": fields.get("syscall", ""),
                     "success": fields.get("success", ""),
+                    # Process creation, in the names this engine's rules match on. exe is
+                    # the kernel's own path for the binary and comm is its short name; the
+                    # argv values joined are the command line the process was started with.
+                    # There is no parent path in an audit record - only a pid - so
+                    # parent_process stays absent rather than being guessed.
+                    "process_name": exe or fields.get("comm", ""),
+                    "command_line": command,
                 },
             )
             if record_type in ("SYSCALL", "EXECVE"):

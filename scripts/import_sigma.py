@@ -80,6 +80,11 @@ SOURCES = {
     ("windows", "process_creation"): "windows",
     ("windows", "security"): "windows",
     ("windows", ""): "windows",
+    # Linux process creation arrives as auditd SYSCALL/EXECVE records, which this
+    # engine's auditd parser reads and fills the same process_name and command_line
+    # names with. There is no parent path in an audit record, so a rule that needs
+    # ParentImage is refused for that field rather than matched on a guess.
+    ("linux", "process_creation"): "auditd",
 }
 
 SUPPORTED_MODIFIERS = {"contains", "startswith", "endswith", "re", "all", "eq"}
