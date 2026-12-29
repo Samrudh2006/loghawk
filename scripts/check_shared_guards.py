@@ -13,7 +13,7 @@ Three guards arrived from soc-suite as files, and each needs a different moment:
                                  results/figures.json at that ref on purpose: a stale
                                  checkout must not answer for the pushed tree. Run
                                  after pushing, which is when this file runs.
-  shared/check_readme_numbers.py a report, not a guard: its own docstring says so. It
+  shared/check_readme_row_numbers.py a report, not a guard: its own docstring says so. It
                                  reads README rows against the file each row names, and
                                  on this repository it reports STALE verdicts for
                                  numbers that are demonstrably in the file - see
@@ -53,7 +53,7 @@ def main() -> int:
         failures.append("the SVG claims guard examined nothing against origin/main "
                         "(docs/svg-claims.json is not in the pushed tree yet)")
 
-    readme = run("check_readme_numbers.py", "--repo", ".")
+    readme = run("check_readme_row_numbers.py", "--repo", ".")
     summary = [line for line in readme.stdout.splitlines() if line.startswith("loghawk")]
     print("readme numbers: " + (summary[0] if summary else "no summary line"))
     if not summary:

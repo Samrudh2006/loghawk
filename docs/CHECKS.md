@@ -88,12 +88,14 @@ README alt text. The shared SVG guard is the wider net at the pushed ref; both r
 ### The pre-commit hook, and why it is run by hand here
 
 `.githooks/pre-commit` runs `scripts/shared/check_staged.py --intends-all`, which
-fails when a file the commit would carry still has HEAD's blob. It is committed for
-anyone who clones the repository, and this sandbox cannot use it: `git config
---show-origin core.hooksPath` reports `command line: /dev/null`, so the wrapper this
-environment runs git through disables hooks for every commit. The check is therefore
-run by hand before each commit here, and `scripts/check_shared_guards.py` reports the
-same class of drift after the push.
+fails when a file the commit would carry still has HEAD's blob. `git config
+--show-origin core.hooksPath` in this sandbox reports `command line: /dev/null`: the
+wrapper git runs through disables hooks, so the setting has to be passed on each
+commit - `git -c core.hooksPath=.githooks commit` - and a plain `git commit` here runs
+no hook at all. Proved both ways: an unstaged edit to `docs/MANY-FILES.md` was refused
+with `STAGING: docs/MANY-FILES.md differs from HEAD but is not staged` and HEAD did
+not move; a fully staged tree reports how many files it examined and that each staged
+with a different blob than HEAD.
 
 ### Two header checks, deliberately
 
