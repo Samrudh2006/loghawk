@@ -53,7 +53,10 @@ def main() -> int:
                         "claims no figure, so this is not a pass)")
 
     readme = run("check_readme_row_numbers.py", "--repo", ".")
-    summary = [line for line in readme.stdout.splitlines() if line.startswith("loghawk")]
+    # The report prefixes its summary with the repository directory's name, so
+    # looking for "loghawk" only found it in a clone that happened to be called
+    # loghawk. Match the shape of the line instead.
+    summary = [line for line in readme.stdout.splitlines() if "number(s) checked" in line]
     print("readme numbers: " + (summary[0] if summary else "no summary line"))
     if not summary:
         failures.append("the README numbers report printed no summary")

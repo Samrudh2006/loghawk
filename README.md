@@ -624,6 +624,7 @@ them into real runs:
 ```bash
 python datasets/fetch.py --only csic --only auth-syslog   # the two fetched captures
 pip install 'cyclonedx-python-lib[json-validation]'        # SBOM schema validation
+git config user.name 'Your Name' && git config user.email you@example.com  # identity guard
 ```
 
 Everything else runs on the standard library and the committed fixtures.

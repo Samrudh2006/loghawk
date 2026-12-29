@@ -155,6 +155,10 @@ def run_all(verbose: bool = True) -> int:
     failures = 0
     passed = 0
     skipped = 0
+    # Guard failures counted on their own: the test suite below increments
+    # `failures` too, and folding it in made the printed examined count one too
+    # high whenever the suite was red.
+    guard_failures = 0
     _heal_killed_audit()
     before = _tree_state()
     enumerated = guards()
@@ -173,6 +177,7 @@ def run_all(verbose: bool = True) -> int:
             continue
         if result.returncode != 0:
             failures += 1
+            guard_failures += 1
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
@@ -222,7 +227,7 @@ def run_all(verbose: bool = True) -> int:
     # Skips are counted beside it rather than folded in, because a skipped guard
     # examined nothing and saying "43 of 43" over three skips is how a gate stops
     # being reproducible on a machine that is not this one.
-    examined = passed + failures
+    examined = passed + guard_failures
     print("guards: %d of %d ran and passed, %d skipped, floor %d"
           % (passed, examined, skipped, floor))
     if floor < len(enumerated):

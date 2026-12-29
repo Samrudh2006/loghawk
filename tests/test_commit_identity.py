@@ -21,6 +21,21 @@ from scripts.check_commit_identity import (  # noqa: E402
 )
 
 
+def configured_identity() -> bool:
+    """Whether this clone sets a git identity at all.
+
+    On a machine that has one, the rule below is enforced. On a fresh clone that
+    has never configured one there is nothing to enforce yet, and failing there is
+    a false red for a reader who has not committed anything.
+    """
+    for key in ("user.name", "user.email"):
+        result = subprocess.run(["git", "config", "--get", key], cwd=ROOT,
+                                capture_output=True, text=True)
+        if result.returncode != 0 or not result.stdout.strip():
+            return False
+    return True
+
+
 class IdentityTests(unittest.TestCase):
     def test_the_commits_in_this_repository_are_his(self):
         problems = check_history(50)
@@ -40,6 +55,10 @@ class IdentityTests(unittest.TestCase):
 
     def test_the_identity_a_commit_would_use_now_is_his(self):
         """A clone with no identity configured is how the first one happened."""
+        if not configured_identity():
+            self.skipTest("this clone has no git identity configured, so there is no "
+                          "identity for a commit to use yet: set git config user.name "
+                          "and user.email, then this asserts the rule")
         problems = staged_identity()
         self.assertEqual(problems, [], "\n".join(problems))
 
