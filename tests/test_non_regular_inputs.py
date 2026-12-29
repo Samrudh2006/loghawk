@@ -59,7 +59,42 @@ class NonRegular(unittest.TestCase):
         self.assertEqual(0, run.returncode, run.stderr)
         self.assertIn("skipped", run.stderr)
         self.assertIn("live.pipe", run.stderr)
-        self.assertIn("a named pipe is not a regular file", run.stderr)
+        self.assertIn("it is a named pipe, not a regular file", run.stderr)
+
+    def test_a_permission_denied_file_is_named_not_a_traceback(self):
+        # Measured: chmod 000 on one file in a directory raised a bare PermissionError
+        # traceback from inside the sniffer - Python internals and no file named.
+        path = os.path.join(self.dir, "locked.log")
+        shutil.copy(os.path.join(ROOT, "samples", "openssh-sample.txt"), path)
+        os.chmod(path, 0o000)
+        self.addCleanup(os.chmod, path, 0o600)
+        run = _triage(path, timeout=60)
+        self.assertEqual(2, run.returncode, run.stderr)
+        self.assertIn("permission denied", run.stderr)
+        self.assertIn("locked.log", run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
+    def test_an_empty_file_in_a_directory_is_named_and_the_run_continues(self):
+        # A rotated log left at 0 bytes beside real captures used to stop the whole
+        # scan. An empty file cannot hide an attack, so it is named and the run goes on.
+        directory = os.path.join(self.dir, "rotated")
+        os.makedirs(directory)
+        shutil.copy(os.path.join(ROOT, "samples", "openssh-sample.txt"),
+                    os.path.join(directory, "auth.log"))
+        open(os.path.join(directory, "auth.log.1"), "w").close()
+        run = _triage(directory, timeout=60)
+        self.assertEqual(0, run.returncode, run.stderr)
+        self.assertIn("auth.log.1", run.stderr)
+        self.assertIn("the file is empty (0 bytes)", run.stderr)
+        self.assertIn("events: 300", run.stdout)
+
+    def test_an_empty_file_named_by_hand_still_stops_the_run(self):
+        # Asked for by name, an empty file is the file the user meant to read.
+        path = os.path.join(self.dir, "wanted.log")
+        open(path, "w").close()
+        run = _triage(path, timeout=60)
+        self.assertEqual(2, run.returncode, run.stderr)
+        self.assertIn("the file is empty (0 bytes)", run.stderr)
 
     def test_a_regular_file_beside_nothing_odd_still_runs(self):
         path = os.path.join(self.dir, "auth.log")

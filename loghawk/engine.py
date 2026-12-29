@@ -682,8 +682,8 @@ def _file_kind(mode: int) -> str:
     return "not a regular file"
 
 
-def expand_paths(paths: List[str], skipped: Optional[List[Dict[str, str]]] = None
-                 ) -> List[str]:
+def expand_paths(paths: List[str], skipped: Optional[List[Dict[str, str]]] = None,
+                 discovered: Optional[set] = None) -> List[str]:
     """Files in, files out: directories become the regular files inside them.
 
     A directory can hold things that are not files - a pipe a capture is writing
@@ -730,12 +730,15 @@ def expand_paths(paths: List[str], skipped: Optional[List[Dict[str, str]]] = Non
                     candidate = os.path.join(root, name)
                     if os.path.isfile(candidate):
                         expanded.append(candidate)
+                        if discovered is not None:
+                            discovered.add(candidate)
                     elif skipped is not None:
                         try:
                             skipped.append({"path": candidate,
-                                            "kind": _file_kind(os.stat(candidate).st_mode)})
+                                            "kind": "it is %s, not a regular file"
+                                                    % _file_kind(os.stat(candidate).st_mode)})
                         except OSError:
-                            skipped.append({"path": candidate, "kind": "unreadable"})
+                            skipped.append({"path": candidate, "kind": "it could not be inspected"})
         else:
             expanded.append(path)
     return expanded
@@ -754,7 +757,8 @@ def triage_files(
     engine = Engine(rules, asset_weights=asset_weights, correlate_window=correlate_window,
                     profile=profile, redact=redact)
     skipped: List[Dict[str, str]] = []
-    paths = expand_paths(list(paths), skipped)
+    discovered: set = set()
+    paths = expand_paths(list(paths), skipped, discovered)
     if not paths:
         raise NoInputFiles("no files to read: that path is a directory with nothing in it")
     if fmt == "auto":
@@ -764,18 +768,41 @@ def triage_files(
         from . import parsers as parsers_mod
 
         unreadable = []
+        empty_in_walk: set = set()
         needs_format_advice = False
         for path in paths:
             try:
-                if parsers_mod.sniff(path) is not None:
-                    continue
+                # Size first: a sniffer that matches on the file name ("auth.log.1")
+                # claims an empty file happily, and the run then reads zero events from
+                # it and says nothing - an empty log that was never mentioned.
                 size = os.path.getsize(path)
-                head = parsers_mod._head(path, 1)
+                head = [] if size == 0 else parsers_mod._head(path, 1)
                 first = head[0] if head else ""
-            except OSError:
+                if size > 0 and parsers_mod.sniff(path) is not None:
+                    continue
+            except PermissionError:
+                # Measured: a file the run may not open fell through this pre-pass and
+                # raised a bare traceback from inside the sniffer - Python internals and
+                # no statement of which file. Nothing was read from it, so the run stops
+                # and says so. An empty file is different: it has nothing to read.
+                unreadable.append((path, "the file cannot be opened: permission denied; "
+                                         "check its permissions, or run as a user that can "
+                                         "read it"))
+                continue
+            except OSError as exc:
+                unreadable.append((path, "the file could not be read: %s" % exc))
                 continue
             # The reason travels with the file: "pass --format" cannot help an empty
             # file, and a binary file is better described than named.
+            if size == 0 and path in discovered:
+                # A rotated log left at 0 bytes beside real captures is common, and an
+                # empty file cannot hide an attack. Stopping a whole directory scan for
+                # one is disproportionate; it is named instead. An empty file the user
+                # asked for by name still stops the run, because that is the file they
+                # meant to read.
+                skipped.append({"path": path, "kind": "the file is empty (0 bytes)"})
+                empty_in_walk.add(path)
+                continue
             if size == 0:
                 unreadable.append((path, "the file is empty (0 bytes); check the path and "
                                          "that the log is being written"))
@@ -787,6 +814,10 @@ def triage_files(
         if unreadable:
             raise parsers_mod.UnknownInputs(unreadable, parsers_mod.available(), len(paths),
                                             needs_format_advice=needs_format_advice)
+        # A named empty file is out of the run, not just out of the message: it would
+        # otherwise reach the sniffer and raise the same refusal from inside the stream.
+        if empty_in_walk:
+            paths = [path for path in paths if path not in empty_in_walk]
 
     def stream() -> Iterator[Event]:
         for path in paths:

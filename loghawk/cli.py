@@ -216,7 +216,7 @@ def cmd_triage(args: argparse.Namespace) -> int:
     # left out of the run, and saying so is the difference between "this directory
     # was scanned" and "part of this directory was scanned".
     for entry in stats.get("skipped_inputs") or []:
-        print("loghawk: skipped %s: %s is not a regular file, so nothing was read from it"
+        print("loghawk: skipped %s: %s, so nothing was read from it"
               % (entry["path"], entry["kind"]), file=sys.stderr)
 
     # Every dropped line is counted in run.json; only a gap over the floor is
