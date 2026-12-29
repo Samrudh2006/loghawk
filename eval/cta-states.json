@@ -1,0 +1,43 @@
+{
+  "widths": [
+    1180,
+    1280,
+    1440
+  ],
+  "control": {
+    "width": 85,
+    "height": 48
+  },
+  "tab_stops_to_the_button": 12,
+  "states": {
+    "rest": {
+      "ok": true,
+      "detail": "primary filter none, transform none at 85x48"
+    },
+    "hover": {
+      "ok": true,
+      "detail": "primary filter brightness(1.07), transform matrix(1, 0, 0, 1, 0, -1)"
+    },
+    "hover, secondary": {
+      "ok": true,
+      "detail": "secondary label rgb(138, 106, 0), border rgb(138, 106, 0)"
+    },
+    "press": {
+      "ok": true,
+      "detail": ":active True, filter brightness(0.94), transform matrix(1, 0, 0, 1, 0, 0)"
+    },
+    "geometry": {
+      "ok": true,
+      "detail": "primary 85x48 at 1180 (x=107), 1280 (x=157), 1440 (x=237)"
+    },
+    "focus": {
+      "ok": true,
+      "detail": "reached after 12 Tab press(es): :focus-visible True, outline solid 2px rgb(138, 106, 0) at 3px"
+    },
+    "reduced motion": {
+      "ok": true,
+      "detail": "hover transform none, filter none -> brightness(1.07)"
+    }
+  },
+  "note": "driven by scripts/check_cta_states.py over the DevTools protocol: real mouse press held down, real Tab presses, reduced motion set before load"
+}
