@@ -65,7 +65,8 @@ class SigmaScoringPageTests(unittest.TestCase):
 
     def test_the_page_is_what_the_scoring_renders(self):
         self.assertEqual(
-            render_sigma_scoring.render(self.document, render_sigma_scoring.load_linux()),
+            render_sigma_scoring.render(self.document, render_sigma_scoring.load_linux(),
+                                        render_sigma_scoring.load_linux_attack()),
             self.page)
 
     def test_a_changed_alert_count_changes_the_page(self):
@@ -73,7 +74,8 @@ class SigmaScoringPageTests(unittest.TestCase):
         changed = copy.deepcopy(self.document)
         changed["benign"]["alerts"] = self.document["benign"]["alerts"] + 1
         self.assertNotEqual(
-            render_sigma_scoring.render(changed, render_sigma_scoring.load_linux()), self.page)
+            render_sigma_scoring.render(changed, render_sigma_scoring.load_linux(),
+                                        render_sigma_scoring.load_linux_attack()), self.page)
 
     def test_a_changed_linux_alert_count_changes_the_page(self):
         # The Linux section is rendered from its own result file; if this stops
@@ -82,7 +84,20 @@ class SigmaScoringPageTests(unittest.TestCase):
         self.assertIsNotNone(linux, "results/linux-benign.json is missing")
         changed = copy.deepcopy(linux)
         changed["alerts"] = linux["alerts"] + 1
-        self.assertNotEqual(render_sigma_scoring.render(self.document, changed), self.page)
+        self.assertNotEqual(
+            render_sigma_scoring.render(self.document, changed,
+                                        render_sigma_scoring.load_linux_attack()), self.page)
+
+    def test_a_changed_attack_capture_count_changes_the_page(self):
+        # The recall section is rendered from its own result file; a section that
+        # does not move with its numbers is decoration.
+        attack = render_sigma_scoring.load_linux_attack()
+        self.assertIsNotNone(attack, "results/linux-attack.json is missing")
+        changed = copy.deepcopy(attack)
+        changed["captures_alerted"] = attack["captures_alerted"] + 1
+        self.assertNotEqual(
+            render_sigma_scoring.render(self.document, render_sigma_scoring.load_linux(),
+                                        changed), self.page)
 
     def test_the_page_carries_the_numbers_the_figures_file_publishes(self):
         benign = self.document["benign"]

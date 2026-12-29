@@ -78,3 +78,33 @@ class ScoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AttackScoreTests(unittest.TestCase):
+    """A capture nothing alerts on is a miss, and it must be counted as one."""
+
+    def setUp(self):
+        self.corpus = tempfile.mkdtemp(prefix="linux-attack-")
+        self.addCleanup(shutil.rmtree, self.corpus)
+        with open(os.path.join(self.corpus, "T-test.log"), "w", encoding="utf-8") as handle:
+            handle.write(CAPTURE)
+
+    def test_a_matching_rule_alerts_on_the_capture(self):
+        result = scorer().score_attack([rule({"command_line:contains": "/etc/shadow"})],
+                                       self.corpus)
+        self.assertEqual(1, result["capture_count"])
+        self.assertEqual(1, result["captures_alerted"])
+        self.assertEqual(1, result["alerts"])
+        self.assertEqual(2, result["captures"][0]["events"])
+
+    def test_a_capture_no_rule_alerts_on_is_counted_as_a_miss(self):
+        result = scorer().score_attack([rule({"command_line:contains": "nothing-here"})],
+                                       self.corpus)
+        self.assertEqual(0, result["captures_alerted"])
+        self.assertEqual(0, result["alerts"])
+        self.assertEqual([], result["captures"][0]["rules_fired"])
+
+    def test_the_census_reports_a_field_no_event_carries(self):
+        census = scorer().census([rule({"parent_process:endswith": "/bash"})], [])
+        self.assertEqual([{"field": "parent_process", "clauses": 1, "events_carrying_it": 0}],
+                         census)

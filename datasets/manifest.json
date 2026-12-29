@@ -110,6 +110,87 @@
       "sha256": "6c66a06f01c7e97118436a6000dc3a17c6bdcba7af992fc2661ed9534225ca26"
     },
     {
+      "name": "benign-auditd-competing-cryptominer-purge",
+      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_competing_cryptominer_purge/benign-auditd.log",
+      "path": "raw/linux-auditd-benign/linux_competing_cryptominer_purge.log",
+      "format": "auditd",
+      "label": "benign",
+      "bytes": 644245,
+      "sha256": "c41e461b97f1b93af727390d9224fbd6cf9400bd8b394a816448d9713bbf248d"
+    },
+    {
+      "name": "benign-auditd-python-hidden-extensionless-script",
+      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_python_hidden_extensionless_script/benign-auditd.log",
+      "path": "raw/linux-auditd-benign/linux_python_hidden_extensionless_script.log",
+      "format": "auditd",
+      "label": "benign",
+      "bytes": 961110,
+      "sha256": "efa97490799e967bbdd4527255bdcfb339859d8c8047f5b392c3aab7006cb69a"
+    },
+    {
+      "name": "benign-auditd-selinux-context-change-on-temp-path",
+      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_selinux_context_change_on_temp_path/benign-auditd.log",
+      "path": "raw/linux-auditd-benign/linux_selinux_context_change_on_temp_path.log",
+      "format": "auditd",
+      "label": "benign",
+      "bytes": 388852,
+      "sha256": "c1078f349a21f2c2c889309ab806acc3a1752b9d931b19234ca6478f1df08ec7"
+    },
+    {
+      "name": "benign-auditd-shell-vmware-esxi-version-check",
+      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_shell_vmware_esxi_version_check/benign-auditd.log",
+      "path": "raw/linux-auditd-benign/linux_shell_vmware_esxi_version_check.log",
+      "format": "auditd",
+      "label": "benign",
+      "bytes": 298103,
+      "sha256": "bf33ff26dc1c8b89fbc43b07d6cdfa7fe4867a26bd57018062920d15a9d4a8ad"
+    },
+    {
+      "name": "benign-auditd-xmrig-style-miner-execution",
+      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_xmrig_style_miner_execution/benign-auditd.log",
+      "path": "raw/linux-auditd-benign/linux_xmrig_style_miner_execution.log",
+      "format": "auditd",
+      "label": "benign",
+      "bytes": 874055,
+      "sha256": "bed816479d9cc010f6a060cb4f81a1481bf952ca3543c3eadd06a9f9d937214a"
+    },
+    {
+      "name": "linux-attack-T1082-enumeration",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1082/linux_auditd_enumeration/linux_auditd_enumeration.log",
+      "path": "raw/linux-attack/T1082-enumeration.log",
+      "format": "auditd",
+      "label": "T1082",
+      "bytes": 9155,
+      "sha256": "cec290c561d3d9727ad9a9f817f2dc2088694a1298048011f3042a7bab37ac8e"
+    },
+    {
+      "name": "linux-attack-T1548.003-sudo-su",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1548.003/linux_auditd_sudo_su/linux_auditd_sudo_su.log",
+      "path": "raw/linux-attack/T1548.003-sudo-su.log",
+      "format": "auditd",
+      "label": "T1548.003",
+      "bytes": 14472,
+      "sha256": "897cd0434f7c13f27b61bebc9bed66545506bee652c06554ebbbe1a7e21303e1"
+    },
+    {
+      "name": "linux-attack-T1053.003-crontab-edit",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1053.003/linux_auditd_crontab_edit/linux_auditd_crontab_edit.log",
+      "path": "raw/linux-attack/T1053.003-crontab-edit.log",
+      "format": "auditd",
+      "label": "T1053.003",
+      "bytes": 926,
+      "sha256": "232783bb63a77d9392d28adbbcdf381455083e399e9c9e7dcfa64072899b3217"
+    },
+    {
+      "name": "linux-attack-T1082-lsmod",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1082/linux_auditd_lsmod/linux_auditd_lsmod.log",
+      "path": "raw/linux-attack/T1082-lsmod.log",
+      "format": "auditd",
+      "label": "T1082",
+      "bytes": 450,
+      "sha256": "e4003e81ed575aebe7dfd0bb0ce7de4b7968e29206592a1b46db80fbaf52b24b"
+    },
+    {
       "name": "external-T1055",
       "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1055/trickbot_inf/windows-sysmon.log",
       "path": "external/T1055.log",
@@ -432,51 +513,6 @@
       "label": "T1553.004",
       "bytes": 11776841,
       "sha256": "97f54c07c9acb630f9afee595d5cee889445ff66173c4a85e3fca128af688531"
-    },
-    {
-      "name": "benign-auditd-python_hidden_extensionless_script",
-      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_python_hidden_extensionless_script/benign-auditd.log",
-      "path": "raw/linux-auditd-benign/linux_python_hidden_extensionless_script.log",
-      "format": "auditd",
-      "label": "benign",
-      "bytes": 961110,
-      "sha256": "efa97490799e967bbdd4527255bdcfb339859d8c8047f5b392c3aab7006cb69a"
-    },
-    {
-      "name": "benign-auditd-xmrig_style_miner_execution",
-      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_xmrig_style_miner_execution/benign-auditd.log",
-      "path": "raw/linux-auditd-benign/linux_xmrig_style_miner_execution.log",
-      "format": "auditd",
-      "label": "benign",
-      "bytes": 874055,
-      "sha256": "bed816479d9cc010f6a060cb4f81a1481bf952ca3543c3eadd06a9f9d937214a"
-    },
-    {
-      "name": "benign-auditd-competing_cryptominer_purge",
-      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_competing_cryptominer_purge/benign-auditd.log",
-      "path": "raw/linux-auditd-benign/linux_competing_cryptominer_purge.log",
-      "format": "auditd",
-      "label": "benign",
-      "bytes": 644245,
-      "sha256": "c41e461b97f1b93af727390d9224fbd6cf9400bd8b394a816448d9713bbf248d"
-    },
-    {
-      "name": "benign-auditd-selinux_context_change_on_temp_path",
-      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_selinux_context_change_on_temp_path/benign-auditd.log",
-      "path": "raw/linux-auditd-benign/linux_selinux_context_change_on_temp_path.log",
-      "format": "auditd",
-      "label": "benign",
-      "bytes": 388852,
-      "sha256": "c1078f349a21f2c2c889309ab806acc3a1752b9d931b19234ca6478f1df08ec7"
-    },
-    {
-      "name": "benign-auditd-shell_vmware_esxi_version_check",
-      "url": "https://raw.githubusercontent.com/visiutrgv/visi-detections/main/datasets/linux_shell_vmware_esxi_version_check/benign-auditd.log",
-      "path": "raw/linux-auditd-benign/linux_shell_vmware_esxi_version_check.log",
-      "format": "auditd",
-      "label": "benign",
-      "bytes": 298103,
-      "sha256": "bf33ff26dc1c8b89fbc43b07d6cdfa7fe4867a26bd57018062920d15a9d4a8ad"
     }
   ]
 }

@@ -117,6 +117,50 @@ One limit is measured rather than asserted: on an execve record the SYSCALL's `e
 | `/usr/bin/python3.13` | `python3` | 18 |
 | `/usr/bin/mkdir` | `runuser` | 16 |
 
+### What the same rules do not catch
+
+The import count is a conversion measure, not a capability measure: it says how many rules this model can express, not how many catch anything. The same 98 converted rules were run over 4 public Linux attack captures from splunk/attack_data, and they alert on 0 of them.
+
+| capture | events | process creation | alerts |
+| --- | --- | --- | --- |
+| `T1053.003-crontab-edit.log` | 1 | 0 | 0 |
+| `T1082-enumeration.log` | 95 | 95 | 0 |
+| `T1082-lsmod.log` | 1 | 1 | 0 |
+| `T1548.003-sudo-su.log` | 108 | 108 | 0 |
+
+That is not a reader fault, and it is worth saying why, because the zero is the kind of number that gets read as a bug or as a win. The rules ask for four fields, and the events carry the two that matter:
+
+| field | clauses asking | events carrying it |
+| --- | --- | --- |
+| `command_line` | 337 | 2,307 |
+| `process_name` | 248 | 3,272 |
+| `parent_process` | 13 | **never** |
+| `ParentCommandLine` | 8 | **never** |
+
+Three things follow, and none of them is a defect to tune away:
+
+* **The zero is coverage.** Of the eight rules that need nothing but the command line - the control, since the command line is filled from argv and the argv is right - none of their substrings occurs in these captures. The nearest miss is "Setuid and Setgid", which needs `chown root` and ` chmod u+s` in one command line while the capture has `sudo chmod u+s vuln` on its own.
+* **A shell command line is not an execve argv.** A Sigma `linux/process_creation` rule written against a whole shell command line cannot be satisfied by auditd's one-event-per-execve record, so `chown root && chmod u+s` in a script can never match however correct the reader is. That is a property of importing that rule set into this data source, not of this engine.
+* **The parent fields are a boundary, not an omission.** auditd carries a parent pid and not a parent path, so `parent_process` and `ParentCommandLine` stay empty. 2 rules need a parent field and none needs only a parent field, so no rule in the set is dead on arrival, but those 7 can never fire from this source until a pid-to-path resolution exists.
+
+### The burst none of these rules can see
+
+The T1082 capture is 95 executions of one host being enumerated, and no rule in the imported set fires on it. That is a shape, not a command: "System Information Discovery" matches a single command name, so it fires per command and says nothing about a burst. Sizing the rule that would catch it, on the 48 discovery commands listed in `scripts/score_linux.py`: how many distinct ones arrive from one parent.
+
+| capture | parent pids | largest distinct discovery set from one parent |
+| --- | --- | --- |
+| attack `T1053.003-crontab-edit.log` | 0 | 0 |
+| attack `T1082-enumeration.log` | 1 | 15 |
+| attack `T1082-lsmod.log` | 0 | 0 |
+| attack `T1548.003-sudo-su.log` | 0 | 0 |
+| benign `linux_competing_cryptominer_purge.log` | 51 | 2 |
+| benign `linux_python_hidden_extensionless_script.log` | 59 | 1 |
+| benign `linux_selinux_context_change_on_temp_path.log` | 34 | 1 |
+| benign `linux_shell_vmware_esxi_version_check.log` | 27 | 1 |
+| benign `linux_xmrig_style_miner_execution.log` | 72 | 1 |
+
+Fifteen against a benign maximum of 2, so any threshold in that gap separates these corpora; a threshold of ten sits well above the benign maximum and catches the one capture that is a burst by nature. Raw volume does not separate them at all - the benign captures run more discovery executions each than the attack does, and the T1548.003 capture's 108 executions are all `sudo`, one distinct command - which is why the rule keys on distinctness and not on a count. The threshold is a property of these nine captures and not a constant: `scripts/score_linux.py` re-derives it on any other corpus.
+
 ## What this does and does not say
 
 * These are SigmaHQ's rules as written for a generic estate, not tuned for this corpus. A rule that fires on ordinary Windows activity here is doing what its author intended on a machine it was not written for.

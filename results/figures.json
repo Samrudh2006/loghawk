@@ -642,6 +642,34 @@
    "hub_name": ""
   },
   {
+   "name": "Linux attack captures alerted by the process rules",
+   "value": "0/4",
+   "file": "results/linux-attack.json",
+   "keys": [
+    "captures_alerted",
+    "capture_count"
+   ],
+   "computed": [
+    0,
+    4
+   ],
+   "note": "the 98 converted linux/process_creation rules over four public auditd attack captures from splunk/attack_data",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Linux process-creation alerts on attack captures",
+   "value": "0",
+   "file": "results/linux-attack.json",
+   "keys": [
+    "alerts"
+   ],
+   "computed": 0,
+   "note": "none of the four captures is alerted by any converted rule",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Linux process rules, alerts per 1,000 benign events",
    "value": "1.87",
    "file": "results/linux-benign.json",
@@ -723,12 +751,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "594",
+   "value": "598",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 594,
+   "computed": 598,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

@@ -31,7 +31,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 OUT = os.path.join(ROOT, "results", "linux-benign.json")
+ATTACK_OUT = os.path.join(ROOT, "results", "linux-attack.json")
 CORPUS = os.path.join(ROOT, "datasets", "raw", "linux-auditd-benign")
+ATTACK_CORPUS = os.path.join(ROOT, "datasets", "raw", "linux-attack")
 
 
 def converted_rules(directory: str):
@@ -115,10 +117,140 @@ def score(rules, corpus: str) -> dict:
     }
 
 
+def asked_fields(rules) -> dict:
+    """How many clauses of the converted set ask for each field, by name."""
+    counted = collections.Counter()
+
+    def walk(spec):
+        if not isinstance(spec, dict):
+            return
+        for key, value in spec.items():
+            if key in ("any_of", "all_of", "none_of") and isinstance(value, list):
+                for item in value:
+                    walk(item)
+            elif isinstance(value, dict):
+                walk(value)
+            else:
+                counted[key.split(":")[0]] += 1
+
+    for rule in rules:
+        walk(rule.match)
+    return counted
+
+
+def census(rules, paths) -> list:
+    """What the rules ask for against what the events actually carry.
+
+    A field a rule asks for and no event carries is a rule that cannot fire, and
+    that is worth a number rather than an assumption: it is how a set of rules
+    that converted gets told apart from a set that can run.
+    """
+    filled = collections.Counter()
+    events = 0
+    for path in paths:
+        for event in parse_file_cached(path):
+            events += 1
+            for name, value in event.fields.items():
+                if value:
+                    filled[name] += 1
+    asked = asked_fields(rules)
+    rows = []
+    for name, clauses in asked.most_common():
+        rows.append({"field": name, "clauses": clauses, "events_carrying_it": filled.get(name, 0)})
+    return rows
+
+
+# The commands a host-enumeration burst is made of. The rule this sizes keys on
+# how many DISTINCT ones come from one parent, because raw volume does not
+# separate attack from benign activity on these captures.
+DISCOVERY_COMMANDS = (
+    "uname", "hostname", "id", "whoami", "locale", "lsb_release", "lscpu", "lsmod",
+    "lspci", "dmidecode", "df", "free", "ps", "uptime", "who", "w", "last", "netstat",
+    "ss", "lsof", "ifconfig", "ip", "route", "arp", "env", "printenv", "getent", "find",
+    "locate", "mount", "fdisk", "lsblk", "cat", "ls", "grep", "awk", "sed", "cut",
+    "sort", "uniq", "head", "tail", "wc", "file", "stat", "readlink", "date", "crontab",
+)
+
+
+def burst_sizing(paths) -> dict:
+    """How many distinct discovery commands one parent runs, per capture.
+
+    This is the sizing the discovery-burst rule is held to: the rule is not built
+    until the number it would have to beat is measured on both corpora.
+    """
+    rows = []
+    for path in sorted(paths):
+        per_parent = collections.defaultdict(set)
+        for event in parse_file_cached(path):
+            if event.event_type != "process_create":
+                continue
+            name = (event.fields.get("process_name") or "").rsplit("/", 1)[-1]
+            if name not in DISCOVERY_COMMANDS:
+                continue
+            per_parent[event.fields.get("ppid") or "?"].add(name)
+        largest = max((len(names) for names in per_parent.values()), default=0)
+        rows.append({"file": os.path.basename(path), "parents": len(per_parent),
+                     "largest_distinct_discovery_from_one_parent": largest})
+    return {"discovery_commands": len(DISCOVERY_COMMANDS), "captures": rows,
+            "largest_any": max((row["largest_distinct_discovery_from_one_parent"]
+                                for row in rows), default=0)}
+
+
+_PARSE_CACHE = {}
+
+
+def parse_file_cached(path: str):
+    if path not in _PARSE_CACHE:
+        from loghawk.parsers import parse_file
+
+        _PARSE_CACHE[path] = list(parse_file(path))
+    return _PARSE_CACHE[path]
+
+
+def score_attack(rules, directory: str) -> dict:
+    """Every alert is a detection, and a capture with none is a miss."""
+    from loghawk.engine import Engine
+
+    paths = sorted(glob.glob(os.path.join(directory, "*.log")))
+    captures = []
+    for path in paths:
+        engine = Engine(rules)
+        events = 0
+        created = 0
+        for event in parse_file_cached(path):
+            events += 1
+            if event.event_type == "process_create":
+                created += 1
+            engine.process(event)
+        alerts = engine.run([]).alerts
+        captures.append({
+            "file": os.path.basename(path),
+            "events": events,
+            "process_creation": created,
+            "alerts": len(alerts),
+            "rules_fired": sorted({alert.rule_id for alert in alerts}),
+        })
+    return {
+        "corpus": "datasets/raw/linux-attack (splunk/attack_data, auditd)",
+        "rules": len(rules),
+        "captures": captures,
+        "capture_count": len(captures),
+        "captures_alerted": sum(1 for row in captures if row["alerts"]),
+        "alerts": sum(row["alerts"] for row in captures),
+        "field_census": census(rules, paths + sorted(glob.glob(os.path.join(CORPUS, "*.log")))),
+        "burst_sizing": {
+            "attack": burst_sizing(paths),
+            "benign": burst_sizing(sorted(glob.glob(os.path.join(CORPUS, "*.log")))),
+        },
+    }
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sigma", required=True, help="a SigmaHQ/sigma checkout")
     parser.add_argument("--corpus", default=CORPUS)
+    parser.add_argument("--attack", default=None,
+                        help="a directory of Linux attack captures to score for detection")
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args(argv)
 
@@ -140,6 +272,23 @@ def main(argv=None) -> int:
             json.dump(result, handle, indent=2, sort_keys=True)
             handle.write("\n")
         print("wrote %s" % os.path.relpath(OUT, ROOT))
+    if args.attack:
+        if not os.path.isdir(args.attack):
+            print("no attack corpus at %s" % args.attack, file=sys.stderr)
+            return 2
+        detection = score_attack(rules, args.attack)
+        print("%d capture(s), %d alerted, %d alert(s), %d rule(s) firing"
+              % (detection["capture_count"], detection["captures_alerted"],
+                 detection["alerts"], len({rule for row in detection["captures"]
+                                           for rule in row["rules_fired"]})))
+        for row in detection["field_census"]:
+            print("  field %-22s asked by %3d clause(s), carried by %s event(s)"
+                  % (row["field"], row["clauses"], "{:,}".format(row["events_carrying_it"])))
+        if args.write:
+            with open(ATTACK_OUT, "w", encoding="utf-8") as handle:
+                json.dump(detection, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+            print("wrote %s" % os.path.relpath(ATTACK_OUT, ROOT))
     return 0
 
 

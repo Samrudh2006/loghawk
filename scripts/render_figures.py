@@ -193,6 +193,15 @@ FIGURES = [
      ["attack_scenarios.converted.detected", "attack_scenarios.converted.evaluable"],
      "the 18-scenario set the hand-written rules score 17 of 17 on; the imported set is "
      "process-creation and Security-event rules only", ("{:,}", "{:,}"), ""),
+    # The detection half of the Linux measurement: the same rules over public
+    # attack captures. It is zero, and it is published beside the false-positive
+    # rate so a reader sees what the rules do not catch.
+    ("Linux attack captures alerted by the process rules", "results/linux-attack.json",
+     ["captures_alerted", "capture_count"],
+     "the 98 converted linux/process_creation rules over four public auditd attack captures "
+     "from splunk/attack_data", ("{:,}", "{:,}"), ""),
+    ("Linux process-creation alerts on attack captures", "results/linux-attack.json",
+     ["alerts"], "none of the four captures is alerted by any converted rule", "{:,}", ""),
     # The Linux side: the converted linux/process_creation rules scored on a benign
     # auditd capture, because the Windows corpus cannot answer for them.
     ("Linux process rules, alerts per 1,000 benign events", "results/linux-benign.json",

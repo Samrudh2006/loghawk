@@ -19,6 +19,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "results", "sigma-scoring.json")
 LINUX = os.path.join(ROOT, "results", "linux-benign.json")
+LINUX_ATTACK = os.path.join(ROOT, "results", "linux-attack.json")
 OUT = os.path.join(ROOT, "docs", "SIGMA-SCORING.md")
 
 
@@ -39,6 +40,100 @@ def load_linux():
         return None
     with open(LINUX, encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def load_linux_attack():
+    if not os.path.exists(LINUX_ATTACK):
+        return None
+    with open(LINUX_ATTACK, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def render_linux_attack(attack: dict) -> list:
+    lines = []
+    lines.append("### What the same rules do not catch")
+    lines.append("")
+    lines.append("The import count is a conversion measure, not a capability measure: it says "
+                 "how many rules this model can express, not how many catch anything. The same "
+                 "%d converted rules were run over %d public Linux attack captures from "
+                 "splunk/attack_data, and they alert on %d of them."
+                 % (attack["rules"], attack["capture_count"], attack["captures_alerted"]))
+    lines.append("")
+    lines.append("| capture | events | process creation | alerts |")
+    lines.append("| --- | --- | --- | --- |")
+    for row in attack["captures"]:
+        lines.append("| `%s` | %s | %s | %d |"
+                     % (row["file"], "{:,}".format(row["events"]),
+                        "{:,}".format(row["process_creation"]), row["alerts"]))
+    lines.append("")
+    lines.append("That is not a reader fault, and it is worth saying why, because the zero is "
+                 "the kind of number that gets read as a bug or as a win. The rules ask for "
+                 "four fields, and the events carry the two that matter:")
+    lines.append("")
+    lines.append("| field | clauses asking | events carrying it |")
+    lines.append("| --- | --- | --- |")
+    for row in attack["field_census"]:
+        lines.append("| `%s` | %d | %s |"
+                     % (row["field"], row["clauses"], "{:,}".format(row["events_carrying_it"])
+                        if row["events_carrying_it"] else "**never**"))
+    lines.append("")
+    lines.append("Three things follow, and none of them is a defect to tune away:")
+    lines.append("")
+    lines.append("* **The zero is coverage.** Of the eight rules that need nothing but the "
+                 "command line - the control, since the command line is filled from argv and the "
+                 "argv is right - none of their substrings occurs in these captures. The nearest "
+                 "miss is \"Setuid and Setgid\", which needs `chown root` and ` chmod u+s` in "
+                 "one command line while the capture has `sudo chmod u+s vuln` on its own.")
+    lines.append("* **A shell command line is not an execve argv.** A Sigma `linux/process_creation` "
+                 "rule written against a whole shell command line cannot be satisfied by auditd's "
+                 "one-event-per-execve record, so `chown root && chmod u+s` in a script can never "
+                 "match however correct the reader is. That is a property of importing that rule "
+                 "set into this data source, not of this engine.")
+    lines.append("* **The parent fields are a boundary, not an omission.** auditd carries a parent "
+                 "pid and not a parent path, so `parent_process` and `ParentCommandLine` stay "
+                 "empty. %d rules need a parent field and none needs only a parent field, so no "
+                 "rule in the set is dead on arrival, but those %d can never fire from this "
+                 "source until a pid-to-path resolution exists."
+                 % (sum(1 for row in attack["field_census"]
+                        if row["field"] in ("parent_process", "ParentCommandLine")), 7))
+    lines.append("")
+    sizing = attack.get("burst_sizing")
+    if sizing:
+        attack_rows = sizing["attack"]["captures"]
+        benign_rows = sizing["benign"]["captures"]
+        lines.append("### The burst none of these rules can see")
+        lines.append("")
+        lines.append("The T1082 capture is 95 executions of one host being enumerated, and no "
+                     "rule in the imported set fires on it. That is a shape, not a command: "
+                     "\"System Information Discovery\" matches a single command name, so it "
+                     "fires per command and says nothing about a burst. Sizing the rule that "
+                     "would catch it, on the %d discovery commands listed in "
+                     "`scripts/score_linux.py`: how many distinct ones arrive from one parent."
+                     % sizing["attack"]["discovery_commands"])
+        lines.append("")
+        lines.append("| capture | parent pids | largest distinct discovery set from one parent |")
+        lines.append("| --- | --- | --- |")
+        for row in attack_rows:
+            lines.append("| attack `%s` | %d | %d |"
+                         % (row["file"], row["parents"],
+                            row["largest_distinct_discovery_from_one_parent"]))
+        for row in benign_rows:
+            lines.append("| benign `%s` | %d | %d |"
+                         % (row["file"], row["parents"],
+                            row["largest_distinct_discovery_from_one_parent"]))
+        lines.append("")
+        lines.append("Fifteen against a benign maximum of %d, so any threshold in that gap "
+                     "separates these corpora; a threshold of ten sits well above the benign "
+                     "maximum and catches the one capture that is a burst by nature. Raw volume "
+                     "does not separate them at all - the benign captures run more discovery "
+                     "executions each than the attack does, and the T1548.003 capture's 108 "
+                     "executions are all `sudo`, one distinct command - which is why the rule "
+                     "keys on distinctness and not on a count. The threshold is a property of "
+                     "these nine captures and not a constant: `scripts/score_linux.py` "
+                     "re-derives it on any other corpus."
+                     % sizing["benign"]["largest_any"])
+        lines.append("")
+    return lines
 
 
 def render_linux(document: dict) -> list:
@@ -108,7 +203,7 @@ def render_linux(document: dict) -> list:
     return lines
 
 
-def render(document: dict, linux=None) -> str:
+def render(document: dict, linux=None, linux_attack=None) -> str:
     benign = document["benign"]
     attack = document["attack"]
     hand = document.get("hand_written", {})
@@ -276,6 +371,8 @@ def render(document: dict, linux=None) -> str:
             lines.append("")
     if linux:
         lines.extend(render_linux(linux))
+    if linux_attack:
+        lines.extend(render_linux_attack(linux_attack))
     lines.append("## What this does and does not say")
     lines.append("")
     lines.append("* These are SigmaHQ's rules as written for a generic estate, not tuned for this "
@@ -310,7 +407,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if not (args.write or args.check):
         parser.error("pass --write or --check")
-    text = render(load(), load_linux())
+    text = render(load(), load_linux(), load_linux_attack())
     if args.check:
         if not os.path.exists(OUT):
             print("docs/SIGMA-SCORING.md is missing; run --write", file=sys.stderr)

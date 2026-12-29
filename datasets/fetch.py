@@ -28,6 +28,12 @@ Splunk attack_data
     the technique in a lab, one directory per ATT&CK technique. The directory
     name is the label.
 
+Linux attack captures
+    splunk/attack_data, the same source the Windows captures come from: auditd
+    recorded while a technique ran on a lab host. Four of them are the detection
+    half of the Linux measurement - T1082 enumeration and lsmod, T1548.003 sudo
+    and su, T1053.003 crontab edit.
+
 visiutrgv/visi-detections (benign Linux activity)
     github.com/visiutrgv/visi-detections, Apache-2.0. Five auditd captures from a
     Debian 13 host, the benign run of each attack scenario the lab recorded. The
@@ -131,6 +137,20 @@ SOURCES = [
      "raw/linux-auditd-benign/linux_shell_vmware_esxi_version_check.log", "auditd", "benign"),
     ("benign-auditd-xmrig-style-miner-execution", LINUX_BENIGN_BASE + "linux_xmrig_style_miner_execution/benign-auditd.log",
      "raw/linux-auditd-benign/linux_xmrig_style_miner_execution.log", "auditd", "benign"),
+    # The Linux attack half, from splunk/attack_data. These are the captures the
+    # converted linux/process_creation rules are scored for detection on, and they
+    # are in the ausearch wall-clock envelope rather than the epoch one, which is
+    # how the reader came to learn that envelope. Two of them are a single event;
+    # they are kept because leaving them out would make the recall look like it was
+    # measured over more activity than it was.
+    ("linux-attack-T1082-enumeration", ATTACK_BASE + "attack_techniques/T1082/linux_auditd_enumeration/linux_auditd_enumeration.log",
+     "raw/linux-attack/T1082-enumeration.log", "auditd", "T1082"),
+    ("linux-attack-T1548.003-sudo-su", ATTACK_BASE + "attack_techniques/T1548.003/linux_auditd_sudo_su/linux_auditd_sudo_su.log",
+     "raw/linux-attack/T1548.003-sudo-su.log", "auditd", "T1548.003"),
+    ("linux-attack-T1053.003-crontab-edit", ATTACK_BASE + "attack_techniques/T1053.003/linux_auditd_crontab_edit/linux_auditd_crontab_edit.log",
+     "raw/linux-attack/T1053.003-crontab-edit.log", "auditd", "T1053.003"),
+    ("linux-attack-T1082-lsmod", ATTACK_BASE + "attack_techniques/T1082/linux_auditd_lsmod/linux_auditd_lsmod.log",
+     "raw/linux-attack/T1082-lsmod.log", "auditd", "T1082"),
 ]
 
 ATTACK_SCENARIOS = [

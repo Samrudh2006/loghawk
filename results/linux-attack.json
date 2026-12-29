@@ -1,0 +1,118 @@
+{
+  "alerts": 0,
+  "burst_sizing": {
+    "attack": {
+      "captures": [
+        {
+          "file": "T1053.003-crontab-edit.log",
+          "largest_distinct_discovery_from_one_parent": 0,
+          "parents": 0
+        },
+        {
+          "file": "T1082-enumeration.log",
+          "largest_distinct_discovery_from_one_parent": 15,
+          "parents": 1
+        },
+        {
+          "file": "T1082-lsmod.log",
+          "largest_distinct_discovery_from_one_parent": 0,
+          "parents": 0
+        },
+        {
+          "file": "T1548.003-sudo-su.log",
+          "largest_distinct_discovery_from_one_parent": 0,
+          "parents": 0
+        }
+      ],
+      "discovery_commands": 48,
+      "largest_any": 15
+    },
+    "benign": {
+      "captures": [
+        {
+          "file": "linux_competing_cryptominer_purge.log",
+          "largest_distinct_discovery_from_one_parent": 2,
+          "parents": 51
+        },
+        {
+          "file": "linux_python_hidden_extensionless_script.log",
+          "largest_distinct_discovery_from_one_parent": 1,
+          "parents": 59
+        },
+        {
+          "file": "linux_selinux_context_change_on_temp_path.log",
+          "largest_distinct_discovery_from_one_parent": 1,
+          "parents": 34
+        },
+        {
+          "file": "linux_shell_vmware_esxi_version_check.log",
+          "largest_distinct_discovery_from_one_parent": 1,
+          "parents": 27
+        },
+        {
+          "file": "linux_xmrig_style_miner_execution.log",
+          "largest_distinct_discovery_from_one_parent": 1,
+          "parents": 72
+        }
+      ],
+      "discovery_commands": 48,
+      "largest_any": 2
+    }
+  },
+  "capture_count": 4,
+  "captures": [
+    {
+      "alerts": 0,
+      "events": 1,
+      "file": "T1053.003-crontab-edit.log",
+      "process_creation": 0,
+      "rules_fired": []
+    },
+    {
+      "alerts": 0,
+      "events": 95,
+      "file": "T1082-enumeration.log",
+      "process_creation": 95,
+      "rules_fired": []
+    },
+    {
+      "alerts": 0,
+      "events": 1,
+      "file": "T1082-lsmod.log",
+      "process_creation": 1,
+      "rules_fired": []
+    },
+    {
+      "alerts": 0,
+      "events": 108,
+      "file": "T1548.003-sudo-su.log",
+      "process_creation": 108,
+      "rules_fired": []
+    }
+  ],
+  "captures_alerted": 0,
+  "corpus": "datasets/raw/linux-attack (splunk/attack_data, auditd)",
+  "field_census": [
+    {
+      "clauses": 337,
+      "events_carrying_it": 2307,
+      "field": "command_line"
+    },
+    {
+      "clauses": 248,
+      "events_carrying_it": 3272,
+      "field": "process_name"
+    },
+    {
+      "clauses": 13,
+      "events_carrying_it": 0,
+      "field": "parent_process"
+    },
+    {
+      "clauses": 8,
+      "events_carrying_it": 0,
+      "field": "ParentCommandLine"
+    }
+  ],
+  "rules": 98
+}
