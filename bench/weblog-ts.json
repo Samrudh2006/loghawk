@@ -1,22 +1,22 @@
 {
   "source": "datasets/raw/nasa/NASA_access_log_Jul95.gz, first 200000 lines",
-  "note": "both sides measured in one process, alternating, median of 3 pairs: a wall clock taken minutes apart on this box measures the machine",
+  "note": "both sides measured in one process, alternating, median of 3 pairs: a before/after taken minutes apart measures whatever changed in between",
   "timestamps": {
     "timestamps": 200000,
-    "strptime_seconds": 0.6712,
-    "parse_clf_ts_seconds": 0.138,
-    "strptime_per_second": 297959,
-    "parse_clf_ts_per_second": 1449568
+    "strptime_seconds": 0.6255,
+    "parse_clf_ts_seconds": 0.1259,
+    "strptime_per_second": 319758,
+    "parse_clf_ts_per_second": 1588073
   },
   "triage": {
     "lines": 200000,
     "events": 199672,
     "alerts": 4,
-    "with_strptime_seconds": 17.936,
-    "with_parse_clf_ts_seconds": 16.643,
-    "with_strptime_lines_per_second": 11151,
-    "with_parse_clf_ts_lines_per_second": 12017,
-    "faster_by_percent": 7.2
+    "with_strptime_seconds": 17.131,
+    "with_parse_clf_ts_seconds": 15.919,
+    "with_strptime_lines_per_second": 11675,
+    "with_parse_clf_ts_lines_per_second": 12564,
+    "faster_by_percent": 7.1
   },
   "python": "3.10.12"
 }

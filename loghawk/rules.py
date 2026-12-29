@@ -203,7 +203,16 @@ def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
 
 
 def load_rules(paths: Iterable[str]) -> List[Rule]:
-    """Load rules from a directory of JSON files or individual JSON files."""
+    """Load rules from a directory of JSON files or individual JSON files.
+
+    A bare string is one path, not a sequence of characters. It used to be iterated
+    as characters, so ``load_rules("rules")`` matched no directory and no ".json"
+    and returned an empty list in silence - a caller that had passed the right
+    directory got a rule set of zero and a triage that was twelve times faster than
+    the real thing, with no error to say so.
+    """
+    if isinstance(paths, (str, bytes, os.PathLike)):
+        paths = [paths]
     files: List[str] = []
     for path in paths:
         if os.path.isdir(path):

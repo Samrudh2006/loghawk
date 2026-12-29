@@ -26,9 +26,9 @@ the cost of the files themselves. The input's sha256 is `f21e12f07c53e7b9edda030
 | Lines | 200,000 |
 | Events parsed | 199,672 (the same in both runs) |
 | Alerts | 4 (the same in both runs) |
-| One file | 16.76 s - **11,936 lines/s** |
-| 1,000 files | 16.99 s - **11,774 lines/s** |
-| Per file, end to end | **17.0 ms** |
+| One file | 15.77 s - **12,685 lines/s** |
+| 1,000 files | 15.82 s - **12,642 lines/s** |
+| Per file, end to end | **15.8 ms** |
 
 ## A directory of Windows captures
 
@@ -37,13 +37,13 @@ the cost of the files themselves. The input's sha256 is `f21e12f07c53e7b9edda030
 | Files | 330 real Windows Server 2022 event logs |
 | Events parsed | 242,133 |
 | Alerts | 6 |
-| Wall time | 15.27 s - **15,861 events/s** |
-| Per file | **46.3 ms** |
+| Wall time | 22.68 s - **10,675 events/s** |
+| Per file | **68.7 ms** |
 
 These two sets are **not comparable**, and no ratio between them is published here.
 EVTX is compressed binary that has to be inflated and parsed as XML, one record at
 a time; the HTTP capture is already text with one request per line. Per file the
-Windows capture costs 46.3 ms per file against 17.0 ms
+Windows capture costs 68.7 ms per file against 15.8 ms
 for the HTTP split, and that gap measures the formats, not the engine. Both numbers
 are here so a reader can size a directory of either kind, and neither is a claim
 about the other.
@@ -58,9 +58,9 @@ directories, and the run goes ahead.
 ## What this does and does not say
 
 It says what a directory of logs costs over the same logs in one file: the two runs
-differ by 0.23 s, and the run-to-run spread is 0.14 s, so
-the difference is larger than the noise and no per-file overhead is
-claimed from it. What a file costs end to end in the split run is 17.0 ms,
+differ by 0.05 s, and the run-to-run spread is 0.16 s, so
+the difference is inside the noise and no per-file overhead is
+claimed from it. What a file costs end to end in the split run is 15.8 ms,
 almost all of it the parsing of its lines. A thousand files is 1.0x the wall time
 of one file for this content.
 

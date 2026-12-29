@@ -55,6 +55,20 @@ class RuleLoadingTests(unittest.TestCase):
             for entry in rule.mitre:
                 self.assertRegex(entry["id"], r"^T\d{4}(\.\d{3})?$")
 
+    def test_a_bare_path_is_one_path_not_a_string_of_characters(self):
+        # load_rules("rules") iterated the characters of the string, matched no
+        # directory and no ".json", and returned an empty list in silence: a triage
+        # run with it was twelve times faster than the real thing because it ran no
+        # rules at all, and nothing said so.
+        single = load_rules(os.path.join(ROOT, "rules"))
+        listed = load_rules([os.path.join(ROOT, "rules")])
+        self.assertGreaterEqual(len(single), 35)
+        self.assertEqual([r.id for r in single], [r.id for r in listed])
+
+    def test_a_path_that_is_not_a_rule_set_is_empty_rather_than_a_crash(self):
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertEqual([], load_rules(directory))
+
     def test_duplicate_ids_are_rejected(self):
         payload = {
             "id": "LH-TEST-001",

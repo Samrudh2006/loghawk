@@ -219,10 +219,13 @@ measure 0 nodes under 4.5:1 in both themes at both widths.
 ## Open: the many-files bench has not been re-measured since the timestamp change
 
 bench/many-files.json still holds 16.76s / 16.99s from before parse_clf_ts landed,
-and that is deliberate rather than overlooked. While this change was being made the
-box slowed by about a factor of ten - the same 200,000-line triage that took 1.3s
-took 16-18s twenty minutes later - so a re-run would have published the machine's
-load as the tool's speed. The measurement that is published instead
+and that is deliberate rather than overlooked. The first re-run was discarded because
+its "5% win" was noise, and the explanation I first wrote for the 12x gap between
+two of my own probes - that the box was throttling - was wrong. The real cause was
+a bug in my probe: `load_rules("rules")` was iterated as a string of characters,
+matched no directory, and returned zero rules in silence, so a triage with no
+detections at all ran twelve times faster than the real one. `load_rules` now
+accepts a bare path, and a test holds it to the same result as a one-element list. The measurement that is published instead
 (bench/weblog-ts.json) measures both paths in one process, alternating, and the
 script says so in its own note.
 

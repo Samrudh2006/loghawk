@@ -6,9 +6,10 @@ datetime.strptime was the single most expensive call in the weblog path: 1.6s of
 with slicing for the fixed shape and keeps strptime as the fallback for anything
 else.
 
-Two measurements, because a wall clock on this box drifts by a factor of ten
-between runs and a before/after taken minutes apart is a measurement of the
-machine, not of the code:
+Two measurements, because a before/after taken minutes apart measures whatever
+changed in between - machine load, or a probe that silently ran no rules at all,
+which is what happened while this was written: the "12x faster" run had been handed
+a bare string where a list of paths was expected and triaged with zero rules.
 
   1. the two parsers on the same 200,000 real timestamps, alternating, in one
      process;
@@ -130,7 +131,8 @@ def build() -> dict:
     return {
         "source": "datasets/raw/nasa/NASA_access_log_Jul95.gz, first %d lines" % LINES,
         "note": "both sides measured in one process, alternating, median of %d pairs: a "
-                "wall clock taken minutes apart on this box measures the machine" % RUNS,
+                "before/after taken minutes apart measures whatever changed in between"
+                % RUNS,
         "timestamps": time_parsers(stamps),
         "triage": time_triage(lines),
         "python": sys.version.split()[0],

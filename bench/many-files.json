@@ -6,31 +6,31 @@
   "format": "weblog",
   "events": 199672,
   "alerts": 4,
-  "one_file_seconds": 16.76,
-  "one_file_lines_per_second": 11936,
-  "many_files_seconds": 16.99,
-  "many_files_lines_per_second": 11774,
-  "per_file_ms": 17.0,
-  "split_extra_seconds": 0.23,
-  "run_spread_seconds": 0.14,
-  "split_costs_more": true,
+  "one_file_seconds": 15.77,
+  "one_file_lines_per_second": 12685,
+  "many_files_seconds": 15.82,
+  "many_files_lines_per_second": 12642,
+  "per_file_ms": 15.8,
+  "split_extra_seconds": 0.05,
+  "run_spread_seconds": 0.16,
+  "split_costs_more": false,
   "runs": 2,
   "one_file_runs_seconds": [
-    16.76,
-    16.9
+    15.82,
+    15.77
   ],
   "many_files_runs_seconds": [
-    16.99,
-    17.13
+    15.98,
+    15.82
   ],
   "evtx": {
     "directory": "datasets/raw/evtx-baseline/win2022-evtx (Nextron evtx-baseline, Apache-2.0), Windows Server 2022 event logs",
     "files": 330,
     "events": 242133,
     "alerts": 6,
-    "seconds": 15.27,
-    "events_per_second": 15861,
-    "per_file_ms": 46.3
+    "seconds": 22.68,
+    "events_per_second": 10675,
+    "per_file_ms": 68.7
   },
   "python": "3.10.12",
   "cpu": "AMD EPYC 9655 96-Core Processor",
