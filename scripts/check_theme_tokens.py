@@ -72,10 +72,30 @@ def main(argv=None) -> int:
                       "light value paints on the dark page" % (name, light[name]),
                       file=sys.stderr)
                 problems += 1
+    # A palette nobody can reach is not a feature. The page must carry a control
+    # for it and must fall back to the operating system's preference, or the dark
+    # theme is dead code that only a forced attribute can show.
+    if not re.search(r"className\s*=\s*'sys-theme'|class=\"sys-theme\"", html):
+        print("FAIL no theme control: nothing on the page can switch the palette",
+              file=sys.stderr)
+        problems += 1
+    if not re.search(r"localStorage\.setItem\(['\"]theme", html):
+        print("FAIL the theme control never records the choice, so the next page "
+              "cannot follow it", file=sys.stderr)
+        problems += 1
+    # Not the <meta name="theme-color" media="(prefers-color-scheme: dark)"> tag:
+    # that colours the browser chrome and decides nothing. The fallback has to be
+    # in the script that sets the attribute.
+    if not re.search(r"matchMedia\(\s*['\"]\(prefers-color-scheme:\s*dark\)", html):
+        print("FAIL the theme is only ever read from storage: a visitor whose system "
+              "is dark gets light", file=sys.stderr)
+        problems += 1
     if problems:
-        print("  fix: give the dark theme its own value for each token", file=sys.stderr)
+        print("  fix: give the dark theme its own value for each token, and a control "
+              "that reaches it", file=sys.stderr)
         return 1
-    print("%d colour token(s) defined in both themes" % checked)
+    print("%d colour token(s) in both themes; theme control present, records its choice, "
+          "and falls back to the system preference" % checked)
     return 0
 
 
