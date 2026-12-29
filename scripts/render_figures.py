@@ -152,6 +152,12 @@ FIGURES = [
      ["triage.with_strptime_lines_per_second", "triage.with_parse_clf_ts_lines_per_second"],
      "lines per second over the whole file, strptime path against the shipped one",
      ("{:,}", "{:,}"), ""),
+    # The matcher itself: the same rules, the same 100,000 real lines, the compiled
+    # tree against the dict walk it replaced, both in one process alternating.
+    ("Triage of 100,000 access-log lines, matcher before and after", "bench/matcher.json",
+     ["triage.reference_lines_per_second", "triage.compiled_lines_per_second"],
+     "lines per second over the whole file, the dict-walking matcher against the "
+     "compiled one", ("{:,}", "{:,}"), ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

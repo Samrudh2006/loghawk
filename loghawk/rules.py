@@ -111,22 +111,198 @@ def _compare(field_value: Any, op: str, expected: Any) -> bool:
     return False
 
 
-def matches(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
-    """Evaluate one condition spec against a flattened event."""
+# --- the matcher, compiled once per spec --------------------------------
+#
+# A spec is a dict read straight out of JSON, so evaluating it the obvious way
+# pays per event for work that never changes: every key is split on ":" to find
+# its operator, every expected string is lowercased, and every pattern is handed
+# to re.search as a string, which resolves it through the module cache again on
+# every call. On the weblog path that came to 7.8 million regex searches and
+# 13.8 million comparisons for 200,000 events, and the matcher was 84% of the
+# whole triage.
+#
+# So a spec is compiled once into a tree of tuples and the tree is what runs:
+# field names resolved, operators turned into small integers, expected strings
+# lowercased once, patterns compiled once, and conditions ordered cheapest first
+# so a cheap mismatch keeps the expensive ones from running. The order cannot
+# change an answer: every condition in a spec has to hold, none of them has a
+# side effect, and the result is only ever a bool.
+
+_EQ_STR = 0     # expected lowercased; the field is compared as str(value).lower()
+_EQ_EXACT = 1   # expected is not a string: plain equality
+_EQ_LIST = 2    # expected was a list or tuple: membership, as before
+_NE = 3
+_REGEX = 4
+_CONTAINS = 5
+_STARTSWITH = 6
+_ENDSWITH = 7
+_IN = 8
+_GTE = 9
+_LTE = 10
+_NEVER = 11     # a comparison whose bound is not a number: it can never hold
+
+_OPERATORS = ("eq", "ne", "regex", "contains", "startswith", "endswith", "in",
+              "gte", "lte")
+
+# How expensive a condition is to evaluate, cheapest first. A regex that fails
+# still scans the field; a lowercased string compare usually stops at the first
+# differing byte.
+_COST = {
+    _EQ_EXACT: 0, _EQ_STR: 0, _NEVER: 0, _EQ_LIST: 1, _IN: 1, _GTE: 2, _LTE: 2,
+    _STARTSWITH: 3, _ENDSWITH: 3, _CONTAINS: 4, _REGEX: 5, _NE: 6,
+}
+
+
+def _compile_condition(key: str, expected: Any) -> tuple:
+    op_name = "eq"
+    name = key
+    if ":" in key:
+        name, _, op_name = key.rpartition(":")
+        if op_name not in _OPERATORS:
+            name, op_name = key, "eq"
+    if op_name == "eq":
+        if isinstance(expected, (list, tuple)):
+            return (name, _EQ_LIST, tuple(expected))
+        if isinstance(expected, str):
+            return (name, _EQ_STR, expected.lower())
+        return (name, _EQ_EXACT, expected)
+    if op_name == "regex":
+        return (name, _REGEX, re.compile(str(expected), re.IGNORECASE))
+    if op_name == "ne":
+        return (name, _NE, str(expected).lower())
+    if op_name == "contains":
+        return (name, _CONTAINS, str(expected).lower())
+    if op_name == "startswith":
+        return (name, _STARTSWITH, str(expected).lower())
+    if op_name == "endswith":
+        return (name, _ENDSWITH, str(expected).lower())
+    if op_name == "in":
+        return (name, _IN, frozenset(str(item).lower() for item in _as_list(expected)))
+    try:
+        bound = float(expected)
+    except (TypeError, ValueError):
+        # float() on the bound fails for every event, so the condition can never
+        # hold; decide that once here instead of once per event.
+        return (name, _NEVER, None)
+    return (name, _GTE if op_name == "gte" else _LTE, bound)
+
+
+def compile_spec(spec: Dict[str, Any]) -> tuple:
+    """Turn a JSON condition spec into the tree the matcher runs."""
+    conditions: List[tuple] = []
+    branches: List[tuple] = []
+    excluded: List[tuple] = []
     for key, expected in spec.items():
         if key == "any_of":
-            if not any(matches(flat, sub) for sub in expected):
+            branches = [compile_spec(sub) for sub in expected]
+        elif key == "none_of":
+            excluded = [compile_spec(sub) for sub in expected]
+        else:
+            conditions.append(_compile_condition(key, expected))
+    # The sort is stable, so two equally cheap conditions keep the order the rule
+    # file wrote them in, which is what a reader expects when they diff a rule.
+    conditions.sort(key=lambda condition: _COST[condition[1]])
+    return (tuple(conditions), tuple(branches), tuple(excluded))
+
+
+def _match_node(flat: Dict[str, Any], node: tuple) -> bool:
+    conditions, branches, excluded = node
+    for name, op, prepared in conditions:
+        value = flat.get(name)
+        if value is None:
+            return False
+        if op == _EQ_STR:
+            if str(value).lower() != prepared:
+                return False
+        elif op == _NEVER:
+            return False
+        elif op == _REGEX:
+            if prepared.search(str(value)) is None:
+                return False
+        elif op == _EQ_EXACT:
+            if value != prepared:
+                return False
+        elif op == _EQ_LIST:
+            if value not in prepared:
+                return False
+        elif op == _IN:
+            if str(value).lower() not in prepared:
+                return False
+        elif op == _CONTAINS:
+            if prepared not in str(value).lower():
+                return False
+        elif op == _STARTSWITH:
+            if not str(value).lower().startswith(prepared):
+                return False
+        elif op == _ENDSWITH:
+            if not str(value).lower().endswith(prepared):
+                return False
+        elif op == _NE:
+            if str(value).lower() == prepared:
+                return False
+        else:
+            try:
+                number = float(value)
+            except (TypeError, ValueError):
+                return False
+            if (number < prepared) if op == _GTE else (number > prepared):
+                return False
+    if branches:
+        for branch in branches:
+            if _match_node(flat, branch):
+                break
+        else:
+            return False
+    for branch in excluded:
+        if _match_node(flat, branch):
+            return False
+    return True
+
+
+# Compiled specs, keyed by the identity of the dict they came from. The dict is
+# held here beside its id, so the id cannot be reused by another object while the
+# entry lives; the cap stops a caller that builds a fresh spec per event from
+# growing the cache without bound.
+_COMPILED: Dict[int, tuple] = {}
+_COMPILED_CAP = 1024
+
+
+def _compiled(spec: Dict[str, Any]) -> tuple:
+    entry = _COMPILED.get(id(spec))
+    if entry is not None and entry[0] is spec:
+        return entry[1]
+    node = compile_spec(spec)
+    if len(_COMPILED) >= _COMPILED_CAP:
+        _COMPILED.clear()
+    _COMPILED[id(spec)] = (spec, node)
+    return node
+
+
+def matches(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
+    """Evaluate one condition spec against a flattened event."""
+    return _match_node(flat, _compiled(spec))
+
+
+def matches_reference(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
+    """The uncompiled matcher, kept as the reference the compiled one is held to.
+
+    tests/test_rule_matcher_compiled.py runs both over every event of every
+    sample corpus and every shipped rule, and fails on a single disagreement.
+    """
+    for key, expected in spec.items():
+        if key == "any_of":
+            if not any(matches_reference(flat, sub) for sub in expected):
                 return False
             continue
         if key == "none_of":
-            if any(matches(flat, sub) for sub in expected):
+            if any(matches_reference(flat, sub) for sub in expected):
                 return False
             continue
         op = "eq"
         name = key
         if ":" in key:
             name, _, op = key.rpartition(":")
-            if op not in ("eq", "ne", "regex", "contains", "startswith", "endswith", "in", "gte", "lte"):
+            if op not in _OPERATORS:
                 name, op = key, "eq"
         if not _compare(flat.get(name), op, expected):
             return False
@@ -176,6 +352,15 @@ def load_rule(payload: Dict[str, Any], path: str = "") -> Rule:
     confidence = float(payload.get("confidence", 0.5))
     if not 0.0 <= confidence <= 1.0:
         raise ValueError("rule %s has confidence %r outside 0-1" % (payload["id"], confidence))
+    # Compile the conditions now, so a pattern that does not compile is a load
+    # error naming its rule rather than a surprise on the first event that
+    # happens to carry a value for the field.
+    for spec in (payload.get("match", {}), (payload.get("follows") or {}).get("match", {})):
+        try:
+            compile_spec(spec or {})
+        except re.error as error:
+            raise ValueError("rule %s has a pattern that does not compile: %s"
+                             % (payload["id"], error))
     return Rule(
         id=payload["id"],
         title=payload["title"],

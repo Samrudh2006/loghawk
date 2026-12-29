@@ -34,6 +34,11 @@ WAIVERS = {
         "its --check re-measures wall time, which cannot pass on a loaded box - the "
         "same run took 1.3s and then 17s twenty minutes later while this was written; "
         "render_figures.py --check holds the published numbers to this file instead",
+    "scripts/bench_matcher.py":
+        "a benchmark, not a guard: --check re-measures wall time, which moves with the "
+        "machine's load; render_figures.py --check holds the published pair to "
+        "bench/matcher.json, and tests/test_rule_matcher_compiled.py holds the compiled "
+        "matcher to the uncompiled one on every event of every sample corpus",
     "scripts/bench_many_files.py":
         "a benchmark, not a guard: --check re-runs a two-minute measurement whose "
         "numbers move with the machine's load; docs/CHECKS.md records when it was "

@@ -1,0 +1,16 @@
+{
+  "source": "datasets/raw/nasa/NASA_access_log_Jul95.gz, first 100000 lines",
+  "note": "compiled and uncompiled matcher, same rules, same file, both in one process alternating, median of 3 pairs",
+  "triage": {
+    "lines": 100000,
+    "rules": 70,
+    "events": 99777,
+    "alerts": 1,
+    "reference_seconds": 8.065,
+    "compiled_seconds": 4.92,
+    "reference_lines_per_second": 12399,
+    "compiled_lines_per_second": 20326,
+    "faster_by_percent": 39.0
+  },
+  "python": "3.10.12"
+}

@@ -232,3 +232,29 @@ script says so in its own note.
 Re-run `python3 scripts/bench_many_files.py --write` on an idle box and commit the
 result with its figures entries. Until then the many-files row is a measurement of
 the code before the change, and says nothing false about it.
+
+## The matcher, compiled once instead of walked per event
+
+`rules.matches` used to walk the JSON spec on every call: split each key on `:`,
+lowercase each expected string, and hand each pattern to `re.search` as a string, which
+resolves it through the module cache again every time. A profile of the 200,000-line
+weblog triage put 84% of the wall time there: 7.8 million regex searches and 13.8
+million comparisons for 199,672 events.
+
+A spec is now compiled once into a tree of tuples - field names resolved, operators
+turned into small integers, expected strings lowercased once, patterns compiled once,
+conditions ordered cheapest first - and the tree is what runs. Reordering is safe
+because every condition in a spec has to hold, none has a side effect, and the result is
+only ever a bool.
+
+The old implementation stays beside it as `matches_reference`, and
+`tests/test_rule_matcher_compiled.py` runs both over every event of every sample capture
+and every shipped rule plus a battery of awkward specs (missing fields, ints against
+strings, lists, `any_of` inside `any_of`, a `gte` whose bound is not a number), failing
+on a single disagreement. A pattern that does not compile is now a load error naming its
+rule instead of a surprise on the first event that carries a value for the field.
+
+Measured both ways in one process, alternating, median of three pairs, on the first
+100,000 real NASA access-log lines with all 70 rules: 12,399 -> 20,326 lines/s, 39%
+faster, same 99,777 events and the same single alert on both sides
+(`scripts/bench_matcher.py`, `bench/matcher.json`).
