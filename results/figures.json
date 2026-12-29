@@ -269,6 +269,36 @@
    "hub_name": "Streaming events per second"
   },
   {
+   "name": "Many files, one file: the same 200,000 lines",
+   "value": "16.67/16.75/77.0",
+   "file": "bench/many-files.json",
+   "keys": [
+    "one_file_seconds",
+    "many_files_seconds",
+    "per_file_overhead_us"
+   ],
+   "computed": [
+    16.67,
+    16.75,
+    77.0
+   ],
+   "note": "200,000 real NASA access-log lines: one file vs 1,000 files, wall seconds, then the per-file overhead in microseconds; the same 199,672 events and 4 alerts either way",
+   "derivable": true,
+   "hub_name": "Many files, one file: the same 200,000 lines"
+  },
+  {
+   "name": "Many files, events parsed",
+   "value": "199,672",
+   "file": "bench/many-files.json",
+   "keys": [
+    "events"
+   ],
+   "computed": 199672,
+   "note": "the same run, identical in one file and in 1,000",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Held-out technique coverage",
    "value": "0.000",
    "file": "eval/results.json",

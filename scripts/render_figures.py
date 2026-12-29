@@ -29,6 +29,7 @@ OUT = os.path.join(ROOT, "results", "figures.json")
 RESULTS = "eval/results.json"
 SCALE = "bench/scale.json"
 STREAM = "eval/stream.json"
+MANY = "bench/many-files.json"
 
 # name, file, keys, note, format. The format is part of the figure: it is the string
 # a citation prints, and the page prints the same one.
@@ -87,6 +88,15 @@ FIGURES = [
     ("Stream throughput, events per second", STREAM, ["result.events_per_second"],
      "10,000,000 events through the bounded-state follower", "{:,}",
      "Streaming events per second"),
+    # The many-files row is one figure with three keys on purpose: a per-file overhead
+    # quoted without the two wall times beside it is a number a reader cannot check.
+    ("Many files, one file: the same 200,000 lines", MANY,
+     ["one_file_seconds", "many_files_seconds", "per_file_overhead_us"],
+     "200,000 real NASA access-log lines: one file vs 1,000 files, wall seconds, then "
+     "the per-file overhead in microseconds; the same 199,672 events and 4 alerts either "
+     "way", ("%g", "%g", "%.1f"), "Many files, one file: the same 200,000 lines"),
+    ("Many files, events parsed", MANY, ["events"],
+     "the same run, identical in one file and in 1,000", "{:,}", ""),
     ("Held-out technique coverage", RESULTS, ["suites.3.coverage"],
      "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f", ""),
     ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
@@ -137,8 +147,14 @@ def build() -> dict:
             shown = format_value(values[0], fmt)
             computed = values[0]
         else:
-            shown = "/".join(format_value(value, fmt) for value in values)
-            computed = None
+            # A figure with several keys can need a different format per key: the
+            # per-file overhead is quoted as 77.0 us beside wall times of 16.67 s, and
+            # one format for all three prints it as 77.
+            formats = fmt if isinstance(fmt, (list, tuple)) else [fmt] * len(values)
+            shown = "/".join(format_value(value, one) for value, one in zip(values, formats))
+            # Every key's value, in key order: a citation that prints "16.67/16.75/77.0"
+            # has to be checkable against the file key by key.
+            computed = values
         figures.append({
             "name": name,
             "value": shown,

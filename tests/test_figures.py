@@ -31,7 +31,9 @@ class Figures(unittest.TestCase):
             with open(os.path.join(ROOT, figure["file"]), encoding="utf-8") as handle:
                 document = json.load(handle)
             values = [render_figures.resolve(document, key) for key in figure["keys"]]
-            self.assertEqual(values[0], figure["computed"], figure["name"])
+            # One key resolves to a scalar, several resolve to the list in key order.
+            expected = values[0] if len(values) == 1 else values
+            self.assertEqual(expected, figure["computed"], figure["name"])
 
     def test_a_figure_that_cannot_be_derived_says_why(self):
         for figure in self.document["figures"]:
