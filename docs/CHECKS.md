@@ -109,3 +109,15 @@ anywhere without a claim. It is claimed for `docs/charts/header-animated.svg` on
 that label is a unit denominator that the shared check counts as an unclaimed number.
 Rather than reword a correct label to satisfy it, the header stays with the local
 check and the shared one reports it as advisory.
+
+### The hook's own mode, and what this sandbox cannot prove
+
+`.githooks/pre-commit` is 100755 in the index (`git ls-files -s`), because a hook
+that arrives 100644 in a fresh clone says "Permission denied" and never runs - the
+same class of failure as a hook that is installed but disabled.
+
+`core.fileMode` is `false` in this sandbox, so `chmod` on a tracked file is invisible
+to git here and the mode-only refusal that `check_staged.py` v4 adds cannot be
+reproduced in this clone. What is verifiable, and was: `git add --chmod=+x` moves the
+index entry to 100755 and the pass line reads "each staged with a different blob or
+mode than HEAD"; `git ls-files -s` then shows the mode the commit would carry.
