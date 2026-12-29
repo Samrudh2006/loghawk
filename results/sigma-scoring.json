@@ -188,7 +188,7 @@
     }
   },
   "hand_written": {
-    "rules": null,
+    "rules": 35,
     "events": 105834,
     "alerts": 22,
     "alerts_per_1000_events": 0.21,

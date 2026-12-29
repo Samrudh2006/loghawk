@@ -118,7 +118,7 @@ def main(argv=None) -> int:
         },
         "attack": attack,
         "hand_written": {
-            "rules": shipped_benign.get("rules"),
+            "rules": shipped_benign.get("rules_in_family"),
             "events": shipped_benign.get("events"),
             "alerts": shipped_benign.get("alerts"),
             "alerts_per_1000_events": shipped_benign.get("alerts_per_1000_events"),
