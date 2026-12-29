@@ -143,7 +143,29 @@ What that leaves standing, and what it does not:
   so the reporting path works. That is not the same as the measurement being
   right.
 
-Next: find why the control page yields no grid - the same shape reports nothing
-from kapala's `measure_columns.mjs`, so the fault may be in how both read a page
-served from a second origin or in the exclusion rules - then prove the detector
-on a planted fault before quoting any of its zeros.
+Resolved the same hour. The cause was not an exclusion rule and not a second
+origin: `measure_columns.mjs` interpolated the threshold into its page expression
+as a bare identifier, so the injected script threw ReferenceError on its first
+filter, the evaluate returned no value, and the caller parsed that as an empty
+array. It said zero on every page, including the planted one.
+
+Part of my own confusion was mine: the control page had been shortened by an edit
+to "Short left." in the left column, which the label-rail exclusion correctly
+drops, so it was no longer a two-column control at all. With the sentence restored,
+the broken tool still reports nothing and the fixed one reports the planted fault:
+
+    html>body>div.g  width 800  imbalance 332px
+       body>div.g>div.a  trail 357px  paints true
+
+Re-run on this page with the fixed tool, served build 6db7ff843f216e3d:
+
+    1440, threshold 120   no grid over the floor
+    1440, threshold 20    div.grid3  imbalance 89px (three cells trail 12px)
+                          div.grid2  imbalance 1px (both cards trail 23px)
+    390,  threshold 20    no grid over the floor
+
+So the numbers this page's own measure prints are corroborated where they matter:
+89px on the interoperability row and 23px on the install cards, both under the
+120px floor. They disagree in one place - the page measure also prints a 34px
+trailing emptiness on `button.searchbtn`, which the proven tool does not treat as
+a column - and where they disagree the proven tool is the one to believe.
