@@ -696,6 +696,36 @@ def triage_files(
     paths = expand_paths(list(paths))
     if not paths:
         raise NoInputFiles("no files to read: that path is a directory with nothing in it")
+    if fmt == "auto":
+        # One message for every file that cannot be read, before anything is parsed.
+        # Stopping at the first one made a batch of three unknown files take three runs
+        # to diagnose, and skipping them silently would report a clean host.
+        from . import parsers as parsers_mod
+
+        unreadable = []
+        needs_format_advice = False
+        for path in paths:
+            try:
+                if parsers_mod.sniff(path) is not None:
+                    continue
+                size = os.path.getsize(path)
+                head = parsers_mod._head(path, 1)
+                first = head[0] if head else ""
+            except OSError:
+                continue
+            # The reason travels with the file: "pass --format" cannot help an empty
+            # file, and a binary file is better described than named.
+            if size == 0:
+                unreadable.append((path, "the file is empty (0 bytes); check the path and "
+                                         "that the log is being written"))
+            elif "\x00" in first:
+                unreadable.append((path, parsers_mod.binary_detail(path)))
+            else:
+                unreadable.append((path, "first line: %s" % parsers_mod.preview_line(first)))
+                needs_format_advice = True
+        if unreadable:
+            raise parsers_mod.UnknownInputs(unreadable, parsers_mod.available(), len(paths),
+                                            needs_format_advice=needs_format_advice)
 
     def stream() -> Iterator[Event]:
         for path in paths:

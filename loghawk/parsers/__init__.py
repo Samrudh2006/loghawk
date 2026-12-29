@@ -52,6 +52,24 @@ class ParseError(ValueError):
     """
 
 
+def binary_detail(path: str, window: int = 160, shown: int = 40) -> str:
+    """Describe a file whose first bytes are not text, without printing them raw.
+
+    Measured: decoding the bytes as text and escaping the result printed a wall of
+    \ufffd - a replacement character escaped as text, which says nothing a reader can
+    act on. The raw bytes are counted, and the first few are escaped byte by byte, so
+    what a reader sees is the file rather than the decoder's opinion of it.
+    """
+    with open(path, "rb") as handle:
+        raw = handle.read(window)
+    printable = sum(1 for byte in raw if 32 <= byte < 127 or byte in (9, 10, 13))
+    escaped = "".join(chr(byte) if 32 <= byte < 127 else "\\x%02x" % byte
+                      for byte in raw[:shown])
+    return ("the first %d bytes are not text (looks binary): %d of them are printable "
+            "characters; first %d bytes: %s"
+            % (len(raw), printable, min(shown, len(raw)), escaped))
+
+
 class UnknownFormat(ValueError):
     """Raised when a file matches no known shape and no format was given.
 
@@ -62,19 +80,67 @@ class UnknownFormat(ValueError):
 
     PREVIEW_CHARS = 120
 
-    def __init__(self, path: str, sample: str, shapes: List[str], truncated: bool = False):
+    def __init__(self, path: str, sample: str, shapes: List[str], truncated: bool = False,
+                 empty: bool = False, binary: bool = False):
         self.path = path
         self.sample = sample
         self.shapes = shapes
         preview = preview_line(sample, truncated=truncated)
+        # The advice has to fit the reason. "pass --format <name>" cannot help an empty
+        # file, and saying a file looks binary is more use than asking someone to name a
+        # format for it.
+        if empty:
+            advice = ("  the file is empty (0 bytes), so there is nothing to read; check the\n"
+                      "  path and that the log is actually being written.")
+        elif binary:
+            advice = ("  the first bytes are not text, so this looks like a binary file;\n"
+                      "  gzip, bzip2 and xz logs are read directly, and anything else has to\n"
+                      "  be unpacked before it can be read.")
+        else:
+            advice = "  pass --format <name> if you know what this file is."
+        if binary:
+            detail = binary_detail(path)
+        else:
+            detail = "first line:   %s" % preview
         super().__init__(
             "cannot identify the log format of %s: no parser shape matched.\n"
             "  shapes tried: %s\n"
-            "  first line:   %s\n"
+            "  %s\n"
             "  nothing was parsed, so a zero-alert result here would mean nothing.\n"
-            "  pass --format <name> if you know what this file is."
-            % (path, ", ".join(shapes), preview)
+            "%s" % (path, ", ".join(shapes), detail, advice)
         )
+
+
+class UnknownInputs(ValueError):
+    """Raised when several files in one run match no known shape.
+
+    Measured: pointing `triage --input` at a directory stopped at the first file it
+    could not read, so a batch with three unrecognised files took three runs to
+    diagnose. One message names every file that could not be identified, and the run
+    still stops - skipping them would report a clean host for files nobody read.
+    """
+
+    LIMIT = 10
+
+    def __init__(self, unreadable, shapes, total, needs_format_advice=True):
+        self.unreadable = unreadable
+        self.total = total
+        lines = ["cannot identify the log format of %d of the %d file(s) given:"
+                 % (len(unreadable), total)]
+        for path, detail in unreadable[:self.LIMIT]:
+            lines.append("  %s" % path)
+            lines.append("    %s" % detail)
+        if len(unreadable) > self.LIMIT:
+            lines.append("  ... and %d more" % (len(unreadable) - self.LIMIT))
+        lines.append("  shapes tried: %s" % ", ".join(shapes))
+        lines.append("  nothing was parsed from those files, so a run that skipped them "
+                     "would report a clean host.")
+        if needs_format_advice:
+            if total == 1:
+                lines.append("  pass --format <name> if you know what this file is.")
+            else:
+                lines.append("  pass --format <name> if you know what they are.")
+        super().__init__("\n".join(lines))
 
 
 def preview_line(text: str, limit: int = 120, truncated: bool = False) -> str:
@@ -325,6 +391,8 @@ def parse_file(path: str, fmt: str = "auto", **kwargs) -> Iterator[Event]:
                 first.rstrip("\n"),
                 available(),
                 truncated=len(first) >= HEAD_BUDGET and not first.endswith("\n"),
+                empty=os.path.getsize(path) == 0,
+                binary="\x00" in first,
             )
         fmt = detected
     return get(fmt)(path, **kwargs)

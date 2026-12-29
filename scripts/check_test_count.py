@@ -43,6 +43,32 @@ def collected() -> int:
     return int(match.group(1))
 
 
+def repair(text: str, index_html: str | None, count: int) -> tuple[str, str | None, list[str]]:
+    """Rewrite every surface that states the test count, in one pass.
+
+    Doing one surface per invocation left the caller with a red run after a
+    --write that looked like it had worked: the badge branch returned before
+    the README prose was touched, so 475 -> 479 needed two runs.
+    """
+    changes: list[str] = []
+    new_index = index_html
+    if index_html is not None:
+        match = INDEX_LINE.search(index_html)
+        if match and int(match.group(1)) != count:
+            new_index = INDEX_LINE.sub(
+                "<b>%d</b><span>tests, count checked in CI</span>" % count, index_html, count=1)
+            changes.append("index.html: %s -> %d tests" % (match.group(1), count))
+    for pattern, replacement, what in (
+            (LINE, "**%d tests**, CI green" % count, "README prose"),
+            (BADGE_ALT, 'alt="tests: %d"' % count, "README badge alt text"),
+            (BADGE_URL, "badge/tests-%d%%20checked%%20in%%20CI" % count, "README badge URL")):
+        match = pattern.search(text)
+        if match and match.group(1) != str(count):
+            text = pattern.sub(replacement, text, count=1)
+            changes.append("%s: %s -> %d" % (what, match.group(1), count))
+    return text, new_index, changes
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
@@ -51,54 +77,28 @@ def main() -> int:
     count = collected()
     with open(README, encoding="utf-8") as fh:
         text = fh.read()
-    match = LINE.search(text)
-    if not match:
+    if not LINE.search(text):
         raise SystemExit("README has no '**N tests**, CI green' line to check")
-    stated = int(match.group(1))
-    index_stated = None
+    index_html = None
     if os.path.exists(INDEX):
-        index_match = INDEX_LINE.search(open(INDEX, encoding="utf-8").read())
-        if index_match:
-            index_stated = int(index_match.group(1))
-    if index_stated is not None and index_stated != count and not args.write:
-        print("index.html says %d tests, the suite collects %d; run scripts/check_test_count.py --write"
-              % (index_stated, count))
-        return 1
-    if args.write and index_stated is not None and index_stated != count:
-        html = open(INDEX, encoding="utf-8").read()
-        open(INDEX, "w", encoding="utf-8").write(
-            INDEX_LINE.sub("<b>%d</b><span>tests, count checked in CI</span>" % count, html, count=1))
-        print("index.html updated: %d -> %d tests" % (index_stated, count))
-    badge = BADGE_ALT.search(text)
-    badge_url = BADGE_URL.search(text)
-    if not badge or not badge_url:
-        print("README has no tests badge whose alt text and URL both state a count")
-        return 1
-    badge_stated, badge_url_stated = int(badge.group(1)), int(badge_url.group(1))
-    if args.write and (badge_stated != count or badge_url_stated != count):
-        text = BADGE_ALT.sub('alt="tests: %d"' % count, text, count=1)
-        text = BADGE_URL.sub("badge/tests-%d%%20checked%%20in%%20CI" % count, text, count=1)
-        with open(README, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        print("README badge updated: %d -> %d tests" % (badge_stated, count))
-        stated = int(LINE.search(text).group(1))
-    if badge_stated != count or badge_url_stated != count:
-        print("README badge says %d tests (url %d), the suite collects %d; "
-              "run scripts/check_test_count.py --write"
-              % (badge_stated, badge_url_stated, count))
-        return 1
-    if stated == count:
-        print("README says %d tests, the suite collects %d (badge and alt text agree)"
-              % (stated, count))
+        index_html = open(INDEX, encoding="utf-8").read()
+    fixed, new_index, changes = repair(text, index_html, count)
+    if not args.write:
+        if changes:
+            print("the test count is stale on %d surface(s) (%s); the suite collects %d. "
+                  "run scripts/check_test_count.py --write"
+                  % (len(changes), "; ".join(changes), count))
+            return 1
+        print("README, its badge, the index stats strip and the suite all say %d tests" % count)
         return 0
-    if args.write:
-        with open(README, "w", encoding="utf-8") as fh:
-            fh.write(LINE.sub("**%d tests**, CI green" % count, text, count=1))
-        print("README updated: %d -> %d tests" % (stated, count))
-        return 0
-    print("README says %d tests, the suite collects %d; run scripts/check_test_count.py --write"
-          % (stated, count))
-    return 1
+    if new_index is not None and new_index != index_html:
+        open(INDEX, "w", encoding="utf-8").write(new_index)
+    if fixed != text:
+        open(README, "w", encoding="utf-8").write(fixed)
+    for change in changes:
+        print(change)
+    print("the test count is %d on every surface" % count)
+    return 0
 
 
 if __name__ == "__main__":
