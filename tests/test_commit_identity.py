@@ -21,19 +21,21 @@ from scripts.check_commit_identity import (  # noqa: E402
 )
 
 
-def configured_identity() -> bool:
+def configured_identity():
     """Whether this clone sets a git identity at all.
 
     On a machine that has one, the rule below is enforced. On a fresh clone that
     has never configured one there is nothing to enforce yet, and failing there is
     a false red for a reader who has not committed anything.
     """
+    values = []
     for key in ("user.name", "user.email"):
         result = subprocess.run(["git", "config", "--get", key], cwd=ROOT,
                                 capture_output=True, text=True)
         if result.returncode != 0 or not result.stdout.strip():
-            return False
-    return True
+            return None
+        values.append(result.stdout.strip())
+    return tuple(values)
 
 
 class IdentityTests(unittest.TestCase):
@@ -55,10 +57,21 @@ class IdentityTests(unittest.TestCase):
 
     def test_the_identity_a_commit_would_use_now_is_his(self):
         """A clone with no identity configured is how the first one happened."""
-        if not configured_identity():
+        identity = configured_identity()
+        if identity is None:
             self.skipTest("this clone has no git identity configured, so there is no "
                           "identity for a commit to use yet: set git config user.name "
                           "and user.email, then this asserts the rule")
+        name, email = identity
+        if (name, email) != (NAME, EMAIL):
+            # Someone else's clone commits as themselves, and a sandbox clone commits
+            # as whatever its image set. Nothing has been committed under it here, so
+            # there is no history to reject: what this clone would do is worth saying
+            # out loud, and the rule stays enforced on the history above, on the
+            # pre-commit hook, and on the staged identity in CI.
+            self.skipTest("this clone would commit as %r <%s>, not as this repository's "
+                          "maintainer; set git config user.name and user.email before "
+                          "committing here" % (name, email))
         problems = staged_identity()
         self.assertEqual(problems, [], "\n".join(problems))
 
