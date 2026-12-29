@@ -115,14 +115,39 @@ FIGURES = [
      "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f", ""),
     ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
      "the volume the rules produce on traffic they were not written for", "%.1f", ""),
+    # Numbers the page prints in its tables that had no entry here: a reader who
+    # quotes "2,448 of 2,477" or "34 of 69" is quoting this file, not the page.
+    ("Payload-bearing attacks detected", RESULTS, ["suites.0.payload_bearing_detected"],
+     "the attacks that carry a payload, scored apart from parameter tampering", "{:,}", ""),
+    ("Payload-bearing attacks", RESULTS, ["suites.0.payload_bearing_attacks"],
+     "the denominator behind the payload-bearing recall", "{:,}", ""),
+    ("CSIC held-out attack requests", RESULTS, ["suites.0.counts.attack_heldout"],
+     "the half of the attack set the figures are measured on", "{:,}", ""),
+    ("HDFS anomalous test blocks", RESULTS, ["suites.1.test_anomalous"],
+     "anomalous blocks in the HDFS test half", "{:,}", ""),
+    ("HDFS anomalous blocks caught", RESULTS, ["suites.1.tp"],
+     "of the anomalous blocks, how many the 99th-percentile threshold flagged", "{:,}", ""),
+    ("HDFS normal test blocks", RESULTS, ["suites.1.tn"],
+     "normal blocks in the test half, none of them flagged", "{:,}", ""),
+    ("Windows benign capture files", RESULTS, ["suites.4.files"],
+     "the evtx captures the false-positive figure was measured on", "{:,}", ""),
+    ("Windows rules that fired on benign activity", RESULTS, ["suites.4.rules_fired"],
+     "of the Windows family, how many raised an alert on ordinary trial-VM activity", "{:,}", ""),
+    # It used to be typed here as 460 while the suite collected 498, which is the
+    # drift this file exists to make impossible: scripts/check_test_count.py keeps
+    # results/test-count.json equal to what pytest collects.
+    ("Tests collected", "results/test-count.json", ["collected"],
+     "what python -m pytest --collect-only counts; the README, the badge and the page "
+     "print the same number", "{:,}", ""),
 ]
 
 # Numbers the tool publishes that no field owns. They stay in the file so a citation
 # can see the whole surface, and say why they cannot be resolved.
 NOT_DERIVABLE = [
-    ("Tests collected", "460",
-     "collected by pytest at run time; scripts/check_test_count.py holds the README and "
-     "the page to the number the suite collects, and this file would have to run the suite"),
+    ("Held-out alerts over held-out events", "31 over 153,824",
+     "the held-out suite records these only inside its free-text detail line; the page "
+     "prints them, so they are listed here rather than dropped, but no key owns them "
+     "until eval/run_eval.py writes them as fields"),
     ("Sigma exports the reference parser accepts", "70/70",
      "checked in CI with pySigma, which is not a dependency of this repository; the count "
      "moves with the rule set"),

@@ -12,6 +12,7 @@ runs them and fails when the README and the suite disagree.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import re
 import subprocess
@@ -19,6 +20,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
+# The count also belongs in results/figures.json, and a figure has to be resolved
+# from a file rather than typed. This guard already collects the suite, so it is the
+# thing that keeps that file true.
+COUNT_FILE = os.path.join(ROOT, "results", "test-count.json")
 LINE = re.compile(r"\*\*(\d+) tests\*\*, CI green")
 # The landing page prints the same number in its stats strip, and it is the copy
 # most people see first. It went stale once, so it is checked here too.
@@ -75,6 +80,26 @@ def main() -> int:
     args = parser.parse_args()
 
     count = collected()
+    recorded = None
+    if os.path.exists(COUNT_FILE):
+        try:
+            recorded = json.load(open(COUNT_FILE, encoding="utf-8")).get("collected")
+        except (OSError, ValueError):
+            recorded = None
+    if recorded != count:
+        if args.write:
+            os.makedirs(os.path.dirname(COUNT_FILE), exist_ok=True)
+            with open(COUNT_FILE, "w", encoding="utf-8") as fh:
+                json.dump({"collected": count,
+                           "command": "python3 -m pytest --collect-only -q",
+                           "note": "what the suite collects; results/figures.json reads this"},
+                          fh, indent=2)
+                fh.write("\n")
+            print("results/test-count.json: %s -> %d tests" % (recorded, count))
+        else:
+            print("results/test-count.json says %s tests and the suite collects %d; "
+                  "run scripts/check_test_count.py --write" % (recorded, count))
+            return 1
     with open(README, encoding="utf-8") as fh:
         text = fh.read()
     if not LINE.search(text):

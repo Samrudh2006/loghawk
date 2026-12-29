@@ -362,12 +362,120 @@
    "hub_name": ""
   },
   {
+   "name": "Payload-bearing attacks detected",
+   "value": "2,448",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.0.payload_bearing_detected"
+   ],
+   "computed": 2448,
+   "note": "the attacks that carry a payload, scored apart from parameter tampering",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Payload-bearing attacks",
+   "value": "2,477",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.0.payload_bearing_attacks"
+   ],
+   "computed": 2477,
+   "note": "the denominator behind the payload-bearing recall",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "CSIC held-out attack requests",
+   "value": "13,144",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.0.counts.attack_heldout"
+   ],
+   "computed": 13144,
+   "note": "the half of the attack set the figures are measured on",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "HDFS anomalous test blocks",
+   "value": "69",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.test_anomalous"
+   ],
+   "computed": 69,
+   "note": "anomalous blocks in the HDFS test half",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "HDFS anomalous blocks caught",
+   "value": "34",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.tp"
+   ],
+   "computed": 34,
+   "note": "of the anomalous blocks, how many the 99th-percentile threshold flagged",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "HDFS normal test blocks",
+   "value": "1,492",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.1.tn"
+   ],
+   "computed": 1492,
+   "note": "normal blocks in the test half, none of them flagged",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Windows benign capture files",
+   "value": "682",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.4.files"
+   ],
+   "computed": 682,
+   "note": "the evtx captures the false-positive figure was measured on",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Windows rules that fired on benign activity",
+   "value": "11",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.4.rules_fired"
+   ],
+   "computed": 11,
+   "note": "of the Windows family, how many raised an alert on ordinary trial-VM activity",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Tests collected",
-   "value": "460",
+   "value": "498",
+   "file": "results/test-count.json",
+   "keys": [
+    "collected"
+   ],
+   "computed": 498,
+   "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Held-out alerts over held-out events",
+   "value": "31 over 153,824",
    "file": null,
    "keys": [],
    "computed": null,
-   "note": "collected by pytest at run time; scripts/check_test_count.py holds the README and the page to the number the suite collects, and this file would have to run the suite",
+   "note": "the held-out suite records these only inside its free-text detail line; the page prints them, so they are listed here rather than dropped, but no key owns them until eval/run_eval.py writes them as fields",
    "derivable": false,
    "hub_name": ""
   },
