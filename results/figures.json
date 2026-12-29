@@ -523,15 +523,15 @@
   },
   {
    "name": "Triage of 100,000 access-log lines, matcher before and after",
-   "value": "11,667/20,387",
+   "value": "12,224/37,836",
    "file": "bench/matcher.json",
    "keys": [
     "triage.reference_lines_per_second",
     "triage.compiled_lines_per_second"
    ],
    "computed": [
-    11667,
-    20387
+    12224,
+    37836
    ],
    "note": "lines per second over the whole file, the dict-walking matcher against the compiled one",
    "derivable": true,
@@ -539,12 +539,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "511",
+   "value": "514",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 511,
+   "computed": 514,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

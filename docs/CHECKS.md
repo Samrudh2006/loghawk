@@ -258,3 +258,26 @@ Measured both ways in one process, alternating, median of three pairs, on the fi
 100,000 real NASA access-log lines with all 70 rules: 12,399 -> 20,326 lines/s, 39%
 faster, same 99,777 events and the same single alert on both sides
 (`scripts/bench_matcher.py`, `bench/matcher.json`).
+
+## Two things measured on the matcher: one landed, one did not
+
+**Landed: a pattern's verdict is remembered.** Log traffic repeats itself. On the first
+100,000 lines of the NASA access log the weblog rules run 777,192 pattern searches over
+33,433 distinct (pattern, value) pairs - 96% of the searches ask a question that has
+already been answered. The verdict is now memoised, keyed by the pattern's own source
+string and the value (never by the id of a compiled object, which can be reused after
+the rule that held it is collected), capped at 200,000 entries and cleared when full.
+Whole triage of those 100,000 lines: 4.91s -> 2.64s, 20,387 -> 37,836 lines/s, same
+99,777 events and the same single alert. `scripts/bench_matcher.py` clears the memo
+before each timed run, because a memo warmed by the previous pair would flatter the
+number; the first measurement here was exactly that mistake.
+
+**Did not land: a literal prefilter per pattern.** The idea was to extract the literals a
+pattern provably requires and skip the scan when none is present. The extraction is
+sound - over 19,928 real access-log events and every shipped pattern it produced zero
+cases where a matching value failed its gate - and it is still slower: 0.53s -> 0.67s
+with substring groups and 0.53s -> 0.84s with an alternation regex, on this corpus. The
+reason is the corpus itself: it is attack traffic, 39,856 pattern matches over 19,928
+events, so gates rarely fire and their cost is pure overhead. With two-character literals
+the gates almost never rejected anything; with longer ones they cost more than the scan
+they saved. Best case over every pattern was 0.018s of 0.416s. It stays out.

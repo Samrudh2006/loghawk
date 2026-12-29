@@ -66,11 +66,16 @@ def measure(lines: list) -> dict:
     slow, fast, answers = [], [], set()
     try:
         for _ in range(RUNS):
+            # Each run starts with an empty pattern memo, the way a real triage
+            # does. Without this the second and third pairs would be timed on a
+            # memo the first pair filled and the number would flatter the code.
+            rules_mod._REGEX_MEMO.clear()
             engine.matches_compiled = reference
             start = time.perf_counter()
             result = engine.triage_files([path], rules, fmt="weblog")
             slow.append(time.perf_counter() - start)
             answers.add((result.stats()["events"], len(result.alerts)))
+            rules_mod._REGEX_MEMO.clear()
             engine.matches_compiled = compiled
             start = time.perf_counter()
             result = engine.triage_files([path], rules, fmt="weblog")

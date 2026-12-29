@@ -6,11 +6,11 @@
     "rules": 70,
     "events": 99777,
     "alerts": 1,
-    "reference_seconds": 8.572,
-    "compiled_seconds": 4.905,
-    "reference_lines_per_second": 11667,
-    "compiled_lines_per_second": 20387,
-    "faster_by_percent": 42.8
+    "reference_seconds": 8.181,
+    "compiled_seconds": 2.643,
+    "reference_lines_per_second": 12224,
+    "compiled_lines_per_second": 37836,
+    "faster_by_percent": 67.7
   },
   "python": "3.10.12"
 }

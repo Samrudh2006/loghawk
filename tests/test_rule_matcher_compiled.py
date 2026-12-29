@@ -116,6 +116,40 @@ class CompiledMatcherTests(unittest.TestCase):
                         follows={"match": {"host": "web1"}})
         self.assertTrue(matches_compiled({"host": "web1"}, followed.compiled_follows))
 
+    def test_the_pattern_memo_answers_the_same_cold_and_warm(self):
+        # The memo is what makes the weblog path fast; it must not be what makes
+        # it wrong. Cold and warm runs have to agree with the uncompiled matcher
+        # on the same value, and a value it has never seen has to be computed.
+        import loghawk.rules as rules_module
+        rules_module._REGEX_MEMO.clear()
+        spec = {"url_decoded:regex": r"(\bunion\b[^&]{0,20}\bselect\b|\.\./)"}
+        for value in ["x UNION SELECT y", "plain/path", "a/../b", "UNION select"]:
+            flat = {"url_decoded": value}
+            cold = matches(flat, spec)
+            warm = matches(flat, spec)
+            self.assertEqual(cold, warm, value)
+            self.assertEqual(cold, matches_reference(flat, spec), value)
+
+    def test_a_pattern_against_a_field_that_is_not_a_string(self):
+        for value, expected in [(5, True), (55, False), ("5", True), ([5], False)]:
+            spec = {"event_id:regex": "^5$"}
+            self.assertEqual(matches({"event_id": value}, spec), expected, value)
+            self.assertEqual(matches({"event_id": value}, spec),
+                             matches_reference({"event_id": value}, spec), value)
+
+    def test_the_pattern_memo_is_bounded(self):
+        import loghawk.rules as rules_module
+        saved = rules_module._REGEX_MEMO_CAP
+        rules_module._REGEX_MEMO_CAP = 10
+        try:
+            rules_module._REGEX_MEMO.clear()
+            for i in range(50):
+                matches({"url_decoded": "value-%d" % i}, {"url_decoded:regex": "^value"})
+            self.assertLessEqual(len(rules_module._REGEX_MEMO), 10)
+        finally:
+            rules_module._REGEX_MEMO_CAP = saved
+            rules_module._REGEX_MEMO.clear()
+
     def test_the_awkward_specs_decide_the_same(self):
         for spec in AWKWARD:
             for flat in FLATS:
