@@ -642,13 +642,41 @@
    "hub_name": ""
   },
   {
+   "name": "HDFS recall analysis, test f1",
+   "value": "0.660",
+   "file": "results/hdfs-recall.json",
+   "keys": [
+    "published.test.f1"
+   ],
+   "computed": 0.66,
+   "note": "the same test split the suite reports, from scripts/analyse_hdfs_recall.py",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "HDFS misses with no unseen template",
+   "value": "35/35",
+   "file": "results/hdfs-recall.json",
+   "keys": [
+    "misses.with_no_unseen_template",
+    "misses.count"
+   ],
+   "computed": [
+    35,
+    35
+   ],
+   "note": "anomalous test blocks the model misses that are built only from templates it has seen",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Tests collected",
-   "value": "546",
+   "value": "550",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 546,
+   "computed": 550,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

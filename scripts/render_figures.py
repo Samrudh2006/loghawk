@@ -193,6 +193,15 @@ FIGURES = [
      ["attack_scenarios.converted.detected", "attack_scenarios.converted.evaluable"],
      "the 18-scenario set the hand-written rules score 17 of 17 on; the imported set is "
      "process-creation and Security-event rules only", ("{:,}", "{:,}"), ""),
+    # The HDFS recall analysis: the published f1 and the diagnosis of what it misses.
+    ("HDFS recall analysis, test f1", "results/hdfs-recall.json",
+     ["published.test.f1"],
+     "the same test split the suite reports, from scripts/analyse_hdfs_recall.py", "{:.3f}",
+     ""),
+    ("HDFS misses with no unseen template", "results/hdfs-recall.json",
+     ["misses.with_no_unseen_template", "misses.count"],
+     "anomalous test blocks the model misses that are built only from templates it has "
+     "seen", ("{:,}", "{:,}"), ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

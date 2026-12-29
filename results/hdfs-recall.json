@@ -1,0 +1,296 @@
+{
+  "source": "datasets/raw/hdfs, the same splits eval/suites.py uses",
+  "blocks": {
+    "labelled": 7940,
+    "train_normal": 4615,
+    "validation": 1580,
+    "test": 1561
+  },
+  "published": {
+    "percentile": 99,
+    "threshold": 2.0058,
+    "test": {
+      "tp": 34,
+      "fp": 0,
+      "fn": 35,
+      "tn": 1492,
+      "precision": 1.0,
+      "recall": 0.493,
+      "f1": 0.66
+    }
+  },
+  "chosen_on_validation": {
+    "percentile": 98,
+    "threshold": 2.0058,
+    "validation": {
+      "tp": 31,
+      "fp": 1,
+      "fn": 29,
+      "tn": 1519,
+      "precision": 0.969,
+      "recall": 0.517,
+      "f1": 0.674
+    },
+    "test": {
+      "tp": 34,
+      "fp": 0,
+      "fn": 35,
+      "tn": 1492,
+      "precision": 1.0,
+      "recall": 0.493,
+      "f1": 0.66
+    }
+  },
+  "curve": [
+    {
+      "percentile": 90,
+      "threshold": 1.7396,
+      "validation": {
+        "tp": 32,
+        "fp": 97,
+        "fn": 28,
+        "tn": 1423,
+        "precision": 0.248,
+        "recall": 0.533,
+        "f1": 0.339
+      },
+      "test": {
+        "tp": 36,
+        "fp": 96,
+        "fn": 33,
+        "tn": 1396,
+        "precision": 0.273,
+        "recall": 0.522,
+        "f1": 0.358
+      }
+    },
+    {
+      "percentile": 92,
+      "threshold": 1.7396,
+      "validation": {
+        "tp": 32,
+        "fp": 97,
+        "fn": 28,
+        "tn": 1423,
+        "precision": 0.248,
+        "recall": 0.533,
+        "f1": 0.339
+      },
+      "test": {
+        "tp": 36,
+        "fp": 96,
+        "fn": 33,
+        "tn": 1396,
+        "precision": 0.273,
+        "recall": 0.522,
+        "f1": 0.358
+      }
+    },
+    {
+      "percentile": 94,
+      "threshold": 1.8815,
+      "validation": {
+        "tp": 32,
+        "fp": 92,
+        "fn": 28,
+        "tn": 1428,
+        "precision": 0.258,
+        "recall": 0.533,
+        "f1": 0.348
+      },
+      "test": {
+        "tp": 36,
+        "fp": 86,
+        "fn": 33,
+        "tn": 1406,
+        "precision": 0.295,
+        "recall": 0.522,
+        "f1": 0.377
+      }
+    },
+    {
+      "percentile": 95,
+      "threshold": 1.8815,
+      "validation": {
+        "tp": 32,
+        "fp": 44,
+        "fn": 28,
+        "tn": 1476,
+        "precision": 0.421,
+        "recall": 0.533,
+        "f1": 0.471
+      },
+      "test": {
+        "tp": 34,
+        "fp": 50,
+        "fn": 35,
+        "tn": 1442,
+        "precision": 0.405,
+        "recall": 0.493,
+        "f1": 0.444
+      }
+    },
+    {
+      "percentile": 96,
+      "threshold": 1.8815,
+      "validation": {
+        "tp": 32,
+        "fp": 44,
+        "fn": 28,
+        "tn": 1476,
+        "precision": 0.421,
+        "recall": 0.533,
+        "f1": 0.471
+      },
+      "test": {
+        "tp": 34,
+        "fp": 50,
+        "fn": 35,
+        "tn": 1442,
+        "precision": 0.405,
+        "recall": 0.493,
+        "f1": 0.444
+      }
+    },
+    {
+      "percentile": 97,
+      "threshold": 2.0058,
+      "validation": {
+        "tp": 31,
+        "fp": 41,
+        "fn": 29,
+        "tn": 1479,
+        "precision": 0.431,
+        "recall": 0.517,
+        "f1": 0.47
+      },
+      "test": {
+        "tp": 34,
+        "fp": 48,
+        "fn": 35,
+        "tn": 1444,
+        "precision": 0.415,
+        "recall": 0.493,
+        "f1": 0.45
+      }
+    },
+    {
+      "percentile": 98,
+      "threshold": 2.0058,
+      "validation": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 29,
+        "tn": 1519,
+        "precision": 0.969,
+        "recall": 0.517,
+        "f1": 0.674
+      },
+      "test": {
+        "tp": 34,
+        "fp": 0,
+        "fn": 35,
+        "tn": 1492,
+        "precision": 1.0,
+        "recall": 0.493,
+        "f1": 0.66
+      }
+    },
+    {
+      "percentile": 99,
+      "threshold": 2.0058,
+      "validation": {
+        "tp": 31,
+        "fp": 1,
+        "fn": 29,
+        "tn": 1519,
+        "precision": 0.969,
+        "recall": 0.517,
+        "f1": 0.674
+      },
+      "test": {
+        "tp": 34,
+        "fp": 0,
+        "fn": 35,
+        "tn": 1492,
+        "precision": 1.0,
+        "recall": 0.493,
+        "f1": 0.66
+      }
+    }
+  ],
+  "misses": {
+    "count": 35,
+    "with_no_unseen_template": 35,
+    "length_histogram": {
+      "13": 30,
+      "14": 3,
+      "15": 2
+    },
+    "normal_length_histogram": {
+      "13": 1185,
+      "14": 211,
+      "15": 46,
+      "16": 50
+    }
+  },
+  "sequence_model": {
+    "what": "template-order bigram with backoff, added to the published signals",
+    "rows": [
+      {
+        "percentile": 95,
+        "threshold": 1.2199,
+        "test": {
+          "tp": 34,
+          "fp": 68,
+          "fn": 35,
+          "tn": 1424,
+          "precision": 0.333,
+          "recall": 0.493,
+          "f1": 0.398
+        }
+      },
+      {
+        "percentile": 97,
+        "threshold": 1.2897,
+        "test": {
+          "tp": 34,
+          "fp": 43,
+          "fn": 35,
+          "tn": 1449,
+          "precision": 0.442,
+          "recall": 0.493,
+          "f1": 0.466
+        }
+      },
+      {
+        "percentile": 99,
+        "threshold": 1.5145,
+        "test": {
+          "tp": 34,
+          "fp": 4,
+          "fn": 35,
+          "tn": 1488,
+          "precision": 0.895,
+          "recall": 0.493,
+          "f1": 0.636
+        }
+      },
+      {
+        "percentile": 99.5,
+        "threshold": 1.7004,
+        "test": {
+          "tp": 34,
+          "fp": 1,
+          "fn": 35,
+          "tn": 1491,
+          "precision": 0.971,
+          "recall": 0.493,
+          "f1": 0.654
+        }
+      }
+    ],
+    "best_test_f1": 0.654,
+    "published_test_f1": 0.66
+  }
+}
