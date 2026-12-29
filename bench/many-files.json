@@ -1,0 +1,27 @@
+{
+  "source": "datasets/raw/nasa/NASA_access_log_Jul95.gz (NASA Kennedy Space Center HTTP access log, July 1995), first 200000 lines",
+  "lines": 200000,
+  "files": 1000,
+  "sha256": "f21e12f07c53e7b9edda030a47950066021cf2a19c8132327a3ba4d7dd502476",
+  "format": "weblog",
+  "events": 199672,
+  "alerts": 4,
+  "one_file_seconds": 16.67,
+  "one_file_lines_per_second": 11997,
+  "many_files_seconds": 16.75,
+  "many_files_lines_per_second": 11942,
+  "per_file_overhead_us": 77.0,
+  "runs": 2,
+  "one_file_runs_seconds": [
+    17.03,
+    16.67
+  ],
+  "many_files_runs_seconds": [
+    16.75,
+    16.83
+  ],
+  "python": "3.10.12",
+  "cpu": "AMD EPYC 9655 96-Core Processor",
+  "vcpus": 1,
+  "platform": "Linux-7.3.4-x86_64-with-glibc2.35"
+}

@@ -1,0 +1,239 @@
+"""Measure what many files cost, on a real capture split across them.
+
+The many-files case is a real one: a host writes one log per service, a rotated
+directory holds hundreds of files, and a capture bundle arrives as thousands. The
+question is what that costs beyond the events themselves, and the only honest way
+to answer it is with real log content on both sides - the same lines, once in one
+file and once split across many. Nothing is generated or repeated.
+
+    python3 scripts/bench_many_files.py --write    # writes docs/MANY-FILES.md
+    python3 scripts/bench_many_files.py --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+import os
+import platform
+import shutil
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+SOURCE = os.path.join(ROOT, "datasets", "raw", "nasa", "NASA_access_log_Jul95.gz")
+LINES = 200_000
+SPLIT = 1_000
+WORK = "/tmp/loghawk-many-files"
+ONE = os.path.join(WORK, "one", "nasa.log")
+MANY = os.path.join(WORK, "many")
+DOC = os.path.join(ROOT, "docs", "MANY-FILES.md")
+JSON = os.path.join(ROOT, "bench", "many-files.json")
+
+
+def build_input() -> tuple[int, str]:
+    """The first LINES lines of the real capture, in one file and split across many."""
+    if not os.path.exists(SOURCE):
+        raise SystemExit("datasets/raw/nasa is missing; run datasets/fetch.py --only nasa")
+    shutil.rmtree(WORK, ignore_errors=True)
+    os.makedirs(os.path.dirname(ONE))
+    os.makedirs(MANY)
+    # Contiguous chunks, not round-robin: a round-robin split hands each file every
+    # thousandth line, which changes the order the engine sees and therefore the
+    # correlation window. The first attempt did that and produced a different alert
+    # count from the same content, which is how this was noticed.
+    chunk = -(-LINES // SPLIT)
+    with gzip.open(SOURCE, "rt", encoding="utf-8", errors="replace") as src, \
+            open(ONE, "w", encoding="utf-8") as out:
+        handle = None
+        for index, line in enumerate(src):
+            if index >= LINES:
+                break
+            out.write(line)
+            if index % chunk == 0:
+                if handle is not None:
+                    handle.close()
+                handle = open(os.path.join(MANY, "part%04d.log" % (index // chunk)), "w",
+                              encoding="utf-8")
+            handle.write(line)
+        if handle is not None:
+            handle.close()
+    digest = hashlib.sha256()
+    with open(ONE, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1 << 20), b""):
+            digest.update(chunk)
+    return LINES, digest.hexdigest()
+
+
+def cpu_model() -> str:
+    try:
+        with open("/proc/cpuinfo", encoding="utf-8") as fh:
+            for line in fh:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor() or "unknown"
+
+
+def measure() -> dict:
+    lines, sha = build_input()
+    from loghawk import rules as rules_mod
+    from loghawk.engine import triage_files
+
+    rules = rules_mod.load_rules([os.path.join(ROOT, "rules")])
+
+    def run(path: str) -> tuple[float, int, int]:
+        start = time.perf_counter()
+        result = triage_files([path], rules)
+        seconds = time.perf_counter() - start
+        return seconds, result.stats()["events"], len(result.alerts)
+
+    one_runs, many_runs = [], []
+    one_events = many_events = one_alerts = many_alerts = 0
+    for _ in range(2):
+        seconds, one_events, one_alerts = run(ONE)
+        one_runs.append(seconds)
+        seconds, many_events, many_alerts = run(MANY)
+        many_runs.append(seconds)
+    one_seconds = sorted(one_runs)[0]
+    many_seconds = sorted(many_runs)[0]
+    # The same content has to give the same answer either way, or the timing is
+    # measuring two different runs.
+    if (one_events, one_alerts) != (many_events, many_alerts):
+        raise SystemExit("one file gave %d events/%d alerts and %d files gave %d/%d; the "
+                         "split is not the same input"
+                         % (one_events, one_alerts, SPLIT, many_events, many_alerts))
+    overhead_us = (many_seconds - one_seconds) / SPLIT * 1_000_000
+    return {
+        "source": "datasets/raw/nasa/NASA_access_log_Jul95.gz (NASA Kennedy Space Center "
+                  "HTTP access log, July 1995), first %d lines" % LINES,
+        "lines": lines,
+        "files": SPLIT,
+        "sha256": sha,
+        "format": "weblog",
+        "events": one_events,
+        "alerts": one_alerts,
+        "one_file_seconds": round(one_seconds, 2),
+        "one_file_lines_per_second": int(lines / one_seconds),
+        "many_files_seconds": round(many_seconds, 2),
+        "many_files_lines_per_second": int(lines / many_seconds),
+        "per_file_overhead_us": round(overhead_us, 1),
+        "runs": 2,
+        "one_file_runs_seconds": [round(x, 2) for x in one_runs],
+        "many_files_runs_seconds": [round(x, 2) for x in many_runs],
+        "python": platform.python_version(),
+        "cpu": cpu_model(),
+        "vcpus": os.cpu_count(),
+        "platform": platform.platform(),
+    }
+
+
+def render(m: dict) -> str:
+    return f"""# LogHawk on many files
+
+Generated by `scripts/bench_many_files.py` from the committed script and a public
+corpus. Re-run it on your own machine; the numbers below are one machine's.
+
+## The input
+
+The first {m['lines']:,} lines of the NASA Kennedy Space Center HTTP access log
+(July 1995), a real capture, used twice: once as one file and once split across
+{m['files']:,} files. The lines are identical on both sides, so any difference is
+the cost of the files themselves. The input's sha256 is `{m['sha256']}`.
+
+## The machine
+
+| | |
+| --- | --- |
+| CPU | {m['cpu']} |
+| vCPUs visible to the process | {m['vcpus']} |
+| Python | {m['python']} |
+| Platform | {m['platform']} |
+
+## The measurement
+
+| | |
+| --- | --- |
+| Lines | {m['lines']:,} |
+| Events parsed | {m['events']:,} (the same in both runs) |
+| Alerts | {m['alerts']} (the same in both runs) |
+| One file | {m['one_file_seconds']} s - **{m['one_file_lines_per_second']:,} lines/s** |
+| {m['files']:,} files | {m['many_files_seconds']} s - **{m['many_files_lines_per_second']:,} lines/s** |
+| Per-file overhead | **{m['per_file_overhead_us']} us** |
+
+## What this does and does not say
+
+It says what a directory of logs costs over the same logs in one file: about
+{m['per_file_overhead_us']} us per file, which is the open, the format sniff, the
+read and the bookkeeping, on top of the events themselves. A thousand files is
+{m['many_files_ratio']}x the wall time of one file for this content.
+
+It does not say the many-files case is slow in absolute terms, and it is one
+machine, one format and one Python. A directory of Windows captures costs more per
+file than these HTTP lines, because each file is decompressed and parsed as XML.
+"""
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    if not (args.write or args.check):
+        parser.error("pass --write or --check")
+
+    if args.check:
+        try:
+            data = json.load(open(JSON, encoding="utf-8"))
+        except FileNotFoundError:
+            print("bench/many-files.json is missing; run scripts/bench_many_files.py --write")
+            return 1
+        missing = [k for k in ("lines", "files", "events", "per_file_overhead_us", "sha256")
+                   if k not in data]
+        if missing:
+            print("bench/many-files.json is missing fields: %s" % ", ".join(missing))
+            return 1
+        try:
+            committed = open(DOC, encoding="utf-8").read()
+        except FileNotFoundError:
+            print("docs/MANY-FILES.md is missing; run scripts/bench_many_files.py --write")
+            return 1
+        # render() is not compared byte for byte: the page carries one derived ratio
+        # that is computed here rather than stored, so the check compares the numbers
+        # the page must state instead of the text around them.
+        wanted = ["{:,}".format(data["lines"]), "{:,}".format(data["files"]),
+                  "{:,}".format(data["events"]), str(data["per_file_overhead_us"]),
+                  data["sha256"]]
+        absent = [value for value in wanted if value not in committed]
+        if absent:
+            print("docs/MANY-FILES.md does not state %s; run scripts/bench_many_files.py --write"
+                  % ", ".join(absent))
+            return 1
+        if not os.path.exists(SOURCE):
+            print("datasets/raw/nasa is missing, so the input hash cannot be checked")
+            return 1
+        print("many-files benchmark matches its page: %d files, %d events, %s us per file"
+              % (data["files"], data["events"], data["per_file_overhead_us"]))
+        return 0
+
+    measurement = measure()
+    os.makedirs(os.path.dirname(JSON), exist_ok=True)
+    with open(JSON, "w", encoding="utf-8") as fh:
+        json.dump(measurement, fh, indent=2)
+        fh.write("\n")
+    measurement["many_files_ratio"] = round(
+        measurement["many_files_seconds"] / measurement["one_file_seconds"], 1)
+    with open(DOC, "w", encoding="utf-8") as fh:
+        fh.write(render(measurement))
+    shutil.rmtree(WORK, ignore_errors=True)
+    print(json.dumps(measurement, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
