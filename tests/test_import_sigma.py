@@ -27,6 +27,24 @@ def rule(detection, category="process_creation", product="windows"):
             "detection": detection}
 
 
+class DependencyTests(unittest.TestCase):
+    def test_the_dev_extra_declares_pyyaml(self):
+        # CI installs -e ".[dev]" and nothing else, so a test that reads Sigma YAML
+        # needs the library declared there. The run that found this was red on a
+        # ModuleNotFoundError while every local run was green, because this box has
+        # PyYAML installed by hand.
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "pyproject.toml")
+        with open(path, encoding="utf-8") as handle:
+            text = handle.read()
+        dev = text.split("dev = [", 1)
+        self.assertEqual(len(dev), 2, "pyproject.toml has no dev extra")
+        # Split on a closing bracket at the start of a line: an entry such as
+        # cyclonedx-python-lib[json-validation] carries a bracket of its own.
+        block = dev[1].split("\n]", 1)[0]
+        self.assertIn("pyyaml", block.lower())
+
+
 class ConverterTests(unittest.TestCase):
     def test_a_single_selection_becomes_one_alternative(self):
         converted = import_sigma.convert(rule({"selection": {"Image|endswith": "\\7z.exe"},

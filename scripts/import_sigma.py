@@ -231,7 +231,13 @@ def convert(rule: dict) -> dict:
 
 
 def scan(directory: str) -> dict:
-    import yaml
+    try:
+        import yaml
+    except ModuleNotFoundError:      # pragma: no cover - the dependency is declared
+        # Said plainly rather than as a traceback: the engine installs nothing, and
+        # this is the one script that needs a library to read someone else's format.
+        raise SystemExit("reading Sigma rules needs PyYAML: python -m pip install pyyaml "
+                         "(it is in the dev extra: pip install -e '.[dev]')")
 
     paths = sorted(glob.glob(os.path.join(directory, "rules", "**", "*.yml"), recursive=True))
     if not paths:

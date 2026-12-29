@@ -34,6 +34,11 @@ ion = ["amazon-ion>=0.16"]
 dev = [
     "pytest",
     "cyclonedx-python-lib[json-validation]>=11,<12",
+    # PyYAML is for scripts/import_sigma.py, which reads SigmaHQ's rules to measure
+    # how many of them this model can express. The engine still installs nothing:
+    # the rules it runs are JSON, and this extra is for the guard run and the import
+    # tool, not for the tool.
+    "pyyaml>=6",
 ]
 
 [project.urls]
