@@ -589,6 +589,15 @@ def suite_attack_holdout(data_dir: str, rules: List[Rule]) -> Dict:
     coverage = totals["detected"] / totals["scenarios"] if totals["scenarios"] else 0.0
     return {
         "name": "Held-out ATT&CK techniques (no rule written for them)",
+        # The same totals the detail line prints, as fields: a page that says
+        # "31 alerts over 153,824 events" needs something to cite, and a sentence
+        # inside a detail string is not a source a figure can be resolved from.
+        "counts": {
+            "scenarios": totals["scenarios"],
+            "detected": totals["detected"],
+            "events": totals["events"],
+            "alerts": totals["alerts"],
+        },
         "detail": "%d techniques, %d events, %d alerts, coverage %d/%d"
         % (totals["scenarios"], totals["events"], totals["alerts"], totals["detected"], totals["scenarios"]),
         "precision": None,
