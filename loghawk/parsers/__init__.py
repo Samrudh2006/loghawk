@@ -104,10 +104,32 @@ def preview_line(text: str, limit: int = 120, truncated: bool = False) -> str:
 HEAD_BUDGET = 65536
 
 
+def text_open(path: str):
+    """Open a log for reading, decompressing gzip, bzip2 or xz from its own magic.
+
+    Measured: `triage --input auth.log.gz` read the compressed bytes as text and
+    reported 29 events parsed from a 300-line capture - a plausible-looking run over
+    data the tool never understood. Compression is detected from the file's bytes,
+    not its extension, because a rotated log is often still named `auth.log`.
+    """
+    with open(path, "rb") as probe:
+        magic = probe.read(6)
+    if magic[:2] == b"\x1f\x8b":
+        import gzip
+        return gzip.open(path, "rt", encoding="utf-8", errors="replace")
+    if magic[:3] == b"BZh":
+        import bz2
+        return bz2.open(path, "rt", encoding="utf-8", errors="replace")
+    if magic[:6] == b"\xfd7zXZ\x00":
+        import lzma
+        return lzma.open(path, "rt", encoding="utf-8", errors="replace")
+    return open(path, "r", encoding="utf-8", errors="replace")
+
+
 def _head(path: str, lines: int = 40, budget: int = HEAD_BUDGET) -> List[str]:
     head: List[str] = []
     used = 0
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for _ in range(lines):
             if used >= budget:
                 break

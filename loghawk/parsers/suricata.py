@@ -32,7 +32,7 @@ from typing import Iterator, Optional
 from urllib.parse import unquote
 
 from ..model import Event
-from . import register
+from . import register, text_open
 
 # Event types that carry an HTTP request. Suricata writes the request under
 # "http" for http events, and under "http" for fileinfo events that came from an
@@ -172,7 +172,7 @@ def _event_from_object(obj: dict, seq: int, dataset: str) -> Optional[Event]:
 @register("suricata")
 def parse_suricata(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for index, line in enumerate(handle, 1):
             line = line.strip()
             if not line:

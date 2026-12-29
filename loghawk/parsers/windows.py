@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from typing import Iterator, Optional
 
 from ..model import Event
-from . import ParseError, register
+from . import ParseError, register, text_open
 
 EVENT_SPLIT_RE = re.compile(r"(?=<Event\s)")
 EVENT_ID_RE = re.compile(r"<EventID[^>]*>(\d+)</EventID>")
@@ -504,7 +504,7 @@ def _is_text_log(content):
 @register("windows")
 def parse_windows(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         content = handle.read()
 
     if content.lstrip().startswith("{"):

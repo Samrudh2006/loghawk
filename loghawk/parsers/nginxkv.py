@@ -26,7 +26,7 @@ from typing import Iterator, Optional
 from urllib.parse import unquote
 
 from ..model import Event
-from . import register
+from . import register, text_open
 
 # key="value", where the value may contain escaped quotes.
 PAIR_RE = re.compile(r'([A-Za-z0-9_]+)="((?:[^"\\]|\\.)*)"')
@@ -66,7 +66,7 @@ def _blank(value: str) -> str:
 @register("nginxkv")
 def parse_nginx_kv(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for index, line in enumerate(handle, 1):
             line = line.rstrip("\r\n")
             if not line.strip():

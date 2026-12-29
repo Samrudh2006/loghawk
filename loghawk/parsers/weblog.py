@@ -17,7 +17,7 @@ from typing import Iterator, List, Optional
 from urllib.parse import unquote, unquote_plus
 
 from ..model import Event
-from . import register
+from . import register, text_open
 
 COMBINED_RE = re.compile(
     r'^(?P<ip>\S+) \S+ \S+ \[(?P<ts>[^\]]+)\] "(?P<method>[A-Z]+) (?P<url>[^"]*?) '
@@ -75,7 +75,7 @@ def _event_from_request(
 def parse_weblog(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
     """Parse a combined access log, one request per line."""
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for idx, line in enumerate(handle, 1):
             line = line.rstrip("\n")
             if not line or line.startswith("#"):
@@ -147,7 +147,7 @@ def parse_http_raw(path: str, dataset: Optional[str] = None, **_: object) -> Ite
             name,
         )
 
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for idx, line in enumerate(handle, 1):
             line = line.rstrip("\n")
             if REQUEST_LINE_RE.match(line.strip()) and block:

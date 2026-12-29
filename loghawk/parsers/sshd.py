@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Iterator, Optional
 
 from ..model import Event
-from . import register
+from . import register, text_open
 
 TS_RE = re.compile(
     r"^(?P<mon>[A-Z][a-z]{2})\s+(?P<day>\d{1,2})\s+(?P<time>\d{2}:\d{2}:\d{2})\s+(?P<host>\S+)\s+(?P<rest>.*)$"
@@ -181,7 +181,7 @@ def parse_sshd(
     **_: object,
 ) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for idx, line in enumerate(handle, 1):
             event = parse_line(line, idx, name, assume_year)
             if event:

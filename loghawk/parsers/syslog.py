@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Iterator, Optional
 
 from ..model import Event
-from . import register
+from . import register, text_open
 from .sshd import SSHD_HINTS, parse_line as parse_sshd_line
 
 TS_RE = re.compile(
@@ -30,7 +30,7 @@ def parse_syslog(
     path: str, dataset: Optional[str] = None, assume_year: int = 2024, **_: object
 ) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for idx, line in enumerate(handle, 1):
             line = line.rstrip("\n")
             if not line.strip():

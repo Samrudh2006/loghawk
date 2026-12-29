@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from typing import Iterator, Optional
 
 from ..model import Event
-from . import register
+from . import register, text_open
 
 AUDIT_TS_RE = re.compile(r"audit\((?P<ts>\d+(?:\.\d+)?):(?P<serial>\d+)\)")
 KV_RE = re.compile(r'(\w+)=("([^"]*)"|\S+)')
@@ -39,7 +39,7 @@ def _kv(line: str) -> dict:
 def parse_auditd(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
     argv: dict = {}
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         for idx, line in enumerate(handle, 1):
             line = line.rstrip("\n")
             if not line.strip():

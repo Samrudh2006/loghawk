@@ -17,7 +17,7 @@ from datetime import datetime
 from typing import Iterator, Optional
 
 from ..model import Event
-from . import register
+from . import register, text_open
 
 BLOCK_RE = re.compile(r"(blk_-?\d+)")
 RAW_RE = re.compile(
@@ -28,7 +28,7 @@ RAW_RE = re.compile(
 @register("hdfs")
 def parse_hdfs(path: str, dataset: Optional[str] = None, **_: object) -> Iterator[Event]:
     name = dataset or path.rsplit("/", 1)[-1]
-    with open(path, "r", encoding="utf-8", errors="replace") as handle:
+    with text_open(path) as handle:
         first = handle.readline()
         handle.seek(0)
         if first.startswith("LineId,"):
