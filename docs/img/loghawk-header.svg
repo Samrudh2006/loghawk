@@ -5,7 +5,7 @@
   <text x="40" y="82" fill="#57575C" font-size="13.5" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">A SOC log triage engine: every alert carries the number of times it was wrong.</text>
   <g font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">
         <rect x="40" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">64</text>
+    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">70</text>
     <text x="60" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">RULES</text>
     <text x="60" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">EACH WITH A FALSE-POSITIVE COUNT</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.15s" fill="freeze"/>
@@ -15,7 +15,7 @@
     <text x="352" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">0.03 ALERTS PER 1,000</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.5s" fill="freeze"/>
     <rect x="624" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="644" y="152" fill="#E2542B" font-size="38" font-weight="700">0 of 12</text>
+    <text x="644" y="152" fill="#E2542B" font-size="38" font-weight="700">0 of 11</text>
     <text x="644" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">HELD-OUT TECHNIQUES</text>
     <text x="644" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">THE HONEST BREADTH NUMBER</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.85s" fill="freeze"/>

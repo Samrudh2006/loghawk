@@ -323,6 +323,21 @@
    "hub_name": ""
   },
   {
+   "name": "Held-out techniques caught",
+   "value": "0 of 11",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.3.scenarios"
+   ],
+   "computed": [
+    0,
+    11
+   ],
+   "note": "techniques detected out of the techniques in the held-out suite",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Held-out technique coverage",
    "value": "0.000",
    "file": "eval/results.json",

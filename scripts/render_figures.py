@@ -106,6 +106,11 @@ FIGURES = [
      "way", ("%g", "%g", "%.1f"), "Many files, one file: the same 200,000 lines"),
     ("Many files, events parsed", MANY, ["events"],
      "the same run, identical in one file and in 1,000", "{:,}", ""),
+    # The header SVG draws "0 of 11", which is a count of scenarios, not the 0.000
+    # coverage figure: two shapes of the same result, and only one of them can be
+    # compared with a drawn number. This entry gives the drawn shape a source.
+    ("Held-out techniques caught", RESULTS, ["suites.3.scenarios"],
+     "techniques detected out of the techniques in the held-out suite", "of", ""),
     ("Held-out technique coverage", RESULTS, ["suites.3.coverage"],
      "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f", ""),
     ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
@@ -151,6 +156,17 @@ def build() -> dict:
         if full not in cache:
             with open(full, encoding="utf-8") as handle:
                 cache[full] = json.load(handle)
+        if fmt == "of":
+            # "0 of 11": detected out of total, both counted from the scenario list.
+            scenarios = resolve(cache[full], keys[0])
+            shown = "%d of %d" % (sum(1 for row in scenarios if row.get("detected")),
+                                  len(scenarios))
+            figures.append({
+                "name": name, "value": shown, "file": path, "keys": keys,
+                "computed": [sum(1 for row in scenarios if row.get("detected")), len(scenarios)],
+                "note": note, "derivable": True, "hub_name": hub_name,
+            })
+            continue
         values = [resolve(cache[full], key) for key in keys]
         if len(values) == 1:
             shown = format_value(values[0], fmt)

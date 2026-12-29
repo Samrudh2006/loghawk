@@ -31,7 +31,15 @@ class Figures(unittest.TestCase):
             with open(os.path.join(ROOT, figure["file"]), encoding="utf-8") as handle:
                 document = json.load(handle)
             values = [render_figures.resolve(document, key) for key in figure["keys"]]
-            # One key resolves to a scalar, several resolve to the list in key order.
+            # One key resolves to a scalar, several resolve to the list in key order. A
+            # counted figure ("0 of 11") carries the counts it was built from, so it is
+            # checked by re-counting rather than by comparing the printed string.
+            if figure["value"].count(" of ") == 1:
+                detected, total = figure["computed"]
+                self.assertEqual(total, len(values[0]), figure["name"])
+                self.assertEqual(detected, sum(1 for row in values[0] if row.get("detected")),
+                                 figure["name"])
+                continue
             expected = values[0] if len(values) == 1 else values
             self.assertEqual(expected, figure["computed"], figure["name"])
 

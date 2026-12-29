@@ -95,7 +95,7 @@ No service, no database, no agent: a Python file tree and the standard library.
 | LogHub HDFS baseline | precision **1.000**, recall **0.493** | 1,561 held-out labelled blocks; the ceiling is the template baseline, not the rules | `eval/results.json` → `suites[1]` |
 | Windows rules on benign activity | **0.03 alerts per 1,000 events** | 1,026,289 events from 682 real Windows VMs | `eval/results.json` → `suites[4]` |
 | ATT&CK capture coverage | **17 of 17** evaluable techniques | coverage and alert volume only; these captures are attacks only, so precision is not measurable here | `eval/results.json` → `suites[2]` |
-| Held-out techniques | **0 of 11** | twelve techniques frozen before any rule targeted them | `eval/results.json` → `suites[3]` |
+| Held-out techniques | **0 of 11** | eleven techniques frozen before any rule targeted them | `eval/results.json` → `suites[3]` |
 | Rule regression suite | **67 of 70** rules pinned by a real sample | the other 3 carry a written reason | `tests/fixtures/rule_samples.json` |
 
 ![Precision, recall and coverage, from eval/results.json](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
