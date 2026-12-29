@@ -1,7 +1,7 @@
 {
   "sigma_rules": 3163,
-  "expressible": 552,
-  "scored_rules": 552,
+  "expressible": 651,
+  "scored_rules": 651,
   "benign": {
     "files_scanned": 680,
     "files_total": 680,
@@ -10,9 +10,9 @@
       "win2022-evtx/Microsoft-Windows-Sysmon%4Operational.evtx"
     ],
     "events": 105834,
-    "alerts": 169,
-    "alerts_per_1000_events": 1.6,
-    "rules_fired": 20,
+    "alerts": 179,
+    "alerts_per_1000_events": 1.69,
+    "rules_fired": 22,
     "per_rule": [
       {
         "rule": "SIGMA-23b71bc5",
@@ -76,6 +76,14 @@
         "severity": "low",
         "alerts": 8,
         "files": 3,
+        "events_per_alert": 13229.25
+      },
+      {
+        "rule": "SIGMA-be58d2e2",
+        "title": "Suspicious Process Masquerading As SvcHost.EXE",
+        "severity": "high",
+        "alerts": 8,
+        "files": 2,
         "events_per_alert": 13229.25
       },
       {
@@ -159,20 +167,12 @@
         "events_per_alert": 52917.0
       },
       {
-        "rule": "SIGMA-693a44e9",
-        "title": "Sysmon File Executable Creation Detected",
+        "rule": "SIGMA-d3bf399f",
+        "title": "Ie4uinit Lolbin Use From Invalid Path",
         "severity": "medium",
-        "alerts": 1,
+        "alerts": 2,
         "files": 1,
-        "events_per_alert": 105834.0
-      },
-      {
-        "rule": "SIGMA-7ec15688",
-        "title": "The Windows Defender Firewall Service Failed To Load Group Policy",
-        "severity": "low",
-        "alerts": 1,
-        "files": 1,
-        "events_per_alert": 105834.0
+        "events_per_alert": 52917.0
       }
     ]
   },
@@ -183,13 +183,14 @@
     "tuning": {
       "files": 329,
       "events": 71115,
-      "alerts": 56,
-      "alerts_per_1000_events": 0.79,
-      "rules_fired": 17,
+      "alerts": 64,
+      "alerts_per_1000_events": 0.9,
+      "rules_fired": 19,
       "per_rule": {
         "SIGMA-23b71bc5": 11,
         "SIGMA-57b649ef": 7,
         "SIGMA-e2b5163d": 6,
+        "SIGMA-be58d2e2": 6,
         "SIGMA-8ac03a65": 5,
         "SIGMA-401e5d00": 4,
         "SIGMA-951f8d29": 3,
@@ -198,6 +199,7 @@
         "SIGMA-98c3bcf1": 3,
         "SIGMA-bc92ca75": 3,
         "SIGMA-2afe6582": 2,
+        "SIGMA-d3bf399f": 2,
         "SIGMA-02c39d30": 1,
         "SIGMA-7ec15688": 1,
         "SIGMA-557e3bd3": 1,
@@ -209,9 +211,9 @@
     "reporting": {
       "files": 351,
       "events": 34719,
-      "alerts": 113,
-      "alerts_per_1000_events": 3.25,
-      "rules_fired": 18,
+      "alerts": 115,
+      "alerts_per_1000_events": 3.31,
+      "rules_fired": 19,
       "per_rule": {
         "SIGMA-23b71bc5": 26,
         "SIGMA-57b649ef": 21,
@@ -228,6 +230,7 @@
         "SIGMA-66b6be3d": 3,
         "SIGMA-2afe6582": 2,
         "SIGMA-02c39d30": 2,
+        "SIGMA-be58d2e2": 2,
         "SIGMA-58c0bff0": 1,
         "SIGMA-1a4bd6e3": 1,
         "SIGMA-557e3bd3": 1
@@ -237,12 +240,14 @@
       "SIGMA-23b71bc5",
       "SIGMA-57b649ef",
       "SIGMA-8ac03a65",
+      "SIGMA-be58d2e2",
       "SIGMA-e2b5163d"
     ],
     "suppressed_counts": {
       "SIGMA-23b71bc5": 11,
       "SIGMA-57b649ef": 7,
       "SIGMA-8ac03a65": 5,
+      "SIGMA-be58d2e2": 6,
       "SIGMA-e2b5163d": 6
     },
     "reporting_without_suppressed": {
@@ -285,11 +290,14 @@
   "attack": {
     "captures": 6,
     "events": 69,
-    "captures_with_an_alert": 1,
-    "rules_that_fired": 1,
+    "captures_with_an_alert": 2,
+    "rules_that_fired": 2,
     "by_rule": {
       "SIGMA-53ad8e36": [
         "4794_DSRM_password_change_t1098.evtx.xml"
+      ],
+      "SIGMA-92626ddd": [
+        "rundll32_cmd_schtask.evtx.xml"
       ]
     }
   },
@@ -297,14 +305,13 @@
     "converted": {
       "scenarios": 18,
       "evaluable": 17,
-      "detected": 5,
+      "detected": 6,
       "events": 39339,
-      "alerts": 68,
-      "coverage": 0.2941,
+      "alerts": 114,
+      "coverage": 0.3529,
       "missed": [
         "T1003.008",
         "T1053.005",
-        "T1059.001",
         "T1070.001",
         "T1078.002",
         "T1098",

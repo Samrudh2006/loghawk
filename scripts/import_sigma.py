@@ -250,12 +250,15 @@ def convert(rule: dict) -> dict:
         # Sigma's "or" between clauses is a different shape from "and": it widens
         # what fires, and reading it as a conjunction would quietly narrow the rule.
         raise Refused("a condition that joins clauses with or")
-    if " and not " in lowered:
-        cut = lowered.index(" and not ")
-        head, tail = text[:cut], text[cut + len(" and not "):]
-        negative = _group(selections, _names_from(tail, selections))
-    else:
-        head = text
+    # A Sigma condition can carry several negative clauses - "selection and not 1 of
+    # filter_main_* and not 1 of filter_optional_*" - and each one is a set of
+    # alternatives, not a single name. Splitting on every "and not" and reading each
+    # tail the way a positive clause is read is what makes those rules expressible.
+    parts = re.split(r"\s+and\s+not\s+", text, flags=re.I)
+    head = parts[0]
+    for tail in parts[1:]:
+        for group in _clause_groups(tail, selections):
+            negative.extend(group)
     groups = _positive_clauses(head, selections)
     if not groups or not any(groups):
         raise Refused("the condition selects nothing")

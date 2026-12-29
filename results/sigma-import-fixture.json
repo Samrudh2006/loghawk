@@ -1,14 +1,14 @@
 {
   "fixture": "tests/fixtures/sigma-subset/rules",
-  "rules": 11,
+  "rules": 12,
   "expressible": 3,
   "refused": {
-    "condition names no selection": 1,
+    "a selection expands past 8 alternatives": 2,
     "|all over several values is two conditions on one field": 1,
     "modifier windash has no operator here": 1,
     "a condition that is only a negation": 1,
     "log source windows/registry_set is not one this engine reads": 1,
-    "a selection expands past 8 alternatives": 1,
+    "selection is not a map or a list of maps": 1,
     "field Provider_Name is not one this parser fills": 1,
     "a condition that joins clauses with or": 1
   },
