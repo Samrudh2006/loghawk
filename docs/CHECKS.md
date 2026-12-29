@@ -84,3 +84,26 @@ suite node) and what is still noise.
 `scripts/check_header_svg.py` stays as the failing guard for the header image,
 because it reads the working tree and holds the drawn numbers to the figures and the
 README alt text. The shared SVG guard is the wider net at the pushed ref; both run.
+
+### The pre-commit hook, and why it is run by hand here
+
+`.githooks/pre-commit` runs `scripts/shared/check_staged.py --intends-all`, which
+fails when a file the commit would carry still has HEAD's blob. It is committed for
+anyone who clones the repository, and this sandbox cannot use it: `git config
+--show-origin core.hooksPath` reports `command line: /dev/null`, so the wrapper this
+environment runs git through disables hooks for every commit. The check is therefore
+run by hand before each commit here, and `scripts/check_shared_guards.py` reports the
+same class of drift after the push.
+
+### Two header checks, deliberately
+
+`scripts/check_header_svg.py` reads the working tree and holds the header's drawn
+numbers to `results/figures.json` **and** to the README alt text, which is what most
+readers of the repository see instead of the image.
+
+`scripts/shared/check_svg_claims.py` reads the pushed tree and catches a number drawn
+anywhere without a claim. It is claimed for `docs/charts/header-animated.svg` only:
+`docs/img/loghawk-header.svg` draws "0.03 ALERTS PER 1,000", and the "1,000" inside
+that label is a unit denominator that the shared check counts as an unclaimed number.
+Rather than reword a correct label to satisfy it, the header stays with the local
+check and the shared one reports it as advisory.
