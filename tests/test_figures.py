@@ -46,7 +46,7 @@ class Figures(unittest.TestCase):
         self.assertEqual("1.000", self.by_name["CSIC precision"]["value"])
         self.assertEqual("0.9628", self.by_name["CSIC recall"]["value"])
         self.assertEqual("39,339", self.by_name["ATT&CK capture events"]["value"])
-        self.assertEqual("102,127", self.by_name["Parse throughput, lines per second"]["value"])
+        self.assertEqual("105,859", self.by_name["Parse throughput, lines per second"]["value"])
         self.assertEqual("0.000", self.by_name["Held-out technique coverage"]["value"])
 
     def test_every_hub_label_is_unique_and_points_at_a_derivable_figure(self):

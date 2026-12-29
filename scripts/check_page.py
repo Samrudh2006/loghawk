@@ -98,7 +98,11 @@ def accounted_tokens(loaded: int, collected: int | None) -> set[str]:
     rightly accepted the number and the test failed instead of the code.
     """
     values: list = []
-    for directory in (os.path.join(ROOT, "eval"), os.path.join(ROOT, "docs", "data")):
+    # bench/ is a committed measurement too: the scale benchmark's own JSON is what
+    # produces the throughput figures the README and SCALE.md print, and without it a
+    # number the tree measures and prints was reported as one nobody produces.
+    for directory in (os.path.join(ROOT, "eval"), os.path.join(ROOT, "docs", "data"),
+                      os.path.join(ROOT, "bench")):
         for name in sorted(os.listdir(directory)):
             if name.endswith(".json"):
                 try:

@@ -108,8 +108,15 @@ def measure() -> dict:
         "triage_runs_seconds": [round(x, 2) for x in triage_runs],
         "parse_seconds": round(parse_seconds, 2),
         "parse_lines_per_second": int(lines / parse_seconds),
+        # Lines per second is a function of how many lines make one event: the CSIC
+        # capture yields 0.07 events per line, and a real NASA access log yields 1.00.
+        # Published alone, lines/s reads as a property of the engine when it is a
+        # property of the input, so the events are timed too.
+        "events_per_line": round(events / lines, 4),
+        "parse_events_per_second": int(events / parse_seconds),
         "triage_seconds": round(triage_seconds, 2),
         "triage_lines_per_second": int(lines / triage_seconds),
+        "triage_events_per_second": int(events / triage_seconds),
         "peak_rss_mb": round(peak_kb / 1024, 1),
         "python": platform.python_version(),
         "cpu": cpu_model(),
@@ -150,6 +157,9 @@ sha256 is `{m['sha256']}`.
 | Rules loaded | {m['rules_loaded']} |
 | Parse only | {m['parse_seconds']} s - **{m['parse_lines_per_second']:,} lines/s** |
 | Parse, rules, scoring, correlation | {m['triage_seconds']} s - **{m['triage_lines_per_second']:,} lines/s** |
+| Events per line in this input | {m['events_per_line']} |
+| Parse only, by event | **{m['parse_events_per_second']:,} events/s** |
+| Parse, rules, scoring, correlation, by event | **{m['triage_events_per_second']:,} events/s** |
 | Alerts | {m['alerts']} |
 | Incidents | {m['incidents']} |
 | Peak memory (whole run) | {m['peak_rss_mb']} MB |
@@ -161,9 +171,15 @@ rule set in about {m['triage_seconds']} seconds on one vCPU, with a peak of
 {m['peak_rss_mb']} MB, so a single laptop core handles a day of web traffic
 without streaming or a database.
 
+Lines per second is a property of the input as much as of the engine: this
+capture yields {m['events_per_line']} events per line, because most of its lines
+are fields inside a request rather than separate events, and a format that makes
+one event per line moves the same engine to a lower lines/s figure and a higher
+events/s one. That is why both are printed here, and why a lines/s figure on its
+own should not be compared with another tool's.
+
 It does not say anything about detection quality - these are the same CSIC
-requests whose precision and recall are published elsewhere, and most of the
-lines are fields inside a request rather than separate events. It is also one
+requests whose precision and recall are published elsewhere. It is also one
 machine, one format and one Python: a different box, a Windows EVTX input or a
 PyPy interpreter will land somewhere else, which is why the script is committed
 and the input hash is printed.
@@ -176,9 +192,11 @@ README = os.path.join(ROOT, "README.md")
 def update_readme(m: dict) -> None:
     """The README line is generated from the measurement, never typed by hand."""
     line = ("**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - {lines:,} real log lines through parsing, "
-            "the full rule set, scoring and correlation: {rate:,} lines/s and {rss} MB peak on "
+            "the full rule set, scoring and correlation: {rate:,} lines/s ({events:,} events/s, "
+            "{per_line} events per line) and {rss} MB peak on "
             "{cpu}, measured by `scripts/bench_scale.py`, which is committed with its input hash."
             ).format(lines=m["lines"], rate=m["triage_lines_per_second"],
+                     events=m["triage_events_per_second"], per_line=m["events_per_line"],
                      rss=m["peak_rss_mb"], cpu=("one vCPU of an " + m["cpu"].replace(" Processor", "").replace(" 96-Core", "")))
     with open(README, encoding="utf-8") as fh:
         text = fh.read()
@@ -209,7 +227,8 @@ def main() -> int:
         except FileNotFoundError:
             print("bench/scale.json is missing; run scripts/bench_scale.py --write")
             return 1
-        missing = [k for k in ("lines", "triage_lines_per_second", "peak_rss_mb", "cpu") if k not in data]
+        missing = [k for k in ("lines", "triage_lines_per_second", "triage_events_per_second",
+                               "events_per_line", "peak_rss_mb", "cpu") if k not in data]
         if missing:
             print("bench/scale.json is missing fields: %s" % ", ".join(missing))
             return 1
@@ -228,8 +247,10 @@ def main() -> int:
             print("bench/scale.json measured %s rules, the tree loads %d; re-run --write"
                   % (data.get("rules_loaded"), loaded))
             return 1
-        print("scale benchmark matches its page and the tree: %d lines at %s lines/s, %d rules"
-              % (data["lines"], format(data["triage_lines_per_second"], ","), loaded))
+        print("scale benchmark matches its page and the tree: %d lines at %s lines/s "
+              "(%s events/s, %s events per line), %d rules"
+              % (data["lines"], format(data["triage_lines_per_second"], ","),
+                 format(data["triage_events_per_second"], ","), data["events_per_line"], loaded))
         return 0
 
     measurement = measure()

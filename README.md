@@ -11,7 +11,7 @@
 
 **498 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
-**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 102,127 lines/s and 18.9 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
+**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 105,859 lines/s (7,741 events/s, 0.0731 events per line) and 19.0 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
 **Checks:** [`docs/CHECKS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/CHECKS.md) - why a generated page needs a `--check` that reads the committed file, and the meta-guard (`scripts/check_checks_can_fail.py`) that breaks every generated artefact in turn and requires its check to notice.
 

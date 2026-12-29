@@ -27,22 +27,31 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 | Lines | 1,000,000 |
 | Events parsed | 73,128 |
 | Rules loaded | 70 |
-| Parse only | 0.72 s - **1,383,425 lines/s** |
-| Parse, rules, scoring, correlation | 9.79 s - **102,127 lines/s** |
+| Parse only | 0.67 s - **1,487,730 lines/s** |
+| Parse, rules, scoring, correlation | 9.45 s - **105,859 lines/s** |
+| Events per line in this input | 0.0731 |
+| Parse only, by event | **108,794 events/s** |
+| Parse, rules, scoring, correlation, by event | **7,741 events/s** |
 | Alerts | 9 |
 | Incidents | 1 |
-| Peak memory (whole run) | 18.9 MB |
+| Peak memory (whole run) | 19.0 MB |
 
 ## What this does and does not say
 
 It says the engine keeps up: a million lines go through parsing and the full
-rule set in about 9.79 seconds on one vCPU, with a peak of
-18.9 MB, so a single laptop core handles a day of web traffic
+rule set in about 9.45 seconds on one vCPU, with a peak of
+19.0 MB, so a single laptop core handles a day of web traffic
 without streaming or a database.
 
+Lines per second is a property of the input as much as of the engine: this
+capture yields 0.0731 events per line, because most of its lines
+are fields inside a request rather than separate events, and a format that makes
+one event per line moves the same engine to a lower lines/s figure and a higher
+events/s one. That is why both are printed here, and why a lines/s figure on its
+own should not be compared with another tool's.
+
 It does not say anything about detection quality - these are the same CSIC
-requests whose precision and recall are published elsewhere, and most of the
-lines are fields inside a request rather than separate events. It is also one
+requests whose precision and recall are published elsewhere. It is also one
 machine, one format and one Python: a different box, a Windows EVTX input or a
 PyPy interpreter will land somewhere else, which is why the script is committed
 and the input hash is printed.
