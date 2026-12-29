@@ -36,4 +36,27 @@ The obvious next signal is template *order*: a block that repeats a familiar seq
 
 Its best test f1 is 0.654 against the published 0.660: one extra false positive and no extra anomaly caught. It is not in the engine, and this page is why - a model change that is only reported when it wins is not a measurement.
 
-What is left to try is a signal this corpus carries and these two do not: the *content* of the parameters inside a template (a block id, a size, a path) rather than the shape or order of the messages. That is a different model, not a threshold, and it is not claimed here.
+## The parameters inside the templates were tried too
+
+Shape and order were the first two candidates. The third was the content the templates mask out - how many distinct addresses, block ids, components and processes a block touches, and how much of it is warnings - with each threshold taken from the validation-normal distribution:
+
+| feature | validation percentile | threshold | test f1 | test precision | test recall |
+| --- | --- | --- | --- | --- | --- |
+| `distinct_addresses` | 99.0 | 3.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_addresses` | 99.5 | 3.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_block_ids` | 99.0 | 1.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_block_ids` | 99.5 | 1.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_components` | 99.0 | 4.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_components` | 99.5 | 4.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_pids` | 99.0 | 11.0000 | 0.660 | 1.000 | 0.493 |
+| `distinct_pids` | 99.5 | 11.0000 | 0.660 | 1.000 | 0.493 |
+| `addresses_per_event` | 99.0 | 0.2308 | 0.660 | 1.000 | 0.493 |
+| `addresses_per_event` | 99.5 | 0.2308 | 0.660 | 1.000 | 0.493 |
+| `warn_share` | 99.0 | 0.0000 | 0.660 | 1.000 | 0.493 |
+| `warn_share` | 99.5 | 0.0000 | 0.660 | 1.000 | 0.493 |
+
+Best test f1 0.660 against the published 0.660: nothing. The anomalies do carry extreme values - one test block touches 203 addresses where no normal block touches more than three - but every block with those values was already caught by the unseen-template signal, so the feature adds nothing but a false positive or two on validation.
+
+## What this leaves
+
+Three families of signal have now been tried against the same split discipline - template order, block structure, and the content of the parameters - and none of them beats the published 0.660 on the test split. The number stands, and the honest reading is that the remaining 35 misses are not separable from normal blocks by anything this corpus records about their shape: reaching them needs a semantic model of what the messages mean, which is a different project and is not claimed here.

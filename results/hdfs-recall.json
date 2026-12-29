@@ -234,6 +234,181 @@
       "16": 50
     }
   },
+  "parameter_content": {
+    "what": "counts of the values the templates mask out: addresses, block ids, components, processes, warning share",
+    "rows": [
+      {
+        "feature": "distinct_addresses",
+        "percentile": 99,
+        "threshold": 3,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_addresses",
+        "percentile": 99.5,
+        "threshold": 3,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_block_ids",
+        "percentile": 99,
+        "threshold": 1,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_block_ids",
+        "percentile": 99.5,
+        "threshold": 1,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_components",
+        "percentile": 99,
+        "threshold": 4,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_components",
+        "percentile": 99.5,
+        "threshold": 4,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_pids",
+        "percentile": 99,
+        "threshold": 11,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "distinct_pids",
+        "percentile": 99.5,
+        "threshold": 11,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "addresses_per_event",
+        "percentile": 99,
+        "threshold": 0.2308,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "addresses_per_event",
+        "percentile": 99.5,
+        "threshold": 0.2308,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "warn_share",
+        "percentile": 99,
+        "threshold": 0.0,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      },
+      {
+        "feature": "warn_share",
+        "percentile": 99.5,
+        "threshold": 0.0,
+        "test": {
+          "tp": 34,
+          "fp": 0,
+          "fn": 35,
+          "tn": 1492,
+          "precision": 1.0,
+          "recall": 0.493,
+          "f1": 0.66
+        }
+      }
+    ],
+    "best_test_f1": 0.66,
+    "published_test_f1": 0.66
+  },
   "sequence_model": {
     "what": "template-order bigram with backoff, added to the published signals",
     "rows": [

@@ -106,6 +106,37 @@ class Bigram:
         return total / (len(sequence) - 1)
 
 
+IP_RE = __import__("re").compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+BLOCK_RE = __import__("re").compile(r"blk_-?\d+")
+
+
+def content_features(block) -> dict:
+    """What the parameters inside a block's messages look like.
+
+    Shape and order were the first two candidates; this is the third, the one the
+    analysis page said was left. It reads the values a template masks out: the
+    addresses, the block ids, the components, the processes.
+    """
+    addresses, blocks, components, processes = set(), set(), set(), set()
+    levels: Counter = Counter()
+    for event in block.events:
+        text = str(event.fields.get("content") or event.message or "")
+        addresses.update(IP_RE.findall(text))
+        blocks.update(BLOCK_RE.findall(text))
+        components.add(str(event.fields.get("component") or ""))
+        processes.add(str(event.fields.get("pid") or ""))
+        levels[str(event.fields.get("level") or "")] += 1
+    count = max(1, len(block.events))
+    return {
+        "distinct_addresses": len(addresses),
+        "distinct_block_ids": len(blocks),
+        "distinct_components": len(components),
+        "distinct_pids": len(processes),
+        "addresses_per_event": len(addresses) / count,
+        "warn_share": levels.get("WARN", 0) / count,
+    }
+
+
 def measure() -> dict:
     from loghawk import template_baseline
 
@@ -162,6 +193,37 @@ def measure() -> dict:
                      if precision + recall else 0.0},
         })
 
+    # Candidate 2: the content of the parameters the templates mask out.
+    features = {block.key: content_features(block) for block in labelled}
+    validation_normal = [features[b.key] for b in validation if b.label == "Normal"]
+    content_rows = []
+    for name in ("distinct_addresses", "distinct_block_ids", "distinct_components",
+                 "distinct_pids", "addresses_per_event", "warn_share"):
+        for pct in (99, 99.5):
+            values = sorted(row[name] for row in validation_normal)
+            limit = values[min(len(values) - 1, int(pct / 100.0 * len(values)))]
+            tp = fp = fn = tn = 0
+            for block in test:
+                predicted = (block.unseen > 0 or block.surprise > published
+                             or features[block.key][name] > limit)
+                actual = block.label == "Anomaly"
+                if predicted and actual:
+                    tp += 1
+                elif predicted and not actual:
+                    fp += 1
+                elif not predicted and actual:
+                    fn += 1
+                else:
+                    tn += 1
+            precision = tp / (tp + fp) if tp + fp else 0.0
+            recall = tp / (tp + fn) if tp + fn else 0.0
+            content_rows.append({
+                "feature": name, "percentile": pct, "threshold": round(limit, 4),
+                "test": {"tp": tp, "fp": fp, "fn": fn, "tn": tn,
+                         "precision": round(precision, 3), "recall": round(recall, 3),
+                         "f1": round(2 * precision * recall / (precision + recall), 3)
+                         if precision + recall else 0.0},
+            })
     return {
         "source": "datasets/raw/hdfs, the same splits eval/suites.py uses",
         "blocks": {"labelled": len(labelled), "train_normal": len(train),
@@ -177,6 +239,13 @@ def measure() -> dict:
             # file that does not compare equal to its own measurement fails --check.
             "length_histogram": {str(k): v for k, v in sorted(lengths.items())},
             "normal_length_histogram": {str(k): v for k, v in sorted(normal_lengths.items())},
+        },
+        "parameter_content": {
+            "what": "counts of the values the templates mask out: addresses, block ids, "
+                    "components, processes, warning share",
+            "rows": content_rows,
+            "best_test_f1": max(row["test"]["f1"] for row in content_rows) if content_rows else None,
+            "published_test_f1": evaluate(test, published)["f1"],
         },
         "sequence_model": {
             "what": "template-order bigram with backoff, added to the published signals",
