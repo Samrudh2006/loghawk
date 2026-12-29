@@ -1,0 +1,125 @@
+{
+  "alerts": 21,
+  "alerts_per_1000_events": 1.87,
+  "by_file": {
+    "linux_competing_cryptominer_purge.log": {
+      "alerts": [
+        "SIGMA-3f0f5957",
+        "SIGMA-312b42b1",
+        "SIGMA-de25eeb8",
+        "SIGMA-30bcce26",
+        "SIGMA-42df45e7",
+        "SIGMA-30aed7b6"
+      ],
+      "events": 2311
+    },
+    "linux_python_hidden_extensionless_script.log": {
+      "alerts": [
+        "SIGMA-6419afd1",
+        "SIGMA-312b42b1",
+        "SIGMA-42df45e7",
+        "SIGMA-30aed7b6"
+      ],
+      "events": 3369
+    },
+    "linux_selinux_context_change_on_temp_path.log": {
+      "alerts": [
+        "SIGMA-312b42b1",
+        "SIGMA-42df45e7",
+        "SIGMA-30aed7b6"
+      ],
+      "events": 1382
+    },
+    "linux_shell_vmware_esxi_version_check.log": {
+      "alerts": [
+        "SIGMA-30bcce26",
+        "SIGMA-312b42b1",
+        "SIGMA-42df45e7",
+        "SIGMA-30aed7b6"
+      ],
+      "events": 1062
+    },
+    "linux_xmrig_style_miner_execution.log": {
+      "alerts": [
+        "SIGMA-312b42b1",
+        "SIGMA-42df45e7",
+        "SIGMA-ea34fb97",
+        "SIGMA-30aed7b6"
+      ],
+      "events": 3094
+    }
+  },
+  "by_rule": {
+    "SIGMA-30aed7b6": 5,
+    "SIGMA-30bcce26": 2,
+    "SIGMA-312b42b1": 5,
+    "SIGMA-3f0f5957": 1,
+    "SIGMA-42df45e7": 5,
+    "SIGMA-6419afd1": 1,
+    "SIGMA-de25eeb8": 1,
+    "SIGMA-ea34fb97": 1
+  },
+  "corpus": "datasets/raw/linux-auditd-benign (visiutrgv/visi-detections, Apache-2.0)",
+  "distinct_command_lines": 411,
+  "distinct_process_names": 57,
+  "events": 11218,
+  "events_with_a_name_and_a_command": 2104,
+  "files": 5,
+  "process_name_differs_from_argv0": 606,
+  "rules": 98,
+  "rules_fired": 8,
+  "top_commands": [
+    [
+      "/usr/bin/env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin run-parts --lsbsysinit /etc/update-motd.d",
+      348
+    ],
+    [
+      "/usr/lib/openssh/sshd-session -D -R",
+      174
+    ],
+    [
+      "/usr/sbin/unix_chkpwd labadmin chkexpiry",
+      174
+    ],
+    [
+      "/usr/lib/openssh/sshd-auth -D -R",
+      87
+    ],
+    [
+      "sh -c -- /usr/bin/env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin run-parts --lsbsysinit /etc/update-motd.d > /run/motd.dynamic.new",
+      87
+    ]
+  ],
+  "top_name_mismatches": [
+    [
+      "/usr/bin/dash",
+      "/bin/sh",
+      320
+    ],
+    [
+      "/usr/bin/sudo",
+      "bash",
+      116
+    ],
+    [
+      "/usr/bin/dash",
+      "sh",
+      95
+    ],
+    [
+      "/usr/bin/python3.13",
+      "runuser",
+      21
+    ],
+    [
+      "/usr/bin/python3.13",
+      "python3",
+      18
+    ],
+    [
+      "/usr/bin/mkdir",
+      "runuser",
+      16
+    ]
+  ]
+}

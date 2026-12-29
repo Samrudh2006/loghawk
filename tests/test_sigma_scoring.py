@@ -64,13 +64,25 @@ class SigmaScoringPageTests(unittest.TestCase):
         self.assertEqual(0, render_sigma_scoring.main(["--check"]))
 
     def test_the_page_is_what_the_scoring_renders(self):
-        self.assertEqual(render_sigma_scoring.render(self.document), self.page)
+        self.assertEqual(
+            render_sigma_scoring.render(self.document, render_sigma_scoring.load_linux()),
+            self.page)
 
     def test_a_changed_alert_count_changes_the_page(self):
         # If this ever stops being true, the check above passes on anything.
         changed = copy.deepcopy(self.document)
         changed["benign"]["alerts"] = self.document["benign"]["alerts"] + 1
-        self.assertNotEqual(render_sigma_scoring.render(changed), self.page)
+        self.assertNotEqual(
+            render_sigma_scoring.render(changed, render_sigma_scoring.load_linux()), self.page)
+
+    def test_a_changed_linux_alert_count_changes_the_page(self):
+        # The Linux section is rendered from its own result file; if this stops
+        # being true the section is decoration and the page can lie about it.
+        linux = render_sigma_scoring.load_linux()
+        self.assertIsNotNone(linux, "results/linux-benign.json is missing")
+        changed = copy.deepcopy(linux)
+        changed["alerts"] = linux["alerts"] + 1
+        self.assertNotEqual(render_sigma_scoring.render(self.document, changed), self.page)
 
     def test_the_page_carries_the_numbers_the_figures_file_publishes(self):
         benign = self.document["benign"]

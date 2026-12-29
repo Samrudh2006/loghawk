@@ -78,8 +78,48 @@ If you do not want the policy, nothing is hidden from you: every rule is still i
 
 Suppressed, with the rule it names and the count that suppressed it on the tuning half: `SIGMA-23b71bc5` "Sysmon Blocked Executable" (11), `SIGMA-57b649ef` "Windows Defender Threat Detected" (7), `SIGMA-8ac03a65` "Sysmon Configuration Change" (5), `SIGMA-be58d2e2` "Suspicious Process Masquerading As SvcHost.EXE" (6), `SIGMA-e2b5163d` "Certificate Private Key Acquired" (6).
 
+## Linux process creation, measured on a benign auditd capture
+
+98 converted `linux/process_creation` rules over 11,218 events from 5 benign auditd captures recorded on Debian 13 (`visiutrgv/visi-detections`, Apache-2.0, pinned by URL and sha256 in `datasets/manifest.json`). The same lab recorded its attack emulations with stand-ins - copies of `/bin/true` and `/bin/sleep` given miner-style names and arguments - so the benign capture holds the shapes that make a name-matching rule fire on harmless activity. That is the case worth measuring.
+
+| | |
+| --- | --- |
+| events | 11,218 |
+| distinct command lines | 411 |
+| distinct process names | 57 |
+| alerts on benign activity | 21 |
+| alerts per 1,000 events | 1.87 |
+| rules that fired at least once | 8 of 98 |
+
+The rules that fired, most alerts first. Every alert here is a false positive by construction: the capture is ordinary activity.
+
+| rule | alerts |
+| --- | --- |
+| `SIGMA-30aed7b6` | 5 |
+| `SIGMA-312b42b1` | 5 |
+| `SIGMA-42df45e7` | 5 |
+| `SIGMA-30bcce26` | 2 |
+| `SIGMA-3f0f5957` | 1 |
+| `SIGMA-6419afd1` | 1 |
+| `SIGMA-de25eeb8` | 1 |
+| `SIGMA-ea34fb97` | 1 |
+
+What this figure is and is not: it is the noise these rules make on one lab's Debian host, not a property of the rules alone, and a reader's own auditd will move it in either direction. The 411 distinct command lines over 11,218 events say the denominator is a real workload rather than one command repeated, which is the failure mode that would make a per-1,000 figure a statement about a build loop instead of about Linux. `scripts/score_linux.py --sigma <checkout>` reproduces it against any auditd capture in the same shape.
+
+One limit is measured rather than asserted: on an execve record the SYSCALL's `exe` is the image that made the call, and for a process started by a forking parent that is the parent's binary while the argv belongs to the program it started. 606 of 2,104 events carry a name whose basename differs from the argv[0] of the same event. Most are one program under two names (`/bin/sh` for `/usr/bin/dash`); the rest are the forking-parent shape, and the largest of them are listed here, because a rule matching `Image|endswith '/bash'` misses the ones where sudo is the recorded image.
+
+| recorded name | argv[0] | events |
+| --- | --- | --- |
+| `/usr/bin/dash` | `/bin/sh` | 320 |
+| `/usr/bin/sudo` | `bash` | 116 |
+| `/usr/bin/dash` | `sh` | 95 |
+| `/usr/bin/python3.13` | `runuser` | 21 |
+| `/usr/bin/python3.13` | `python3` | 18 |
+| `/usr/bin/mkdir` | `runuser` | 16 |
+
 ## What this does and does not say
 
 * These are SigmaHQ's rules as written for a generic estate, not tuned for this corpus. A rule that fires on ordinary Windows activity here is doing what its author intended on a machine it was not written for.
 * The scan covers 680 of the corpus's 682 files: 680 scanned, and the 2 it excludes are named in `results/sigma-scoring.json` (`Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx`, `win2022-evtx/Microsoft-Windows-Sysmon%4Operational.evtx`), because a single file that large does not finish inside a bounded command.
+* The Linux figure is measured on a different corpus from the Windows one - five benign auditd captures from one lab - because Windows evtx cannot answer for `linux/process_creation`. It is a false-positive rate for those 98 rules on that capture, and it moves with the corpus.
 * Only the 1034 rules this model can express were scored, out of 3,163 in the SigmaHQ checkout. The rest are counted by reason in [SIGMA-IMPORT.md](SIGMA-IMPORT.md).

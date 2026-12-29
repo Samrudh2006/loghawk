@@ -193,6 +193,22 @@ FIGURES = [
      ["attack_scenarios.converted.detected", "attack_scenarios.converted.evaluable"],
      "the 18-scenario set the hand-written rules score 17 of 17 on; the imported set is "
      "process-creation and Security-event rules only", ("{:,}", "{:,}"), ""),
+    # The Linux side: the converted linux/process_creation rules scored on a benign
+    # auditd capture, because the Windows corpus cannot answer for them.
+    ("Linux process rules, alerts per 1,000 benign events", "results/linux-benign.json",
+     ["alerts_per_1000_events"],
+     "98 converted linux/process_creation rules over a benign auditd capture recorded on "
+     "Debian 13 (visiutrgv/visi-detections, Apache-2.0), where the same lab's attack "
+     "emulations used /bin/true given miner-style names", "{:.2f}", ""),
+    ("Linux process rules that fired on benign activity", "results/linux-benign.json",
+     ["rules_fired", "rules"],
+     "of the rules scored on that capture; every alert is a false positive by construction",
+     ("{:,}", "{:,}"), ""),
+    ("Benign Linux events scored", "results/linux-benign.json", ["events"],
+     "auditd records grouped by audit id, one event per id", "{:,}", ""),
+    ("Distinct command lines in the benign Linux capture", "results/linux-benign.json",
+     ["distinct_command_lines"],
+     "the denominator's own check: distinct command lines over the events above", "{:,}", ""),
     # The HDFS recall analysis: the published f1 and the diagnosis of what it misses.
     ("HDFS recall analysis, test f1", "results/hdfs-recall.json",
      ["published.test.f1"],

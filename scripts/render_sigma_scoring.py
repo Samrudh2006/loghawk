@@ -18,6 +18,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "results", "sigma-scoring.json")
+LINUX = os.path.join(ROOT, "results", "linux-benign.json")
 OUT = os.path.join(ROOT, "docs", "SIGMA-SCORING.md")
 
 
@@ -26,7 +27,88 @@ def load() -> dict:
         return json.load(handle)
 
 
-def render(document: dict) -> str:
+def load_linux():
+    """The Linux benign measurement, when it has been run.
+
+    Windows evtx cannot answer for the linux/process_creation rules, so they are
+    scored on an auditd capture instead and rendered here beside the rest. The
+    file is optional: a checkout without the downloaded corpus has no number, and
+    the page says that rather than showing a zero.
+    """
+    if not os.path.exists(LINUX):
+        return None
+    with open(LINUX, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def render_linux(document: dict) -> list:
+    lines = []
+    lines.append("## Linux process creation, measured on a benign auditd capture")
+    lines.append("")
+    lines.append("%d converted `linux/process_creation` rules over %s events from %d benign "
+                 "auditd captures recorded on Debian 13 (`visiutrgv/visi-detections`, Apache-2.0, "
+                 "pinned by URL and sha256 in `datasets/manifest.json`). The same lab recorded its "
+                 "attack emulations with stand-ins - copies of `/bin/true` and `/bin/sleep` given "
+                 "miner-style names and arguments - so the benign capture holds the shapes that "
+                 "make a name-matching rule fire on harmless activity. That is the case worth "
+                 "measuring."
+                 % (document["rules"], "{:,}".format(document["events"]), document["files"]))
+    lines.append("")
+    lines.append("| | |")
+    lines.append("| --- | --- |")
+    lines.append("| events | %s |" % "{:,}".format(document["events"]))
+    lines.append("| distinct command lines | %s |"
+                 % "{:,}".format(document["distinct_command_lines"]))
+    lines.append("| distinct process names | %s |"
+                 % "{:,}".format(document["distinct_process_names"]))
+    lines.append("| alerts on benign activity | %d |" % document["alerts"])
+    lines.append("| alerts per 1,000 events | %.2f |" % (document["alerts_per_1000_events"] or 0.0))
+    lines.append("| rules that fired at least once | %d of %d |"
+                 % (document["rules_fired"], document["rules"]))
+    lines.append("")
+    if document["by_rule"]:
+        lines.append("The rules that fired, most alerts first. Every alert here is a false "
+                     "positive by construction: the capture is ordinary activity.")
+        lines.append("")
+        lines.append("| rule | alerts |")
+        lines.append("| --- | --- |")
+        for rule, count in sorted(document["by_rule"].items(), key=lambda row: (-row[1], row[0])):
+            lines.append("| `%s` | %d |" % (rule, count))
+        lines.append("")
+    lines.append("What this figure is and is not: it is the noise these rules make on one lab's "
+                 "Debian host, not a property of the rules alone, and a reader's own auditd will "
+                 "move it in either direction. The %s distinct command lines over %s events say "
+                 "the denominator is a real workload rather than one command repeated, which is "
+                 "the failure mode that would make a per-1,000 figure a statement about a build "
+                 "loop instead of about Linux. `scripts/score_linux.py --sigma <checkout>` "
+                 "reproduces it against any auditd capture in the same shape."
+                 % ("{:,}".format(document["distinct_command_lines"]),
+                    "{:,}".format(document["events"])))
+    lines.append("")
+    compared = document.get("events_with_a_name_and_a_command") or 0
+    differ = document.get("process_name_differs_from_argv0") or 0
+    if compared:
+        lines.append("One limit is measured rather than asserted: on an execve record the "
+                     "SYSCALL's `exe` is the image that made the call, and for a process started "
+                     "by a forking parent that is the parent's binary while the argv belongs to "
+                     "the program it started. %s of %s events carry a name whose basename differs "
+                     "from the argv[0] of the same event. Most are one program under two names "
+                     "(`/bin/sh` for `/usr/bin/dash`); the rest are the forking-parent shape, and "
+                     "the largest of them are listed here, because a rule matching "
+                     "`Image|endswith '/bash'` misses the ones where sudo is the recorded image."
+                     % ("{:,}".format(differ), "{:,}".format(compared)))
+        lines.append("")
+        top = document.get("top_name_mismatches") or []
+        if top:
+            lines.append("| recorded name | argv[0] | events |")
+            lines.append("| --- | --- | --- |")
+            for name, first, count in top:
+                lines.append("| `%s` | `%s` | %d |" % (name, first, count))
+            lines.append("")
+    return lines
+
+
+def render(document: dict, linux=None) -> str:
     benign = document["benign"]
     attack = document["attack"]
     hand = document.get("hand_written", {})
@@ -192,6 +274,8 @@ def render(document: dict) -> str:
                              for rule, count in sorted(suppression["suppressed_counts"].items()))
                          + ".")
             lines.append("")
+    if linux:
+        lines.extend(render_linux(linux))
     lines.append("## What this does and does not say")
     lines.append("")
     lines.append("* These are SigmaHQ's rules as written for a generic estate, not tuned for this "
@@ -205,6 +289,12 @@ def render(document: dict) -> str:
                     "{:,}".format((benign.get("files_total") or 0) + len(excluded)),
                     "{:,}".format(benign.get("files_total") or 0), len(excluded),
                     ", ".join("`%s`" % name for name in excluded) or "none"))
+    if linux:
+        lines.append("* The Linux figure is measured on a different corpus from the Windows one - "
+                     "five benign auditd captures from one lab - because Windows evtx cannot answer "
+                     "for `linux/process_creation`. It is a false-positive rate for those %d rules "
+                     "on that capture, and it moves with the corpus."
+                     % linux["rules"])
     lines.append("* Only the %d rules this model can express were scored, out of %s in the "
                  "SigmaHQ checkout. The rest are counted by reason in "
                  "[SIGMA-IMPORT.md](SIGMA-IMPORT.md)."
@@ -220,7 +310,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if not (args.write or args.check):
         parser.error("pass --write or --check")
-    text = render(load())
+    text = render(load(), load_linux())
     if args.check:
         if not os.path.exists(OUT):
             print("docs/SIGMA-SCORING.md is missing; run --write", file=sys.stderr)

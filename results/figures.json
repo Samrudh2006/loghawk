@@ -642,6 +642,58 @@
    "hub_name": ""
   },
   {
+   "name": "Linux process rules, alerts per 1,000 benign events",
+   "value": "1.87",
+   "file": "results/linux-benign.json",
+   "keys": [
+    "alerts_per_1000_events"
+   ],
+   "computed": 1.87,
+   "note": "98 converted linux/process_creation rules over a benign auditd capture recorded on Debian 13 (visiutrgv/visi-detections, Apache-2.0), where the same lab's attack emulations used /bin/true given miner-style names",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Linux process rules that fired on benign activity",
+   "value": "8/98",
+   "file": "results/linux-benign.json",
+   "keys": [
+    "rules_fired",
+    "rules"
+   ],
+   "computed": [
+    8,
+    98
+   ],
+   "note": "of the rules scored on that capture; every alert is a false positive by construction",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Benign Linux events scored",
+   "value": "11,218",
+   "file": "results/linux-benign.json",
+   "keys": [
+    "events"
+   ],
+   "computed": 11218,
+   "note": "auditd records grouped by audit id, one event per id",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Distinct command lines in the benign Linux capture",
+   "value": "411",
+   "file": "results/linux-benign.json",
+   "keys": [
+    "distinct_command_lines"
+   ],
+   "computed": 411,
+   "note": "the denominator's own check: distinct command lines over the events above",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "HDFS recall analysis, test f1",
    "value": "0.660",
    "file": "results/hdfs-recall.json",
@@ -671,12 +723,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "583",
+   "value": "588",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 583,
+   "computed": 588,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""
