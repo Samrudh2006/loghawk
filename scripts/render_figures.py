@@ -158,6 +158,11 @@ FIGURES = [
      ["triage.reference_lines_per_second", "triage.compiled_lines_per_second"],
      "lines per second over the whole file, the dict-walking matcher against the "
      "compiled one", ("{:,}", "{:,}"), ""),
+    # The Sigma import: how many of the community set this rule model can express.
+    ("SigmaHQ rules this model can express", "results/sigma-import.json",
+     ["expressible", "sigma_rules"],
+     "scripts/import_sigma.py over a SigmaHQ checkout; the rest are counted by reason "
+     "in docs/SIGMA-IMPORT.md", ("{:,}", "{:,}"), ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

@@ -1,0 +1,119 @@
+"""The Sigma converter has to map what it says it maps, and refuse the rest.
+
+A converter that quietly drops half of a rule produces a rule that fires on the
+wrong events, and a coverage number nobody can trust. Each case here is a small
+Sigma rule written out in the test: what maps, what is refused and why, and that
+a converted rule actually fires on an event it should.
+"""
+import importlib.util
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from loghawk.rules import Rule, matches_compiled
+
+PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                    "scripts", "import_sigma.py")
+spec = importlib.util.spec_from_file_location("import_sigma", PATH)
+import_sigma = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(import_sigma)
+
+
+def rule(detection, category="process_creation", product="windows"):
+    return {"title": "a test rule", "level": "high",
+            "logsource": {"product": product, "category": category},
+            "detection": detection}
+
+
+class ConverterTests(unittest.TestCase):
+    def test_a_single_selection_becomes_one_alternative(self):
+        converted = import_sigma.convert(rule({"selection": {"Image|endswith": "\\7z.exe"},
+                                               "condition": "selection"}))
+        self.assertEqual(converted["source"], ["windows"])
+        self.assertEqual(converted["match"], {"process_name:endswith": "\\7z.exe"})
+
+    def test_a_list_of_values_is_an_or(self):
+        converted = import_sigma.convert(rule({
+            "selection": {"Image|endswith": ["\\a.exe", "\\b.exe"]},
+            "condition": "selection"}))
+        self.assertEqual(converted["match"]["any_of"],
+                         [{"process_name:endswith": "\\a.exe"},
+                          {"process_name:endswith": "\\b.exe"}])
+
+    def test_a_list_of_maps_is_an_or(self):
+        converted = import_sigma.convert(rule({
+            "selection": [{"EventID": 4688}, {"EventID": 4689}],
+            "condition": "selection"}))
+        self.assertEqual(converted["match"]["any_of"], [{"event_id": 4688}, {"event_id": 4689}])
+
+    def test_a_filter_becomes_none_of(self):
+        converted = import_sigma.convert(rule({
+            "selection": {"EventID": 4688},
+            "filter": {"User|endswith": "$"},
+            "condition": "selection and not filter"}))
+        self.assertEqual(converted["match"]["event_id"], 4688)
+        self.assertEqual(converted["match"]["none_of"], [{"user:endswith": "$"}])
+
+    def test_the_converted_rule_fires_on_an_event_it_should(self):
+        converted = import_sigma.convert(rule({
+            "selection": {"CommandLine|contains": "sekurlsa"},
+            "filter": {"User|endswith": "$"},
+            "condition": "selection and not filter"}))
+        built = Rule(id="SIGMA-TEST-001", title=converted["title"],
+                     match=converted["match"], sources=converted["source"])
+        self.assertTrue(matches_compiled(
+            {"command_line": "x sekurlsa::logonpasswords", "user": "bob"},
+            built.compiled_match))
+        self.assertFalse(matches_compiled(
+            {"command_line": "x sekurlsa::logonpasswords", "user": "svc$"},
+            built.compiled_match))
+        self.assertFalse(matches_compiled({"command_line": "notepad", "user": "bob"},
+                                          built.compiled_match))
+
+    def test_an_aggregation_is_refused(self):
+        with self.assertRaises(import_sigma.Refused):
+            import_sigma.convert(rule({"selection": {"EventID": 4688},
+                                       "condition": "selection | count() > 5"}))
+
+    def test_a_log_source_this_engine_does_not_read_is_refused(self):
+        with self.assertRaises(import_sigma.Refused) as raised:
+            import_sigma.convert(rule({"selection": {"TargetObject|contains": "Run"},
+                                       "condition": "selection"}, category="registry_set"))
+        self.assertIn("log source", raised.exception.reason)
+
+    def test_a_field_the_parser_does_not_fill_is_refused(self):
+        with self.assertRaises(import_sigma.Refused) as raised:
+            import_sigma.convert(rule({"selection": {"Hashes|contains": "x"},
+                                       "condition": "selection"}))
+        self.assertIn("not one this parser fills", raised.exception.reason)
+
+    def test_a_modifier_with_no_operator_here_is_refused(self):
+        with self.assertRaises(import_sigma.Refused) as raised:
+            import_sigma.convert(rule({"selection": {"CommandLine|windash|contains": "-x"},
+                                       "condition": "selection"}))
+        self.assertIn("windash", raised.exception.reason)
+
+    def test_two_positive_groups_are_refused_rather_than_approximated(self):
+        with self.assertRaises(import_sigma.Refused) as raised:
+            import_sigma.convert(rule({
+                "selection_img": [{"Image": "a.exe"}, {"Image": "b.exe"}],
+                "selection_cmd": [{"CommandLine|contains": "x"},
+                                  {"CommandLine|contains": "y"}],
+                "condition": "all of selection_*"}))
+        self.assertIn("conjunction", raised.exception.reason)
+
+    def test_all_of_several_values_on_one_field_is_refused(self):
+        # Two conditions on one field cannot both live in a spec, and writing the
+        # second value would replace the first: the rule would match more than it
+        # says. This test first asserted the wrong behaviour, which is how the
+        # overwrite was found.
+        with self.assertRaises(import_sigma.Refused):
+            import_sigma.convert(rule({
+                "selection": {"CommandLine|contains|all": ["a", "b"]},
+                "condition": "selection"}))
+
+
+if __name__ == "__main__":
+    unittest.main()
