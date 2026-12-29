@@ -12,9 +12,9 @@ import argparse
 import json
 import os
 import sys
-from typing import Dict, List
+from typing import Dict, List, Optional, Tuple
 
-from . import __version__, engine, explain, export, ingest, ionout, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
+from . import __version__, engine, explain, export, ingest, ionout, listen as listen_mod, parsers, report, rules as rules_mod, scoring, stream as stream_mod, tickets
 from . import profile as profile_mod
 from .model import SEVERITY_BASE
 
@@ -85,6 +85,54 @@ def cmd_stream(args: argparse.Namespace) -> int:
     except KeyboardInterrupt:          # pragma: no cover - interactive
         pass
     stats = runner.finish()
+    print(json.dumps(stats, indent=2, sort_keys=True))
+    return 0
+
+
+def _address(spec: str) -> Optional[Tuple[str, int]]:
+    """``host:port`` from the command line, or None when the flag was left off."""
+    if not spec:
+        return None
+    host, _, port = spec.rpartition(":")
+    if not port.isdigit():
+        raise SystemExit("%r is not host:port" % spec)
+    return (host or "0.0.0.0", int(port))
+
+
+def cmd_listen(args: argparse.Namespace) -> int:
+    """Take syslog over UDP and TCP, and triage it as it arrives."""
+    rules = rules_mod.load_rules(args.rules)
+    if not rules:
+        print("no rules loaded from %s" % args.rules, file=sys.stderr)
+        return 2
+    udp = _address(args.udp)
+    tcp = _address(args.tcp)
+    if udp is None and tcp is None:
+        print("nothing to listen on: pass --udp, --tcp, or both", file=sys.stderr)
+        return 2
+    runner = stream_mod.StreamRunner(
+        rules,
+        [stream_mod.Sensor(args.sensor, "", "syslog")],
+        out_dir=args.out,
+        max_groups=args.max_hosts,
+        max_alerts=args.max_alerts,
+        correlate_window=args.correlate_window,
+    )
+    listener = listen_mod.SyslogListener(runner, udp=udp, tcp=tcp, sensor=args.sensor,
+                                         max_clients=args.max_clients)
+    for name, address in sorted(listener.addresses().items()):
+        print("listening on %s %s:%d as %s" % (name, address[0], address[1], args.sensor),
+              file=sys.stderr)
+    try:
+        counts = listener.serve(status=lambda counts: print(
+            "messages=%(messages)d events=%(events)d unparsed=%(unparsed)d "
+            "clients=%(clients)d" % counts, file=sys.stderr, flush=True))
+    except KeyboardInterrupt:          # pragma: no cover - interactive
+        counts = {name: listener.counts[name] for name in listen_mod.COUNTERS}
+    finally:
+        listener.close()
+    stats = runner.finish()
+    stats["listen"] = counts
     print(json.dumps(stats, indent=2, sort_keys=True))
     return 0
 
@@ -521,6 +569,23 @@ def build_parser() -> argparse.ArgumentParser:
     streaming.add_argument("--tail-only", action="store_true",
                            help="start at the end of each file instead of the beginning")
     streaming.set_defaults(func=cmd_stream)
+
+    listening = sub.add_parser("listen", help="take syslog over UDP and TCP, live")
+    listening.add_argument("--udp", default="0.0.0.0:5514", metavar="HOST:PORT",
+                           help="address to receive datagrams on, or empty for none")
+    listening.add_argument("--tcp", default="", metavar="HOST:PORT",
+                           help="address to accept connections on, or empty for none")
+    listening.add_argument("--sensor", default="syslog", help="the sensor name alerts carry")
+    listening.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])
+    listening.add_argument("--out", default="runs/live", help="directory for alerts.jsonl")
+    listening.add_argument("--max-hosts", type=int, default=4096,
+                           help="live host-and-rule groups held at once")
+    listening.add_argument("--max-alerts", type=int, default=2000,
+                           help="alerts kept in memory; the rest go to alerts.jsonl")
+    listening.add_argument("--max-clients", type=int, default=64,
+                           help="concurrent TCP connections held")
+    listening.add_argument("--correlate-window", type=int, default=3600)
+    listening.set_defaults(func=cmd_listen)
 
     evaluate = sub.add_parser("eval", help="measure detections on labelled datasets")
     evaluate.add_argument("--suite", default="all", help="csic | hdfs | attack | windows-benign | all")

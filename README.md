@@ -3,13 +3,13 @@
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
   <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests: 514" src="https://img.shields.io/badge/tests-514%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="tests: 521" src="https://img.shields.io/badge/tests-521%20checked%20in%20CI-f0a726?style=flat-square">
   <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
   <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**514 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**521 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 105,859 lines/s (7,741 events/s, 0.0731 events per line) and 19.0 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -106,7 +106,7 @@ The full table, with the caveat on each number, is under [Measured results](#mea
 
 ### Limits
 
-* **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP.
+* **Live collection is a follower and a syslog listener, not a collector.** `loghawk stream` tails text files and reads stdin, and `loghawk listen` receives syslog over UDP and TCP. Neither speaks OTLP, and neither reads the EVTX binary while Windows is writing it.
 * **Windows precision is one benign corpus, not your estate.** 35 of the 70 rules are Windows rules, and 11 of them fired at least once on ordinary activity.
 * **The 17 of 17 is not a blind test.** Those rules were written while reading those captures. The held-out set is 0 of 11, and that is the number to trust about breadth.
 * **70 rules is a working set, not a detection library.** `docs/DETECTIONS.md` lists every rule.
@@ -371,6 +371,11 @@ top-down, and skipping a ticket instead of fixing an asset weight).
 ## The streaming core (24 December 2026)
 
 A capture is finite and a sensor is not, so the engine now has a streaming path:
+`loghawk listen --udp 0.0.0.0:5514 --tcp 0.0.0.0:5514` receives syslog from sensors
+that send it instead of writing a file, and feeds each message to the same engine and
+the same `alerts.jsonl`. A message that parses to no event is counted as unparsed in
+the status line rather than dropped in silence.
+
 `loghawk stream --sensor name=/var/log/auth.log` follows a growing file (reopening
 on rotation, restarting when the file shrinks), tags every event with its sensor,
 and runs the same rules, scoring and correlation with **bounded state** - 4,096
@@ -491,7 +496,7 @@ the engine.
 
 ## What it does not do
 
-* **Live collection is a follower, not a collector.** `loghawk stream` tails text files and reads stdin; it does not speak syslog or OTLP and does not read the EVTX binary while Windows is writing it.
+* **Live collection is a follower and a syslog listener, not a collector.** `loghawk stream` tails text files and reads stdin; `loghawk listen` takes syslog over UDP and TCP, newline-framed or octet-counted, without TLS or RFC 5424 structured data. Neither speaks OTLP, and neither reads the EVTX binary while Windows is writing it.
 * **A line that produces no event is counted, and the run exits 3.** For the one-line-per-event formats (sshd, syslog, HDFS, Suricata eve.json) `loghawk` compares non-empty lines with parsed events and, past 10% of a file of 20 lines or more, names the file and the count. Before this, a 1,000-line file with one parseable line reported `events: 1, alerts: 0` and exited 0, which reads as a quiet host rather than a failed read. It fires on none of this repository's own corpora: OpenSSH_2k 2,000 of 2,000 lines, `samples/openssh-sample.txt` 300 of 300, HDFS_100k 104,815 of 104,816 (the one header line is below the share). A Windows capture is about 31 lines per event and 10 of the 18 ATT&CK captures parse under 4% of their lines, so the count is not applied there, and `loghawk stream` does not report it yet.
 * **No threat-intel enrichment.** No IP or hash reputation lookups; rules fire on behaviour, not on a feed.
 * **Windows precision is measured on one benign corpus, not on your estate.** 35 of the 70 rules are Windows rules. Run over 1,026,289 events of ordinary Windows activity (Nextron evtx-baseline, Apache-2.0: goodware logs from trial Windows VMs installing software and being used), the family raised **34 alerts, 0.03 per 1,000 events**, and 11 of the 35 Windows rules fired at least once. Four rules added on 23 Dec for techniques the held-out set exposed cost three of those alerts. The three rules added on 24 Dec (certutil -addstore, bitsadmin job, the ms-settings shell open write) cost none: the first version of the UAC rule also matched Event Viewer opening through mmc.exe, one false positive, and that branch was removed rather than kept. Per-rule counts are in `eval/RESULTS.md`. What is left is a trade-off, not a clean pass: service installs (8), local accounts created (3), privileged group changes (2), LSASS handle opens (2), schtasks (2) and explicit-credential logons (9) all fire on things an installer or an administrator legitimately does, and each of those alerts is a false positive an analyst would have to close. `LH-WIN-021` (32-bit binary with a 64-bit path) fires on ordinary WOW64 redirection and is the weakest rule in the set.
