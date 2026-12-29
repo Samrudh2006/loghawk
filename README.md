@@ -3,13 +3,13 @@
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
   <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests: 554" src="https://img.shields.io/badge/tests-554%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="tests: 559" src="https://img.shields.io/badge/tests-559%20checked%20in%20CI-f0a726?style=flat-square">
   <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
   <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**554 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**559 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 105,859 lines/s (7,741 events/s, 0.0731 events per line) and 19.0 MB peak on one vCPU of an AMD EPYC 9655, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -612,6 +612,21 @@ python -m unittest discover -s tests -v
 ```
 
 No downloaded dataset is needed: the tests use real log lines embedded in `tests/fixtures/`, taken from the public captures, to pin parser behaviour, rule matching, windowing, correlation, scoring bands and dashboard rendering. The rule regression test fails when a rule stops firing on its fixture, and when a new rule arrives with neither a fixture nor an entry in the exception list.
+
+## Running the guards on your machine
+
+`python scripts/check_all.py` runs every guard and the test suite. Three guards need
+something a bare clone does not have, and they say so instead of failing: they print
+`skip` with the reason, and the sweep counts skips apart from passes, so the number it
+prints is the number of guards that actually examined the repository. To turn all of
+them into real runs:
+
+```bash
+python datasets/fetch.py --only csic --only auth-syslog   # the two fetched captures
+pip install 'cyclonedx-python-lib[json-validation]'        # SBOM schema validation
+```
+
+Everything else runs on the standard library and the committed fixtures.
 
 ## Datasets
 

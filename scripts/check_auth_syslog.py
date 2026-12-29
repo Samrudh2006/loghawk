@@ -29,7 +29,19 @@ def main() -> int:
         return 1
     import measure_auth_syslog
 
-    fresh = measure_auth_syslog.measure()
+    try:
+        fresh = measure_auth_syslog.measure()
+    except SystemExit as missing:
+        # measure() refuses with SystemExit when the fetched capture is absent: a
+        # clone that has not run datasets/fetch.py has nothing to examine here.
+        print("skip %s" % (str(missing) or "the auth capture is not here"))
+        return 3
+    except (FileNotFoundError, OSError) as missing:
+        # The capture is fetched, not committed: a clone that has not run
+        # datasets/fetch.py has nothing to examine here. Say so rather than fail.
+        print("skip the auth capture is not here (%s); run python datasets/fetch.py "
+              "--only auth-syslog to make this a real run" % missing)
+        return 3
     with open(ARTIFACT, encoding="utf-8") as handle:
         committed = json.load(handle)
     problems = []

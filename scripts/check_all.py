@@ -67,6 +67,23 @@ def guards() -> list:
     return found
 
 
+# A guard that cannot examine anything on this machine - a fetched corpus is not
+# here, a validation library is not installed - exits with this code and prints
+# "skip <what is missing and how to get it>". It is not a pass: the number the
+# sweep prints is the number of guards that actually examined the repository.
+SKIP_CODE = 3
+
+
+def _skip_reason(result) -> "str | None":
+    """What a guard said it could not examine, or None if it did not skip."""
+    if result.returncode != SKIP_CODE:
+        return None
+    for line in (result.stdout or "").strip().splitlines():
+        if line.startswith("skip "):
+            return line[len("skip "):].strip()
+    return "no reason given, which is a guard failing quietly"
+
+
 def _floor() -> int:
     """The number of broken figures the self-test must reject in this repository.
 
@@ -92,6 +109,21 @@ def _guard_floor() -> int:
     try:
         with open(CONFIG, encoding="utf-8") as fh:
             return int(json.load(fh).get("min_guards", 1))
+    except (OSError, ValueError):
+        return 1
+
+
+def _run_floor() -> int:
+    """How many guards must run even on a machine with no fetched corpora.
+
+    The floor above counts the guards this repository has. This one counts the
+    guards that need nothing but the tree and the standard library, so a machine
+    that is missing three corpora and a validation library still runs 40 of them,
+    and a machine that quietly lost a working guard cannot hide behind a skip.
+    """
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return int(json.load(fh).get("min_run", 1))
     except (OSError, ValueError):
         return 1
 
@@ -122,6 +154,7 @@ def _heal_killed_audit() -> None:
 def run_all(verbose: bool = True) -> int:
     failures = 0
     passed = 0
+    skipped = 0
     _heal_killed_audit()
     before = _tree_state()
     enumerated = guards()
@@ -132,6 +165,11 @@ def run_all(verbose: bool = True) -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            continue
+        reason = _skip_reason(result)
+        if reason is not None:
+            skipped += 1
+            print("skip %s  %s" % (name, reason))
             continue
         if result.returncode != 0:
             failures += 1
@@ -178,18 +216,29 @@ def run_all(verbose: bool = True) -> int:
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
     floor = _guard_floor()
+    run_floor = _run_floor()
     # The count printed is the count that ran, and the floor is kept equal to it:
     # a floor below the count is a licence to delete the most inconvenient guard.
-    print("guards: %d of %d ran and passed, floor %d" % (passed, len(enumerated), floor))
+    # Skips are counted beside it rather than folded in, because a skipped guard
+    # examined nothing and saying "43 of 43" over three skips is how a gate stops
+    # being reproducible on a machine that is not this one.
+    examined = passed + failures
+    print("guards: %d of %d ran and passed, %d skipped, floor %d"
+          % (passed, examined, skipped, floor))
     if floor < len(enumerated):
         print("FAIL the floor is %d and %d guards are enumerated: raise min_guards in "
               "scripts/check_all.json so a deleted guard cannot pass as a smaller suite"
               % (floor, len(enumerated)), file=sys.stderr)
         failures += 1
-    if passed < floor:
+    if passed + skipped < floor:
         failures += 1
-        print("FAIL only %d guard(s) ran, the floor is %d: a guard was removed rather than fixed"
-              % (passed, floor), file=sys.stderr)
+        print("FAIL only %d guard(s) accounted for, the floor is %d: a guard was removed "
+              "rather than fixed" % (passed + skipped, floor), file=sys.stderr)
+    if passed < run_floor:
+        failures += 1
+        print("FAIL only %d guard(s) ran and passed, %d must run even here: %d skipped. "
+              "A skip is for a corpus or a library this machine does not have, not for a "
+              "guard that stopped working" % (passed, run_floor, skipped), file=sys.stderr)
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1

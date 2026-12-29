@@ -123,10 +123,25 @@ def render() -> str:
     return text
 
 
+def _validator_missing() -> bool:
+    """True when the JSON-schema validator the check needs is not importable."""
+    try:
+        from cyclonedx.schema import SchemaVersion  # noqa: F401
+        from cyclonedx.validation.json import JsonStrictValidator  # noqa: F401
+    except Exception:
+        return True
+    return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
+    if args.check and _validator_missing():
+        print("skip cyclonedx-python-lib is not installed, so the SBOM cannot be validated "
+              "here; pip install 'cyclonedx-python-lib[json-validation]' to make this a "
+              "real run")
+        return 3
     text = render()
     if args.check:
         try:

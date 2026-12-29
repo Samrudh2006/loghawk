@@ -4,5 +4,7 @@
   "self_test_floor": 5,
   "ci_parity_exceptions": {
     "compare_coverage": "CI runs scripts/compare_coverage.py --check-local, which is the same flag tests/test_compare_coverage.py runs at line 64; the parity guard looks for a literal --check and cannot see that the two match, so this is a scan limit rather than a gap. Settled by the guard comparing flags by prefix, or by CI switching to --check."
-  }
+  },
+  "min_run": 40,
+  "skip_note": "a guard that cannot examine anything here exits 3 and prints 'skip <what is missing>'; skips are counted apart from passes, so the number printed is the number that actually examined the repository. min_run is how many must run even with no fetched corpora and no optional libraries"
 }

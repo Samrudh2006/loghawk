@@ -66,6 +66,12 @@ def run(path: str, rules, profile):
 
 
 def main() -> int:
+    if not os.path.isdir(DATA) or not [name for name in os.listdir(DATA) if name.endswith(".txt")]:
+        # CSIC is fetched, not committed. A clone without it can say nothing about
+        # this measurement, so it skips with the command that fixes that.
+        print("skip the CSIC capture is not here (datasets/raw/csic); run "
+              "python datasets/fetch.py --only csic to make this a real run")
+        return 3
     parser = argparse.ArgumentParser()
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--write", action="store_true",
