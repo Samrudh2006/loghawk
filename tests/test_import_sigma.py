@@ -6,6 +6,7 @@ Sigma rule written out in the test: what maps, what is refused and why, and that
 a converted rule actually fires on an event it should.
 """
 import importlib.util
+import json
 import os
 import sys
 import unittest
@@ -47,6 +48,33 @@ class FixtureTests(unittest.TestCase):
         self.assertGreaterEqual(recorded["expressible"], 1)
         self.assertGreaterEqual(len(recorded["refused"]), 8,
                                 "the fixture stopped covering the refusal reasons")
+
+
+class SameNameFieldTests(unittest.TestCase):
+    """A Sigma field mapped to itself has to be a field the parser emits."""
+
+    def setUp(self):
+        import importlib.util
+        path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "scripts", "import_sigma.py")
+        spec = importlib.util.spec_from_file_location("import_sigma", path)
+        self.sigma = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.sigma)
+        fields = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "results", "sigma-fields.json")
+        with open(fields, encoding="utf-8") as handle:
+            self.recorded = json.load(handle)
+
+    def test_every_same_name_mapping_is_a_field_the_parser_emits(self):
+        empty = sorted(name for name in self.sigma.SAME_NAME_FIELDS
+                       if not self.recorded["fields"].get(name))
+        self.assertEqual([], empty,
+                         "these Sigma fields map to themselves but no parsed event "
+                         "carries them; run scripts/measure_sigma_fields.py --write "
+                         "and drop the names that stay empty")
+
+    def test_the_measurement_covers_more_than_the_samples(self):
+        self.assertGreater(self.recorded["events"], self.recorded["samples"]["events"])
 
 
 class DependencyTests(unittest.TestCase):
@@ -146,7 +174,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_a_field_the_parser_does_not_fill_is_refused(self):
         with self.assertRaises(import_sigma.Refused) as raised:
-            import_sigma.convert(rule({"selection": {"Hashes|contains": "x"},
+            import_sigma.convert(rule({"selection": {"ServiceFileName|contains": "x"},
                                        "condition": "selection"}))
         self.assertIn("not one this parser fills", raised.exception.reason)
 

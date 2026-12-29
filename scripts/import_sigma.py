@@ -55,6 +55,26 @@ FIELDS = {
     "LogonType": "logon_type",
 }
 
+# Sigma fields this engine's parser emits under the same name, so a rule matching
+# them reads a value that is really there. Every name below was measured present
+# in parsed events by scripts/measure_sigma_fields.py, which writes the counts to
+# results/sigma-fields.json; tests/test_import_sigma.py refuses a name here that
+# the record shows with no events. Mapping a field the parser never fills would
+# import rules that can never fire, which is exactly what the refusal above
+# exists to prevent - so this list is evidence, not convenience.
+SAME_NAME_FIELDS = {
+    "QueryName", "Configuration", "TargetUserSid", "LogonProcessName",
+    "AuthenticationPackageName", "TargetOutboundUserName", "SubjectUserSid",
+    "IpAddress", "WorkstationName", "ProcessName", "ObjectType", "ObjectServer",
+    "Properties", "ObjectName", "ServiceName", "Status", "TicketEncryptionType",
+    "AccessMask", "SamAccountName", "AccessList", "TicketOptions", "TaskName",
+    "Service", "PrivilegeList", "Name", "Operation", "OriginalFileName",
+    "Description", "IntegrityLevel", "ParentCommandLine", "Product", "Hashes",
+    "Company", "ParentUser", "CurrentDirectory",
+}
+for _name in SAME_NAME_FIELDS:
+    FIELDS.setdefault(_name, _name)
+
 SOURCES = {
     ("windows", "process_creation"): "windows",
     ("windows", "security"): "windows",

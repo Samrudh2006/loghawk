@@ -1,18 +1,17 @@
 {
   "fixture": "tests/fixtures/sigma-subset/rules",
   "rules": 10,
-  "expressible": 1,
+  "expressible": 2,
   "refused": {
     "a selection expands past 8 alternatives": 1,
     "|all over several values is two conditions on one field": 1,
     "modifier windash has no operator here": 1,
-    "field Hashes is not one this parser fills": 1,
     "a condition that is only a negation": 1,
     "log source windows/registry_set is not one this engine reads": 1,
     "a condition with more than one positive clause": 1,
     "a conjunction of several alternative groups": 1,
     "condition names a selection that is not there": 1
   },
-  "converted_that_load": 1,
+  "converted_that_load": 2,
   "converted_that_do_not_load": 0
 }

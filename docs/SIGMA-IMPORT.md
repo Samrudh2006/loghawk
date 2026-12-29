@@ -6,8 +6,8 @@ that job: a converter (`scripts/import_sigma.py`) that maps a Sigma rule onto th
 engine's rule model, and a count of the rules it cannot map with the reason for each, so
 the size of the remaining work is a number rather than an impression.
 
-Measured on SigmaHQ/sigma at the commit checked out for this run: **197 of 3,163 rules
-are expressible (6.2%)**. Every converted rule is built into a `Rule` before it is
+Measured on SigmaHQ/sigma at the commit checked out for this run: **341 of 3,163 rules
+are expressible (10.8%)**. Every converted rule is built into a `Rule` before it is
 counted, so the number is of rules that load, not rules that parsed.
 
 The refusals, largest first:
@@ -18,12 +18,24 @@ The refusals, largest first:
 | log source `windows/registry_set` is not one this engine reads | 207 |
 | log source `windows/file_event` is not one this engine reads | 167 |
 | log source `windows/ps_script` is not one this engine reads | 165 |
+| |all over several values is two conditions on one field | 138 |
 | log source `azure/-` is not one this engine reads | 123 |
 | log source `linux/process_creation` is not one this engine reads | 123 |
+| condition names no selection | 120 |
 | a condition with more than one positive clause | 115 |
 | log source `windows/image_load` is not one this engine reads | 101 |
+| a selection expands past 8 alternatives | 84 |
+| log source `linux/-` is not one this engine reads | 75 |
 
-Two of those are worth naming because they are the shape of the next two pieces of work.
+The field map is measured, not assumed. Every Sigma field this engine maps to itself is
+one `scripts/measure_sigma_fields.py` saw in parsed events (310 field names over 39,408
+events across the committed captures and the ATT&CK corpus), and the record it writes,
+`results/sigma-fields.json`, is what `tests/test_import_sigma.py` checks the map against.
+Extending the map to the 35 refused fields the parser already fills took the import from
+197 to 341 rules with no change to the model, and the scoring run measured the added rules
+at zero extra alerts on 105,834 benign events (see [SIGMA-SCORING.md](SIGMA-SCORING.md)).
+
+Two of the refusals are worth naming because they are the shape of the next two pieces of work.
 The largest group, 520 rules, need a condition of the form "A and B" where A and B are
 each a group of alternatives; `match` holds one `any_of` and one `none_of`, so that shape
 has no home yet. The log-source refusals are the honest statement that this engine reads
@@ -66,7 +78,7 @@ Two honest readings. The community rules are **7.6 times noisier** on ordinary W
 activity than the hand-written set, and on these six ATT&CK captures they catch one where
 the hand-written rules catch all six. That is not an argument that Sigma's rules are bad:
 it is what a generic rule set does on a corpus it was not written against, and it is
-measured on 197 of 3,163 rules, the subset this model can express at all.
+measured on 341 of 3,163 rules, the subset this model can express at all.
 
 The scan covers 680 of the corpus's 682 files. The two `Microsoft-Windows-Sysmon%4Operational.evtx`
 logs - 763 MB and 199 MB, the bulk of the corpus's events - are excluded and named in

@@ -1,0 +1,6954 @@
+{
+  "sigma_rules": 3163,
+  "expressible_today": 341,
+  "refused": {
+    "a conjunction of several alternative groups": 520,
+    "log source windows/registry_set is not one this engine reads": 207,
+    "log source windows/file_event is not one this engine reads": 167,
+    "log source windows/ps_script is not one this engine reads": 165,
+    "|all over several values is two conditions on one field": 138,
+    "log source azure/- is not one this engine reads": 123,
+    "log source linux/process_creation is not one this engine reads": 123,
+    "condition names no selection": 120,
+    "a condition with more than one positive clause": 115,
+    "log source windows/image_load is not one this engine reads": 101,
+    "a selection expands past 8 alternatives": 84,
+    "log source linux/- is not one this engine reads": 75,
+    "log source macos/process_creation is not one this engine reads": 67,
+    "field Provider_Name is not one this parser fills": 60,
+    "log source aws/- is not one this engine reads": 58,
+    "log source windows/network_connection is not one this engine reads": 51,
+    "condition names a selection that is not there": 33,
+    "log source windows/ps_module is not one this engine reads": 33,
+    "log source windows/registry_event is not one this engine reads": 31,
+    "log source -/proxy is not one this engine reads": 29,
+    "log source gcp/- is not one this engine reads": 26,
+    "log source opencanary/application is not one this engine reads": 24,
+    "log source windows/dns_query is not one this engine reads": 23,
+    "log source windows/process_access is not one this engine reads": 23,
+    "log source okta/- is not one this engine reads": 21,
+    "log source zeek/- is not one this engine reads": 21,
+    "log source m365/- is not one this engine reads": 19,
+    "log source rpc_firewall/application is not one this engine reads": 17,
+    "log source windows/pipe_created is not one this engine reads": 17,
+    "log source cisco/- is not one this engine reads": 16,
+    "log source github/- is not one this engine reads": 15,
+    "field ServiceFileName is not one this parser fills": 15,
+    "log source bitbucket/- is not one this engine reads": 14,
+    "log source -/webserver is not one this engine reads": 13,
+    "log source windows/file_delete is not one this engine reads": 12,
+    "field ShareName is not one this parser fills": 11,
+    "log source windows/create_remote_thread is not one this engine reads": 11,
+    "log source kubernetes/application is not one this engine reads": 10,
+    "log source windows/driver_load is not one this engine reads": 10,
+    "log source windows/registry_delete is not one this engine reads": 10,
+    "log source windows/create_stream_hash is not one this engine reads": 9,
+    "log source windows/ps_classic_start is not one this engine reads": 9,
+    "modifier windash has no operator here": 9,
+    "log source -/antivirus is not one this engine reads": 8,
+    "log source linux/file_event is not one this engine reads": 8,
+    "log source -/dns is not one this engine reads": 8,
+    "log source fortigate/- is not one this engine reads": 7,
+    "log source windows/file_access is not one this engine reads": 7,
+    "log source kubernetes/- is not one this engine reads": 6,
+    "log source jvm/application is not one this engine reads": 5,
+    "log source linux/network_connection is not one this engine reads": 5,
+    "field Path is not one this parser fills": 4,
+    "field NewValue is not one this parser fills": 4,
+    "field Data is not one this parser fills": 4,
+    "field AttributeLDAPDisplayName is not one this parser fills": 4,
+    "field RelativeTargetName is not one this parser fills": 4,
+    "log source -/- is not one this engine reads": 3,
+    "selection is not a map or a list of maps": 3,
+    "field TargetName is not one this parser fills": 3,
+    "modifier base64offset has no operator here": 3,
+    "log source windows/wmi_event is not one this engine reads": 3,
+    "log source spring/application is not one this engine reads": 2,
+    "log source onelogin/- is not one this engine reads": 2,
+    "log source macos/file_event is not one this engine reads": 2,
+    "field ImageName is not one this parser fills": 2,
+    "field processPath is not one this parser fills": 2,
+    "field LocalName is not one this parser fills": 2,
+    "field RemoteName is not one this parser fills": 2,
+    "field  is not one this parser fills": 2,
+    "field ObjectClass is not one this parser fills": 2,
+    "field ObjectValueName is not one this parser fills": 2,
+    "field FilterName is not one this parser fills": 2,
+    "field DestPort is not one this parser fills": 2,
+    "field SubjectLogonId is not one this parser fills": 2,
+    "log source django/application is not one this engine reads": 1,
+    "log source nodejs/application is not one this engine reads": 1,
+    "log source python/application is not one this engine reads": 1,
+    "log source ruby_on_rails/application is not one this engine reads": 1,
+    "log source sql/application is not one this engine reads": 1,
+    "log source velocity/application is not one this engine reads": 1,
+    "log source -/database is not one this engine reads": 1,
+    "log source -/firewall is not one this engine reads": 1,
+    "log source huawei/- is not one this engine reads": 1,
+    "log source juniper/- is not one this engine reads": 1,
+    "field ErrorCode is not one this parser fills": 1,
+    "field HasFullTrust is not one this parser fills": 1,
+    "field PackageFullName is not one this parser fills": 1,
+    "field Flags is not one this parser fills": 1,
+    "field subjectName is not one this parser fills": 1,
+    "field PackagePath is not one this parser fills": 1,
+    "field ApplicationPath is not one this parser fills": 1,
+    "field Action is not one this parser fills": 1,
+    "field OldValue is not one this parser fills": 1,
+    "field SidList is not one this parser fills": 1,
+    "field process is not one this parser fills": 1,
+    "field ImpersonationLevel is not one this parser fills": 1,
+    "field KeyLength is not one this parser fills": 1,
+    "field Application is not one this parser fills": 1,
+    "field SubjectUserName is not one this parser fills": 1,
+    "field AuditPolicyChanges is not one this parser fills": 1,
+    "field SubcategoryGuid is not one this parser fills": 1,
+    "field PreAuthType is not one this parser fills": 1,
+    "field Workstation is not one this parser fills": 1,
+    "field NewTargetUserName is not one this parser fills": 1,
+    "field CertThumbprint is not one this parser fills": 1,
+    "field ServicePrincipalNames is not one this parser fills": 1,
+    "field AttributeValue is not one this parser fills": 1,
+    "field Keywords is not one this parser fills": 1,
+    "field AuditSourceName is not one this parser fills": 1,
+    "field ProcessPath is not one this parser fills": 1,
+    "field AppID is not one this parser fills": 1,
+    "field UserName is not one this parser fills": 1,
+    "field Address is not one this parser fills": 1,
+    "field SourceName is not one this parser fills": 1,
+    "field Value is not one this parser fills": 1,
+    "log source windows/file_change is not one this engine reads": 1,
+    "log source windows/file_executable_detected is not one this engine reads": 1,
+    "log source windows/file_rename is not one this engine reads": 1,
+    "log source windows/ps_classic_provider_start is not one this engine reads": 1,
+    "a condition that is only a negation": 1,
+    "modifier i has no operator here": 1,
+    "log source windows/process_tampering is not one this engine reads": 1,
+    "log source windows/raw_access_thread is not one this engine reads": 1,
+    "log source windows/registry_add is not one this engine reads": 1,
+    "log source windows/sysmon_error is not one this engine reads": 1,
+    "log source windows/sysmon_status is not one this engine reads": 1
+  },
+  "conjunction_refused": 635,
+  "carried_by_an_and_of_or_groups": 241,
+  "carried_with_an_attack_tag": 216,
+  "carried_that_a_scenario_exercises": 7,
+  "scenario_techniques": [
+    "T1003.001",
+    "T1003.008.log",
+    "T1021.002.log",
+    "T1053.005.log",
+    "T1059.001.log",
+    "T1070.001.log",
+    "T1078.002.log",
+    "T1098.log",
+    "T1105.log",
+    "T1110.003.log",
+    "T1136.001.log",
+    "T1197.log",
+    "T1218.005.log",
+    "T1543.003",
+    "T1543.003.log",
+    "T1548.002.log",
+    "T1553.004.log",
+    "T1558.003.log"
+  ],
+  "techniques_those_rules_would_reach": [
+    "T1003.001",
+    "T1543.003"
+  ],
+  "scenarios_no_carried_rule_reaches": [
+    "T1003.008.log",
+    "T1021.002.log",
+    "T1053.005.log",
+    "T1059.001.log",
+    "T1070.001.log",
+    "T1078.002.log",
+    "T1098.log",
+    "T1105.log",
+    "T1110.003.log",
+    "T1136.001.log",
+    "T1197.log",
+    "T1218.005.log",
+    "T1543.003.log",
+    "T1548.002.log",
+    "T1553.004.log",
+    "T1558.003.log"
+  ],
+  "group_counts": {
+    "2": 158,
+    "3": 59,
+    "4": 21,
+    "5": 3
+  },
+  "still_refused": {
+    "field Provider_Name is not one this parser fills": 22,
+    "field  is not one this parser fills": 2,
+    "condition names a selection that is not there": 36,
+    "field ServiceFileName is not one this parser fills": 4,
+    "field TargetServerName is not one this parser fills": 1,
+    "field ClassName is not one this parser fills": 1,
+    "field TaskContent is not one this parser fills": 2,
+    "field ClientProcessId is not one this parser fills": 1,
+    "field SubStatus is not one this parser fills": 1,
+    "field TargetName is not one this parser fills": 1,
+    "field TaskContentNew is not one this parser fills": 1,
+    "field RelativeTargetName is not one this parser fills": 1,
+    "field TargetSid is not one this parser fills": 1,
+    "selection is not a map or a list of maps": 2,
+    "field ShareName is not one this parser fills": 1,
+    "field ImagePath is not one this parser fills": 1,
+    "|all over several values is two conditions on one field": 158,
+    "a selection expands past 8 alternatives": 78,
+    "modifier windash has no operator here": 57,
+    "condition names no selection": 19,
+    "modifier i has no operator here": 2,
+    "field FileVersion is not one this parser fills": 1,
+    "field LogonId is not one this parser fills": 1
+  },
+  "rules": [
+    {
+      "path": "rules/windows/builtin/application/esent/win_esent_ntdsutil_abuse_susp_location.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/dns_client/win_dns_client_mal_cobaltstrike.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        3
+      ],
+      "techniques": [
+        "T1071.004"
+      ],
+      "level": "critical"
+    },
+    {
+      "path": "rules/windows/builtin/msexchange/win_exchange_proxylogon_oabvirtualdir.yml",
+      "carried": false,
+      "why": "field  is not one this parser fills",
+      "techniques": [
+        "T1587.001"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/msexchange/win_exchange_proxyshell_certificate_generation.yml",
+      "carried": false,
+      "why": "field  is not one this parser fills",
+      "techniques": [
+        "T1505.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/msexchange/win_exchange_proxyshell_mailbox_export.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1505.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/ntlm/win_susp_ntlm_brute_force.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        8
+      ],
+      "techniques": [
+        "T1110"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_adcs_certificate_template_configuration_vulnerability.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_adcs_certificate_template_configuration_vulnerability_eku.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_alert_active_directory_user_control.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        1
+      ],
+      "techniques": [
+        "T1098"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_cobaltstrike_service_installs.yml",
+      "carried": false,
+      "why": "field ServiceFileName is not one this parser fills",
+      "techniques": [
+        "T1021.002",
+        "T1543.003",
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_explicit_credential_local_logon.yml",
+      "carried": false,
+      "why": "field TargetServerName is not one this parser fills",
+      "techniques": [
+        "T1134",
+        "T1134.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_external_device.yml",
+      "carried": false,
+      "why": "field ClassName is not one this parser fills",
+      "techniques": [
+        "T1091",
+        "T1200"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_hktl_defendnot_default_scheduled_task_activity.yml",
+      "carried": false,
+      "why": "field TaskContent is not one this parser fills",
+      "techniques": [
+        "T1053.005",
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_invoke_obfuscation_obfuscated_iex_services_security.yml",
+      "carried": false,
+      "why": "field ServiceFileName is not one this parser fills",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_invoke_obfuscation_stdin_services_security.yml",
+      "carried": false,
+      "why": "field ServiceFileName is not one this parser fills",
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_meterpreter_or_cobaltstrike_getsystem_service_install.yml",
+      "carried": false,
+      "why": "field ServiceFileName is not one this parser fills",
+      "techniques": [
+        "T1134.001",
+        "T1134.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_service_installation_by_unusal_client.yml",
+      "carried": false,
+      "why": "field ClientProcessId is not one this parser fills",
+      "techniques": [
+        "T1543"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_susp_failed_logon_reasons.yml",
+      "carried": false,
+      "why": "field SubStatus is not one this parser fills",
+      "techniques": [
+        "T1078"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_susp_group_policy_startup_script_added_to_gpo.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1484.001",
+        "T1547"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_susp_opened_encrypted_zip_filename.yml",
+      "carried": false,
+      "why": "field TargetName is not one this parser fills",
+      "techniques": [
+        "T1027",
+        "T1036",
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_susp_scheduled_task_creation.yml",
+      "carried": false,
+      "why": "field TaskContent is not one this parser fills",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_susp_scheduled_task_update.yml",
+      "carried": false,
+      "why": "field TaskContentNew is not one this parser fills",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_transf_files_with_cred_data_via_network_shares.yml",
+      "carried": false,
+      "why": "field RelativeTargetName is not one this parser fills",
+      "techniques": [
+        "T1003.001",
+        "T1003.002",
+        "T1003.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/security/win_security_user_added_to_local_administrators.yml",
+      "carried": false,
+      "why": "field TargetSid is not one this parser fills",
+      "techniques": [
+        "T1078",
+        "T1098"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/servicebus/win_hybridconnectionmgr_svc_running.yml",
+      "carried": false,
+      "why": "selection is not a map or a list of maps",
+      "techniques": [
+        "T1554"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/smbserver/connectivity/win_smbserver_connectivity_unsigned_and_unencrypted_share_connection.yml",
+      "carried": false,
+      "why": "field ShareName is not one this parser fills",
+      "techniques": [
+        "T1021.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/netlogon/win_system_possible_zerologon_exploitation_using_wellknown_tools.yml",
+      "carried": false,
+      "why": "selection is not a map or a list of maps",
+      "techniques": [
+        "T1210"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_cobaltstrike_service_installs.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1021.002",
+        "T1543.003",
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_hack_smbexec.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1021.002",
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_invoke_obfuscation_obfuscated_iex_services.yml",
+      "carried": false,
+      "why": "field ImagePath is not one this parser fills",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_invoke_obfuscation_stdin_services.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_meterpreter_or_cobaltstrike_getsystem_service_installation.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1134.001",
+        "T1134.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_anydesk.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_csexecsvc.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_hacktools.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_mesh_agent.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1219.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_netsupport_manager.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_paexec.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_pdqdeploy.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_pdqdeploy_runner.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_remcom.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_remote_utilities.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_sliver.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1543.003",
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_sysinternals_psexec.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_install_tacticalrmm.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1219.002"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_terminated_error_important.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_service_terminated_unexpectedly.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_susp_service_installation_folder_pattern.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/system/service_control_manager/win_system_susp_service_installation_script.yml",
+      "carried": false,
+      "why": "field Provider_Name is not one this parser fills",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/builtin/windefend/win_defender_config_change_exploit_guard_tamper.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_7zip_exfil_dmp_files.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        7,
+        3
+      ],
+      "techniques": [
+        "T1560.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_7zip_password_compression.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        7,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1560.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_acccheckconsole_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_addinutil_suspicious_cmdline.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_addinutil_uncommon_cmdline.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        4
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_adplus_memory_dump.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        7
+      ],
+      "techniques": [
+        "T1003.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_agentexecutor_potential_abuse.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_agentexecutor_susp_usage.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_amsi_registry_tampering.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_aspnet_compiler_susp_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        9
+      ],
+      "techniques": [
+        "T1127"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_atbroker_uncommon_ats_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_attrib_hiding_files.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1564.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_attrib_system_susp_paths.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        6,
+        7
+      ],
+      "techniques": [
+        "T1564.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_auditpol_susp_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        4
+      ],
+      "techniques": [
+        "T1685.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_autologger_session_registry_modification.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        6,
+        4,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1685.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_autorun_registry_modified_via_wmic.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047",
+        "T1547.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bash_command_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        1
+      ],
+      "techniques": [
+        "T1202"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bcdedit_boot_conf_tamper.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1490"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bcdedit_susp_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        5
+      ],
+      "techniques": [
+        "T1070",
+        "T1542.003"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bcp_export_data.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1048"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bginfo_suspicious_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        14
+      ],
+      "techniques": [
+        "T1059.005",
+        "T1202",
+        "T1218"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bitsadmin_download.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1036.003",
+        "T1105",
+        "T1197"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bitsadmin_download_direct_ip.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036.003",
+        "T1197"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bitsadmin_download_file_sharing_domains.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036.003",
+        "T1105",
+        "T1197"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bitsadmin_download_susp_extensions.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036.003",
+        "T1105",
+        "T1197"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bitsadmin_download_susp_targetfolder.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036.003",
+        "T1105",
+        "T1197"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_bitsadmin_potential_persistence.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1197"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_browsers_chromium_mockbin_abuse.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        5,
+        1,
+        2
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_browsers_inline_file_download.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cdb_arbitrary_command_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1106",
+        "T1127",
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certmgr_certificate_installation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1553.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certoc_download.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certoc_download_direct_ip.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1105"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certoc_load_dll.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certoc_load_dll_susp_locations.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certreq_download.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_certificate_installation.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1553.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_decode.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        3,
+        1
+      ],
+      "techniques": [
+        "T1027",
+        "T1105"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_download_direct_ip.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1027",
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_download_file_sharing_domains.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1027",
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_encode.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_encode_susp_extensions.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_encode_susp_location.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_export_pfx.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_certutil_ntlm_coercion.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cipher_overwrite_deleted_data.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1485"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cloudflared_quicktunnel_execution.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1090.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_assoc_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1546.001"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_assoc_tamper_exe_file_association.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1546.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_copy_dmp_from_share.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_del_execution.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1070.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_del_greedy_deletion.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        4
+      ],
+      "techniques": [
+        "T1070.004"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_dir_execution.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1217"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_launched_with_hidden_start_flag.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1564.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_mklink_osk_cmd.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1546.008"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_net_use_and_exec_combo.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_path_traversal.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        3,
+        6,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_ping_copy_combined_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1070.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_ping_del_combined_execution.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1070.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_redirection_susp_folder.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_rmdir_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1070.004"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmd_stdin_redirect.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059.003"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmdkey_adding_generic_creds.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmdkey_recon.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_cmdl32_arbitrary_file_download.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1202",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_comodo_ssh_shellhost_cmd_spawn.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        4
+      ],
+      "techniques": [
+        "T1021.004",
+        "T1059.003",
+        "T1219"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_configsecuritypolicy_download_file.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        3
+      ],
+      "techniques": [
+        "T1567"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_conhost_headless_powershell.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.001",
+        "T1059.003",
+        "T1564.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_conhost_susp_winshell_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        16
+      ],
+      "techniques": [
+        "T1202",
+        "T1218"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_create_new_dmsasvc_account.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1078.002",
+        "T1098"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_createdump_lolbin_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        5
+      ],
+      "techniques": [
+        "T1003.001",
+        "T1036"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_credential_guard_registry_tampering.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        6,
+        8,
+        3,
+        3
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_csi_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1072",
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_csvde_export.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1087.002"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_cookie_hijacking.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_custom_user_agent.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_download_direct_ip_exec.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_download_direct_ip_susp_extensions.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_download_susp_file_sharing_domains.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_insecure_connection.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_insecure_proxy_or_doh.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_local_file_read.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_ntlm_hash_leak_attempt.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1187"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_curl_upload_file_sharing_websites.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1567.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dctask64_arbitrary_command_and_dll_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        5,
+        3
+      ],
+      "techniques": [
+        "T1055.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_defender_default_action_modified.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        1,
+        8,
+        4
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_defender_remove_context_menu.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        8,
+        3,
+        1
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_devcon_disable_vmci_driver.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1543.003",
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_deviceenroller_dll_sideloading.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1574.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_discovery_via_reg_queries.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1082"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_diskshadow_script_mode_susp_ext.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_diskshadow_script_mode_susp_location.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dism_enable_powershell_web_access_feature.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1548.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dnscmd_discovery.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        4
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dotnet_arbitrary_dll_csproj_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dotnet_trace_lolbin_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dotnetdump_memory_dump.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_driverquery_recon.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        8
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dsacls_abuse_permissions.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        6
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dsacls_password_spray.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dsquery_domain_trust_discovery.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1482"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dump64_defender_av_bypass_rename.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        3
+      ],
+      "techniques": [
+        "T1003.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dumpminitool_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        6,
+        3
+      ],
+      "techniques": [
+        "T1003.001",
+        "T1036"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_dxcap_arbitrary_binary_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_esentutl_sensitive_file_copy.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1003.002",
+        "T1003.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_esentutl_webcache.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_event_logging_disable_via_key_minint.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1112",
+        "T1685.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_download.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1105",
+        "T1218",
+        "T1552.001",
+        "T1564.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_gpp_passwords.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1552.006"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_lnk.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        3
+      ],
+      "techniques": [
+        "T1027.003",
+        "T1036",
+        "T1202"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_lsass.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1552.006"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_recon_everyone.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1552.006"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_security_keyword_lookup.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1518.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_subfolder_search.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1105",
+        "T1218",
+        "T1552.001",
+        "T1564.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_findstr_sysmon_discovery_via_default_altitude.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1518.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_fltmc_unload_driver.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        4,
+        1
+      ],
+      "techniques": [
+        "T1070",
+        "T1685",
+        "T1685.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_fltmc_unload_driver_sysmon.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1070",
+        "T1685",
+        "T1685.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_forfiles_proxy_execution_.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_fsutil_drive_enumeration.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1120"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_fsutil_symlinkevaluation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059",
+        "T1222.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_fsutil_usage.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1070",
+        "T1485"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ftp_arbitrary_command_execution.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1059",
+        "T1202"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_git_susp_clone.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1593.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_github_self_hosted_runner.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1071",
+        "T1102.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_gpg4win_decryption.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_gpg4win_encryption.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_gpg4win_susp_location.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        1,
+        6
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_gup_download.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_gup_susp_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        14
+      ],
+      "techniques": [
+        "T1195.002",
+        "T1557"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hh_chm_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218.001"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hh_chm_remote_download_or_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hh_susp_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        6
+      ],
+      "techniques": [
+        "T1047",
+        "T1059.001",
+        "T1059.003",
+        "T1059.005",
+        "T1059.007",
+        "T1218",
+        "T1218.001",
+        "T1218.010",
+        "T1218.011",
+        "T1566",
+        "T1566.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_certify.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1649"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_certipy.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1649"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_cobaltstrike_bloopers_cmd.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_cobaltstrike_bloopers_modules.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        7
+      ],
+      "techniques": [
+        "T1059.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_cobaltstrike_load_by_rundll32.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        4
+      ],
+      "techniques": [
+        "T1218.011"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_crackmapexec_execution.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1047",
+        "T1053",
+        "T1059.001",
+        "T1059.003",
+        "T1110",
+        "T1201"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_crackmapexec_powershell_obfuscation.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        6
+      ],
+      "techniques": [
+        "T1027.005",
+        "T1059.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_impersonate.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1134.001",
+        "T1134.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_jlaive_batch_execution.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1059.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_koadic.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.003",
+        "T1059.005",
+        "T1059.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_krbrelay_remote.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1558.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_lazagne.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_sharp_dpapi_execution.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1134.001",
+        "T1134.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_sharpmove.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1021.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_sharpwsus_wsuspendu_execution.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1210"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_soaphound_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        4
+      ],
+      "techniques": [
+        "T1087"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hktl_zipexec.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1202",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_hvci_registry_tampering.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        6,
+        4,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_icacls_deny.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1564.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ieexec_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1105"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iexpress_susp_execution.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_appcmd_http_logging.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_appcmd_service_account_password_dumped.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_appcmd_susp_module_install.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1505.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_appcmd_susp_rewrite_rule.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_connection_strings_decryption.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_logs_deletion.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        8,
+        5,
+        1
+      ],
+      "techniques": [
+        "T1070"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_iis_susp_module_registration.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1505.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ilasm_il_code_compilation.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1127"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_imewbdld_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_installutil_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_java_remote_debugging.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        1,
+        2,
+        2
+      ],
+      "techniques": [
+        "T1203"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_keyscrambler_susp_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        16
+      ],
+      "techniques": [
+        "T1203",
+        "T1574.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ksetup_password_change_computer.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ksetup_password_change_user.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ldifde_export.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ldifde_file_load.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1105",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lodctr_performance_counter_tampering.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_logman_disable_eventlog.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        4
+      ],
+      "techniques": [
+        "T1685",
+        "T1685.005"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_data_exfiltration_by_using_datasvcutil.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        2
+      ],
+      "techniques": [
+        "T1567"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_extrac32.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        3,
+        1,
+        3
+      ],
+      "techniques": [
+        "T1105"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_gather_network_info.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1059.005",
+        "T1615"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_gpscript.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_launch_vsdevshell.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        2
+      ],
+      "techniques": [
+        "T1216.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_mpiexec.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_pcwutl.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_pester.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1059.001",
+        "T1216"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_pester_1.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1059.001",
+        "T1216"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_rasautou_dll_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_replace.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_scriptrunner.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_syncappvpublishingserver_execute_psh.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_tracker.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1055.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_unregmp2.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolbin_vsiisexelauncher.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1127"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lolscript_register_app.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_lsa_ppl_protection_setting_modification_via_cli.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1689"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mmc_default_domain_gpo_modification_via_gpme.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1484.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mmc_rlo_abuse_pattern.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036.002",
+        "T1204.002",
+        "T1218.014"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mmc_susp_child_process.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1021.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mode_codepage_russian.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1036"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mofcomp_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mpcmdrun_download_arbitrary_file.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1105",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mpcmdrun_remove_windows_defender_definition.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msdt_arbitrary_command_execution.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1202"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msdt_susp_cab_options.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1202"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msdt_susp_parent.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msedge_proxy_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mshta_http.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218.005"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mshta_javascript.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218.005"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mshta_susp_child_processes.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mshta_susp_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.007",
+        "T1140",
+        "T1218.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msiexec_dll.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msiexec_install_quiet.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msiexec_install_remote.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_msohtmed_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mspub_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mssql_veaam_susp_child_processes.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mstsc_remote_connection.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1021.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mstsc_run_local_rdp_file.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1219.002"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mstsc_run_local_rdp_file_susp_location.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        4,
+        8
+      ],
+      "techniques": [
+        "T1219.002"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_mstsc_run_local_rpd_file_susp_parent.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_share_unmount.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1070.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_start_service.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1569.002"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_stop_service.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1489"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_use_mount_admin_share.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1021.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_use_mount_internet_share.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1021.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_use_mount_share.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        2
+      ],
+      "techniques": [
+        "T1021.002"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_use_network_connections_discovery.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        4
+      ],
+      "techniques": [
+        "T1049"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_use_password_plaintext.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1021.002",
+        "T1078"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_user_add.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1136.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_user_add_never_expire.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1136.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_user_default_accounts_manipulation.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1560.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_net_view_share_and_sessions_enum.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1018"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_add_rule.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1686.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_allow_program_in_susp_location.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1686.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_allow_rdp.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1686.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_delete_rule.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1686.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_disable.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1686.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_enable_group_rule.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1686.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_rules_discovery.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1016"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_fw_set_rule.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_helper_dll_persistence.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1546.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_packet_capture.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1040"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_port_forwarding.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1090"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_port_forwarding_3389.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1090"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_netsh_wifi_credential_harvesting.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1040"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_nltest_recon.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1016",
+        "T1482"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_node_abuse.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1127"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_node_new_agent_skills_installed.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_nslookup_poweshell_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        6
+      ],
+      "techniques": [
+        "T1071.004"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ntdsutil_susp_usage.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_driver_install.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218.008"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_driver_install_susp.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1218.008"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_exec_susp_locations.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218.008"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_register_dll_regsvr.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218.008"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_register_dll_regsvr_susp.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1218.008"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_response_file.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218.008"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_odbcconf_response_file_susp.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1218.008"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_office_arbitrary_cli_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        8,
+        2
+      ],
+      "techniques": [
+        "T1202"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_office_excel_dcom_lateral_movement.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        6
+      ],
+      "techniques": [
+        "T1021.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_office_exec_from_trusted_locations.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        6,
+        4,
+        3
+      ],
+      "techniques": [
+        "T1202"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_office_susp_child_processes.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1047",
+        "T1204.002",
+        "T1218.010"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_office_winword_dll_load.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1202"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pdqdeploy_runner_susp_children.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_perl_inline_command_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_php_inline_command_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_plink_susp_tunneling.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1572"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powercfg_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_aadinternals_cmdlets_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_active_directory_module_dll_import.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_add_windows_capability.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        1,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_adsi_create_user.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        4,
+        1,
+        2,
+        2
+      ],
+      "techniques": [
+        "T1136.001",
+        "T1136.002"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_applocker_policy_discovery_via_get_applockerpolicy.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1518.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_base64_encoded_cmd_patterns.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        4,
+        4,
+        7,
+        2
+      ],
+      "techniques": [
+        "T1059.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_base64_hidden_flag.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_base64_invoke.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        1,
+        6
+      ],
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_base64_wmi_classes.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        30
+      ],
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_cl_mutexverifiers.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1216"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_cmdlet_invocation_via_exported_commands_array_index.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1027.010",
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_cmdline_convertto_securestring.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_cmdline_reversed_strings.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_cmdline_special_characters.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        4,
+        4,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_comobject_msi.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1027.010",
+        "T1059.001",
+        "T1218.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_comobject_msi_remote.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.001",
+        "T1105",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_computer_discovery_get_adcomputer.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1033"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_decrypt_pattern.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_defender_disable_feature.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_defender_exclusion.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        4
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_disable_defender_av_security_monitoring.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_disable_firewall.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_download_com_cradles.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_download_iex.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_download_patterns.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_download_susp_file_sharing_domains.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_enable_susp_windows_optional_feature.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_encoding_patterns.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1027",
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_exec_data_file.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        3,
+        1
+      ],
+      "techniques": [
+        "T1059.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_get_localgroup_member_recon.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        8
+      ],
+      "techniques": [
+        "T1087.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_hide_services_via_set_service.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1574.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_iex_patterns.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_install_unsigned_appx_packages.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_invoke_webrequest_direct_ip.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_invoke_webrequest_download.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1105"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_kerberos_kerberos_ticket_request_via_cli.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1558.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_remove_mppreference.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        4
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_reverse_shell_connection.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_sam_access.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_service_dacl_modification_set_service.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_set_acl.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_set_acl_susp_location.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_set_policies_to_unsecure_level.yml",
+      "carried": true,
+      "why": "",
+      "groups": 5,
+      "sizes": [
+        6,
+        3,
+        2,
+        4,
+        6
+      ],
+      "techniques": [
+        "T1059.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_set_service_disabled.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_shadowcopy_deletion.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        1,
+        5
+      ],
+      "techniques": [
+        "T1490"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_snapins_hafnium.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        4,
+        1,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059.001",
+        "T1114"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_stop_service.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1489"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_susp_parent_process.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_susp_ps_appdata.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_uninstall_defender_feature.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        6,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_user_discovery_get_aduser.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1033"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_webclient_casing.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_powershell_xor_commandline.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1027",
+        "T1059.001",
+        "T1140"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_presentationhost_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_presentationhost_uncommon_location_exec.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_print_dump_sensitive_files.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003.002",
+        "T1003.003",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_protocolhandler_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_provlaunch_susp_child_process.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_advancedrun_priv_user.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        8
+      ],
+      "techniques": [
+        "T1134.002"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_chisel.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1090.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_kdu_driver_tool.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        4
+      ],
+      "techniques": [
+        "T1543.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_memprocfs.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        1
+      ],
+      "techniques": [
+        "T1003",
+        "T1003.001",
+        "T1003.002",
+        "T1003.004"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_nircmd.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_nsudo.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1569.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_pingcastle_script_parent.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1595"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_rcedit_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        4,
+        1,
+        6
+      ],
+      "techniques": [
+        "T1027",
+        "T1027.005",
+        "T1036",
+        "T1036.003"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_rclone_execution.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1567.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_runxcmd.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1569.002"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_seatbelt.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1083",
+        "T1087",
+        "T1526"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_pua_trufflehog.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1083",
+        "T1552.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_python_base64_encoded_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1027.010",
+        "T1059.006"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_python_inline_command_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_python_pty_spawn.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rar_compression_with_password.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        2
+      ],
+      "techniques": [
+        "T1560.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rar_susp_greedy_compression.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rdp_enable_or_disable_via_win32_terminalservicesetting_wmi_class.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        6,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1021.001",
+        "T1047"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rdrleakdiag_process_dumping.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reagentc_disable_windows_recovery_environment.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1490"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_add_safeboot.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_delete_runmru.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1070.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_delete_safeboot.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_delete_services.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_desktop_background_change.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1112",
+        "T1491.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_direct_asep_registry_keys_modification.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        7
+      ],
+      "techniques": [
+        "T1547.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_disable_defender_wmi_autologger.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_disable_sec_services.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_dumping_sensitive_hives.yml",
+      "carried": false,
+      "why": "modifier i has no operator here",
+      "techniques": [
+        "T1003.002",
+        "T1003.004",
+        "T1003.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_enable_windows_recall.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1113"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_enumeration_for_credentials_in_registry.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1552.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_import_from_suspicious_paths.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        7
+      ],
+      "techniques": [
+        "T1112"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_internal_tools_setting_tampering.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1112"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_modify_group_policy_settings.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        6
+      ],
+      "techniques": [
+        "T1484.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_query_registry.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        6,
+        1
+      ],
+      "techniques": [
+        "T1007",
+        "T1012"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_screensaver.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1546.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_service_imagepath_change.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1574.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_susp_paths.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        6
+      ],
+      "techniques": [
+        "T1112",
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_system_language_discovery.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1614.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_system_restore_modification.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        6,
+        3,
+        2,
+        2
+      ],
+      "techniques": [
+        "T1490"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_reg_windows_defender_tamper.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regasm_no_flag_or_dll_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        4
+      ],
+      "techniques": [
+        "T1218.009"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regasm_regsvcs_uncommon_extension_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        6
+      ],
+      "techniques": [
+        "T1218.009"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regasm_regsvcs_uncommon_location_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        5
+      ],
+      "techniques": [
+        "T1218.009"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regedit_export_critical_keys.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1012"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regedit_export_keys.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1012"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regedit_import_keys.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1112"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regedit_import_keys_ads.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1112"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regini_ads.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1112"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_registry_export_of_thirdparty_creds.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1552.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_registry_install_reg_debugger_backdoor.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        8
+      ],
+      "techniques": [
+        "T1546.008"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_registry_set_unsecure_powershell_policy.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regsvr32_http_ip_pattern.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218.010"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regsvr32_network_pattern.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        2
+      ],
+      "techniques": [
+        "T1218.010"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regsvr32_remote_share.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218.010"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regsvr32_susp_exec_path_1.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        6
+      ],
+      "techniques": [
+        "T1218.010"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_regsvr32_susp_extensions.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218.010"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_remote_access_tools_anydesk_revoked_cert.yml",
+      "carried": false,
+      "why": "field FileVersion is not one this parser fills",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_remote_access_tools_screenconnect_remote_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        1,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059.003"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rpcping_credential_capture.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ruby_inline_command_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_ads_stored_dll_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1564.004"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_advpack_obfuscated_ordinal_call.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_installscreensaver.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218.011"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_keymgr.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1555.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_ntlmrelay.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1212"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_obfuscated_ordinal_call.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        5
+      ],
+      "techniques": [
+        "T1027.010"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_parent_explorer.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        1,
+        2,
+        2
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_process_dump_via_comsvcs.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1003.001",
+        "T1036"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_registered_com_objects.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1546.015"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_shell32_susp_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_shelldispatch_potential_abuse.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_susp_control_dll_load.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        2
+      ],
+      "techniques": [
+        "T1218.011"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_susp_execution_with_image_extension.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_susp_shellexec_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_susp_shellexec_ordinal_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1218.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_susp_shimcache_flush.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1112"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_sys.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        2
+      ],
+      "techniques": [
+        "T1218.011"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_udl_exec.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1071",
+        "T1218.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_unc_path.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        3,
+        3,
+        1
+      ],
+      "techniques": [
+        "T1021.002",
+        "T1218.011"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_user32_dll.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        1,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_rundll32_webdav_client_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        1,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1048.003"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_runonce_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1112"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_change_sevice_image_path_by_non_admin.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1574.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_disable_service.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_query_interesting_services.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        1
+      ],
+      "techniques": [
+        "T1003"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_sdset_allow_service_changes.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_sdset_deny_service_access.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_sdset_hide_sevices.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1574.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_sdset_modification.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1574.011"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_service_tamper_for_persistence.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1543.003",
+        "T1574.011"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sc_stop_service.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1489"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_change.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_curl_and_powershell_combo.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1053.005",
+        "T1105",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_delete.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1489"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_disable.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1489"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_folder_combos.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        8,
+        2
+      ],
+      "techniques": [
+        "T1053.005"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_guid_task_name.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        1,
+        3,
+        3
+      ],
+      "techniques": [
+        "T1053.005"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_one_time_only_midnight_task.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_openssh_tunnelling.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_persistence_windows_telemetry.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_reg_loader.yml",
+      "carried": true,
+      "why": "",
+      "groups": 5,
+      "sizes": [
+        2,
+        1,
+        2,
+        4,
+        2
+      ],
+      "techniques": [
+        "T1053.005",
+        "T1059.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_reg_loader_encoded.yml",
+      "carried": true,
+      "why": "",
+      "groups": 5,
+      "sizes": [
+        2,
+        1,
+        2,
+        2,
+        4
+      ],
+      "techniques": [
+        "T1053.005",
+        "T1059.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_schedule_type.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        4,
+        3
+      ],
+      "techniques": [
+        "T1053.005"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_schedule_type_system.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        4,
+        3
+      ],
+      "techniques": [
+        "T1053.005"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_schedule_via_masqueraded_xml_file.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1036.005",
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_susp_pattern.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_system.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_schtasks_system_process.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1036.004",
+        "T1036.005",
+        "T1053.005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sdbinst_shim_persistence.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1546.011"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_secedit_execution.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1082",
+        "T1505.005",
+        "T1546.007",
+        "T1546.008",
+        "T1547.001",
+        "T1547.002",
+        "T1547.010",
+        "T1547.014",
+        "T1556.002",
+        "T1557",
+        "T1564.002",
+        "T1574.007",
+        "T1685",
+        "T1685.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_security_susp_node_js_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        1
+      ],
+      "techniques": [
+        "T1059.007"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_setspn_spn_enumeration.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1558.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sqlcmd_veeam_db_recon.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sqlcmd_veeam_dump.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1005"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sqlite_chromium_profile_data.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        3,
+        3,
+        5
+      ],
+      "techniques": [
+        "T1005",
+        "T1539",
+        "T1555.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sqlite_firefox_gecko_profile_data.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        2
+      ],
+      "techniques": [
+        "T1005",
+        "T1539"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_squirrel_download.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        3,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_squirrel_proxy_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_ssh_proxy_execution.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_abusing_debug_privilege.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1548"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_add_user_local_admin_group.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1098"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_add_user_privileged_group.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1098"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_add_user_remote_desktop_group.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1021.001",
+        "T1133",
+        "T1136.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_alternate_data_streams.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1564.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_automated_collection.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1119",
+        "T1552.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_cli_obfuscation_unicode_img.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1027"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_clickfix_filefix_execution.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1204.001",
+        "T1204.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_clickfix_filefix_whitespace_padding.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1027.010",
+        "T1204.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_copy_browser_data.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1555.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_copy_lateral_movement.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1021.002",
+        "T1039",
+        "T1048"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_copy_system_dir_lolbin.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1036.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_data_exfiltration_via_cli.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1059.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_download_office_domain.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        9,
+        2
+      ],
+      "techniques": [
+        "T1105",
+        "T1608"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_elavated_msi_spawned_shell.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1548.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_electron_execution_proxy.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_elevated_system_shell_uncommon_parent.yml",
+      "carried": false,
+      "why": "field LogonId is not one this parser fills",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_etw_trace_evasion.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1070",
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_eventlog_content_recon.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1087",
+        "T1552"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_execution_from_public_folder_as_parent.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059",
+        "T1564"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_file_characteristics.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1059.006"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_filefix_execution_pattern.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1204.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_hiding_malware_in_fonts_folder.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059",
+        "T1211"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_inline_node_js_execution.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_jwt_token_search.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        5,
+        8
+      ],
+      "techniques": [
+        "T1528",
+        "T1552.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_lnk_exec_hidden_cmd.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1204.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_network_scan_loop.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1018",
+        "T1059"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_non_priv_reg_or_ps.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1112"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_ntds.yml",
+      "carried": false,
+      "why": "condition names no selection",
+      "techniques": [
+        "T1003.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_nteventlogfile_usage.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_powershell_execution_via_dll.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        10,
+        7
+      ],
+      "techniques": [
+        "T1218.011"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_priv_escalation_via_named_pipe.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1021"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_private_keys_recon.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1552.004"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_privilege_escalation_cli_patterns.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_recon.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        7,
+        2
+      ],
+      "techniques": [
+        "T1119"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_redirect_local_admin_share.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        2
+      ],
+      "techniques": [
+        "T1048"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_registry_modification_of_ms_setting_protocol_handler.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1112",
+        "T1546.001",
+        "T1548.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_remote_desktop_tunneling.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        5
+      ],
+      "techniques": [
+        "T1021"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_script_interpretor_spawn_credential_scanner.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        4
+      ],
+      "techniques": [
+        "T1005",
+        "T1059.007",
+        "T1552"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_sensitive_file_access_shadowcopy.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        3
+      ],
+      "techniques": [
+        "T1490"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_service_creation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1543.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_service_tamper.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1489",
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_shadow_copies_creation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003",
+        "T1003.002",
+        "T1003.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_shadow_copies_deletion.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1070",
+        "T1490"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_system_user_anomaly.yml",
+      "carried": false,
+      "why": "modifier i has no operator here",
+      "techniques": [
+        "T1003",
+        "T1027",
+        "T1134"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_task_folder_evasion.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        2
+      ],
+      "techniques": [
+        "T1574.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_velociraptor_child_process.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1219"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_webserver_child_process_hacking.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1018",
+        "T1033",
+        "T1087",
+        "T1190",
+        "T1505.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_webserver_child_process_recon.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1018",
+        "T1033",
+        "T1087",
+        "T1190",
+        "T1505.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_susp_webserver_child_process_scripting_enum.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1190",
+        "T1505.003",
+        "T1518"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_accesschk_check_permissions.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        6,
+        4
+      ],
+      "techniques": [
+        "T1069.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_adexplorer_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        7,
+        1
+      ],
+      "techniques": [
+        "T1069.002",
+        "T1087.002",
+        "T1482"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_adexplorer_susp_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        7,
+        1,
+        4
+      ],
+      "techniques": [
+        "T1069.002",
+        "T1087.002",
+        "T1482"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_livekd_kernel_memory_dump.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_procdump_lsass.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003.001",
+        "T1036"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_psexec_paexec_escalate_system.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1587.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_psloglist.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1087",
+        "T1087.001",
+        "T1087.002"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_pssuspend_susp_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        4,
+        1
+      ],
+      "techniques": [
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_sysmon_config_update.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_sysinternals_sysmon_uninstall.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_systemsettingsadminflows_defender_disable.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_systemsettingsadminflows_turn_on_dev_features.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_tar_compression.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1560",
+        "T1560.001"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_tar_extraction.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1560",
+        "T1560.001"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_tasklist_module_enumeration.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_tpmvscmgr_add_virtual_smartcard.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        1
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_tscon_rdp_session_hijacking.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_uac_bypass_cmstp.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        6
+      ],
+      "techniques": [
+        "T1218.003",
+        "T1548.002"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_uac_bypass_eventvwr_recentviews.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_uac_bypass_wmp.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        4
+      ],
+      "techniques": [
+        "T1548.002"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_user_shell_folders_registry_modification.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        6,
+        4,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1112",
+        "T1547.001"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vaultcmd_list_creds.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1555.004"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_verclsid_runs_com.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vmware_toolbox_cmd_persistence.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vmware_toolbox_cmd_persistence_susp.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vmware_vmtoolsd_susp_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        16
+      ],
+      "techniques": [
+        "T1059"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vscode_child_processes_anomalies.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1202",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vscode_tunnel_remote_shell_.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        4
+      ],
+      "techniques": [
+        "T1071.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vsdiagnostics_execution_proxy.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vshadow_exec.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1202"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_vulnerable_driver_blocklist_registry_tampering.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_w32tm.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1124"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wbadmin_delete_all_backups.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1490"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wbadmin_delete_backups.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1490"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wbadmin_dump_sensitive_files.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        4
+      ],
+      "techniques": [
+        "T1003.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wbadmin_restore_file.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1490"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wbadmin_restore_sensitive_files.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_webshell_chopper.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        8
+      ],
+      "techniques": [
+        "T1018",
+        "T1033",
+        "T1087",
+        "T1505.003"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_werfault_lsass_shtinkering.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003.001"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_werfault_reflect_debugger_exec.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1036"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_werfaultsecure_abuse.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1003.001",
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wget_download_direct_ip.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wget_download_susp_file_sharing_domains.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wget_download_susp_locations.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_where_browser_data_recon.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1217"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_whoami_all_execution.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1033"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_whoami_execution_from_high_priv_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1033"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_whoami_groups_discovery.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1033"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_whoami_output.yml",
+      "carried": false,
+      "why": "condition names a selection that is not there",
+      "techniques": [
+        "T1033"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_whoami_priv_discovery.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        2
+      ],
+      "techniques": [
+        "T1033"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_windows_terminal_susp_children.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": []
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winget_add_custom_source.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winget_add_insecure_custom_source.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winget_add_susp_custom_source.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1059"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winget_local_install_via_manifest.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        2
+      ],
+      "techniques": [
+        "T1059"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winrar_exfil_dmp_files.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        3
+      ],
+      "techniques": [
+        "T1560.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winrar_susp_child_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        16
+      ],
+      "techniques": [
+        "T1203"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winrm_execution_via_scripting_api_winrm_vbs.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1216"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_winzip_password_compression.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        1,
+        2
+      ],
+      "techniques": [
+        "T1560.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmi_password_never_expire.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047",
+        "T1098"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_eventconsumer_creation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1546.003"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_namespace_defender.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1047",
+        "T1685"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_process_creation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_computersystem.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1047"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_csproduct.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1047"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_group.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1069.001"
+      ],
+      "level": "low"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_hotfix.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1047"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_process.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1047",
+        "T1057"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_product.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        2,
+        1,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1047"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_product_class.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        3
+      ],
+      "techniques": [
+        "T1047",
+        "T1082"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_service.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_system_info_uncommon.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        3,
+        2
+      ],
+      "techniques": [
+        "T1082"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_unquoted_service_search.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_recon_volume.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047",
+        "T1082"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_remote_execution.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_service_manipulation.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_service_startup_change.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047",
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_squiblytwo_bypass.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1047",
+        "T1059.005",
+        "T1059.007",
+        "T1220"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_stdregprov_reg_enumeration.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1012",
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_stdregprov_reg_modification.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047",
+        "T1112"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_susp_execution_via_office_process.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1047",
+        "T1204.002",
+        "T1218.010"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_terminate_application.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_uninstall_application.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1047"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_uninstall_security_products.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1685"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmic_xsl_script_processing.yml",
+      "carried": false,
+      "why": "modifier windash has no operator here",
+      "techniques": [
+        "T1047",
+        "T1059.005",
+        "T1059.007",
+        "T1220"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wmiprvse_spawns_powershell.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        4
+      ],
+      "techniques": [
+        "T1047",
+        "T1059.001"
+      ],
+      "level": "medium"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wscript_cscript_mshta_dropper.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.005",
+        "T1059.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wscript_cscript_uncommon_extension_exec.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1059.005",
+        "T1059.007"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wsl_child_processes_anomalies.yml",
+      "carried": false,
+      "why": "a selection expands past 8 alternatives",
+      "techniques": [
+        "T1202",
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wsl_installlocation_modification_via_cmdline.yml",
+      "carried": true,
+      "why": "",
+      "groups": 4,
+      "sizes": [
+        6,
+        4,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1112",
+        "T1218"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wsl_kali_linux_installation.yml",
+      "carried": true,
+      "why": "",
+      "groups": 3,
+      "sizes": [
+        2,
+        2,
+        1
+      ],
+      "techniques": [
+        "T1059"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wuauclt_dll_loading.yml",
+      "carried": false,
+      "why": "|all over several values is two conditions on one field",
+      "techniques": [
+        "T1218"
+      ]
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wuauclt_no_cli_flags_execution.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        8
+      ],
+      "techniques": [
+        "T1036"
+      ],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_wusa_cab_files_extraction_from_susp_paths.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        1,
+        4
+      ],
+      "techniques": [],
+      "level": "high"
+    },
+    {
+      "path": "rules/windows/process_creation/proc_creation_win_xwizard_runwizard_com_object_exec.yml",
+      "carried": true,
+      "why": "",
+      "groups": 2,
+      "sizes": [
+        2,
+        1
+      ],
+      "techniques": [
+        "T1218"
+      ],
+      "level": "medium"
+    }
+  ]
+}

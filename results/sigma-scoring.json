@@ -1,7 +1,7 @@
 {
   "sigma_rules": 3163,
-  "expressible": 197,
-  "scored_rules": 197,
+  "expressible": 341,
+  "scored_rules": 341,
   "benign": {
     "files_scanned": 680,
     "files_total": 680,
@@ -297,13 +297,12 @@
     "converted": {
       "scenarios": 18,
       "evaluable": 17,
-      "detected": 3,
+      "detected": 4,
       "events": 39339,
-      "alerts": 60,
-      "coverage": 0.1765,
+      "alerts": 62,
+      "coverage": 0.2353,
       "missed": [
         "T1003.008",
-        "T1021.002",
         "T1053.005",
         "T1059.001",
         "T1070.001",
