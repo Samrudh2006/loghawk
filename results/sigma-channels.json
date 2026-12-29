@@ -1,0 +1,2774 @@
+{
+  "sigma_rules": 3163,
+  "expressible_today": 936,
+  "channels": [
+    {
+      "channel": "linux/process_creation",
+      "rules_refused": 123,
+      "would_convert": 98,
+      "fields_needed": [
+        "CurrentDirectory",
+        "LogonId",
+        "ParentCommandLine",
+        "command_line",
+        "parent_process",
+        "process_name",
+        "user"
+      ],
+      "fields_the_parser_already_emits": [
+        "CurrentDirectory",
+        "LogonId",
+        "ParentCommandLine",
+        "command_line",
+        "parent_process",
+        "process_name",
+        "user"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "a selection expands past 8 alternatives": 20,
+        "a condition that joins clauses with or": 3,
+        "field LogonId is not one this parser fills": 2
+      }
+    },
+    {
+      "channel": "macos/process_creation",
+      "rules_refused": 67,
+      "would_convert": 56,
+      "fields_needed": [
+        "OriginalFileName",
+        "command_line",
+        "parent_process",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "OriginalFileName",
+        "command_line",
+        "parent_process",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "a selection expands past 8 alternatives": 7,
+        "a condition that joins clauses with or": 4
+      }
+    },
+    {
+      "channel": "windows/dns_query",
+      "rules_refused": 23,
+      "would_convert": 20,
+      "fields_needed": [
+        "QueryName",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "QueryName",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "a selection expands past 8 alternatives": 3
+      }
+    },
+    {
+      "channel": "windows/image_load",
+      "rules_refused": 101,
+      "would_convert": 3,
+      "fields_needed": [
+        "Company",
+        "Description",
+        "Hashes",
+        "ImageLoaded",
+        "OriginalFileName",
+        "Product",
+        "Signature",
+        "SignatureStatus",
+        "Signed",
+        "command_line",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "Company",
+        "Description",
+        "Hashes",
+        "ImageLoaded",
+        "OriginalFileName",
+        "Product",
+        "Signature",
+        "SignatureStatus",
+        "Signed",
+        "command_line",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field ImageLoaded is not one this parser fills": 84,
+        "field Signed is not one this parser fills": 7,
+        "a selection expands past 8 alternatives": 4,
+        "a condition that joins clauses with or": 3
+      }
+    },
+    {
+      "channel": "windows/create_remote_thread",
+      "rules_refused": 11,
+      "would_convert": 1,
+      "fields_needed": [
+        "SourceCommandLine",
+        "SourceImage",
+        "SourceParentImage",
+        "StartAddress",
+        "StartFunction",
+        "StartModule",
+        "TargetParentProcessId",
+        "target_image"
+      ],
+      "fields_the_parser_already_emits": [
+        "SourceImage",
+        "StartAddress",
+        "StartFunction",
+        "StartModule",
+        "target_image"
+      ],
+      "fields_missing": [
+        "SourceCommandLine",
+        "SourceParentImage",
+        "TargetParentProcessId"
+      ],
+      "top_blockers_after_mapping": {
+        "field SourceImage is not one this parser fills": 8,
+        "field StartAddress is not one this parser fills": 1,
+        "field StartModule is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/create_stream_hash",
+      "rules_refused": 9,
+      "would_convert": 1,
+      "fields_needed": [
+        "Contents",
+        "Hash",
+        "TargetFilename",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename",
+        "process_name"
+      ],
+      "fields_missing": [
+        "Contents",
+        "Hash"
+      ],
+      "top_blockers_after_mapping": {
+        "field Contents is not one this parser fills": 5,
+        "field Hash is not one this parser fills": 2,
+        "field TargetFilename is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/file_event",
+      "rules_refused": 167,
+      "would_convert": 1,
+      "fields_needed": [
+        "ParentCommandLine",
+        "TargetFilename",
+        "command_line",
+        "parent_process",
+        "process_name",
+        "user"
+      ],
+      "fields_the_parser_already_emits": [
+        "ParentCommandLine",
+        "TargetFilename",
+        "command_line",
+        "parent_process",
+        "process_name",
+        "user"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 157,
+        "a selection expands past 8 alternatives": 6,
+        "a condition that joins clauses with or": 3
+      }
+    },
+    {
+      "channel": "windows/network_connection",
+      "rules_refused": 51,
+      "would_convert": 1,
+      "fields_needed": [
+        "DestinationHostname",
+        "DestinationIp",
+        "DestinationPort",
+        "Initiated",
+        "Protocol",
+        "SourceHostname",
+        "SourceIp",
+        "SourceIsIpv6",
+        "SourcePort",
+        "command_line",
+        "parent_process",
+        "process_name",
+        "user"
+      ],
+      "fields_the_parser_already_emits": [
+        "DestinationHostname",
+        "DestinationIp",
+        "DestinationPort",
+        "Initiated",
+        "Protocol",
+        "SourceHostname",
+        "SourceIp",
+        "SourceIsIpv6",
+        "SourcePort",
+        "command_line",
+        "parent_process",
+        "process_name",
+        "user"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field Initiated is not one this parser fills": 20,
+        "modifier cidr has no operator here": 11,
+        "field DestinationHostname is not one this parser fills": 9,
+        "field DestinationPort is not one this parser fills": 6
+      }
+    },
+    {
+      "channel": "windows/pipe_created",
+      "rules_refused": 17,
+      "would_convert": 1,
+      "fields_needed": [
+        "PipeName",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "process_name"
+      ],
+      "fields_missing": [
+        "PipeName"
+      ],
+      "top_blockers_after_mapping": {
+        "field PipeName is not one this parser fills": 14,
+        "a selection expands past 8 alternatives": 2
+      }
+    },
+    {
+      "channel": "windows/sysmon_error",
+      "rules_refused": 1,
+      "would_convert": 1,
+      "fields_needed": [
+        "Description"
+      ],
+      "fields_the_parser_already_emits": [
+        "Description"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {}
+    },
+    {
+      "channel": "windows/wmi_event",
+      "rules_refused": 3,
+      "would_convert": 1,
+      "fields_needed": [
+        "Destination",
+        "event_id"
+      ],
+      "fields_the_parser_already_emits": [
+        "event_id"
+      ],
+      "fields_missing": [
+        "Destination"
+      ],
+      "top_blockers_after_mapping": {
+        "modifier base64offset has no operator here": 1,
+        "field Destination is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "-/antivirus",
+      "rules_refused": 8,
+      "would_convert": 0,
+      "fields_needed": [
+        "Filename",
+        "Signature"
+      ],
+      "fields_the_parser_already_emits": [
+        "Signature"
+      ],
+      "fields_missing": [
+        "Filename"
+      ],
+      "top_blockers_after_mapping": {
+        "log source -/antivirus is not one this engine reads": 8
+      }
+    },
+    {
+      "channel": "-/apache",
+      "rules_refused": 2,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source -/- is not one this engine reads": 2
+      }
+    },
+    {
+      "channel": "-/database",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source -/database is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "-/dns",
+      "rules_refused": 8,
+      "would_convert": 0,
+      "fields_needed": [
+        "answer",
+        "query",
+        "record_type"
+      ],
+      "fields_the_parser_already_emits": [
+        "record_type"
+      ],
+      "fields_missing": [
+        "answer",
+        "query"
+      ],
+      "top_blockers_after_mapping": {
+        "log source -/dns is not one this engine reads": 8
+      }
+    },
+    {
+      "channel": "-/firewall",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "action",
+        "blocked",
+        "dst_port"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "action",
+        "blocked",
+        "dst_port"
+      ],
+      "top_blockers_after_mapping": {
+        "log source -/firewall is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "-/nginx",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source -/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "-/proxy",
+      "rules_refused": 29,
+      "would_convert": 0,
+      "fields_needed": [
+        "c-uri",
+        "c-uri-extension",
+        "c-uri-query",
+        "c-useragent",
+        "cs-cookie",
+        "cs-host",
+        "cs-method",
+        "cs-uri",
+        "dst_ip"
+      ],
+      "fields_the_parser_already_emits": [
+        "dst_ip"
+      ],
+      "fields_missing": [
+        "c-uri",
+        "c-uri-extension",
+        "c-uri-query",
+        "c-useragent",
+        "cs-cookie",
+        "cs-host",
+        "cs-method",
+        "cs-uri"
+      ],
+      "top_blockers_after_mapping": {
+        "log source -/proxy is not one this engine reads": 29
+      }
+    },
+    {
+      "channel": "-/webserver",
+      "rules_refused": 13,
+      "would_convert": 0,
+      "fields_needed": [
+        "cs-method",
+        "cs-referer",
+        "cs-uri-query",
+        "cs-user-agent",
+        "sc-status"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "cs-method",
+        "cs-referer",
+        "cs-uri-query",
+        "cs-user-agent",
+        "sc-status"
+      ],
+      "top_blockers_after_mapping": {
+        "log source -/webserver is not one this engine reads": 13
+      }
+    },
+    {
+      "channel": "aws/cloudtrail",
+      "rules_refused": 58,
+      "would_convert": 0,
+      "fields_needed": [
+        "additionalEventData.MFAUsed",
+        "errorCode",
+        "errorMessage",
+        "eventName",
+        "eventSource",
+        "eventType",
+        "requestParameters",
+        "requestParameters.PublicAccessBlockConfiguration.BlockPublicAcls",
+        "requestParameters.PublicAccessBlockConfiguration.BlockPublicPolicy",
+        "requestParameters.PublicAccessBlockConfiguration.IgnorePublicAcls",
+        "requestParameters.PublicAccessBlockConfiguration.RestrictPublicBuckets",
+        "requestParameters.attribute",
+        "requestParameters.containerDefinitions.command",
+        "requestParameters.enable",
+        "requestParameters.layers",
+        "responseElements",
+        "responseElements.ConsoleLogin",
+        "responseElements.pendingModifiedValues.masterUserPassword",
+        "responseElements.publiclyAccessible",
+        "sourceIPAddress",
+        "status",
+        "userAgent",
+        "userIdentity.arn",
+        "userIdentity.sessionContext.sessionIssuer.type",
+        "userIdentity.type"
+      ],
+      "fields_the_parser_already_emits": [
+        "status"
+      ],
+      "fields_missing": [
+        "additionalEventData.MFAUsed",
+        "errorCode",
+        "errorMessage",
+        "eventName",
+        "eventSource",
+        "eventType",
+        "requestParameters",
+        "requestParameters.PublicAccessBlockConfiguration.BlockPublicAcls",
+        "requestParameters.PublicAccessBlockConfiguration.BlockPublicPolicy",
+        "requestParameters.PublicAccessBlockConfiguration.IgnorePublicAcls",
+        "requestParameters.PublicAccessBlockConfiguration.RestrictPublicBuckets",
+        "requestParameters.attribute",
+        "requestParameters.containerDefinitions.command",
+        "requestParameters.enable",
+        "requestParameters.layers",
+        "responseElements",
+        "responseElements.ConsoleLogin",
+        "responseElements.pendingModifiedValues.masterUserPassword",
+        "responseElements.publiclyAccessible",
+        "sourceIPAddress",
+        "userAgent",
+        "userIdentity.arn",
+        "userIdentity.sessionContext.sessionIssuer.type",
+        "userIdentity.type"
+      ],
+      "top_blockers_after_mapping": {
+        "log source aws/- is not one this engine reads": 58
+      }
+    },
+    {
+      "channel": "azure/activitylogs",
+      "rules_refused": 35,
+      "would_convert": 0,
+      "fields_needed": [
+        "category",
+        "operationName",
+        "properties.message",
+        "resourceId"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "category",
+        "operationName",
+        "properties.message",
+        "resourceId"
+      ],
+      "top_blockers_after_mapping": {
+        "log source azure/- is not one this engine reads": 35
+      }
+    },
+    {
+      "channel": "azure/auditlogs",
+      "rules_refused": 44,
+      "would_convert": 0,
+      "fields_needed": [
+        "ActivityDisplayName",
+        "ActivityType",
+        "Category",
+        "ConsentContext.IsAdminConsent",
+        "Initiatedby",
+        "LoggedByService",
+        "OperationName",
+        "Status",
+        "Target",
+        "TargetResources",
+        "TargetResources.ModifiedProperties.DisplayName",
+        "TargetResources.ModifiedProperties.NewValue",
+        "TargetResources.modifiedProperties",
+        "TargetResources.modifiedProperties.newValue",
+        "activityType",
+        "additionalDetails.additionalInfo",
+        "category",
+        "failure_status_reason",
+        "operationName",
+        "properties.message",
+        "properties.result",
+        "properties.targetResources",
+        "targetResources.type"
+      ],
+      "fields_the_parser_already_emits": [
+        "Status"
+      ],
+      "fields_missing": [
+        "ActivityDisplayName",
+        "ActivityType",
+        "Category",
+        "ConsentContext.IsAdminConsent",
+        "Initiatedby",
+        "LoggedByService",
+        "OperationName",
+        "Target",
+        "TargetResources",
+        "TargetResources.ModifiedProperties.DisplayName",
+        "TargetResources.ModifiedProperties.NewValue",
+        "TargetResources.modifiedProperties",
+        "TargetResources.modifiedProperties.newValue",
+        "activityType",
+        "additionalDetails.additionalInfo",
+        "category",
+        "failure_status_reason",
+        "operationName",
+        "properties.message",
+        "properties.result",
+        "properties.targetResources",
+        "targetResources.type"
+      ],
+      "top_blockers_after_mapping": {
+        "log source azure/- is not one this engine reads": 44
+      }
+    },
+    {
+      "channel": "azure/pim",
+      "rules_refused": 7,
+      "would_convert": 0,
+      "fields_needed": [
+        "riskEventType"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "riskEventType"
+      ],
+      "top_blockers_after_mapping": {
+        "log source azure/- is not one this engine reads": 7
+      }
+    },
+    {
+      "channel": "azure/riskdetection",
+      "rules_refused": 19,
+      "would_convert": 0,
+      "fields_needed": [
+        "riskEventType"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "riskEventType"
+      ],
+      "top_blockers_after_mapping": {
+        "log source azure/- is not one this engine reads": 19
+      }
+    },
+    {
+      "channel": "azure/signinlogs",
+      "rules_refused": 18,
+      "would_convert": 0,
+      "fields_needed": [
+        "ActivityDetails",
+        "AuthenticationRequirement",
+        "ClientApp",
+        "DeviceDetail.deviceId",
+        "DeviceDetail.isCompliant",
+        "DeviceDetail.trusttype",
+        "NetworkLocationDetails",
+        "ResourceDisplayName",
+        "ResultDescription",
+        "ResultType",
+        "RiskState",
+        "Status",
+        "Username",
+        "conditionalAccessStatus",
+        "properties.message",
+        "userAgent"
+      ],
+      "fields_the_parser_already_emits": [
+        "Status"
+      ],
+      "fields_missing": [
+        "ActivityDetails",
+        "AuthenticationRequirement",
+        "ClientApp",
+        "DeviceDetail.deviceId",
+        "DeviceDetail.isCompliant",
+        "DeviceDetail.trusttype",
+        "NetworkLocationDetails",
+        "ResourceDisplayName",
+        "ResultDescription",
+        "ResultType",
+        "RiskState",
+        "Username",
+        "conditionalAccessStatus",
+        "properties.message",
+        "userAgent"
+      ],
+      "top_blockers_after_mapping": {
+        "log source azure/- is not one this engine reads": 18
+      }
+    },
+    {
+      "channel": "bitbucket/audit",
+      "rules_refused": 14,
+      "would_convert": 0,
+      "fields_needed": [
+        "auditType.action",
+        "auditType.category"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "auditType.action",
+        "auditType.category"
+      ],
+      "top_blockers_after_mapping": {
+        "log source bitbucket/- is not one this engine reads": 14
+      }
+    },
+    {
+      "channel": "cisco/aaa",
+      "rules_refused": 13,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source cisco/- is not one this engine reads": 13
+      }
+    },
+    {
+      "channel": "cisco/bgp",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        ""
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        ""
+      ],
+      "top_blockers_after_mapping": {
+        "log source cisco/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "cisco/duo",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "event_type",
+        "reason"
+      ],
+      "fields_the_parser_already_emits": [
+        "event_type"
+      ],
+      "fields_missing": [
+        "reason"
+      ],
+      "top_blockers_after_mapping": {
+        "log source cisco/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "cisco/ldp",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source cisco/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "django/application",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 1
+      }
+    },
+    {
+      "channel": "fortigate/event",
+      "rules_refused": 7,
+      "would_convert": 0,
+      "fields_needed": [
+        "action",
+        "cfgpath"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "action",
+        "cfgpath"
+      ],
+      "top_blockers_after_mapping": {
+        "log source fortigate/- is not one this engine reads": 7
+      }
+    },
+    {
+      "channel": "gcp/gcp.audit",
+      "rules_refused": 16,
+      "would_convert": 0,
+      "fields_needed": [
+        "data.protoPayload.authorizationInfo.granted",
+        "data.protoPayload.authorizationInfo.permission",
+        "data.protoPayload.logName",
+        "data.protoPayload.methodName",
+        "data.protoPayload.resource.type",
+        "data.protoPayload.serviceName",
+        "gcp.audit.method_name"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "data.protoPayload.authorizationInfo.granted",
+        "data.protoPayload.authorizationInfo.permission",
+        "data.protoPayload.logName",
+        "data.protoPayload.methodName",
+        "data.protoPayload.resource.type",
+        "data.protoPayload.serviceName",
+        "gcp.audit.method_name"
+      ],
+      "top_blockers_after_mapping": {
+        "log source gcp/- is not one this engine reads": 16
+      }
+    },
+    {
+      "channel": "gcp/google_workspace.admin",
+      "rules_refused": 7,
+      "would_convert": 0,
+      "fields_needed": [
+        "eventName",
+        "eventService",
+        "new_value",
+        "setting_name"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "eventName",
+        "eventService",
+        "new_value",
+        "setting_name"
+      ],
+      "top_blockers_after_mapping": {
+        "log source gcp/- is not one this engine reads": 7
+      }
+    },
+    {
+      "channel": "gcp/google_workspace.login",
+      "rules_refused": 3,
+      "would_convert": 0,
+      "fields_needed": [
+        "protoPayload.metadata.event.eventName",
+        "protoPayload.serviceName"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "protoPayload.metadata.event.eventName",
+        "protoPayload.serviceName"
+      ],
+      "top_blockers_after_mapping": {
+        "log source gcp/- is not one this engine reads": 3
+      }
+    },
+    {
+      "channel": "github/audit",
+      "rules_refused": 15,
+      "would_convert": 0,
+      "fields_needed": [
+        "action"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "action"
+      ],
+      "top_blockers_after_mapping": {
+        "log source github/- is not one this engine reads": 15
+      }
+    },
+    {
+      "channel": "huawei/bgp",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        ""
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        ""
+      ],
+      "top_blockers_after_mapping": {
+        "log source huawei/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "juniper/bgp",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        ""
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        ""
+      ],
+      "top_blockers_after_mapping": {
+        "log source juniper/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "jvm/application",
+      "rules_refused": 5,
+      "would_convert": 0,
+      "fields_needed": [
+        ""
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        ""
+      ],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 4,
+        "field  is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "kubernetes/application",
+      "rules_refused": 10,
+      "would_convert": 0,
+      "fields_needed": [
+        "apiGroup",
+        "capabilities",
+        "hostPath",
+        "objectRef.namespace",
+        "objectRef.resource",
+        "objectRef.subresource",
+        "verb"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "apiGroup",
+        "capabilities",
+        "hostPath",
+        "objectRef.namespace",
+        "objectRef.resource",
+        "objectRef.subresource",
+        "verb"
+      ],
+      "top_blockers_after_mapping": {
+        "field verb is not one this parser fills": 10
+      }
+    },
+    {
+      "channel": "kubernetes/audit",
+      "rules_refused": 6,
+      "would_convert": 0,
+      "fields_needed": [
+        "objectRef.apiGroup",
+        "objectRef.resource",
+        "requestURI",
+        "responseStatus.code",
+        "userAgent",
+        "verb"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "objectRef.apiGroup",
+        "objectRef.resource",
+        "requestURI",
+        "responseStatus.code",
+        "userAgent",
+        "verb"
+      ],
+      "top_blockers_after_mapping": {
+        "log source kubernetes/- is not one this engine reads": 6
+      }
+    },
+    {
+      "channel": "linux/-",
+      "rules_refused": 15,
+      "would_convert": 0,
+      "fields_needed": [
+        ""
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        ""
+      ],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 14,
+        "field  is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "linux/auditd",
+      "rules_refused": 53,
+      "would_convert": 0,
+      "fields_needed": [
+        "",
+        "SYSCALL",
+        "a0",
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6",
+        "a7",
+        "comm",
+        "euid",
+        "exe",
+        "key",
+        "name",
+        "nametype",
+        "type",
+        "unit"
+      ],
+      "fields_the_parser_already_emits": [
+        "exe",
+        "key"
+      ],
+      "fields_missing": [
+        "",
+        "SYSCALL",
+        "a0",
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6",
+        "a7",
+        "comm",
+        "euid",
+        "name",
+        "nametype",
+        "type",
+        "unit"
+      ],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 53
+      }
+    },
+    {
+      "channel": "linux/clamav",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "linux/cron",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "linux/file_event",
+      "rules_refused": 8,
+      "would_convert": 0,
+      "fields_needed": [
+        "TargetFilename",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 8
+      }
+    },
+    {
+      "channel": "linux/guacamole",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "linux/network_connection",
+      "rules_refused": 5,
+      "would_convert": 0,
+      "fields_needed": [
+        "DestinationHostname",
+        "DestinationIp",
+        "DestinationPort",
+        "Initiated",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "DestinationHostname",
+        "DestinationIp",
+        "DestinationPort",
+        "Initiated",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field DestinationHostname is not one this parser fills": 3,
+        "field DestinationIp is not one this parser fills": 1,
+        "modifier cidr has no operator here": 1
+      }
+    },
+    {
+      "channel": "linux/sshd",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "linux/syslog",
+      "rules_refused": 2,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 2
+      }
+    },
+    {
+      "channel": "linux/vsftpd",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "log source linux/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "m365/audit",
+      "rules_refused": 4,
+      "would_convert": 0,
+      "fields_needed": [
+        "ApplicationId",
+        "DeliveryAction",
+        "Directionality",
+        "ObjectId",
+        "Operation",
+        "RequestType",
+        "ResultStatus",
+        "Workload"
+      ],
+      "fields_the_parser_already_emits": [
+        "Operation"
+      ],
+      "fields_missing": [
+        "ApplicationId",
+        "DeliveryAction",
+        "Directionality",
+        "ObjectId",
+        "RequestType",
+        "ResultStatus",
+        "Workload"
+      ],
+      "top_blockers_after_mapping": {
+        "log source m365/- is not one this engine reads": 4
+      }
+    },
+    {
+      "channel": "m365/exchange",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "eventName",
+        "eventSource",
+        "status"
+      ],
+      "fields_the_parser_already_emits": [
+        "status"
+      ],
+      "fields_missing": [
+        "eventName",
+        "eventSource"
+      ],
+      "top_blockers_after_mapping": {
+        "log source m365/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "m365/threat_detection",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "eventName",
+        "eventSource",
+        "status"
+      ],
+      "fields_the_parser_already_emits": [
+        "status"
+      ],
+      "fields_missing": [
+        "eventName",
+        "eventSource"
+      ],
+      "top_blockers_after_mapping": {
+        "log source m365/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "m365/threat_management",
+      "rules_refused": 13,
+      "would_convert": 0,
+      "fields_needed": [
+        "Payload",
+        "eventName",
+        "eventSource",
+        "status"
+      ],
+      "fields_the_parser_already_emits": [
+        "status"
+      ],
+      "fields_missing": [
+        "Payload",
+        "eventName",
+        "eventSource"
+      ],
+      "top_blockers_after_mapping": {
+        "log source m365/- is not one this engine reads": 13
+      }
+    },
+    {
+      "channel": "macos/file_event",
+      "rules_refused": 2,
+      "would_convert": 0,
+      "fields_needed": [
+        "TargetFilename"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 2
+      }
+    },
+    {
+      "channel": "nodejs/application",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 1
+      }
+    },
+    {
+      "channel": "okta/okta",
+      "rules_refused": 21,
+      "would_convert": 0,
+      "fields_needed": [
+        "actor.alternateId",
+        "debugContext.debugData.behaviors",
+        "debugContext.debugData.logOnlySecurityData",
+        "debugContext.debugData.requestUri",
+        "displayMessage",
+        "eventType",
+        "legacyEventType",
+        "outcome.reason",
+        "outcome.result",
+        "securityContext.isProxy",
+        "target.displayName"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "actor.alternateId",
+        "debugContext.debugData.behaviors",
+        "debugContext.debugData.logOnlySecurityData",
+        "debugContext.debugData.requestUri",
+        "displayMessage",
+        "eventType",
+        "legacyEventType",
+        "outcome.reason",
+        "outcome.result",
+        "securityContext.isProxy",
+        "target.displayName"
+      ],
+      "top_blockers_after_mapping": {
+        "log source okta/- is not one this engine reads": 21
+      }
+    },
+    {
+      "channel": "onelogin/onelogin.events",
+      "rules_refused": 2,
+      "would_convert": 0,
+      "fields_needed": [
+        "event_type_id"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "event_type_id"
+      ],
+      "top_blockers_after_mapping": {
+        "log source onelogin/- is not one this engine reads": 2
+      }
+    },
+    {
+      "channel": "opencanary/application",
+      "rules_refused": 24,
+      "would_convert": 0,
+      "fields_needed": [
+        "logtype"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "logtype"
+      ],
+      "top_blockers_after_mapping": {
+        "field logtype is not one this parser fills": 24
+      }
+    },
+    {
+      "channel": "python/application",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 1
+      }
+    },
+    {
+      "channel": "rpc_firewall/application",
+      "rules_refused": 17,
+      "would_convert": 0,
+      "fields_needed": [
+        "EventLog",
+        "InterfaceUuid",
+        "OpNum",
+        "event_id"
+      ],
+      "fields_the_parser_already_emits": [
+        "event_id"
+      ],
+      "fields_missing": [
+        "EventLog",
+        "InterfaceUuid",
+        "OpNum"
+      ],
+      "top_blockers_after_mapping": {
+        "field EventLog is not one this parser fills": 12,
+        "field OpNum is not one this parser fills": 5
+      }
+    },
+    {
+      "channel": "ruby_on_rails/application",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 1
+      }
+    },
+    {
+      "channel": "spring/application",
+      "rules_refused": 2,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 2
+      }
+    },
+    {
+      "channel": "sql/application",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 1
+      }
+    },
+    {
+      "channel": "velocity/application",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "selection is not a map or a list of maps": 1
+      }
+    },
+    {
+      "channel": "windows/driver_load",
+      "rules_refused": 10,
+      "would_convert": 0,
+      "fields_needed": [
+        "Hashes",
+        "ImageLoaded"
+      ],
+      "fields_the_parser_already_emits": [
+        "Hashes",
+        "ImageLoaded"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field ImageLoaded is not one this parser fills": 8,
+        "a selection expands past 8 alternatives": 2
+      }
+    },
+    {
+      "channel": "windows/file_access",
+      "rules_refused": 7,
+      "would_convert": 0,
+      "fields_needed": [
+        "FileName",
+        "parent_process",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "parent_process",
+        "process_name"
+      ],
+      "fields_missing": [
+        "FileName"
+      ],
+      "top_blockers_after_mapping": {
+        "field FileName is not one this parser fills": 6,
+        "a selection expands past 8 alternatives": 1
+      }
+    },
+    {
+      "channel": "windows/file_change",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "TargetFilename",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/file_delete",
+      "rules_refused": 12,
+      "would_convert": 0,
+      "fields_needed": [
+        "TargetFilename",
+        "process_name",
+        "user"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename",
+        "process_name",
+        "user"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 11,
+        "modifier fieldref has no operator here": 1
+      }
+    },
+    {
+      "channel": "windows/file_executable_detected",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "TargetFilename"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/file_rename",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "SourceFilename",
+        "TargetFilename"
+      ],
+      "fields_the_parser_already_emits": [
+        "TargetFilename"
+      ],
+      "fields_missing": [
+        "SourceFilename"
+      ],
+      "top_blockers_after_mapping": {
+        "field TargetFilename is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/process_access",
+      "rules_refused": 23,
+      "would_convert": 0,
+      "fields_needed": [
+        "CallTrace",
+        "GrantedAccess",
+        "Provider_Name",
+        "SourceImage",
+        "SourceUser",
+        "target_image"
+      ],
+      "fields_the_parser_already_emits": [
+        "CallTrace",
+        "GrantedAccess",
+        "SourceImage",
+        "target_image"
+      ],
+      "fields_missing": [
+        "Provider_Name",
+        "SourceUser"
+      ],
+      "top_blockers_after_mapping": {
+        "field SourceImage is not one this parser fills": 13,
+        "field CallTrace is not one this parser fills": 5,
+        "field GrantedAccess is not one this parser fills": 3,
+        "a condition that joins clauses with or": 1
+      }
+    },
+    {
+      "channel": "windows/process_tampering",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "Type",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "process_name"
+      ],
+      "fields_missing": [
+        "Type"
+      ],
+      "top_blockers_after_mapping": {
+        "field Type is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/ps_classic_provider_start",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "Data"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "Data"
+      ],
+      "top_blockers_after_mapping": {
+        "field Data is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/ps_classic_start",
+      "rules_refused": 9,
+      "would_convert": 0,
+      "fields_needed": [
+        "Data"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "Data"
+      ],
+      "top_blockers_after_mapping": {
+        "field Data is not one this parser fills": 9
+      }
+    },
+    {
+      "channel": "windows/ps_module",
+      "rules_refused": 33,
+      "would_convert": 0,
+      "fields_needed": [
+        "ContextInfo",
+        "Payload"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "ContextInfo",
+        "Payload"
+      ],
+      "top_blockers_after_mapping": {
+        "field Payload is not one this parser fills": 20,
+        "field ContextInfo is not one this parser fills": 11,
+        "a condition that joins clauses with or": 2
+      }
+    },
+    {
+      "channel": "windows/ps_script",
+      "rules_refused": 165,
+      "would_convert": 0,
+      "fields_needed": [
+        "Path",
+        "ScriptBlockText"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "Path",
+        "ScriptBlockText"
+      ],
+      "top_blockers_after_mapping": {
+        "field ScriptBlockText is not one this parser fills": 158,
+        "a condition that joins clauses with or": 4,
+        "field Path is not one this parser fills": 2,
+        "modifier i has no operator here": 1
+      }
+    },
+    {
+      "channel": "windows/raw_access_thread",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "Device",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "process_name"
+      ],
+      "fields_missing": [
+        "Device"
+      ],
+      "top_blockers_after_mapping": {
+        "a condition that is only a negation": 1
+      }
+    },
+    {
+      "channel": "windows/registry_add",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "EventType",
+        "TargetObject"
+      ],
+      "fields_the_parser_already_emits": [
+        "EventType",
+        "TargetObject"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetObject is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "windows/registry_delete",
+      "rules_refused": 10,
+      "would_convert": 0,
+      "fields_needed": [
+        "EventType",
+        "TargetObject",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "EventType",
+        "TargetObject",
+        "process_name"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetObject is not one this parser fills": 7,
+        "field EventType is not one this parser fills": 3
+      }
+    },
+    {
+      "channel": "windows/registry_event",
+      "rules_refused": 31,
+      "would_convert": 0,
+      "fields_needed": [
+        "Details",
+        "EventType",
+        "NewName",
+        "TargetObject",
+        "event_id",
+        "process_name"
+      ],
+      "fields_the_parser_already_emits": [
+        "Details",
+        "EventType",
+        "TargetObject",
+        "event_id",
+        "process_name"
+      ],
+      "fields_missing": [
+        "NewName"
+      ],
+      "top_blockers_after_mapping": {
+        "field TargetObject is not one this parser fills": 23,
+        "field Details is not one this parser fills": 5,
+        "field EventType is not one this parser fills": 2,
+        "a condition that joins clauses with or": 1
+      }
+    },
+    {
+      "channel": "windows/registry_set",
+      "rules_refused": 207,
+      "would_convert": 0,
+      "fields_needed": [
+        "Details",
+        "TargetObject",
+        "process_name",
+        "user"
+      ],
+      "fields_the_parser_already_emits": [
+        "Details",
+        "TargetObject",
+        "process_name",
+        "user"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field TargetObject is not one this parser fills": 152,
+        "field Details is not one this parser fills": 47,
+        "a selection expands past 8 alternatives": 4,
+        "a condition that joins clauses with or": 3
+      }
+    },
+    {
+      "channel": "windows/sysmon_status",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "State"
+      ],
+      "fields_the_parser_already_emits": [
+        "State"
+      ],
+      "fields_missing": [],
+      "top_blockers_after_mapping": {
+        "field State is not one this parser fills": 1
+      }
+    },
+    {
+      "channel": "zeek/dce_rpc",
+      "rules_refused": 3,
+      "would_convert": 0,
+      "fields_needed": [
+        "endpoint",
+        "operation"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "endpoint",
+        "operation"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 3
+      }
+    },
+    {
+      "channel": "zeek/dns",
+      "rules_refused": 5,
+      "would_convert": 0,
+      "fields_needed": [
+        "Z",
+        "answers",
+        "id.resp_p",
+        "qtype_name",
+        "query",
+        "rejected"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "Z",
+        "answers",
+        "id.resp_p",
+        "qtype_name",
+        "query",
+        "rejected"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 5
+      }
+    },
+    {
+      "channel": "zeek/http",
+      "rules_refused": 3,
+      "would_convert": 0,
+      "fields_needed": [
+        "c-uri",
+        "c-useragent",
+        "host",
+        "id.resp_h",
+        "method",
+        "resp_mime_types",
+        "uri",
+        "user_agent"
+      ],
+      "fields_the_parser_already_emits": [
+        "host"
+      ],
+      "fields_missing": [
+        "c-uri",
+        "c-useragent",
+        "id.resp_h",
+        "method",
+        "resp_mime_types",
+        "uri",
+        "user_agent"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 3
+      }
+    },
+    {
+      "channel": "zeek/kerberos",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "cipher",
+        "request_type",
+        "service"
+      ],
+      "fields_the_parser_already_emits": [
+        "service"
+      ],
+      "fields_missing": [
+        "cipher",
+        "request_type"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "zeek/rdp",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "id.orig_h"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "id.orig_h"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 1
+      }
+    },
+    {
+      "channel": "zeek/smb_files",
+      "rules_refused": 7,
+      "would_convert": 0,
+      "fields_needed": [
+        "name",
+        "path"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "name",
+        "path"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 7
+      }
+    },
+    {
+      "channel": "zeek/x509",
+      "rules_refused": 1,
+      "would_convert": 0,
+      "fields_needed": [
+        "certificate.serial"
+      ],
+      "fields_the_parser_already_emits": [],
+      "fields_missing": [
+        "certificate.serial"
+      ],
+      "top_blockers_after_mapping": {
+        "log source zeek/- is not one this engine reads": 1
+      }
+    }
+  ],
+  "cumulative_if_each_channel_comes_in_alone": [
+    {
+      "channel": "linux/process_creation",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "macos/process_creation",
+      "rules": 992,
+      "share": 31.4
+    },
+    {
+      "channel": "windows/dns_query",
+      "rules": 956,
+      "share": 30.2
+    },
+    {
+      "channel": "windows/image_load",
+      "rules": 939,
+      "share": 29.7
+    },
+    {
+      "channel": "windows/create_remote_thread",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/create_stream_hash",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/file_event",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/network_connection",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/pipe_created",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/sysmon_error",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/wmi_event",
+      "rules": 937,
+      "share": 29.6
+    },
+    {
+      "channel": "-/antivirus",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/apache",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/database",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/dns",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/firewall",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/nginx",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/proxy",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "-/webserver",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "aws/cloudtrail",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "azure/activitylogs",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "azure/auditlogs",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "azure/pim",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "azure/riskdetection",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "azure/signinlogs",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "bitbucket/audit",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "cisco/aaa",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "cisco/bgp",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "cisco/duo",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "cisco/ldp",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "django/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "fortigate/event",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "gcp/gcp.audit",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "gcp/google_workspace.admin",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "gcp/google_workspace.login",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "github/audit",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "huawei/bgp",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "juniper/bgp",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "jvm/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "kubernetes/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "kubernetes/audit",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/-",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/auditd",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/clamav",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/cron",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/file_event",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/guacamole",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/network_connection",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/sshd",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/syslog",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "linux/vsftpd",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "m365/audit",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "m365/exchange",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "m365/threat_detection",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "m365/threat_management",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "macos/file_event",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "nodejs/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "okta/okta",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "onelogin/onelogin.events",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "opencanary/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "python/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "rpc_firewall/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "ruby_on_rails/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "spring/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "sql/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "velocity/application",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/driver_load",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/file_access",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/file_change",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/file_delete",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/file_executable_detected",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/file_rename",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/process_access",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/process_tampering",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/ps_classic_provider_start",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/ps_classic_start",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/ps_module",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/ps_script",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/raw_access_thread",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/registry_add",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/registry_delete",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/registry_event",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/registry_set",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "windows/sysmon_status",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/dce_rpc",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/dns",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/http",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/kerberos",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/rdp",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/smb_files",
+      "rules": 936,
+      "share": 29.6
+    },
+    {
+      "channel": "zeek/x509",
+      "rules": 936,
+      "share": 29.6
+    }
+  ],
+  "cumulative_all_in_cheapest_first": [
+    {
+      "channel": "linux/process_creation",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "macos/process_creation",
+      "rules": 1090,
+      "share": 34.5
+    },
+    {
+      "channel": "windows/dns_query",
+      "rules": 1110,
+      "share": 35.1
+    },
+    {
+      "channel": "windows/image_load",
+      "rules": 1113,
+      "share": 35.2
+    },
+    {
+      "channel": "windows/create_remote_thread",
+      "rules": 1114,
+      "share": 35.2
+    },
+    {
+      "channel": "windows/create_stream_hash",
+      "rules": 1115,
+      "share": 35.3
+    },
+    {
+      "channel": "windows/file_event",
+      "rules": 1116,
+      "share": 35.3
+    },
+    {
+      "channel": "windows/network_connection",
+      "rules": 1117,
+      "share": 35.3
+    },
+    {
+      "channel": "windows/pipe_created",
+      "rules": 1118,
+      "share": 35.3
+    },
+    {
+      "channel": "windows/sysmon_error",
+      "rules": 1119,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/wmi_event",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/antivirus",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/apache",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/database",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/dns",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/firewall",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/nginx",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/proxy",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "-/webserver",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "aws/cloudtrail",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "azure/activitylogs",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "azure/auditlogs",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "azure/pim",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "azure/riskdetection",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "azure/signinlogs",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "bitbucket/audit",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "cisco/aaa",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "cisco/bgp",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "cisco/duo",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "cisco/ldp",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "django/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "fortigate/event",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "gcp/gcp.audit",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "gcp/google_workspace.admin",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "gcp/google_workspace.login",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "github/audit",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "huawei/bgp",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "juniper/bgp",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "jvm/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "kubernetes/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "kubernetes/audit",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/-",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/auditd",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/clamav",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/cron",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/file_event",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/guacamole",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/network_connection",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/sshd",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/syslog",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "linux/vsftpd",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "m365/audit",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "m365/exchange",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "m365/threat_detection",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "m365/threat_management",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "macos/file_event",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "nodejs/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "okta/okta",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "onelogin/onelogin.events",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "opencanary/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "python/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "rpc_firewall/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "ruby_on_rails/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "spring/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "sql/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "velocity/application",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/driver_load",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/file_access",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/file_change",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/file_delete",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/file_executable_detected",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/file_rename",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/process_access",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/process_tampering",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/ps_classic_provider_start",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/ps_classic_start",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/ps_module",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/ps_script",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/raw_access_thread",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/registry_add",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/registry_delete",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/registry_event",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/registry_set",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "windows/sysmon_status",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/dce_rpc",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/dns",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/http",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/kerberos",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/rdp",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/smb_files",
+      "rules": 1120,
+      "share": 35.4
+    },
+    {
+      "channel": "zeek/x509",
+      "rules": 1120,
+      "share": 35.4
+    }
+  ],
+  "cheapest_single_channel": {
+    "channel": "linux/process_creation",
+    "rules": 98,
+    "fields_missing": 0,
+    "fields_missing_names": []
+  }
+}

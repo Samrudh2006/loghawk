@@ -87,3 +87,40 @@ bounded command, and a partial scan is not published as a number: `--write` exit
 `files_scanned` equals `files_total`. The published Windows figure of 1,026,289 events does
 include them; this comparison deliberately uses the subset both sides can cover in the same
 run, which is why its event count is 105,834.
+
+## What a channel would add, and what it would cost
+
+The largest refusals left are log sources this engine does not read. Whether loghawk should
+read them is a scope decision, and a scope decision needs a number: `scripts/size_sigma_channels.py`
+takes each refused channel, points its rules at the Windows parser this engine already has,
+and counts what converts with the field extraction that exists today. Recorded in
+`results/sigma-channels.json`.
+
+| channel | rules refused | would convert with today's fields | new fields those rules need |
+| --- | --- | --- | --- |
+| `linux/process_creation` | 123 | 98 | none |
+| `macos/process_creation` | 67 | 56 | none |
+| `windows/dns_query` | 23 | 20 | none |
+| `windows/image_load` | 101 | 3 | `ImageLoaded` on 84 of them |
+| `windows/file_event` | 167 | 1 | `TargetFilename` on 157 |
+| `windows/ps_script` | 165 | 0 | `ScriptBlockText` on 158 |
+| `windows/registry_set` | 207 | 0 | `TargetObject` on 152, `Details` on 47 |
+
+The split is not about size, it is about fields. The three biggest Windows channels carry
+fields that only their own events have - a registry path, a file name, a script block - so
+each one needs a new event reader before a single rule can fire, and the count of rules
+waiting behind them says nothing about the cost of getting there. The process-creation
+channels, on the other hand, are written against the same field names this engine's Sysmon
+parser already fills (`Image`, `CommandLine`, `User`, `ParentImage`), which is why 98 of 123
+Linux rules and 56 of 67 macOS rules convert with nothing new at all.
+
+Sized as choices: one channel in, cheapest first, is `linux/process_creation` at 1,034 rules
+(32.7% of the checkout) for no new fields; adding `macos/process_creation` takes it to 1,090
+(34.5%); adding `windows/dns_query` to 1,110 (35.1%). All 91 refused channels together would
+reach 1,120 rules (35.4%), so almost the whole remaining gain is in the first three, and the
+three Windows channels that look largest in the refusal table add nothing without new readers.
+
+One caveat stated rather than buried: pointing a Linux or macOS rule at the Windows parser
+is a stand-in for "the field names overlap", not a claim that the events parse the same way.
+A Linux reader would still have to be written; what this measures is that its rules would
+need no new fields once it existed.

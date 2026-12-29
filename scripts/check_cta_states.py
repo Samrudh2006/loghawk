@@ -48,8 +48,40 @@ PROBE = """(() => {
 })()"""
 
 
+CONTROLS = """(() => {
+  const rect = el => { if (!el) return null; const b = el.getBoundingClientRect();
+    return {x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2),
+            w: Math.round(b.width), h: Math.round(b.height)}; };
+  const theme = document.getElementById('themetoggle');
+  const search = document.querySelector('.searchbtn');
+  const box = document.querySelector('.syssearch');
+  const input = box ? box.querySelector('input') : null;
+  const bg = getComputedStyle(document.body).backgroundColor;
+  const c = input ? getComputedStyle(input) : null;
+  return {theme: rect(theme), search: rect(search),
+          pressed: theme ? theme.getAttribute('aria-pressed') : null,
+          attribute: document.documentElement.getAttribute('data-theme'),
+          bodyBackground: bg,
+          searchOpen: box ? box.hasAttribute('open') : null,
+          searchFocused: input ? input === document.activeElement : null,
+          inputOutline: c ? c.outlineStyle + ' ' + c.outlineWidth + ' ' + c.outlineColor : null,
+          inputOffset: c ? c.outlineOffset : null};
+})()"""
+
+
 def probe(page):
     return page.evaluate(PROBE)
+
+
+def controls(page):
+    return page.evaluate(CONTROLS)
+
+
+def click(page, point) -> None:
+    """A real click: press and release at the same point."""
+    page.mouse("mouseMoved", point["x"], point["y"])
+    page.mouse("mousePressed", point["x"], point["y"])
+    page.mouse("mouseReleased", point["x"], point["y"])
 
 
 def lift(transform: str) -> bool:
@@ -115,6 +147,41 @@ def states(page_url: str) -> list:
                     % (pressed["primaryActive"], pressed["primary"]["filter"],
                        pressed["primary"]["transform"])))
 
+        # --- the theme switch and the search box, the page's other controls ---
+        page.navigate(page_url)
+        time.sleep(0.4)
+        before = controls(page)
+        click(page, before["theme"])
+        time.sleep(0.3)
+        dark = controls(page)
+        click(page, dark["theme"])
+        time.sleep(0.3)
+        back = controls(page)
+        out.append(("theme switch", dark["attribute"] == "dark"
+                    and dark["pressed"] == "true"
+                    and dark["bodyBackground"] != before["bodyBackground"]
+                    and back["attribute"] != "dark"
+                    and back["bodyBackground"] == before["bodyBackground"],
+                    "%s -> %s (%s -> %s) and back to %s"
+                    % (before["attribute"] or "light", dark["attribute"],
+                       before["bodyBackground"], dark["bodyBackground"],
+                       back["attribute"] or "light")))
+
+        click(page, before["search"])
+        time.sleep(0.3)
+        opened = controls(page)
+        page.key("Escape", "Escape", 27)
+        time.sleep(0.2)
+        closed = controls(page)
+        out.append(("search box", opened["searchOpen"] is True
+                    and opened["searchFocused"] is True
+                    and (opened["inputOutline"] or "").startswith("solid 2px")
+                    and opened["inputOffset"] == "1px"
+                    and closed["searchOpen"] is False,
+                    "opens %s, input focused %s, outline %s at %s, closes on Escape %s"
+                    % (opened["searchOpen"], opened["searchFocused"], opened["inputOutline"],
+                       opened["inputOffset"], closed["searchOpen"] is False)))
+
         # --- geometry, at the three desktop widths the page claims -------------
         geometry = []
         for width in WIDTHS:
@@ -176,6 +243,8 @@ MUTATIONS = [
     ("hover, secondary", r"\.btn\.alt:hover\{[^}]*\}"),
     ("focus", r"\.btn:focus-visible,\.btn\.alt:focus-visible\{[^}]*\}"),
     ("reduced motion", r"@media \(prefers-reduced-motion:reduce\)\{[^}]*\}"),
+    ("search box", r"\.syssearch input:focus\{[^}]*\}"),
+    ("theme switch", r"html\[data-theme=\"dark\"\]\{--bg:#0c1412;[^}]*\}"),
 ]
 
 

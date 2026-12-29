@@ -26,6 +26,14 @@
       "ok": true,
       "detail": ":active True, filter brightness(0.94), transform matrix(1, 0, 0, 1, 0, 0)"
     },
+    "theme switch": {
+      "ok": true,
+      "detail": "light -> dark (rgb(250, 247, 240) -> rgb(12, 20, 18)) and back to light"
+    },
+    "search box": {
+      "ok": true,
+      "detail": "opens True, input focused True, outline solid 2px rgb(138, 106, 0) at 1px, closes on Escape True"
+    },
     "geometry": {
       "ok": true,
       "detail": "primary 85x48 at 1180 (x=107), 1280 (x=157), 1440 (x=237)"
