@@ -151,12 +151,14 @@ def pin_of(repo: str, other: str) -> str | None:
     return None
 
 
-def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -> set[str] | None:
+def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict,
+                   ref: str = "origin/main") -> set[str] | None:
     key = (name, path, pointer)
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    # Read at the same commit as the README row: a row and the file it names have to
+    # come from one tree, or a local run before a push reports every number as stale.
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -172,7 +174,7 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
         if not os.path.isdir(target):
             cache[key] = None
             return None
-        ref = pin_of(repo, name) or "origin/main"
+        ref = pin_of(repo, name) or ref
     raw = None
     for candidate in candidates:
         result = subprocess.run(["git", "-C", target, "show", "%s:%s" % (ref, candidate)],
@@ -282,7 +284,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         known: set[str] = set()
         resolved = False
         for name, path, pointer in matches:
-            numbers = source_numbers(repo, name, path, pointer or "", cache)
+            numbers = source_numbers(repo, name, path, pointer or "", cache, ref)
             if numbers is None:
                 problems.append("UNOWNED %r: names %s%s, which does not resolve" %
                                 (label, (name + ":" if name else ""), path))
@@ -300,7 +302,7 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
         known = set()
         names = []
         for name, path, pointer in matches:
-            numbers = source_numbers(repo, name, path, pointer or "", cache)
+            numbers = source_numbers(repo, name, path, pointer or "", cache, ref)
             if numbers is None:
                 continue
             known |= numbers

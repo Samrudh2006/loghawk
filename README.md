@@ -203,10 +203,12 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | --- | --- | --- | --- | --- |
 | CSIC 2010 web requests | 61,065 labelled requests, 25,065 of them attacks, 13,144 held out | precision, recall on labelled requests | precision **1.000**, recall **0.963**, F1 0.981 on the held-out half | `eval/results.json` → `suites[0]` |
 | LogHub HDFS baseline | 7,940 labelled blocks from the 100k-line sample, 1,561 held out for test | precision, recall on labelled blocks | precision **1.000**, recall **0.493**, F1 **0.660** | `eval/results.json` → `suites[1]` |
-| MITRE ATT&CK captures | 18 scenarios, 39,339 events, 17 evaluable techniques | technique coverage and alert volume, not precision | coverage **17/17**, **1.7 alerts per 1,000 events** | `eval/results.json` → `suites[2].coverage`, `.alerts_per_1000_events` |
+| MITRE ATT&CK captures | 18 scenarios, 39,339 events, 17 evaluable techniques | technique coverage and alert volume, not precision | coverage **17/17**, **1.7 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
 | Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 35 Windows rules fired | `eval/results.json` → `suites[4]`, `.per_rule` |
-| Held-out ATT&CK techniques | 11 techniques frozen 23 Dec 2026, none of them used to write a rule (the first set of 15 measured 0/15 before rules targeted it) | technique coverage | coverage **0/11** | `eval/results.json` → `suites[3]` |
-| Rule regression suite | 70 rules | rules pinned by a real sample from the public captures | **67 of 70** pinned, 3 with a written reason | `tests/fixtures/rule_samples.json`, `tests/fixtures/rule_sequences.json` |
+| Held-out ATT&CK techniques | 11 techniques, none of them used to write a rule | technique coverage | coverage **0/11** | `eval/results.json` → `suites[3]` |
+| Rule regression suite | 70 rules | rules pinned by a real sample from the public captures | **67 of 70** pinned, 3 with a written reason | `results/rule-samples.json` |
+
+The held-out set was frozen on 23 December 2026, and the earlier set of fifteen techniques measured nothing before any rule targeted them; both are recorded in [`docs/UNSEEN.md`](docs/UNSEEN.md). `results/rule-samples.json` is written by `scripts/check_rule_samples.py`, which fails when a rule gains or loses its sample without the sentence above changing.
 
 ![Measured precision, recall and coverage](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 

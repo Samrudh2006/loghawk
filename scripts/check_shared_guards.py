@@ -12,14 +12,14 @@ Three guards arrived from soc-suite as files, and each needs a different moment:
   shared/check_svg_claims.py     reads HEAD, so a fix is checkable before it is
                                  pushed. It sweeps every SVG for a number no claim
                                  accounts for.
-  shared/check_readme_row_numbers.py a report, not a guard: its own docstring says so. It
-                                 reads README rows against the file each row names, and
-                                 on this repository it reports STALE verdicts for
-                                 numbers that are demonstrably in the file - see
-                                 docs/readme-check-findings.md. It runs here for its
-                                 counts and does not fail the build until that is
-                                 fixed; a guard that reports noise is one people
-                                 switch off.
+  shared/check_readme_row_numbers.py reads README rows against the file each row names,
+                                 at HEAD: the row and the file it names have to be read at
+                                 one commit, and a guard that only passes after a push is
+                                 a guard nobody runs before one.
+                                 It runs here as a guard: it reports zero problems on
+                                 this repository, so a row that starts stating a number
+                                 its source does not carry fails the build instead of
+                                 being explained in a document.
 
     python3 scripts/check_shared_guards.py
 """
@@ -52,7 +52,7 @@ def main() -> int:
         failures.append("the SVG claims guard examined nothing (docs/svg-claims.json "
                         "claims no figure, so this is not a pass)")
 
-    readme = run("check_readme_row_numbers.py", "--repo", ".")
+    readme = run("check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD")
     # The report prefixes its summary with the repository directory's name, so
     # looking for "loghawk" only found it in a clone that happened to be called
     # loghawk. Match the shape of the line instead.
@@ -60,14 +60,25 @@ def main() -> int:
     print("readme numbers: " + (summary[0] if summary else "no summary line"))
     if not summary:
         failures.append("the README numbers report printed no summary")
+    else:
+        # A row that sends a reader to the wrong number is a defect on the page whose
+        # whole argument is that its numbers are checkable. This used to run as a
+        # report because it was noisy; it reports zero now, so it fails the build.
+        print("readme rows: " + summary[0].split(None, 1)[-1])
+        if " 0 problem(s)" not in summary[0]:
+            failures.append("the README states numbers its own named source does not carry: %s"
+                            % summary[0].split(None, 1)[-1])
+            for line in readme.stdout.splitlines():
+                if line.strip().startswith("- "):
+                    print("     " + line.strip())
 
     if failures:
         print("FAIL the shared guards did not run as they should")
         for line in failures:
             print("     " + line)
         return 1
-    print("ok   the shared guards ran: svg claims against origin/main, README numbers as a "
-          "report")
+    print("ok   the shared guards ran: svg claims against origin/main, README rows against "
+          "their named sources")
     return 0
 
 

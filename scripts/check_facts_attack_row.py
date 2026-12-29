@@ -115,8 +115,7 @@ def readme_row(suite) -> str:
     return (
         "| MITRE ATT&CK captures | %d scenarios, %s events, %d evaluable techniques | "
         "technique coverage and alert volume, not precision | coverage **%d/%d**, "
-        "**%.1f alerts per 1,000 events** | `eval/results.json` \u2192 `suites[2].coverage`, "
-        "`.alerts_per_1000_events` |"
+        "**%.1f alerts per 1,000 events** | `eval/results.json` \u2192 `suites[2]` |"
         % (
             counts["scenarios"],
             format(counts["events"], ","),
