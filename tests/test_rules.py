@@ -9,6 +9,41 @@ from loghawk.rules import Rule, load_rule, load_rules, matches
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+
+class AllOfTests(unittest.TestCase):
+    """A conjunction of OR-groups: "A and B" where each of A and B is alternatives."""
+
+    SPEC = {
+        "all_of": [
+            {"any_of": [{"user": "root"}, {"user": "admin"}]},
+            {"process_name:contains": "bash"},
+        ]
+    }
+
+    def test_both_groups_have_to_hold(self):
+        from loghawk.rules import matches, matches_compiled, compile_spec
+
+        self.assertTrue(matches({"user": "root", "process_name": "/bin/bash"}, self.SPEC))
+        self.assertTrue(matches({"user": "admin", "process_name": "/usr/bin/bash"}, self.SPEC))
+        self.assertFalse(matches({"user": "nobody", "process_name": "/bin/bash"}, self.SPEC))
+        self.assertFalse(matches({"user": "root", "process_name": "/bin/sh"}, self.SPEC))
+        # the compiled path the engine takes agrees with the reference on every case
+        node = compile_spec(self.SPEC)
+        for flat in ({"user": "root", "process_name": "/bin/bash"},
+                     {"user": "admin", "process_name": "/usr/bin/bash"},
+                     {"user": "nobody", "process_name": "/bin/bash"},
+                     {"user": "root", "process_name": "/bin/sh"}):
+            self.assertEqual(matches(flat, self.SPEC), matches_compiled(flat, node))
+
+    def test_all_of_combines_with_none_of(self):
+        from loghawk.rules import matches
+
+        spec = dict(self.SPEC)
+        spec["none_of"] = [{"process_name:contains": "restricted"}]
+        self.assertTrue(matches({"user": "root", "process_name": "/bin/bash"}, spec))
+        self.assertFalse(matches({"user": "root", "process_name": "/bin/bash restricted"}, spec))
+
+
 class MatcherTests(unittest.TestCase):
     def setUp(self):
         self.flat = {

@@ -184,14 +184,33 @@ class ConverterTests(unittest.TestCase):
                                        "condition": "selection"}))
         self.assertIn("windash", raised.exception.reason)
 
-    def test_two_positive_groups_are_refused_rather_than_approximated(self):
+    def test_a_conjunction_of_two_alternative_groups_becomes_all_of(self):
+        """`all of selection_*` is two OR-groups that must both hold."""
+        converted = import_sigma.convert(rule({
+            "selection_img": [{"Image": "a.exe"}, {"Image": "b.exe"}],
+            "selection_cmd": [{"CommandLine|contains": "x"},
+                              {"CommandLine|contains": "y"}],
+            "condition": "all of selection_*"}))
+        self.assertEqual(["all_of"], [key for key in converted["match"] if key != "none_of"])
+        self.assertEqual(2, len(converted["match"]["all_of"]))
+        for group in converted["match"]["all_of"]:
+            self.assertEqual(2, len(group["any_of"]))
+
+    def test_a_conjunction_of_two_named_selections_becomes_all_of(self):
+        converted = import_sigma.convert(rule({
+            "selection_img": {"Image|endswith": "a.exe"},
+            "selection_cmd": {"CommandLine|contains": "x"},
+            "condition": "selection_img and selection_cmd"}))
+        self.assertEqual(2, len(converted["match"]["all_of"]))
+        self.assertEqual({"process_name:endswith": "a.exe"}, converted["match"]["all_of"][0])
+
+    def test_a_condition_joined_with_or_is_refused(self):
         with self.assertRaises(import_sigma.Refused) as raised:
             import_sigma.convert(rule({
-                "selection_img": [{"Image": "a.exe"}, {"Image": "b.exe"}],
-                "selection_cmd": [{"CommandLine|contains": "x"},
-                                  {"CommandLine|contains": "y"}],
-                "condition": "all of selection_*"}))
-        self.assertIn("conjunction", raised.exception.reason)
+                "selection_a": {"Image": "a.exe"},
+                "selection_b": {"Image": "b.exe"},
+                "condition": "selection_a or selection_b"}))
+        self.assertIn("or", raised.exception.reason)
 
     def test_all_of_several_values_on_one_field_is_refused(self):
         # Two conditions on one field cannot both live in a spec, and writing the

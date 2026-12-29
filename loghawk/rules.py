@@ -24,7 +24,9 @@ and "follows" precondition:
 Match keys support a small operator suffix set: ``field:regex``,
 ``field:contains``, ``field:startswith``, ``field:endswith``, ``field:gte``,
 ``field:lte``, ``field:ne`` and ``field:in``. ``any_of`` and ``none_of`` take a
-list of sub-conditions.
+list of sub-conditions; ``all_of`` takes a list of sub-conditions that must every
+one of them hold, which is how a rule says "A and B" when A and B are each a set
+of alternatives.
 """
 from __future__ import annotations
 
@@ -203,17 +205,23 @@ def compile_spec(spec: Dict[str, Any]) -> tuple:
     conditions: List[tuple] = []
     branches: List[tuple] = []
     excluded: List[tuple] = []
+    groups: List[tuple] = []
     for key, expected in spec.items():
         if key == "any_of":
             branches = [compile_spec(sub) for sub in expected]
         elif key == "none_of":
             excluded = [compile_spec(sub) for sub in expected]
+        elif key == "all_of":
+            # Every group has to hold. A Sigma rule's "selection1 and selection2"
+            # is this shape, and so is "all of selection_*" when each selection is
+            # itself a list of alternatives.
+            groups = [compile_spec(sub) for sub in expected]
         else:
             conditions.append(_compile_condition(key, expected))
     # The sort is stable, so two equally cheap conditions keep the order the rule
     # file wrote them in, which is what a reader expects when they diff a rule.
     conditions.sort(key=lambda condition: _COST[condition[1]])
-    return (tuple(conditions), tuple(branches), tuple(excluded))
+    return (tuple(conditions), tuple(branches), tuple(excluded), tuple(groups))
 
 
 # A pattern's verdict on a field value, remembered. Log traffic repeats itself: on
@@ -241,7 +249,7 @@ def _regex_hit(pattern, value) -> bool:
 
 
 def _match_node(flat: Dict[str, Any], node: tuple) -> bool:
-    conditions, branches, excluded = node
+    conditions, branches, excluded, groups = node
     for name, op, prepared in conditions:
         value = flat.get(name)
         if value is None:
@@ -291,6 +299,9 @@ def _match_node(flat: Dict[str, Any], node: tuple) -> bool:
     for branch in excluded:
         if _match_node(flat, branch):
             return False
+    for group in groups:
+        if not _match_node(flat, group):
+            return False
     return True
 
 
@@ -336,6 +347,10 @@ def matches_reference(flat: Dict[str, Any], spec: Dict[str, Any]) -> bool:
             continue
         if key == "none_of":
             if any(matches_reference(flat, sub) for sub in expected):
+                return False
+            continue
+        if key == "all_of":
+            if not all(matches_reference(flat, sub) for sub in expected):
                 return False
             continue
         op = "eq"

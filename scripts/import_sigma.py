@@ -33,6 +33,7 @@ import collections
 import glob
 import json
 import os
+import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -122,6 +123,9 @@ def _condition_field(key: str):
 
 
 MAX_ALTERNATIVES = 8
+# A rule that needs more than a handful of clauses is a rule nobody reads, and one
+# this model should refuse rather than approximate.
+MAX_GROUPS = 6
 
 
 def _expand(entry: dict) -> list:
@@ -181,8 +185,12 @@ def _names_from(token: str, selections: dict) -> list:
     return [token]
 
 
-def _positive(token: str, selections: dict) -> list:
-    """The alternatives a positive clause contributes."""
+def _clause_groups(token: str, selections: dict) -> list:
+    """The OR-groups one positive clause asks for, each of which must hold.
+
+    A clause is a conjunction already: "all of selection_*" is one group per named
+    selection, and a plain name is one group of that selection's alternatives.
+    """
     lowered = token.lower().strip()
     for lead, every in (("all of ", True), ("1 of ", False), ("any of ", False)):
         if lowered.startswith(lead):
@@ -191,13 +199,29 @@ def _positive(token: str, selections: dict) -> list:
                 names = [name for name in selections if name != "filter"]
             else:
                 names = _names_from(rest, selections)
-            if every and len(names) > 1:
-                # Every named selection has to hold, and each one can be an OR of
-                # several maps: that is a conjunction of groups, which any_of
-                # cannot carry. Refused, not approximated.
-                raise Refused("a conjunction of several alternative groups")
-            return _group(selections, names)
-    return _group(selections, _names_from(token, selections))
+            if every:
+                return [_group(selections, [name]) for name in names]
+            return [_group(selections, names)]
+    return [_group(selections, _names_from(token, selections))]
+
+
+def _positive_clauses(text: str, selections: dict) -> list:
+    """Every positive clause of a condition, as the OR-groups it requires.
+
+    Sigma joins clauses with "and": "selection1 and selection2", "1 of selection_a*
+    and not filter". Each clause is one group of alternatives that must hold, and
+    the groups are a conjunction, which this engine's ``all_of`` carries.
+    """
+    clauses = [clause for clause in re.split(r"\s+and\s+", text.strip(), flags=re.I)
+               if clause.strip()]
+    if len(clauses) > MAX_GROUPS:
+        raise Refused("a condition with more than %d positive clauses" % MAX_GROUPS)
+    groups = []
+    for clause in clauses:
+        groups.extend(_clause_groups(clause, selections))
+    if len(groups) > MAX_GROUPS:
+        raise Refused("a condition with more than %d positive groups" % MAX_GROUPS)
+    return groups
 
 
 def convert(rule: dict) -> dict:
@@ -217,28 +241,36 @@ def convert(rule: dict) -> dict:
     if not isinstance(condition, str) or not condition.strip():
         raise Refused("no condition")
 
-    positive = None
     negative: list = []
     text = condition.strip()
     lowered = text.lower()
-    if " and not " in lowered:
-        head, _, tail = text.partition(" and not ") if " and not " in text else text.partition(" AND NOT ")
-        positive = _positive(head, selections)
-        negative = _group(selections, _names_from(tail, selections))
-    elif lowered.startswith("not "):
+    if lowered.startswith("not "):
         raise Refused("a condition that is only a negation")
-    elif " and " in lowered or " or " in lowered:
-        raise Refused("a condition with more than one positive clause")
+    if " or " in lowered:
+        # Sigma's "or" between clauses is a different shape from "and": it widens
+        # what fires, and reading it as a conjunction would quietly narrow the rule.
+        raise Refused("a condition that joins clauses with or")
+    if " and not " in lowered:
+        cut = lowered.index(" and not ")
+        head, tail = text[:cut], text[cut + len(" and not "):]
+        negative = _group(selections, _names_from(tail, selections))
     else:
-        positive = _positive(text, selections)
-    if not positive:
+        head = text
+    groups = _positive_clauses(head, selections)
+    if not groups or not any(groups):
         raise Refused("the condition selects nothing")
 
     match: dict = {}
-    if len(positive) == 1:
-        match.update(positive[0])
+    if len(groups) == 1:
+        alternatives = groups[0]
+        if len(alternatives) == 1:
+            match.update(alternatives[0])
+        else:
+            match["any_of"] = [dict(alternative) for alternative in alternatives]
     else:
-        match["any_of"] = [dict(alternative) for alternative in positive]
+        match["all_of"] = [dict(group[0]) if len(group) == 1
+                           else {"any_of": [dict(alternative) for alternative in group]}
+                           for group in groups]
     if negative:
         match["none_of"] = [dict(alternative) for alternative in negative]
     return {

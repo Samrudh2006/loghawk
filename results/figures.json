@@ -539,14 +539,14 @@
   },
   {
    "name": "SigmaHQ rules this model can express",
-   "value": "341/3,163",
+   "value": "552/3,163",
    "file": "results/sigma-import.json",
    "keys": [
     "expressible",
     "sigma_rules"
    ],
    "computed": [
-    341,
+    552,
     3163
    ],
    "note": "scripts/import_sigma.py over a SigmaHQ checkout; the rest are counted by reason in docs/SIGMA-IMPORT.md",
@@ -567,7 +567,7 @@
   },
   {
    "name": "SigmaHQ rules that fired on benign activity",
-   "value": "20/341",
+   "value": "20/552",
    "file": "results/sigma-scoring.json",
    "keys": [
     "benign.rules_fired",
@@ -575,7 +575,7 @@
    ],
    "computed": [
     20,
-    341
+    552
    ],
    "note": "of the rules scored; the hand-written Windows set fires 4 of 35 on the same files",
    "derivable": true,
@@ -627,14 +627,14 @@
   },
   {
    "name": "ATT&CK techniques the SigmaHQ rules detect",
-   "value": "4/17",
+   "value": "5/17",
    "file": "results/sigma-scoring.json",
    "keys": [
     "attack_scenarios.converted.detected",
     "attack_scenarios.converted.evaluable"
    ],
    "computed": [
-    4,
+    5,
     17
    ],
    "note": "the 18-scenario set the hand-written rules score 17 of 17 on; the imported set is process-creation and Security-event rules only",
@@ -671,12 +671,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "559",
+   "value": "563",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 559,
+   "computed": 563,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""
