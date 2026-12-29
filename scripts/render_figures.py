@@ -113,6 +113,11 @@ FIGURES = [
      "techniques detected out of the techniques in the held-out suite", "of", ""),
     ("Held-out technique coverage", RESULTS, ["suites.3.coverage"],
      "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f", ""),
+    ("Held-out events", RESULTS, ["suites.3.counts.events"],
+     "the traffic the held-out techniques were measured on", "{:,}", ""),
+    ("Held-out alerts", RESULTS, ["suites.3.counts.alerts"],
+     "every alert the rules raised on that traffic; none of them for a held-out technique",
+     "{:,}", ""),
     ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
      "the volume the rules produce on traffic they were not written for", "%.1f", ""),
     # Numbers the page prints in its tables that had no entry here: a reader who
@@ -144,10 +149,6 @@ FIGURES = [
 # Numbers the tool publishes that no field owns. They stay in the file so a citation
 # can see the whole surface, and say why they cannot be resolved.
 NOT_DERIVABLE = [
-    ("Held-out alerts over held-out events", "31 over 153,824",
-     "the held-out suite records these only inside its free-text detail line; the page "
-     "prints them, so they are listed here rather than dropped, but no key owns them "
-     "until eval/run_eval.py writes them as fields"),
     ("Sigma exports the reference parser accepts", "70/70",
      "checked in CI with pySigma, which is not a dependency of this repository; the count "
      "moves with the rule set"),
