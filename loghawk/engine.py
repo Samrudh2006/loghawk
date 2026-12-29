@@ -4,6 +4,7 @@ from __future__ import annotations
 import collections
 import json
 import os
+import stat
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
@@ -656,6 +657,25 @@ class NoSuchInput(Exception):
     """An input path does not exist, so nothing could be read from it."""
 
 
+class NotARegularFile(Exception):
+    """An input is a pipe, socket or device, which is not a log file to read.
+
+    Measured: `triage --input some.fifo` hung with no output at all, because reading
+    a named pipe with no writer blocks forever. A stranger pointing the tool at the
+    wrong path got a silent hang rather than a sentence, which is the worst of both.
+    """
+
+
+def _file_kind(mode: int) -> str:
+    """What kind of thing a path is, in words, for a reader who pointed at it."""
+    for test, name in ((stat.S_ISFIFO, "a named pipe"), (stat.S_ISSOCK, "a socket"),
+                       (stat.S_ISCHR, "a character device"),
+                       (stat.S_ISBLK, "a block device")):
+        if test(mode):
+            return name
+    return "not a regular file"
+
+
 def expand_paths(paths: List[str]) -> List[str]:
     """Files in, files out: directories become the regular files inside them."""
     missing = [path for path in paths if not os.path.isdir(path) and not os.path.exists(path)]
@@ -666,6 +686,27 @@ def expand_paths(paths: List[str]) -> List[str]:
         # that is not there, so the run stops before it starts and names them.
         raise NoSuchInput("no such file: %s (nothing was read)" % ", ".join(sorted(missing)))
     expanded: List[str] = []
+    odd = []
+    for path in paths:
+        if not os.path.isdir(path):
+            try:
+                mode = os.stat(path).st_mode
+            except OSError:
+                mode = None
+            if mode is not None and not stat.S_ISREG(mode):
+                odd.append((path, _file_kind(mode)))
+    if odd:
+        # A named pipe has no end until a writer closes it, so the run would block with
+        # no output. Name the kind and stop, rather than hang. The reason fits the kind:
+        # reading /dev/null returns at once, so only a pipe can be said to wait forever.
+        lines = ["cannot read %s: %s is not a regular file."
+                 % (path, kind) for path, kind in odd]
+        lines.append("  a run would wait on a pipe forever, because nothing has opened "
+                     "the other end." if any(kind == "a named pipe" for _, kind in odd)
+                     else "  loghawk reads files, and this is not one.")
+        lines.append("  point --input at the file the log is written to, or copy the "
+                     "stream into one first (cat %s > capture.log)." % odd[0][0])
+        raise NotARegularFile("\n".join(lines))
     for path in paths:
         if os.path.isdir(path):
             for root, dirs, files in os.walk(path):
