@@ -1,6 +1,30 @@
 {
+  "docs/img/loghawk-header.svg": [
+    {
+      "figure": "Rules in the rule set",
+      "label": "RULES"
+    },
+    {
+      "figure": "Benign Windows events scanned",
+      "label": "BENIGN EVENTS MEASURED"
+    },
+    {
+      "figure": "Benign Windows alerts per 1,000 events",
+      "label": "ALERTS PER 1,000"
+    },
+    {
+      "figure": "Held-out techniques caught",
+      "label": "HELD-OUT TECHNIQUES"
+    }
+  ],
   "docs/charts/header-animated.svg": [
-    "Rules in the rule set",
-    "Benign Windows events scanned"
+    {
+      "figure": "Rules in the rule set",
+      "label": "rules"
+    },
+    {
+      "figure": "Benign Windows events scanned",
+      "label": "benign events measured"
+    }
   ]
 }
