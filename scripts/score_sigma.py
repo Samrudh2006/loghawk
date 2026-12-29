@@ -155,8 +155,15 @@ def main(argv=None) -> int:
     # The 18-scenario ATT&CK set is the corpus the hand-written rules are scored on
     # (17 of 17 techniques). Scoring the converted set on the same scenarios says what
     # the imported rules would cover if they were shipped, on the same terms.
-    attack_corpus = suites.suite_attack(args.data, rules)
-    shipped_attack_corpus = suites.suite_attack(args.data, shipped)
+    # Without the corpus there is nothing to score, and a traceback is not an answer:
+    # say so in the document instead. CI has no datasets in this job, which is how the
+    # missing guard here was found.
+    attack_dir = os.path.join(args.data, "attack")
+    if os.path.isdir(attack_dir) and os.listdir(attack_dir):
+        attack_corpus = suites.suite_attack(args.data, rules)
+        shipped_attack_corpus = suites.suite_attack(args.data, shipped)
+    else:
+        attack_corpus = shipped_attack_corpus = None
     tune, report = split_halves(benign.get("per_file", {}))
     suppressed = suppression_list(tune) if tune else []
     document = {
@@ -189,7 +196,7 @@ def main(argv=None) -> int:
                  if REPORT_MARKER in key}) if shipped_benign.get("per_file") else None,
         },
         "attack": attack,
-        "attack_scenarios": {
+        "attack_scenarios": None if attack_corpus is None else {
             "converted": {
                 "scenarios": attack_corpus["counts"]["scenarios"],
                 "evaluable": attack_corpus["counts"]["evaluable"],

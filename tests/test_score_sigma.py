@@ -78,9 +78,18 @@ class ScoringTests(unittest.TestCase):
             score_sigma.score_attack_captures = lambda rules: {
                 "captures": 0, "captures_with_an_alert": 0, "rules_that_fired": 0,
                 "events": 0, "by_rule": {}}
+            # The ATT&CK suite reads datasets/attack, which a clean clone does not
+            # have. Stubbing it here is the difference between a test of the writer and
+            # a test of whether this box has the corpora - the CI job found it.
+            original_attack_suite = suites.suite_attack
+            suites.suite_attack = lambda *a, **k: {
+                "counts": {"scenarios": 0, "evaluable": 0, "detected": 0, "events": 0,
+                           "alerts": 0},
+                "coverage": 0.0, "scenarios": []}
             code = score_sigma.main(["--sigma", ROOT, "--write"])
         finally:
             suites.suite_windows_benign = original_suite
+            suites.suite_attack = original_attack_suite
             score_sigma.converted_rules = original_rules
             score_sigma.score_attack_captures = original_attack
         self.assertEqual(code, 3)
