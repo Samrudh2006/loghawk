@@ -63,12 +63,38 @@ class ParseGapTests(unittest.TestCase):
         self.assertEqual([], result.stats()["parse_gaps"])
         self.assertEqual(40, result.stats()["events"])
 
-    def test_a_short_file_is_not_flagged(self):
+    def test_a_short_file_is_counted_but_not_warned_about(self):
         # Below the 20-line floor: a trailing banner or a two-line fixture is not
-        # evidence that the read failed.
+        # evidence that the read failed, so it does not warn. It is still counted,
+        # because "dropped 0" over a file with three unreadable lines is a false
+        # number in the run record, and the floor is an editorial call about noise.
         path = self.write("tiny.log", [SSHD_LINE] * 5 + ["garbage %d\n" % i for i in range(3)])
         result = triage_files([path], rules())
-        self.assertEqual([], result.stats()["parse_gaps"])
+        gaps = result.stats()["parse_gaps"]
+        self.assertEqual(1, len(gaps), gaps)
+        self.assertEqual(3, gaps[0]["dropped"])
+        self.assertFalse(gaps[0]["warn"])
+        self.assertEqual(3, result.stats()["dropped_lines"])
+
+    def test_a_counted_gap_below_the_floor_does_not_fail_the_run(self):
+        path = self.write("tiny2.log", [SSHD_LINE] * 5 + ["garbage\n"])
+        out = os.path.join(self.dir, "tiny-run")
+        code = cli.main(["triage", "--input", path, "--out", out])
+        self.assertEqual(0, code)
+        with open(os.path.join(out, "run.json"), encoding="utf-8") as handle:
+            run = json.load(handle)
+        self.assertEqual(1, run["stats"]["dropped_lines"])
+        self.assertFalse(run["stats"]["parse_gaps"][0]["warn"])
+
+    def test_one_dropped_line_in_a_large_capture_is_counted_and_quiet(self):
+        # The case the floor exists for, in the direction it was never measured:
+        # 300 good lines and one unreadable one. dropped_lines used to read 0.
+        lines = [SSHD_LINE] * 300 + ["\x00garbage\x00line\n"]
+        path = self.write("mostly-good.log", lines)
+        result = triage_files([path], rules())
+        self.assertEqual(300, result.stats()["events"])
+        self.assertEqual(1, result.stats()["dropped_lines"])
+        self.assertFalse(result.stats()["parse_gaps"][0]["warn"])
 
     def test_a_windows_capture_is_not_measured_by_line_count(self):
         # A committed Windows sample with many lines per event: 2,473 non-empty

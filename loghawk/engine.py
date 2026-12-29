@@ -629,8 +629,9 @@ class Engine:
         return incidents
 
 
-# A gap worth reporting: at least this many non-empty lines, and more than this
-# share of them producing no event.
+# A gap worth warning about: at least this many non-empty lines, and more than this
+# share of them producing no event. Every dropped line is counted regardless - the
+# floor governs the warning and the exit code, never the count.
 GAP_MIN_LINES = 20
 GAP_MIN_SHARE = 0.1
 
@@ -799,10 +800,14 @@ def triage_files(
                 lines = nonblank_lines(path)
                 dropped = lines - produced
                 # A line that yields nothing is either a format this parser does
-                # not read or a record it half-understood. Both hide attacks, so
-                # both are reported; the floor keeps a one-line fixture or a
-                # trailing banner from turning into a warning.
-                if lines >= GAP_MIN_LINES and dropped > 0 and dropped / lines > GAP_MIN_SHARE:
+                # not read or a record it half-understood. Both hide attacks.
+                # The count is exact and the warning is proportional: one dropped
+                # line in a 10,000-line capture is not worth a warning, but
+                # reporting dropped_lines = 0 when a line was dropped is a false
+                # number in the run record. The floor decides "warn", never
+                # "count", so a script reading run.json is told the truth either way.
+                if dropped > 0:
+                    share = dropped / lines if lines else 0.0
                     engine.result.parse_gaps.append(
                         {
                             "file": path,
@@ -810,7 +815,8 @@ def triage_files(
                             "lines": lines,
                             "events": produced,
                             "dropped": dropped,
-                            "share": round(dropped / lines, 4),
+                            "share": round(share, 4),
+                            "warn": bool(lines >= GAP_MIN_LINES and share > GAP_MIN_SHARE),
                         }
                     )
 

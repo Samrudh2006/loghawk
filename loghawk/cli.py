@@ -219,7 +219,9 @@ def cmd_triage(args: argparse.Namespace) -> int:
         print("loghawk: skipped %s: %s is not a regular file, so nothing was read from it"
               % (entry["path"], entry["kind"]), file=sys.stderr)
 
-    gaps = stats.get("parse_gaps") or []
+    # Every dropped line is counted in run.json; only a gap over the floor is
+    # printed and fails the run. The count is exact, the warning is proportional.
+    gaps = [gap for gap in (stats.get("parse_gaps") or []) if gap.get("warn", True)]
     for gap in gaps:
         print(
             "loghawk: %s: %d of %d non-empty line(s) produced no event as %s (%.1f%%). "

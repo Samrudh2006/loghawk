@@ -30,6 +30,24 @@ Rules see `event.flat()`, a single dictionary of the fields above plus every
 entry in `fields`. Nothing in a rule depends on a parser class, so a new source
 only needs to produce events.
 
+## What the run record counts
+
+Two numbers in `run.json` describe what the run did not read, and both are exact.
+
+`stats.dropped_lines` is the number of non-empty lines that produced no event, in
+the formats that promise one event per line. It is counted whenever a line is
+dropped, with no floor and no rounding, so a script can trust a zero.
+
+`stats.parse_gaps` holds one entry per file with a drop, each carrying `dropped`,
+`share` and `warn`. The floor (`GAP_MIN_LINES`, `GAP_MIN_SHARE`) sets `warn` only:
+a single unreadable line in a 10,000-line capture is counted and not warned
+about, because the message would be noise while the number is a fact. A gap with
+`warn` true is printed on stderr and makes the run exit 3.
+
+`stats.skipped_inputs` lists entries a directory walk left out because they are
+not files at all - a named pipe, a socket, a device. They are named on stderr as
+well, so a directory that was partly read never looks fully read.
+
 ## Rule model
 
 ```json
