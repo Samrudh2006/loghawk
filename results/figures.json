@@ -482,13 +482,53 @@
    "hub_name": ""
   },
   {
+   "name": "Combined-log timestamps parsed per second, strptime",
+   "value": "297,959",
+   "file": "bench/weblog-ts.json",
+   "keys": [
+    "timestamps.strptime_per_second"
+   ],
+   "computed": 297959,
+   "note": "datetime.strptime on 200,000 real NASA access-log timestamps",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Combined-log timestamps parsed per second",
+   "value": "1,449,568",
+   "file": "bench/weblog-ts.json",
+   "keys": [
+    "timestamps.parse_clf_ts_per_second"
+   ],
+   "computed": 1449568,
+   "note": "the same 200,000 timestamps through the slicing parser, same process",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Triage of 200,000 access-log lines, before and after",
+   "value": "11,151/12,017",
+   "file": "bench/weblog-ts.json",
+   "keys": [
+    "triage.with_strptime_lines_per_second",
+    "triage.with_parse_clf_ts_lines_per_second"
+   ],
+   "computed": [
+    11151,
+    12017
+   ],
+   "note": "lines per second over the whole file, strptime path against the shipped one",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Tests collected",
-   "value": "498",
+   "value": "504",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 498,
+   "computed": 504,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

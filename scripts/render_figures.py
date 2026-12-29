@@ -138,6 +138,20 @@ FIGURES = [
      "the evtx captures the false-positive figure was measured on", "{:,}", ""),
     ("Windows rules that fired on benign activity", RESULTS, ["suites.4.rules_fired"],
      "of the Windows family, how many raised an alert on ordinary trial-VM activity", "{:,}", ""),
+    # The combined-log timestamp parser: the parser on its own, then what it did to
+    # a whole triage of the same 200,000 real lines. Both sides measured in one
+    # process, alternating, because this box's wall clock moves by a factor of ten
+    # between runs and a before/after taken minutes apart measures the machine.
+    ("Combined-log timestamps parsed per second, strptime", "bench/weblog-ts.json",
+     ["timestamps.strptime_per_second"],
+     "datetime.strptime on 200,000 real NASA access-log timestamps", "{:,}", ""),
+    ("Combined-log timestamps parsed per second", "bench/weblog-ts.json",
+     ["timestamps.parse_clf_ts_per_second"],
+     "the same 200,000 timestamps through the slicing parser, same process", "{:,}", ""),
+    ("Triage of 200,000 access-log lines, before and after", "bench/weblog-ts.json",
+     ["triage.with_strptime_lines_per_second", "triage.with_parse_clf_ts_lines_per_second"],
+     "lines per second over the whole file, strptime path against the shipped one",
+     ("{:,}", "{:,}"), ""),
     # It used to be typed here as 460 while the suite collected 498, which is the
     # drift this file exists to make impossible: scripts/check_test_count.py keeps
     # results/test-count.json equal to what pytest collects.

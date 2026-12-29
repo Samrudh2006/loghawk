@@ -215,3 +215,17 @@ decision so a later pass does not reopen it as a gap:
 The four pages that do ship a palette - index, privacy, terms, 404 - carry the
 control, record the choice, and fall back to `prefers-color-scheme`, and all four
 measure 0 nodes under 4.5:1 in both themes at both widths.
+
+## Open: the many-files bench has not been re-measured since the timestamp change
+
+bench/many-files.json still holds 16.76s / 16.99s from before parse_clf_ts landed,
+and that is deliberate rather than overlooked. While this change was being made the
+box slowed by about a factor of ten - the same 200,000-line triage that took 1.3s
+took 16-18s twenty minutes later - so a re-run would have published the machine's
+load as the tool's speed. The measurement that is published instead
+(bench/weblog-ts.json) measures both paths in one process, alternating, and the
+script says so in its own note.
+
+Re-run `python3 scripts/bench_many_files.py --write` on an idle box and commit the
+result with its figures entries. Until then the many-files row is a measurement of
+the code before the change, and says nothing false about it.
