@@ -20,6 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from loghawk import cli  # noqa: E402
+from loghawk import engine as engine_mod  # noqa: E402
 from loghawk.engine import triage_files  # noqa: E402
 from loghawk.rules import load_rules  # noqa: E402
 
@@ -122,6 +123,27 @@ class ParseGapTests(unittest.TestCase):
         path = self.write("clean.log", [SSHD_LINE] * 40)
         code = cli.main(["triage", "--input", path, "--out", os.path.join(self.dir, "run2")])
         self.assertEqual(0, code)
+
+    def test_a_file_that_shrinks_during_the_read_is_reported_and_fails(self):
+        # Measured: a 17.6 MB capture truncated to 0 bytes mid-read gave 3,817 events,
+        # dropped_lines 0 and exit 0 - a partial read reported as a clean one. The size
+        # is compared around the read; the test pins the comparison rather than racing
+        # a real truncation.
+        path = self.write("live.log", [SSHD_LINE] * 40)
+        from unittest import mock
+        sizes = iter([17_600_000, 0])
+        with mock.patch.object(engine_mod, "_size", lambda _path: next(sizes)):
+            result = triage_files([path], rules())
+        changed = result.stats()["changed_inputs"]
+        self.assertEqual(1, len(changed), changed)
+        self.assertEqual(path, changed[0]["file"])
+        self.assertEqual(17_600_000, changed[0]["bytes_at_open"])
+        self.assertEqual(0, changed[0]["bytes_after"])
+
+    def test_a_stable_file_reports_no_change(self):
+        path = self.write("steady.log", [SSHD_LINE] * 40)
+        result = triage_files([path], rules())
+        self.assertEqual([], result.stats()["changed_inputs"])
 
     def test_the_console_refuses_a_file_it_read_nothing_out_of(self):
         # The same guard on the page that runs in the browser. Measured there: the

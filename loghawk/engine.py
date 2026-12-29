@@ -104,6 +104,10 @@ class RunResult:
     # device. They are not logs and cannot be read, but skipping them in silence
     # means a directory was only partly covered without saying so.
     skipped_inputs: List[Dict[str, str]] = field(default_factory=list)
+    # Files whose size changed between opening and finishing the read. A log being
+    # rotated under the reader is normal on a live host, and the run then covers only
+    # the part that was there - which a bare event count cannot show.
+    changed_inputs: List[Dict[str, object]] = field(default_factory=list)
 
     def stats(self) -> Dict[str, object]:
         return {
@@ -120,6 +124,7 @@ class RunResult:
             "dropped_lines": sum(int(gap["dropped"]) for gap in self.parse_gaps),
             "parse_gaps": self.parse_gaps,
             "skipped_inputs": self.skipped_inputs,
+            "changed_inputs": self.changed_inputs,
             "elapsed_seconds": round(self.elapsed_seconds, 2),
         }
 
@@ -672,6 +677,14 @@ class NotARegularFile(Exception):
     """
 
 
+def _size(path: str) -> Optional[int]:
+    """Size in bytes, or None when it cannot be read now (deleted mid-run, say)."""
+    try:
+        return os.path.getsize(path)
+    except OSError:
+        return None
+
+
 def _file_kind(mode: int) -> str:
     """What kind of thing a path is, in words, for a reader who pointed at it."""
     for test, name in ((stat.S_ISFIFO, "a named pipe"), (stat.S_ISSOCK, "a socket"),
@@ -823,10 +836,19 @@ def triage_files(
         for path in paths:
             engine.result.files.append(path)
             detected = fmt if fmt != "auto" else sniff(path)
+            size_at_open = _size(path)
             produced = 0
             for event in parse_file(path, fmt=fmt, assume_year=assume_year):
                 produced += 1
                 yield event
+            size_after = _size(path)
+            if size_at_open is not None and size_after is not None and size_after != size_at_open:
+                # Measured: a 17.6 MB capture truncated to 0 bytes during the read
+                # produced 3,817 events, dropped_lines 0 and exit 0 - a partial read
+                # reported as a clean one. Say the file changed and fail, because the
+                # run covered less than the file it was pointed at.
+                engine.result.changed_inputs.append(
+                    {"file": path, "bytes_at_open": size_at_open, "bytes_after": size_after})
             if detected in ONE_LINE_PER_EVENT:
                 lines = nonblank_lines(path)
                 dropped = lines - produced

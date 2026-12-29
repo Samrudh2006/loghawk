@@ -221,6 +221,15 @@ def cmd_triage(args: argparse.Namespace) -> int:
 
     # Every dropped line is counted in run.json; only a gap over the floor is
     # printed and fails the run. The count is exact, the warning is proportional.
+    # A file that changed size during the read was only partly covered, whatever its
+    # event count says. This is a rotation on a live host, not a malformed input.
+    changed = stats.get("changed_inputs") or []
+    for entry in changed:
+        print("loghawk: %s changed while it was being read: %d bytes at open, %d after. "
+              "The run covers only what was there, so a low alert count here may be a "
+              "read that was cut short." % (entry["file"], entry["bytes_at_open"],
+                                            entry["bytes_after"]), file=sys.stderr)
+
     gaps = [gap for gap in (stats.get("parse_gaps") or []) if gap.get("warn", True)]
     for gap in gaps:
         print(
@@ -267,7 +276,7 @@ def cmd_triage(args: argparse.Namespace) -> int:
     for incident in result.incidents[:10]:
         print("  %s  %-3s  %5.1f  %s" % (incident.incident_id, incident.priority, incident.risk, incident.title))
     print("run written to %s" % path)
-    if gaps:
+    if gaps or changed:
         return 3
     post_url = getattr(args, "post", "") or ""
     if post_url:

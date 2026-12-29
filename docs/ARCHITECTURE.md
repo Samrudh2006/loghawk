@@ -44,6 +44,11 @@ a single unreadable line in a 10,000-line capture is counted and not warned
 about, because the message would be noise while the number is a fact. A gap with
 `warn` true is printed on stderr and makes the run exit 3.
 
+`stats.changed_inputs` lists files whose size changed between the start and the
+end of the read. A log rotated under the reader is normal on a live host, and the
+run then covers only the part that was there: it is named on stderr and the run
+exits 3, because a partial read must not report as a clean one.
+
 `stats.skipped_inputs` lists entries a directory walk left out because they are
 not files at all - a named pipe, a socket, a device. They are named on stderr as
 well, so a directory that was partly read never looks fully read.
