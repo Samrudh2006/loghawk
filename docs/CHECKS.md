@@ -121,3 +121,29 @@ to git here and the mode-only refusal that `check_staged.py` v4 adds cannot be
 reproduced in this clone. What is verifiable, and was: `git add --chmod=+x` moves the
 index entry to 100755 and the pass line reads "each staged with a different blob or
 mode than HEAD"; `git ls-files -s` then shows the mode the commit would carry.
+
+## Correction: the column measure's zero is not yet proven
+
+ee0efaa's message said the column detector "was also checked against a page built
+with a deliberate 300px imbalance, which it reports". That was written before the
+check was run, and it does not hold: a page with two 1fr columns, the right one
+300px taller, comes back with `grids: 0` from the same function that reports 8
+grids and 26 columns on index.html. So the detector is unproven in the one way
+that matters - it has never been seen finding a fault that is definitely there.
+
+What that leaves standing, and what it does not:
+
+- Real, independently verified: `.grid3` and `.grid2` computed `display:block`
+  at 1440 before the fix, with their children 1114px wide in a 1116px column -
+  the desktop page had no side-by-side columns at all. After the fix the same
+  measure sees 8 grids and 26 columns at 1440, which it could not see before.
+- Not verified: that the 89px imbalance and 34px trailing emptiness it reports
+  are the right numbers. They may be; nothing has shown that they are.
+- The `--max-column-gap` refusal does fire when the floor is tightened to 20px,
+  so the reporting path works. That is not the same as the measurement being
+  right.
+
+Next: find why the control page yields no grid - the same shape reports nothing
+from kapala's `measure_columns.mjs`, so the fault may be in how both read a page
+served from a second origin or in the exclusion rules - then prove the detector
+on a planted fault before quoting any of its zeros.
