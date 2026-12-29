@@ -129,6 +129,7 @@ td.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .limits li:before{content:"-";position:absolute;left:0;color:var(--amber);font-family:var(--mono)}
 footer{padding:36px 0 44px;font-family:var(--mono);font-size:11.5px;color:var(--muted)}
 .frow{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+@media(max-width:900px){.tscroll{overflow-x:visible}.tscroll table{min-width:0;width:100%}.tscroll thead{display:none}.tscroll tbody,.tscroll tr,.tscroll td{display:block;width:100%}.tscroll tr{border-bottom:1px solid var(--rule);padding:10px 0}.tscroll tr:last-child{border-bottom:none}.tscroll td{border:none;padding:4px 14px;font-size:13.5px;white-space:normal}.tscroll td:before{content:attr(data-l);display:block;color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}}
 @media(max-width:900px){
  .wrap{padding:0 20px}
  .hgrid{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:36px}
@@ -326,6 +327,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 .wrap .strip>div+div:before{content:"\00b7";color:var(--muted);margin:0 9px}
 .wrap .strip b,.wrap .strip span{display:inline;margin:0;font-size:12.5px}
 .wrap .strip span{margin-left:6px}
+@media(max-width:900px){.tscroll table,.tscroll.wrap table{min-width:0;width:100%}.tscroll{overflow-x:visible}}
 </style>
 </head>
 <body>
@@ -395,7 +397,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
     <div><p>Each row names the file it comes from. Precision and recall are computed only where the dataset ships
       per-record labels; the ATT&amp;CK captures are attack-only, so they measure technique coverage and alert
       volume, not precision.</p></div></div>
-  <div class="tscroll wrap"><table><thead><tr><th>suite</th><th>what was measured</th><th>result</th><th>file</th></tr></thead><tbody><tr><td>CSIC 2010 web requests</td><td>61,065 labelled requests, 25,065 attacks, 13,144 held out</td><td>precision <b>1.000</b>, recall <b>0.963</b>, F1 0.981 on the held-out half; payload-bearing recall <b>0.988</b> (2,448 of 2,477)</td><td>eval/results.json &rarr; suites[0]</td></tr><tr><td>LogHub HDFS baseline</td><td>7,940 labelled blocks, 1,561 held out</td><td>precision <b>1.000</b>, recall <b>0.493</b>, F1 0.660</td><td>eval/results.json &rarr; suites[1]</td></tr><tr><td>MITRE ATT&amp;CK captures</td><td>18 scenarios, 39,339 events, 17 evaluable</td><td>coverage <b>17/17</b>, 1.7 alerts per 1,000 events</td><td>eval/results.json &rarr; suites[2]</td></tr><tr><td>Held-out techniques</td><td>11 techniques, no rule written for them</td><td>coverage <b>0/11</b>, 31 alerts over 153,824 events</td><td>eval/results.json &rarr; suites[3]</td></tr><tr><td>Windows rules on benign activity</td><td>682 evtx files, 1,026,289 events</td><td><b>0.03</b> alerts per 1,000 events, 11 of 35 rules fired</td><td>eval/results.json &rarr; suites[4]</td></tr></tbody></table></div>
+  <div class="tscroll wrap"><table><thead><tr><th>suite</th><th>what was measured</th><th>result</th><th>file</th></tr></thead><tbody><tr><td data-l="suite">CSIC 2010 web requests</td><td data-l="what was measured">61,065 labelled requests, 25,065 attacks, 13,144 held out</td><td data-l="result">precision <b>1.000</b>, recall <b>0.963</b>, F1 0.981 on the held-out half; payload-bearing recall <b>0.988</b> (2,448 of 2,477)</td><td data-l="file">eval/results.json &rarr; suites[0]</td></tr><tr><td data-l="suite">LogHub HDFS baseline</td><td data-l="what was measured">7,940 labelled blocks, 1,561 held out</td><td data-l="result">precision <b>1.000</b>, recall <b>0.493</b>, F1 0.660</td><td data-l="file">eval/results.json &rarr; suites[1]</td></tr><tr><td data-l="suite">MITRE ATT&amp;CK captures</td><td data-l="what was measured">18 scenarios, 39,339 events, 17 evaluable</td><td data-l="result">coverage <b>17/17</b>, 1.7 alerts per 1,000 events</td><td data-l="file">eval/results.json &rarr; suites[2]</td></tr><tr><td data-l="suite">Held-out techniques</td><td data-l="what was measured">11 techniques, no rule written for them</td><td data-l="result">coverage <b>0/11</b>, 31 alerts over 153,824 events</td><td data-l="file">eval/results.json &rarr; suites[3]</td></tr><tr><td data-l="suite">Windows rules on benign activity</td><td data-l="what was measured">682 evtx files, 1,026,289 events</td><td data-l="result"><b>0.03</b> alerts per 1,000 events, 11 of 35 rules fired</td><td data-l="file">eval/results.json &rarr; suites[4]</td></tr></tbody></table></div>
   <p class="note">Full tables, per-rule precision and the HDFS threshold sweep: <span class="mono">eval/RESULTS.md</span>.
     The floors CI enforces are in <span class="mono">eval/gate.json</span>.</p>
 
