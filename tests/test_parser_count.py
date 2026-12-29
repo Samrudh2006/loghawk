@@ -163,7 +163,9 @@ class ParserCountTests(unittest.TestCase):
             text = handle.read()
         match = module.READS.search(text)
         self.assertIsNotNone(match, "the landing page has no reads sentence")
-        plain = re.sub(r"\s+", " ", match.group(0).replace("&mdash;", "-"))
+        # The sentence can carry markup: the page links a tool it names, because a
+        # reader who meets a name should be able to reach the tool. Compare words.
+        plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", match.group(0)).replace("&mdash;", "-"))
         self.assertEqual(wanted, plain)
 
     def test_a_landing_sentence_that_drops_a_format_fails(self):

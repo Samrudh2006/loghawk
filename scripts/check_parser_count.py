@@ -323,8 +323,9 @@ def landing_sentence(write: bool) -> int:
               file=sys.stderr)
         return 1
     # The page carries the sentence with markup in it (an em dash entity, a line
-    # break), so the comparison is on the words, not the bytes.
-    plain = re.sub(r"\s+", " ", match.group(0).replace("&mdash;", "-"))
+    # break, and a link on a named tool, because a reader who meets a tool's name
+    # should be able to reach it), so the comparison is on the words, not the bytes.
+    plain = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", match.group(0)).replace("&mdash;", "-"))
     if plain == wanted:
         print("ok   the landing page names all %d parser families" % len(ORDER))
         return 0

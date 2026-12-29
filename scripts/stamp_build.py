@@ -22,12 +22,23 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "index.html"
 OUT = os.path.join(ROOT, "build.json")
-ASSET = re.compile(r'(?:src|href)="(\./docs/[^"]+)"')
+ASSET = re.compile(r'(?:src|href|srcset)="([^"]+)"')
 
 
 def assets(page: str) -> list:
+    """Every local file the page loads, including the phone variants in a srcset.
+
+    A <picture> source is fetched by a phone and by nothing else, so a digest
+    built from src and href alone named a build that a phone was not reading.
+    """
     text = open(os.path.join(ROOT, page), encoding="utf-8").read()
-    return sorted(set(ASSET.findall(text)))
+    found = []
+    for value in ASSET.findall(text):
+        for part in value.split(","):
+            url = part.strip().split(" ")[0]
+            if url.startswith("./docs/"):
+                found.append(url)
+    return sorted(set(found))
 
 
 def digest() -> dict:

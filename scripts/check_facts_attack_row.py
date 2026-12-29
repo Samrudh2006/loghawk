@@ -37,9 +37,12 @@ ROW = re.compile(
 )
 BULLET = re.compile(r"<li>[^<]*not evaluable and is excluded from the \d+\.</li>")
 README_ROW = re.compile(r"^\| MITRE ATT&CK captures \|.*$", re.M)
+# The cells carry a data-l label so the table stacks on a phone, and a row
+# matcher that insisted on a bare <td> reported the row as missing the moment
+# the label was added. Match the cell whatever attributes it carries.
 INDEX_ROW = re.compile(
-    r'(<tr><td>MITRE ATT&amp;CK captures</td>)<td>[^<]*</td>'
-    r"<td>coverage <b>[^<]*</b>, [^<]* alerts per 1,000 events</td>"
+    r'(<tr><td[^>]*>MITRE ATT&amp;CK captures</td>)<td[^>]*>[^<]*</td>'
+    r"<td[^>]*>coverage <b>[^<]*</b>, [^<]* alerts per 1,000 events</td>"
 )
 
 
@@ -129,8 +132,9 @@ def index_row(suite) -> str:
     counts = suite["counts"]
     rate = counts["alerts"] / counts["events"] * 1000 if counts["events"] else 0.0
     return (
-        "<tr><td>MITRE ATT&amp;CK captures</td><td>%d scenarios, %s events, %d evaluable</td>"
-        "<td>coverage <b>%d/%d</b>, %.1f alerts per 1,000 events</td>"
+        '<tr><td data-l="suite">MITRE ATT&amp;CK captures</td>'
+        '<td data-l="what was measured">%d scenarios, %s events, %d evaluable</td>'
+        '<td data-l="result">coverage <b>%d/%d</b>, %.1f alerts per 1,000 events</td>' 
         % (
             counts["scenarios"],
             format(counts["events"], ","),

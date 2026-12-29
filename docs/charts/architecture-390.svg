@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 958" width="390" height="958" role="img" aria-label="LogHawk architecture" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<title>LogHawk architecture</title>
+<rect width="390" height="958" rx="12" fill="#faf7f0"/>
+<text x="16" y="26" font-size="13.5" fill="#14140e" text-anchor="start" font-weight="600">How LogHawk is built</text>
+<text x="16" y="44" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">one path from a log line to a ticket, then the loop that measures it</text>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="rgba(20,20,14,.45)"/></marker></defs>
+<rect x="16" y="72" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="80" width="3" height="34" rx="1.5" fill="#8a6a00"/>
+<text x="28" y="92" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Parsers</text>
+<text x="28" y="109" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sshd syslog weblog windows auditd hdfs</text>
+<path d="M195 122 V133" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="134" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="142" width="3" height="34" rx="1.5" fill="#8a6a00"/>
+<text x="28" y="154" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Event model</text>
+<text x="28" y="171" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">ts, host, user, src_ip, event_type, raw line</text>
+<path d="M195 184 V195" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="196" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="204" width="3" height="34" rx="1.5" fill="#8a6a00"/>
+<text x="28" y="216" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Rules</text>
+<text x="28" y="233" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">70 JSON rules: match + window + threshold</text>
+<path d="M195 246 V257" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="258" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="266" width="3" height="34" rx="1.5" fill="#8a6a00"/>
+<text x="28" y="278" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Engine</text>
+<text x="28" y="295" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">sliding windows, distinct counts, alert per hit</text>
+<path d="M195 308 V319" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="320" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="328" width="3" height="34" rx="1.5" fill="#8a6a00"/>
+<text x="28" y="340" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Score</text>
+<text x="28" y="357" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">severity x confidence + volume + entity, x asset</text>
+<path d="M195 370 V381" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="382" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="390" width="3" height="34" rx="1.5" fill="#63c184"/>
+<text x="28" y="402" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Alert into the ticket</text>
+<text x="28" y="419" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">rule id, technique, tactic, entity, risk, count</text>
+<path d="M195 432 V443" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="444" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="452" width="3" height="34" rx="1.5" fill="#63c184"/>
+<text x="28" y="464" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Evidence on the alert</text>
+<text x="28" y="481" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">lines from the raw log, steps from the rule</text>
+<path d="M195 494 V505" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="506" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="514" width="3" height="34" rx="1.5" fill="#63c184"/>
+<text x="28" y="526" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Correlate</text>
+<text x="28" y="543" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">union-find on src_ip or user+host in 1 hour</text>
+<path d="M195 556 V567" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="568" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="576" width="3" height="34" rx="1.5" fill="#63c184"/>
+<text x="28" y="588" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Tickets</text>
+<text x="28" y="605" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">markdown ticket, queue.md, HTML dashboard</text>
+<path d="M195 618 V629" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="630" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="638" width="3" height="34" rx="1.5" fill="rgba(20,20,14,.70)"/>
+<text x="28" y="650" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Public datasets</text>
+<text x="28" y="667" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">CSIC 2010, LogHub HDFS, attack_data, EVTX</text>
+<path d="M195 680 V691" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="692" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="700" width="3" height="34" rx="1.5" fill="rgba(20,20,14,.70)"/>
+<text x="28" y="712" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">eval/run_eval</text>
+<text x="28" y="729" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">labelled suites, results.json, RESULTS.md</text>
+<path d="M195 742 V753" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="754" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="762" width="3" height="34" rx="1.5" fill="rgba(20,20,14,.70)"/>
+<text x="28" y="774" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">eval/gate</text>
+<text x="28" y="791" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">precision floor, recall floor, benign ceiling</text>
+<path d="M195 804 V815" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="816" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="824" width="3" height="34" rx="1.5" fill="rgba(20,20,14,.70)"/>
+<text x="28" y="836" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">CI</text>
+<text x="28" y="853" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">unit + rule fixtures, gate on every push</text>
+<path d="M195 866 V877" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
+<rect x="16" y="878" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
+<rect x="16" y="886" width="3" height="34" rx="1.5" fill="rgba(20,20,14,.70)"/>
+<text x="28" y="898" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Console</text>
+<text x="28" y="915" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">same rules and engine via Pyodide in the browser</text>
+<text x="16" y="948" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">generated by docs/build_phone_charts.py from the repository</text>
+</svg>

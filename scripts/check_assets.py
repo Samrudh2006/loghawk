@@ -22,7 +22,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-REF = re.compile(r'(?:src|href)\s*=\s*"([^"]+)"')
+REF = re.compile(r'(?:src|href|srcset)\s*=\s*"([^"]+)"')
 SKIP = ("http://", "https://", "//", "mailto:", "data:", "#", "javascript:")
 
 
@@ -62,7 +62,12 @@ def main() -> int:
     for path in scanned:
         base = os.path.dirname(path)
         html = open(path, encoding="utf-8", errors="replace").read()
-        for ref in REF.findall(html):
+        # A srcset holds several candidates separated by commas; each one is a
+        # file the browser may fetch, so each one has to exist.
+        found = []
+        for value in REF.findall(html):
+            found.extend(part.strip().split(" ")[0] for part in value.split(","))
+        for ref in found:
             ref = ref.strip()
             if not ref or ref.startswith(SKIP):
                 continue

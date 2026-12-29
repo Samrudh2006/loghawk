@@ -1,15 +1,22 @@
 {
-  "digest": "b195c2d654a9803c",
+  "digest": "8fc7dc466d6f9f47",
   "files": {
-    "index.html": "3ee25cbacd9e63ff",
+    "index.html": "5af34e1657cbf1f6",
     "./docs/CLASS-COVERAGE.md": "98eed828e2a12b61",
+    "./docs/charts/architecture-390.svg": "49e517ee1385a421",
     "./docs/charts/architecture.svg": "c76a2657420346de",
+    "./docs/charts/comparison-390.svg": "89db3569d0076cd8",
     "./docs/charts/comparison.svg": "2178635773924a66",
+    "./docs/charts/payload-recall-390.svg": "fea1f2bcaf33e2ab",
     "./docs/charts/payload-recall.svg": "0c306dada7f7a659",
+    "./docs/charts/precision-recall-390.svg": "937fcedf783c0d88",
     "./docs/charts/precision-recall.svg": "f2edd1f013a72ee9",
+    "./docs/charts/terminal-390.svg": "38255ec2fdd2d1b4",
     "./docs/charts/terminal.svg": "1dddc205bed328ca",
     "./docs/screen-console.png": "ba85ead76307a0f5",
-    "./docs/screen-ticket.png": "b05b4e76659b13bc"
+    "./docs/screen-mobile.png": "aa2cfad72be35eb4",
+    "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
+    "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
   "note": "sha256 over index.html and the docs/ assets it references, in name order; the page reads this file and sets data-build"
 }

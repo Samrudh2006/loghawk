@@ -69,6 +69,8 @@ def run() -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--max-band", type=int, default=120)
+    parser.add_argument("--min-scale", type=float, default=0.6,
+                        help="smallest allowed rendered/natural width for any image")
     args = parser.parse_args()
     data = run()
     failures = []
@@ -96,6 +98,19 @@ def main() -> int:
             failures.append("%s: %d image(s) render 0x0" % (label, len(broken)))
         if overflow:
             failures.append("%s: %d image(s) wider than the viewport" % (label, len(overflow)))
+        scaled = [(i["src"].split("/")[-1], i["rw"] / i["nat"], i.get("cur", ""))
+                  for i in v["images"] if i.get("nat")]
+        small = [s for s in scaled if s[1] < args.min_scale]
+        served = [s for s in v["images"] if s.get("cur") and s["cur"] != s["src"].split("/")[-1]]
+        print("   image scale: smallest %.2f (floor %.2f), %d of %d images served a "
+              "different file than src"
+              % (min([s[1] for s in scaled] or [1.0]), args.min_scale, len(served),
+                 len(v["images"])))
+        if small:
+            for name, scale, cur in small:
+                print("      %s at %.2f scale, served %s" % (name, scale, cur or name))
+            failures.append("%s: %d image(s) render below %.2f of their natural width"
+                            % (label, len(small), args.min_scale))
         if v["pageScrollWidth"] > v["viewportWidth"]:
             failures.append("%s: the page scrolls sideways (%d > %d)"
                             % (label, v["pageScrollWidth"], v["viewportWidth"]))

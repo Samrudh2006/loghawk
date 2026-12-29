@@ -31,10 +31,16 @@ function painted(doc, el){
 }
 function measure(frame){
  var doc=frame.contentDocument, win=frame.contentWindow;
+ // Scroll the whole page once before measuring: an image that has not been
+ // reached reports naturalWidth 0, which reads as a blank band that is not there.
+ try { var total = doc.documentElement.scrollHeight;
+   for (var y = 0; y < total; y += 400) { win.scrollTo(0, y); } win.scrollTo(0, 0);
+ } catch (e) {}
  var out={viewport:frame.style.width, images:[], sections:[], bands:[], contrast:[], wide:[]};
  var imgs=doc.querySelectorAll('img');
  for(var i=0;i<imgs.length;i++){var r=imgs[i].getBoundingClientRect();
-  out.images.push({src:imgs[i].getAttribute('src'),alt:(imgs[i].getAttribute('alt')||'').length,
+  out.images.push({src:imgs[i].getAttribute('src'),
+   cur:(imgs[i].currentSrc||'').split('/').pop(),alt:(imgs[i].getAttribute('alt')||'').length,
    nat:imgs[i].naturalWidth,rw:Math.round(r.width),rh:Math.round(r.height)});}
  var wide = doc.querySelectorAll('svg, table, pre, img');
  for (var q=0;q<wide.length;q++){var wr=wide[q].getBoundingClientRect();

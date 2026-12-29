@@ -221,7 +221,28 @@ tr { break-inside: avoid; }
 td.mono { white-space: nowrap; }
 .foot { margin-top: 8mm; padding-top: 2mm; border-top: .35mm solid #9aa4ae;
         color: #4a5560; font-size: 8.5pt; }
+/* On paper the @page margins do the work; on a screen nothing did, so the page
+   ran to the edge of the window and the first letter of every heading sat on
+   the border. */
+@media screen { body { padding: 7mm 6mm 10mm; max-width: 210mm; margin: 0 auto; } }
 @media print { .noprint { display: none; } body { color: #000; } }
+/* A ticket is also read on a phone, in the queue, before it is ever printed.
+   At a phone width the six-column alert table and the four-column timeline used
+   to run off the right edge: a 390px render cut the risk column in half. The
+   rows become blocks and each cell prints the column name it came from, taken
+   from data-label, so nothing is off-screen and nothing needs a sideways drag. */
+@media screen and (max-width: 520px) {
+  body { font-size: 10pt; }
+  h1 { font-size: 14pt; }
+  .cell { min-width: 0; flex: 1 1 38%; }
+  table { font-size: 9pt; }
+  thead { display: none; }
+  tbody tr { display: block; padding: 2mm 0; border-bottom: .35mm solid #c8ced5; }
+  tbody td { display: block; border: none; padding: .4mm 0; }
+  tbody td[data-label]:before { content: attr(data-label); display: block; font-size: 7.5pt;
+    text-transform: uppercase; letter-spacing: .05em; color: #4a5560; }
+  td.mono { white-space: normal; overflow-wrap: anywhere; }
+}
 """
 
 
@@ -248,7 +269,8 @@ def _technique_rows(incident: Incident) -> str:
                 names.setdefault(entry["id"], entry.get("name", ""))
     ids = list(dict.fromkeys(list(incident.techniques) + list(names)))
     rows = [
-        '<tr><td class="mono">%s</td><td>%s</td></tr>'
+        '<tr><td class="mono" data-label="Technique">%s</td>'
+        '<td data-label="Name">%s</td></tr>'
         % (_e(ident), _e(names.get(ident) or "mapped by the rule that fired"))
         for ident in ids
     ]
@@ -263,12 +285,17 @@ def render_html(incident: Incident) -> str:
     network and must not be a way to run something in the reader's browser.
     """
     entities = "".join(
-        '<tr><td>%s</td><td class="mono">%s</td></tr>' % (_e(name), _e(value))
+        '<tr><td data-label="Entity">%s</td><td class="mono" data-label="Value">%s</td></tr>'
+        % (_e(name), _e(value))
         for name, value in sorted(incident.entities.items())
     ) or '<tr><td colspan="2">none identified</td></tr>'
     alerts = "".join(
-        '<tr><td class="mono">%s</td><td class="mono">%s</td><td>%s</td>'
-        '<td>%s</td><td>%d</td><td>%.1f</td></tr>'
+        '<tr><td class="mono" data-label="Alert">%s</td>'
+        '<td class="mono" data-label="Rule">%s</td>'
+        '<td data-label="What fired">%s</td>'
+        '<td data-label="Priority">%s</td>'
+        '<td data-label="Count">%d</td>'
+        '<td data-label="Risk">%.1f</td></tr>'
         % (_e(alert.alert_id), _e(alert.rule_id), _e(alert.title), _e(alert.priority),
            alert.count, alert.risk)
         for alert in incident.alerts
@@ -277,7 +304,10 @@ def render_html(incident: Incident) -> str:
     for alert in incident.alerts:
         for item in alert.evidence:
             timeline.append(
-                '<tr><td class="mono">%s</td><td>%s</td><td class="mono">%s</td><td>%s</td></tr>'
+                '<tr><td class="mono" data-label="Time">%s</td>'
+                '<td data-label="Rule">%s</td>'
+                '<td class="mono" data-label="Host">%s</td>'
+                '<td data-label="Event">%s</td></tr>'
                 % (_e(str(item.get("ts") or "unknown").replace("T", " ")), _e(alert.rule_id),
                    _e(item.get("host") or item.get("source") or ""),
                    _e(item.get("message") or item.get("raw") or ""))

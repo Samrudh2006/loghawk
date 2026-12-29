@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 239" width="390" height="239" role="img" aria-label="A real LogHawk run" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<title>A real LogHawk run</title>
+<rect width="390" height="239" rx="12" fill="#171410"/>
+<rect x="0.5" y="0.5" width="389" height="238" rx="12" fill="none" stroke="#2f2820"/>
+<rect x="0" y="0" width="390" height="34" rx="12" fill="#1f1a14"/>
+<circle cx="22" cy="17" r="5" fill="#e5484d" opacity="0.8"/>
+<circle cx="40" cy="17" r="5" fill="#e0b23c" opacity="0.8"/>
+<circle cx="58" cy="17" r="5" fill="#63c184" opacity="0.8"/>
+<text x="215" y="21" font-size="10.5" fill="#b2a48e" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">a real run on a captured sample</text>
+<text x="16" y="56" font-size="11.5" fill="#f5f0e7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">$ python -m loghawk.cli triage --input</text>
+<text x="16" y="73" font-size="11.5" fill="#f5f0e7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">samples/evtx/rundll32_cmd_schtask.evtx.xml</text>
+<text x="16" y="90" font-size="11.5" fill="#f5f0e7" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">--format windows --out runs/demo</text>
+<text x="16" y="107" font-size="11.5" fill="#d3c8b6" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">events: 50</text>
+<text x="16" y="124" font-size="11.5" fill="#d3c8b6" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">alerts: 5</text>
+<text x="16" y="141" font-size="11.5" fill="#d3c8b6" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">incidents: 1</text>
+<text x="16" y="158" font-size="11.5" fill="#f0a726" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">INC-0001 P2 65.0 Scheduled task created with</text>
+<text x="16" y="175" font-size="11.5" fill="#f0a726" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">schtasks</text>
+<text x="16" y="192" font-size="11.5" fill="#d3c8b6" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace" xml:space="preserve">run written to runs/demo/run.json</text>
+<text x="16" y="230" font-size="9.8" fill="#b2a48e" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">recorded stdout, stored in docs/data/cli-run.txt</text>
+</svg>

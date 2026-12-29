@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 368" width="390" height="368" role="img" aria-label="LogHawk measured precision, recall and ATT&amp;CK coverage" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+<title>LogHawk measured precision, recall and ATT&amp;CK coverage</title>
+<rect width="390" height="368" rx="12" fill="#faf7f0"/>
+<text x="16" y="26" font-size="13.5" fill="#14140e" text-anchor="start" font-weight="600">Measured on labelled public data</text>
+<text x="16" y="44" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">precision and recall, the two numbers that decide a queue</text>
+<text x="16" y="70" font-size="12" fill="#14140e" text-anchor="start" font-weight="600">CSIC 2010 web</text>
+<text x="16" y="85" font-size="10" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">49,144 requests, 13,144 attacks</text>
+<text x="16" y="102" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">precision 1.000</text>
+<rect x="16" y="107" width="358" height="8" rx="3" fill="#fffdf8"/>
+<rect x="16" y="107" width="358.0" height="8" rx="3" fill="#8a6a00"/>
+<text x="16" y="128" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">recall 0.963</text>
+<rect x="16" y="133" width="358" height="8" rx="3" fill="#fffdf8"/>
+<rect x="16" y="133" width="344.7" height="8" rx="3" fill="#6b5100"/>
+<text x="16" y="164" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">F1 0.981</text>
+<line x1="16" y1="167.5" x2="374" y2="167.5" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
+<text x="16" y="168" font-size="12" fill="#14140e" text-anchor="start" font-weight="600">HDFS baseline</text>
+<text x="16" y="183" font-size="10" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">1,561 test blocks, 69 anomalous</text>
+<text x="16" y="200" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">precision 1.000</text>
+<rect x="16" y="205" width="358" height="8" rx="3" fill="#fffdf8"/>
+<rect x="16" y="205" width="358.0" height="8" rx="3" fill="#8a6a00"/>
+<text x="16" y="226" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">recall 0.493</text>
+<rect x="16" y="231" width="358" height="8" rx="3" fill="#fffdf8"/>
+<rect x="16" y="231" width="176.4" height="8" rx="3" fill="#6b5100"/>
+<text x="16" y="262" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">F1 0.660</text>
+<line x1="16" y1="265.5" x2="374" y2="265.5" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
+<text x="16" y="266" font-size="12" fill="#14140e" text-anchor="start" font-weight="600">ATT&amp;CK captures</text>
+<text x="16" y="281" font-size="10" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">39,339 events, 17 evaluable</text>
+<text x="16" y="298" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">coverage 1.000</text>
+<rect x="16" y="303" width="358" height="8" rx="3" fill="#fffdf8"/>
+<rect x="16" y="303" width="358.0" height="8" rx="3" fill="#63c184"/>
+<text x="16" y="334" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">precision not measurable: attacks only</text>
+<text x="16" y="358" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">source: eval/results.json, written by python -m eval.run_eval</text>
+</svg>
