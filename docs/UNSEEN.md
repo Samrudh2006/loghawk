@@ -46,17 +46,17 @@ technique the capture exercises:
 
 | Technique | Events | Alerts | Attributed to the technique |
 | --- | ---: | ---: | --- |
-| [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 7016 | 3 | no |
-| [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 6951 | 3 | no |
+| [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 7016 | 4 | no |
+| [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 6951 | 4 | no |
 | [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 67509 | 4 | no |
 | [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 11090 | 2 | no |
 | [T1218.001](https://attack.mitre.org/techniques/T1218/001/) | 6858 | 2 | no |
 | [T1218.007](https://attack.mitre.org/techniques/T1218/007/) | 1760 | 0 | no |
-| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 6868 | 3 | no |
-| [T1485](https://attack.mitre.org/techniques/T1485/) | 9721 | 4 | no |
-| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 11867 | 4 | no |
+| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 6868 | 4 | no |
+| [T1485](https://attack.mitre.org/techniques/T1485/) | 9721 | 5 | no |
+| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 11867 | 5 | no |
 | [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | 10000 | 1 | no |
-| [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 14184 | 5 | no |
+| [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 14184 | 6 | no |
 
 ## What this page said before, and why it changed
 
@@ -93,7 +93,7 @@ by side; the full matrix, including what is out of scope, is in
 | Events | 1,026,289 |
 | Alerts | 34 |
 | Alerts per 1,000 events | 0.03 |
-| Rules in the family | 35 |
+| Rules in the family | 36 |
 | Rules that fired | 11 |
 
 Per-rule counts, with the note each rule carries about what would make it fire

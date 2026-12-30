@@ -56,10 +56,11 @@ class PageNumberTests(unittest.TestCase):
     #
     # This one is a TRIPWIRE, not a property: it asserts the pair the page states today, and it
     # is expected to be updated deliberately when the row's meaning changes (2026-12-30: 19 of
-    # 34 became 34 of 35 when the row stopped counting rules and started counting rule groups).
+    # 34 became 34 of 35 when the row stopped counting rules and started counting rule groups;
+    # 34 of 36 later the same day when LH-WIN-036 added the 36th Windows rule).
     # It exists so that a change to that row forces a person to look at it.
     def test_the_page_states_the_wazuh_pair_a_person_last_reviewed(self):
-        self.assertIn("34 of 35", self.page,
+        self.assertIn("34 of 36", self.page,
                       "the Wazuh row changed; decide whether the new pair is right, then update "
                       "this constant - and leave the property test below alone")
 
