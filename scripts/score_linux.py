@@ -247,13 +247,22 @@ def score_attack(rules, directory: str) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sigma", required=True, help="a SigmaHQ/sigma checkout")
+    parser.add_argument("--sigma", default="/tmp/sigma", help="a SigmaHQ/sigma checkout")
     parser.add_argument("--corpus", default=CORPUS)
-    parser.add_argument("--attack", default=None,
+    parser.add_argument("--attack", default=ATTACK_CORPUS,
                         help="a directory of Linux attack captures to score for detection")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true",
+                        help="recompute and compare with the committed results files")
     args = parser.parse_args(argv)
 
+    if args.check:
+        for needed, path in (("a SigmaHQ checkout", args.sigma),
+                             ("datasets/raw/linux-auditd-benign, the benign Linux corpus", args.corpus),
+                             ("datasets/raw/linux-attack, the attack captures", args.attack)):
+            if not os.path.isdir(path):
+                print("skip needs %s at %s" % (needed, path))
+                return 3
     if not os.path.isdir(args.corpus):
         print("no corpus at %s" % args.corpus, file=sys.stderr)
         return 2
@@ -267,6 +276,17 @@ def main(argv=None) -> int:
           % (result["rules"], result["files"], result["events"], result["alerts"],
              result["alerts_per_1000_events"], result["rules_fired"],
              result["distinct_command_lines"]))
+    if args.check:
+        committed = json.load(open(OUT, encoding="utf-8")) if os.path.exists(OUT) else None
+        if committed is None:
+            print("skip no committed %s to compare against" % os.path.relpath(OUT, ROOT))
+            return 3
+        if committed != result:
+            for key in sorted(set(committed) | set(result)):
+                if committed.get(key) != result.get(key):
+                    print("FAIL %s: %r is %r in the committed file and %r now"
+                          % (os.path.relpath(OUT, ROOT), key, committed.get(key), result.get(key)))
+                    return 1
     if args.write:
         with open(OUT, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, sort_keys=True)
@@ -284,11 +304,26 @@ def main(argv=None) -> int:
         for row in detection["field_census"]:
             print("  field %-22s asked by %3d clause(s), carried by %s event(s)"
                   % (row["field"], row["clauses"], "{:,}".format(row["events_carrying_it"])))
+        if args.check:
+            if not os.path.exists(ATTACK_OUT):
+                print("skip no committed %s to compare against" % os.path.relpath(ATTACK_OUT, ROOT))
+                return 3
+            committed = json.load(open(ATTACK_OUT, encoding="utf-8"))
+            if committed != detection:
+                for key in sorted(set(committed) | set(detection)):
+                    if committed.get(key) != detection.get(key):
+                        print("FAIL %s: %r is %r in the committed file and %r now"
+                              % (os.path.relpath(ATTACK_OUT, ROOT), key,
+                                 committed.get(key), detection.get(key)))
+                        return 1
         if args.write:
             with open(ATTACK_OUT, "w", encoding="utf-8") as handle:
                 json.dump(detection, handle, indent=2, sort_keys=True)
                 handle.write("\n")
             print("wrote %s" % os.path.relpath(ATTACK_OUT, ROOT))
+    if args.check:
+        print("ok   %s and %s are what this script produces now"
+              % (os.path.relpath(OUT, ROOT), os.path.relpath(ATTACK_OUT, ROOT)))
     return 0
 
 
