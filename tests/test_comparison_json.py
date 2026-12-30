@@ -39,10 +39,16 @@ class Generated(unittest.TestCase):
         self.assertEqual(sum(row["chainsaw_detections"] for row in rows),
                          self.built["totals"]["chainsaw_detections"])
 
-    def test_the_published_totals_are_69_events_10_alerts_20_detections(self):
-        self.assertEqual(69, self.built["totals"]["events"])
-        self.assertEqual(10, self.built["totals"]["loghawk_alerts"])
-        self.assertEqual(20, self.built["totals"]["chainsaw_detections"])
+    def test_the_published_totals_are_the_ones_the_runs_recorded(self):
+        """Read from results/comparison.json, not remembered.
+
+        This test said 10 alerts until a rule was added and the run said 11: a typed
+        total is the same fault as a typed pair, and it fails a day late.
+        """
+        source = json.load(open(os.path.join(ROOT, "results", "comparison.json"), encoding="utf-8"))
+        self.assertEqual(source["loghawk"]["events"], self.built["totals"]["events"])
+        self.assertEqual(source["loghawk"]["alerts"], self.built["totals"]["loghawk_alerts"])
+        self.assertEqual(source["chainsaw"]["detections"], self.built["totals"]["chainsaw_detections"])
 
     def test_chainsaw_is_recorded_with_the_version_and_rule_count_it_ran_with(self):
         chainsaw = self.built["chainsaw"]
