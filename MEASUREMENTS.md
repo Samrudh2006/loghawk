@@ -3,7 +3,7 @@
 Every rate this project states, with the file it comes from. Cite this file rather
 than a page: the pages are prose and change, this table is generated from the run.
 
-Source: `eval/results.json`, written by `python3 -m eval.run_eval` at 2026-12-30 00:38 UTC, rules sha256 `4bce178b4ff04bf9`.
+Source: `eval/results.json`, written by `python3 -m eval.run_eval` at 2026-12-30 00:47 UTC, rules sha256 `9988cebef31aa455`.
 
 | suite | metric | value | what the value counts |
 | --- | --- | --- | --- |

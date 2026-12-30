@@ -52,7 +52,7 @@ class Figures(unittest.TestCase):
                 self.assertGreater(len(figure["note"]), 40, figure["name"])
 
     def test_the_published_values_are_the_ones_the_pages_print(self):
-        self.assertEqual("70", self.by_name["Rules in the rule set"]["value"])
+        self.assertEqual("71", self.by_name["Rules in the rule set"]["value"])
         self.assertEqual("1.000", self.by_name["CSIC precision"]["value"])
         self.assertEqual("0.9628", self.by_name["CSIC recall"]["value"])
         self.assertEqual("39,339", self.by_name["ATT&CK capture events"]["value"])
