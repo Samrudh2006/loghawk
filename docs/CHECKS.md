@@ -298,7 +298,11 @@ gate through a pipe: a run's own machinery must not be able to alter the thing i
 
 **A generator longer than the command window runs detached, and the window stops mattering.**
 `eval/run_eval.py` takes about two minutes on this box. Four foreground attempts were killed
-at 110, 112, 114 and 116 seconds; the same run detached finished in under 75. The form is:
+at 110, 112, 114 and 116 seconds; the same run started detached and finished inside the same
+call in under 75. It is worth being exact about what that shows: the run completed within the
+call, it does not survive the call - a detached child is terminated when the bash call returns,
+measured by two other lanes on this box. So the form below buys a poll and an exit code inside
+one call, not immortality:
 
 ```
 nohup sh -c 'cd /workspace/loghawk && python3 -m eval.run_eval --data datasets --out eval \
@@ -322,3 +326,14 @@ applies exactly the corrections the check would demand - same patterns, same gro
 repair cannot use a different rule than the one that catches the next drift. Proven both
 ways: a stale count is flagged, `--write` repairs it, and the file comes back byte-identical
 to the committed one.
+
+**A hook runs only when the commit command names it, so the commit path is a script.**
+This environment injects `core.hooksPath=/dev/null` through `GIT_CONFIG_PARAMETERS`, and a later
+`-c` on the same command line beats it: `git config --get core.hooksPath` returns `/dev/null`,
+while a commit passing `-c core.hooksPath=.githooks` prints the hook's own lines. So the hook is
+dead unless it is named, which makes enforcement opt-in per command by a flag someone has to
+remember. `scripts/commit.sh` is that memory: it exports both identities so they cannot be typed
+wrong, names the hooks path, runs `check_commit_identity.py --staged-identity` and
+`check_staged.py --intends` itself, commits, and reads the commit back. The refusal is proved by
+running the identity check with a deliberately wrong name, which exits 1 and prints both the wrong
+email and the wrong name. The hook stays wired for clones where hooks run by default.
