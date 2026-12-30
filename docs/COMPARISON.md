@@ -125,6 +125,42 @@ to the tables above: the captures did not change, and the 24 rules added since t
 at the same `.evtx` files, and the XML conversion is no longer a step in the
 comparison at all - the committed XML files are the rule fixtures, not the input.
 
+## What one detection is worth: volume against grouping
+
+The counts above say how much each tool emits. They do not say what one item is
+worth, and that is the difference a reader actually cares about. Measured on the
+same run, from `results/comparison.json`:
+
+| Measure | Chainsaw 2.18.1 | LogHawk (71 rules) |
+| --- | --- | --- |
+| Output items | 20 detections | 10 alerts, grouped into 6 incidents |
+| Distinct rules that fired | 12 | 10 |
+| Events behind those items | 13 documents | 10 events |
+| Largest item | 1 event | 5 alerts in one incident |
+| Items holding more than one event | 0 | 1 |
+
+Chainsaw's `hunt` has no correlation layer: every one of the 20 detections carries
+exactly one document, so 12 rules over 13 events are printed as 20 rows, four of them
+the same behaviour (`Use NTFS Short Name in Command Line`) on the same host. LogHawk
+prints 10 alerts and then 6 incidents, and one of those incidents holds five alerts:
+on `MSEDGEWIN10` between 21:57:36 and 21:58:17 an 8.3-path `rundll32` launch, a
+`cmd.exe` wrapping `schtasks`, a scheduled task registered from a temp XML, and two
+more `rundll32` loads become one ticket instead of five rows.
+
+Where Chainsaw wins on this run: twelve distinct rules fired against LogHawk's ten,
+and one of the twelve, `Potentially Suspicious Execution From Parent Process In Public
+Folder`, has no LogHawk rule behind it at all. That is a real gap of one behaviour on
+these captures, not a volume artefact, and it is the shape of the breadth argument
+above. Where LogHawk wins: the 1102 log clear inside the Kerberos capture is one
+LogHawk alert and zero Chainsaw detections, and Chainsaw's 20 rows cover 13 events
+where LogHawk's 10 alerts cover 10.
+
+Reproducibility: re-run on 30 December 2026 at the same pins (Chainsaw 2.18.1,
+SigmaHQ `r2026-01-01` at `478120e`, captures at `4ceed2f`), the numbers are the ones
+above - 20 detections on 13 documents, 10 alerts, 6 incidents. The published counts
+are re-runnable from a named commit, and `results/comparison.json` records the pins
+the run was made at rather than describing them.
+
 ## Where Chainsaw still wins
 
 * **Breadth.** 2,349 Sigma rules against 46 LogHawk rules (46 at the time of the runs above; the tree carries 70 today, and the re-run on 29 December 2026 uses them). Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
@@ -133,7 +169,7 @@ comparison at all - the committed XML files are the rule fixtures, not the input
 
 ## Where LogHawk holds its ground
 
-* **Alert volume per event.** 10 scored, correlated, ticketed alerts against 20 raw hits on the same 69 events, and the 10 are one per behaviour rather than one per Sigma rule that happens to match the same document.
+* **Grouping, not just volume.** 10 scored alerts collapse into 6 incidents on the same 69 events, while 20 Chainsaw detections stay 20 separate items covering 13 events: no Chainsaw item holds more than one event. The count is in `results/comparison.json` and in the section above.
 * **Every rule is pinned by a real sample.** 67 of the 70 rules have a fixture from these captures or the other public sets, and CI fails when that changes. The three without one have a documented reason each: `LH-WEB-010` cannot be exercised by widening its pattern, `LH-LNX-003`'s Cowrie JSON has no parser to feed it, and `LH-LNX-004`'s candidate captures were refused as synthetic rather than used to make a number.
 * **Measured quality.** Chainsaw's precision on these captures cannot be measured because the captures are attack-only; LogHawk's web and log-anomaly numbers are measured on labelled data (see the README). That is not a win over Chainsaw, it is a different claim, and it is the one this project makes.
 

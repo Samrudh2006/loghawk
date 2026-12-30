@@ -5,6 +5,90 @@
  "measurement_generated": "2026-12-30 00:47 UTC",
  "figures": [
   {
+   "name": "Chainsaw detections on the six captures",
+   "value": "20",
+   "file": "results/comparison.json",
+   "keys": [
+    "chainsaw.detections"
+   ],
+   "computed": 20,
+   "note": "chainsaw hunt, SigmaHQ r2026-01-01, EVTX-ATTACK-SAMPLES 4ceed2f",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Events behind those Chainsaw detections",
+   "value": "13",
+   "file": "results/comparison.json",
+   "keys": [
+    "chainsaw.documents_with_a_detection"
+   ],
+   "computed": 13,
+   "note": "one detection is one rule on one event, so this is below the detection count",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Chainsaw rules that fired",
+   "value": "12",
+   "file": "results/comparison.json",
+   "keys": [
+    "chainsaw.distinct_rules_fired"
+   ],
+   "computed": 12,
+   "note": "distinct Sigma rules behind the detections",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Largest number of events in one Chainsaw detection",
+   "value": "1",
+   "file": "results/comparison.json",
+   "keys": [
+    "chainsaw.max_documents_per_detection"
+   ],
+   "computed": 1,
+   "note": "chainsaw hunt has no correlation layer; measured on the same run",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "LogHawk alerts on the same six captures",
+   "value": "10",
+   "file": "results/comparison.json",
+   "keys": [
+    "loghawk.alerts"
+   ],
+   "computed": 10,
+   "note": "same six .evtx, same 69 events",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "LogHawk incidents",
+   "value": "6",
+   "file": "results/comparison.json",
+   "keys": [
+    "loghawk.incidents"
+   ],
+   "computed": 6,
+   "note": "alerts grouped into tickets by host, time and entities",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Alerts in the largest LogHawk incident",
+   "value": "5",
+   "file": "results/comparison.json",
+   "keys": [
+    "loghawk.max_alerts_in_one_incident"
+   ],
+   "computed": 5,
+   "note": "the rundll32/schtasks chain on one host inside 41 seconds",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Rules in the rule set",
    "value": "71",
    "file": "eval/results.json",

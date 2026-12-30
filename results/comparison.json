@@ -1,0 +1,111 @@
+{
+  "pins": {
+    "chainsaw": "2.18.1",
+    "chainsaw_release_url": "https://github.com/WithSecureOpenSource/chainsaw/releases/download/v2.18.1/chainsaw_x86_64-unknown-linux-gnu.tar.gz",
+    "sigma_tag": "r2026-01-01",
+    "sigma_commit": "478120e7d22edaf66b7f72a12a11a6678b426424",
+    "sigma_rules_windows_files": 2379,
+    "captures_repo": "sbousseaden/EVTX-ATTACK-SAMPLES",
+    "captures_commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
+    "loghawk_head": "39fc3cdfe5818d908211e55bef6936f9928ff552",
+    "measured_at": "2026-12-30"
+  },
+  "chainsaw": {
+    "detections": 20,
+    "documents_with_a_detection": 13,
+    "distinct_rules_fired": 12,
+    "max_documents_per_detection": 1,
+    "rules_loaded": 2349,
+    "rules_not_loaded": 30,
+    "per_capture": {
+      "4794_DSRM_password_change_t1098.evtx": {
+        "detections": 1,
+        "documents": 1,
+        "rules": 1
+      },
+      "CA_DCSync_4662.evtx": {
+        "detections": 6,
+        "documents": 3,
+        "rules": 2
+      },
+      "CA_hashdump_4663_4656_lsass_access.evtx": {
+        "detections": 3,
+        "documents": 2,
+        "rules": 2
+      },
+      "kerberos_pwd_spray_4771.evtx": {
+        "detections": 0,
+        "documents": 0,
+        "rules": 0
+      },
+      "rundll32_cmd_schtask.evtx": {
+        "detections": 9,
+        "documents": 6,
+        "rules": 6
+      },
+      "sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx": {
+        "detections": 1,
+        "documents": 1,
+        "rules": 1
+      }
+    }
+  },
+  "loghawk": {
+    "events": 69,
+    "alerts": 10,
+    "incidents": 6,
+    "max_alerts_in_one_incident": 5,
+    "incident_alert_counts": [
+      1,
+      1,
+      1,
+      1,
+      5,
+      1
+    ],
+    "rules_fired": 10,
+    "per_capture": {
+      "4794_DSRM_password_change_t1098.evtx": {
+        "events": 1,
+        "alerts": 1,
+        "incidents": 1
+      },
+      "CA_DCSync_4662.evtx": {
+        "events": 3,
+        "alerts": 1,
+        "incidents": 1
+      },
+      "CA_hashdump_4663_4656_lsass_access.evtx": {
+        "events": 2,
+        "alerts": 1,
+        "incidents": 1
+      },
+      "kerberos_pwd_spray_4771.evtx": {
+        "events": 12,
+        "alerts": 1,
+        "incidents": 1
+      },
+      "rundll32_cmd_schtask.evtx": {
+        "events": 50,
+        "alerts": 5,
+        "incidents": 1
+      },
+      "sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx": {
+        "events": 1,
+        "alerts": 1,
+        "incidents": 1
+      }
+    }
+  },
+  "reproduced": {
+    "published_run": "docs/COMPARISON.md, re-run of 29 December 2026",
+    "chainsaw_detections_match": true,
+    "chainsaw_documents_match": true,
+    "loghawk_alerts_match": true
+  },
+  "commands": [
+    "python scripts/fetch_evtx_corpus.py",
+    "chainsaw hunt datasets/raw/evtx-attack-samples -s sigma/rules/windows -m sigma-event-logs-all.yml --json -o chainsaw.json",
+    "python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx"
+  ]
+}

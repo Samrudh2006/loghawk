@@ -30,10 +30,25 @@ RESULTS = "eval/results.json"
 SCALE = "bench/scale.json"
 STREAM = "eval/stream.json"
 MANY = "bench/many-files.json"
+COMPARISON = "results/comparison.json"
 
 # name, file, keys, note, format. The format is part of the figure: it is the string
 # a citation prints, and the page prints the same one.
 FIGURES = [
+    ("Chainsaw detections on the six captures", COMPARISON, ["chainsaw.detections"],
+     "chainsaw hunt, SigmaHQ r2026-01-01, EVTX-ATTACK-SAMPLES 4ceed2f", "{:,}", ""),
+    ("Events behind those Chainsaw detections", COMPARISON, ["chainsaw.documents_with_a_detection"],
+     "one detection is one rule on one event, so this is below the detection count", "{:,}", ""),
+    ("Chainsaw rules that fired", COMPARISON, ["chainsaw.distinct_rules_fired"],
+     "distinct Sigma rules behind the detections", "{:,}", ""),
+    ("Largest number of events in one Chainsaw detection", COMPARISON, ["chainsaw.max_documents_per_detection"],
+     "chainsaw hunt has no correlation layer; measured on the same run", "{:,}", ""),
+    ("LogHawk alerts on the same six captures", COMPARISON, ["loghawk.alerts"],
+     "same six .evtx, same 69 events", "{:,}", ""),
+    ("LogHawk incidents", COMPARISON, ["loghawk.incidents"],
+     "alerts grouped into tickets by host, time and entities", "{:,}", ""),
+    ("Alerts in the largest LogHawk incident", COMPARISON, ["loghawk.max_alerts_in_one_incident"],
+     "the rundll32/schtasks chain on one host inside 41 seconds", "{:,}", ""),
     # name, file, keys, note, format, hub label (empty when the hub does not cite it)
     ("Rules in the rule set", RESULTS, ["rules_loaded"],
      "rules/*.json, one rule per object, reviewed like code", "{:,}", ""),
