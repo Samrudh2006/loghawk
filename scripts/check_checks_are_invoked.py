@@ -30,6 +30,27 @@ WAIVERS = {
         "the committed run and the pages that quote it instead",
     "scripts/check_all.py":
         "it is the runner, not a guard",
+    "scripts/score_linux.py":
+        "check_published_analyses.py runs its --check as the declared writer of "
+        "results/linux-benign.json and results/linux-attack.json; the invocation is a "
+        "subprocess by path, so this scan cannot see it",
+    "scripts/import_sigma.py":
+        "check_published_analyses.py runs its --check as the declared writer of "
+        "results/sigma-import.json, by path rather than by name",
+    "scripts/check_test_count.py":
+        "it is itself a check_*.py, so check_all reaches it directly",
+    "scripts/size_sigma_channels.py":
+        "check_published_analyses.py runs its --check as the declared writer of "
+        "results/sigma-channels.json, by path rather than by name",
+    "scripts/measure_sigma_fields.py":
+        "check_published_analyses.py runs its --check as the declared writer of "
+        "results/sigma-fields.json, by path rather than by name",
+    "scripts/verify_sigma_import.py":
+        "check_published_analyses.py runs its --check as the declared writer of "
+        "results/sigma-import-fixture.json, by path rather than by name",
+    "scripts/analyse_hdfs_recall.py":
+        "check_published_analyses.py runs its --check as the declared writer of "
+        "results/hdfs-recall.json, by path rather than by name",
     "scripts/bench_weblog_ts.py":
         "its --check re-measures wall time, which cannot pass on a loaded box - the "
         "same run took 1.3s and then 17s twenty minutes later while this was written; "
