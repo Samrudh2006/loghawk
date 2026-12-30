@@ -24,7 +24,7 @@ corpus.
 
 68 of the 71 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
 
-No pinned sample: `LH-LNX-003`, `LH-LNX-004`, `LH-WEB-010`.
+No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appears in the downloaded captures; `LH-LNX-004` - no cron line appears in the downloaded captures; `LH-WEB-010` - the CSIC attack set contains no format-string or oversized-parameter probe.
 
 | Rule | What it detects | Severity | Benign alerts | Files | Events per alert | Real sample | What the rule says would make it fire |
 | --- | --- | --- | --- | --- | --- | --- | --- |

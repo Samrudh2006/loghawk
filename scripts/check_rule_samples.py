@@ -38,6 +38,12 @@ def measure() -> dict:
         sequences = json.load(handle)
     with open(EXCEPTIONS, encoding="utf-8") as handle:
         exceptions = json.load(handle)["rules"]
+    # A rule exempted without a reason is an exemption nobody can check, so the
+    # reason is part of what the exemption means rather than a comment beside it.
+    unreasoned = sorted(rid for rid, why in exceptions.items() if not str(why).strip())
+    if unreasoned:
+        raise SystemExit("these rules are exempt from a sample with no reason written: %s"
+                         % ", ".join(unreasoned))
     pinned = sorted(set(rules) & (set(samples) | set(sequences)))
     return {
         "rules": len(rules),

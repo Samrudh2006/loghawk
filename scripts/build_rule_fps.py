@@ -23,6 +23,7 @@ RULES = os.path.join(ROOT, "rules", "*.json")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
 SAMPLES = os.path.join(ROOT, "tests", "fixtures", "rule_samples.json")
 SEQUENCES = os.path.join(ROOT, "tests", "fixtures", "rule_sequences.json")
+EXCEPTIONS = os.path.join(ROOT, "tests", "fixtures", "coverage_exceptions.json")
 OUT = os.path.join(ROOT, "docs", "RULE-FALSE-POSITIVES.md")
 
 HEADER = """# LogHawk: false positives per rule
@@ -122,8 +123,25 @@ def build() -> str:
                  " none, and for those the count below is the whole of their measured record."
                  % (len(rules) - len(missing), len(rules), len(missing)))
     if missing:
+        # A count of three is not an explanation. Each of these rules was searched
+        # for in the downloaded captures and not found, and the reason is a fact
+        # about the corpus rather than about the rule - so it is written per rule,
+        # from the same file the regression test asserts against.
+        reasons = {}
+        try:
+            exceptions = json.load(open(EXCEPTIONS, encoding="utf-8"))
+            reasons = exceptions.get("rules", {}) if isinstance(exceptions, dict) else {}
+        except OSError:
+            reasons = {}
         lines.append("")
-        lines.append("No pinned sample: %s." % ", ".join("`%s`" % rid for rid in missing))
+        lines.append("No pinned sample, and why: %s."
+                     % "; ".join("`%s` - %s" % (rid, reasons.get(rid, "no reason recorded"))
+                                 for rid in missing))
+        unreasoned = [rid for rid in missing if not reasons.get(rid)]
+        if unreasoned:
+            lines.append("")
+            lines.append("**%s has no written reason**, which the regression test does not allow."
+                         % ", ".join("`%s`" % rid for rid in unreasoned))
     lines.append("")
     lines.append("| Rule | What it detects | Severity | Benign alerts | Files | Events per alert "
                  "| Real sample | What the rule says would make it fire |")
