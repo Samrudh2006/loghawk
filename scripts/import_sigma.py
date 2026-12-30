@@ -406,10 +406,14 @@ def _cache_key(sigma_dir: str) -> str:
     except OSError:
         head = ""
     if not head:
-        newest = max((os.path.getmtime(os.path.join(root, name))
-                      for root, _, names in os.walk(os.path.join(sigma_dir, "rules"))
-                      for name in names if name.endswith(".yml")), default=0.0)
-        head = "mtime:%.0f" % newest
+        # No commit to name, so name the bytes. A timestamp would be defeated by a
+        # same-size edit that keeps its mtime, which is the fault that made git's
+        # own stat cache call a modified file clean on this box.
+        content = hashlib.sha256()
+        for path in sorted(glob.glob(os.path.join(sigma_dir, "rules", "**", "*.yml"), recursive=True)):
+            content.update(os.path.relpath(path, sigma_dir).encode("utf-8"))
+            content.update(hashlib.sha256(open(path, "rb").read()).digest())
+        head = "content:" + content.hexdigest()
     digest.update(head.encode("utf-8"))
     return digest.hexdigest()
 
