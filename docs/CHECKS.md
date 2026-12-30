@@ -337,3 +337,15 @@ wrong, names the hooks path, runs `check_commit_identity.py --staged-identity` a
 `check_staged.py --intends` itself, commits, and reads the commit back. The refusal is proved by
 running the identity check with a deliberately wrong name, which exits 1 and prints both the wrong
 email and the wrong name. The hook stays wired for clones where hooks run by default.
+
+**One cell cannot hold two facts.** The unseen page's table said `| Rules loaded | N |`, and two guards
+owned that one cell: `check_rule_count.py` required it to equal the rule set in the repository, and
+`build_unseen_page.py --check` required it to equal the rule count the measurement ran with. A rule
+addition without re-measuring made both demand different values for the same line, and no regeneration
+order satisfied both. Neither guard was wrong - the cell was carrying two facts. The table now states
+the current set, which is what a reader checking the page against the rules expects, and a sentence
+below it says what the measurement was taken with ("was taken with 70 rules"). The measurement owns
+its provenance; the repository owns the current count. The alternative - re-running a load-dependent
+measurement on every rule addition - was tried and rejected: it moved 4,762, 4,782 and 95.837 alerts
+per 1,000 across six surfaces for no reason anyone chose, and makes an unrelated machine's speed part
+of every rule commit.

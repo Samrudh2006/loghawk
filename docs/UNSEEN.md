@@ -30,6 +30,14 @@ traffic, from the same rules that score 1.0000 precision on CSIC.  LH-WEB-006 ac
 
 The alerts that do fire are listed by rule in `eval/unseen.json`.
 
+Two different facts live in that table and this sentence, and they are stated apart
+on purpose. The table's rule count is the set the repository carries today, which is
+what a reader checking this page against the rules expects; the measurement itself
+was taken with 70 rules. A rule added since then is not part of
+what this run measured, and saying so in words is more honest than letting one number
+mean both things at once - which is what a single cell did until it made two guards
+demand different values for the same line.
+
 ## 2. Attacks held out on purpose: the honest number is zero
 
 11 techniques have no rule written for them. Each is a public capture,
