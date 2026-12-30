@@ -356,3 +356,16 @@ load, and loading the page from the page itself is a same-document navigation th
 Its prerequisite is a Chrome binary (`google-chrome`, `google-chrome-stable` or `chromium` on PATH),
 which it names in the module docstring and in the skip message when it is absent, so a runner without
 one reports "could not check" rather than a quiet pass. The CI image has one, so the guard runs there.
+
+**A cold corpus cache is a cost, not a regression.** The Windows benign scan caches one result
+per file under `datasets/raw/evtx-baseline/.scan-cache*.json`, keyed on the rule set that
+produced it, because a cached count is only valid for the rules that made it. Two consequences
+worth knowing before reading a slow run as a fault. The **shipped-rules** cache goes cold on
+every rule addition, so the first check after adding a rule takes about a hundred seconds and
+then seconds thereafter. And a cache that is **partially** warm - 567 of 680 files, say - is
+indistinguishable from a cold one by looking at it: the count of files cached is the only
+signal, and the run that fills it writes as it goes, so it advances in slices of one run rather
+than by a flag. A run that dies inside a file writes nothing for that file and leaves the count
+where it was, which reads identically to a run that is working slowly; the two huge Sysmon logs
+are why the published measurement excludes them by name, and a check that does not use the same
+exclusion is comparing two different measurements rather than checking one.
