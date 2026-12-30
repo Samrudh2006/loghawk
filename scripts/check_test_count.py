@@ -85,6 +85,9 @@ def repair(text: str, index_html: str | None, count: int) -> tuple[str, str | No
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
+    # Its default mode already compares; the flag exists so a gate can name what
+    # it wants rather than depending on a default that could change.
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
 
     live = collected()

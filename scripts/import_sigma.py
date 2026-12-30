@@ -387,11 +387,33 @@ def scan(directory: str) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sigma", required=True, help="a SigmaHQ/sigma checkout")
+    parser.add_argument("--sigma", default="/tmp/sigma", help="a SigmaHQ/sigma checkout")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true",
+                        help="recompute and compare with the committed results file")
     args = parser.parse_args(argv)
+    if not os.path.isdir(args.sigma):
+        # 3 is this repository's "cannot examine here" exit, so a gate counts it
+        # apart from a stale file rather than reading it as a failure.
+        print("skip needs a SigmaHQ checkout at %s (git clone --depth 1 "
+              "https://github.com/SigmaHQ/sigma.git)" % args.sigma)
+        return 3
     result = scan(args.sigma)
     converted = result.pop("converted")
+    if args.check:
+        if not os.path.exists(OUT):
+            print("skip no committed %s to compare against" % os.path.relpath(OUT, ROOT))
+            return 3
+        committed = json.load(open(OUT, encoding="utf-8"))
+        if committed != result:
+            for key in sorted(set(committed) | set(result)):
+                if committed.get(key) != result.get(key):
+                    print("FAIL %s: %r is %r in the committed file and %r now"
+                          % (os.path.relpath(OUT, ROOT), key, committed.get(key), result.get(key)))
+                    break
+            return 1
+        print("ok   %s is what this script produces now" % os.path.relpath(OUT, ROOT))
+        return 0
     if args.write:
         with open(OUT, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, sort_keys=False)
