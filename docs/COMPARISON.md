@@ -13,7 +13,7 @@ An honest comparison on the same events, run twice, with pinned versions. It is 
 | LogHawk, first run | commit `bcb2a75`, 38 rules | `python -m loghawk.cli triage` |
 | LogHawk, second run | commit `7c81b1d`, 46 rules | `python -m loghawk.cli triage` |
 | EVTX to XML for LogHawk | `python-evtx` 0.7.4 | `pip install python-evtx`; used for the first two runs only, because LogHawk reads `.evtx` itself now and the re-run below reads the binaries |
-| LogHawk, re-run (29 Dec 2026) | commit `c6651b2`, 70 rules | `python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx` |
+| LogHawk, re-run (30 Dec 2026) | commit `3ee4b2f`, 72 rules | `python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx` |
 
 Chainsaw reads EVTX natively. LogHawk reads `.evtx` with its own reader today; the
 XML conversion below is how the first two runs were made, and the converted files are
@@ -108,15 +108,15 @@ python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --o
 Run on 29 December 2026 at Chainsaw 2.18.1 and SigmaHQ `r2026-01-01`, on the
 binaries themselves:
 
-| Capture | Chainsaw 2.18.1 detections | LogHawk alerts (70 rules) | LogHawk techniques |
+| Capture | Chainsaw 2.18.1 detections | LogHawk alerts (72 rules) | LogHawk techniques |
 | --- | --- | --- | --- |
 | `4794_DSRM_password_change_t1098.evtx` | 1 | 1 | T1098 |
 | `CA_DCSync_4662.evtx` | 6 | 1 | T1003.006 |
 | `CA_hashdump_4663_4656_lsass_access.evtx` | 3 | 1 | T1003.001 |
 | `kerberos_pwd_spray_4771.evtx` | 0 | 1 | T1070.001 |
-| `rundll32_cmd_schtask.evtx` | 9 | 5 | T1036.005, T1053.005, T1059.003, T1218.011, T1564.004 |
+| `rundll32_cmd_schtask.evtx` | 9 | 6 | T1036.005, T1053.005, T1059.003, T1218.011, T1564.004 |
 | `sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx` | 1 | 1 | T1003.001 |
-| **Total** | **20 detections on 13 documents** | **10** | **9 technique tags** |
+| **Total** | **20 detections on 13 documents** | **11** | **9 technique tags** |
 
 `[!] Loaded 2349 detection rules (30 not loaded)` on that run, the same line the
 first run printed. Every Chainsaw number and every LogHawk alert count is identical
@@ -133,50 +133,56 @@ same run, from `results/comparison.json`:
 
 | Measure | Chainsaw 2.18.1 | LogHawk (71 rules) |
 | --- | --- | --- |
-| Output items | 20 detections | 10 alerts, grouped into 6 incidents |
+| Output items | 20 detections | 11 alerts, grouped into 6 incidents |
 | Distinct rules that fired | 12 | 10 |
-| Events behind those items | 13 documents | 10 events |
-| Largest item | 1 event | 5 alerts in one incident |
+| Events behind those items | 13 documents | 11 events |
+| Largest item | 1 event | 6 alerts in one incident |
 | Items holding more than one event | 0 | 1 |
 
 Chainsaw's `hunt` has no correlation layer: every one of the 20 detections carries
 exactly one document, so 12 rules over 13 events are printed as 20 rows, four of them
 the same behaviour (`Use NTFS Short Name in Command Line`) on the same host. LogHawk
-prints 10 alerts and then 6 incidents, and one of those incidents holds five alerts:
+prints 11 alerts and then 6 incidents, and one of those incidents holds six alerts:
 on `MSEDGEWIN10` between 21:57:36 and 21:58:17 an 8.3-path `rundll32` launch, a
 `cmd.exe` wrapping `schtasks`, a scheduled task registered from a temp XML, and two
-more `rundll32` loads become one ticket instead of five rows.
+more `rundll32` loads become one ticket instead of six rows.
 
-Where Chainsaw wins on this run: twelve distinct rules fired against LogHawk's ten,
-and one of the twelve, `Potentially Suspicious Execution From Parent Process In Public
-Folder`, has no LogHawk rule behind it at all. That is a real gap of one behaviour on
-these captures, not a volume artefact, and it is the shape of the breadth argument
-above. Where LogHawk wins: the 1102 log clear inside the Kerberos capture is one
-LogHawk alert and zero Chainsaw detections, and Chainsaw's 20 rows cover 13 events
-where LogHawk's 10 alerts cover 10.
+Where Chainsaw won on the first run: twelve distinct rules fired against LogHawk's
+ten, and one of the twelve, `Potentially Suspicious Execution From Parent Process In
+Public Folder`, had no LogHawk rule behind it at all. That was a real gap of one
+behaviour, not a volume artefact, and it is closed: `LH-WIN-036` matches a parent
+process under `C:\Users\Public` and was written from this comparison. On the re-run
+below it raises the sixth alert in the rundll32 capture and joins the incident that was
+already open there, so a new detection arrived as more evidence on a ticket rather than
+as one more row. Where LogHawk wins: the 1102 log clear inside the Kerberos capture is
+one LogHawk alert and zero Chainsaw detections, and Chainsaw's 20 rows cover 13 events
+where LogHawk's 11 alerts cover 11.
 
 Reproducibility: re-run on 30 December 2026 at the same pins (Chainsaw 2.18.1,
-SigmaHQ `r2026-01-01` at `478120e`, captures at `4ceed2f`), the numbers are the ones
-above - 20 detections on 13 documents, 10 alerts, 6 incidents. The published counts
-are re-runnable from a named commit, and `results/comparison.json` records the pins
-the run was made at rather than describing them.
+SigmaHQ `r2026-01-01` at `478120e`, captures at `4ceed2f`), Chainsaw returns the same
+20 detections on 13 documents it returned on 29 December, from the same bytes at the
+same upstream commit. LogHawk returns 11 alerts rather than 10, and the difference is
+named: `LH-WIN-036` did not exist on the earlier run, and it raises the sixth alert in
+the rundll32 capture. `results/comparison.json` records the pins, both runs, and the
+per-capture counts, so the difference between them is a rule that was added rather
+than a number that drifted.
 
 ## Where Chainsaw still wins
 
-* **Breadth.** 2,349 Sigma rules against 46 LogHawk rules (46 at the time of the runs above; the tree carries 70 today, and the re-run on 29 December 2026 uses them). Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
+* **Breadth.** 2,349 Sigma rules against 46 LogHawk rules (46 at the time of the first runs; the tree carries 72 today, and the re-run uses them). Two of the six captures are still covered by a single LogHawk rule each, while Chainsaw files three detections on the hashdump capture and six on the DCSync capture for the same events.
 * **A mature EVTX parser.** Chainsaw's reader is Rust, widely deployed and exercised on formats this one is not. LogHawk's EVTX reader is its own, checked against these six captures and the 1,026,289-event Windows benign corpus, which is a narrower claim than Chainsaw's.
 * **Community maintenance.** Sigma rules carry authors, references, status and false-positive notes; LogHawk's rule set is one person's.
 
 ## Where LogHawk holds its ground
 
-* **Grouping, not just volume.** 10 scored alerts collapse into 6 incidents on the same 69 events, while 20 Chainsaw detections stay 20 separate items covering 13 events: no Chainsaw item holds more than one event. The count is in `results/comparison.json` and in the section above.
-* **Every rule is pinned by a real sample.** 67 of the 70 rules have a fixture from these captures or the other public sets, and CI fails when that changes. The three without one have a documented reason each: `LH-WEB-010` cannot be exercised by widening its pattern, `LH-LNX-003`'s Cowrie JSON has no parser to feed it, and `LH-LNX-004`'s candidate captures were refused as synthetic rather than used to make a number.
+* **Grouping, not just volume.** 11 scored alerts collapse into 6 incidents on the same 69 events, while 20 Chainsaw detections stay 20 separate items covering 13 events: no Chainsaw item holds more than one event. The count is in `results/comparison.json` and in the section above.
+* **Every rule is pinned by a real sample.** 69 of the 72 rules have a fixture from these captures or the other public sets, and CI fails when that changes. The three without one have a documented reason each: `LH-WEB-010` cannot be exercised by widening its pattern, `LH-LNX-003`'s Cowrie JSON has no parser to feed it, and `LH-LNX-004`'s candidate captures were refused as synthetic rather than used to make a number.
 * **Measured quality.** Chainsaw's precision on these captures cannot be measured because the captures are attack-only; LogHawk's web and log-anomaly numbers are measured on labelled data (see the README). That is not a win over Chainsaw, it is a different claim, and it is the one this project makes.
 
 ## What this comparison does not say
 
 * It is six files and 69 events. It is a shape check, not a benchmark.
 * The Sigma rules were run as shipped, with the default mapping, no tuning and no filters for this environment. A tuned Chainsaw deployment would do better.
-* These captures are attack-dense, so LogHawk's 10 alerts on 69 events is about 145 per 1,000 events, far above the 2.5 per 1,000 it produces on the broader ATT&CK suite. Do not read that as its normal alert rate.
+* These captures are attack-dense, so LogHawk's 11 alerts on 69 events is about 159 per 1,000 events, far above the 2.5 per 1,000 it produces on the broader ATT&CK suite. Do not read that as its normal alert rate.
 * LogHawk's alert on `kerberos_pwd_spray_4771.evtx` is a T1070.001 log-cleared detection. It fired because that file contains a log-cleared event, which is technically correct and practically unhelpful for the scenario. Count it as noise.
 * The rules that closed the gap were written while looking at these captures, so the second run is a regression check on those rules, not a blind test.

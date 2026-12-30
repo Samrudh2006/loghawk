@@ -7,8 +7,9 @@
     "sigma_rules_windows_files": 2379,
     "captures_repo": "sbousseaden/EVTX-ATTACK-SAMPLES",
     "captures_commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
-    "loghawk_head": "39fc3cdfe5818d908211e55bef6936f9928ff552",
-    "measured_at": "2026-12-30"
+    "loghawk_head": "29e4e6653ad2ade1dcdd44f32e0457f470118848",
+    "measured_at": "2026-12-30",
+    "loghawk_rules": 72
   },
   "chainsaw": {
     "detections": 20,
@@ -33,11 +34,6 @@
         "documents": 2,
         "rules": 2
       },
-      "kerberos_pwd_spray_4771.evtx": {
-        "detections": 0,
-        "documents": 0,
-        "rules": 0
-      },
       "rundll32_cmd_schtask.evtx": {
         "detections": 9,
         "documents": 6,
@@ -47,23 +43,28 @@
         "detections": 1,
         "documents": 1,
         "rules": 1
+      },
+      "kerberos_pwd_spray_4771.evtx": {
+        "detections": 0,
+        "documents": 0,
+        "rules": 0
       }
     }
   },
   "loghawk": {
     "events": 69,
-    "alerts": 10,
+    "alerts": 11,
     "incidents": 6,
-    "max_alerts_in_one_incident": 5,
+    "max_alerts_in_one_incident": 6,
     "incident_alert_counts": [
       1,
       1,
       1,
       1,
-      5,
+      6,
       1
     ],
-    "rules_fired": 10,
+    "rules_fired": 11,
     "per_capture": {
       "4794_DSRM_password_change_t1098.evtx": {
         "events": 1,
@@ -87,7 +88,7 @@
       },
       "rundll32_cmd_schtask.evtx": {
         "events": 50,
-        "alerts": 5,
+        "alerts": 6,
         "incidents": 1
       },
       "sysmon_10_lsass_mimikatz_sekurlsa_logonpasswords.evtx": {
@@ -101,7 +102,8 @@
     "published_run": "docs/COMPARISON.md, re-run of 29 December 2026",
     "chainsaw_detections_match": true,
     "chainsaw_documents_match": true,
-    "loghawk_alerts_match": true
+    "loghawk_alerts_match": true,
+    "note": "re-run at 72 rules on 30 December 2026; the 71-rule run gave 10 alerts"
   },
   "commands": [
     "python scripts/fetch_evtx_corpus.py",

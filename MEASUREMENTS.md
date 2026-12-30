@@ -3,7 +3,7 @@
 Every rate this project states, with the file it comes from. Cite this file rather
 than a page: the pages are prose and change, this table is generated from the run.
 
-Source: `eval/results.json`, written by `python3 -m eval.run_eval` at 2026-12-30 00:47 UTC, rules sha256 `9988cebef31aa455`.
+Source: `eval/results.json`, written by `python3 -m eval.run_eval` at 2026-12-30 06:35 UTC, rules sha256 `f3c98b6a87e62b5e`.
 
 | suite | metric | value | what the value counts |
 | --- | --- | --- | --- |
@@ -15,12 +15,12 @@ Source: `eval/results.json`, written by `python3 -m eval.run_eval` at 2026-12-30
 | LogHub HDFS baseline | recall | 0.4928 | 34 of 69 anomalous test blocks |
 | LogHub HDFS baseline | precision | 1.0000 | 0 false positives on 1492 normal test blocks |
 | LogHub HDFS baseline | F1 | 0.6602 | from the two above |
-| MITRE ATT&CK captures | technique coverage | 1.0000 | 18 scenarios, 17 evaluable, 39339 events, 68 alerts |
-| MITRE ATT&CK captures | alerts per 1,000 events | 1.7 | 18 scenarios, 17 evaluable, 39339 events, 68 alerts |
-| Held-out ATT&CK techniques | coverage | 0.0000 | no rule was written for these; 11 techniques, 153824 events, 31 alerts, coverage 0/11 |
-| Held-out ATT&CK techniques | alerts per 1,000 events | 0.2 | 11 techniques, 153824 events, 31 alerts, coverage 0/11 |
+| MITRE ATT&CK captures | technique coverage | 1.0000 | 18 scenarios, 17 evaluable, 39339 events, 71 alerts |
+| MITRE ATT&CK captures | alerts per 1,000 events | 1.8 | 18 scenarios, 17 evaluable, 39339 events, 71 alerts |
+| Held-out ATT&CK techniques | coverage | 0.0000 | no rule was written for these; 11 techniques, 153824 events, 37 alerts, coverage 0/11 |
+| Held-out ATT&CK techniques | alerts per 1,000 events | 0.2 | 11 techniques, 153824 events, 37 alerts, coverage 0/11 |
 | Windows benign corpus | alerts per 1,000 events | 0.03 | 34 alerts over 1026289 events |
-| Windows benign corpus | rules fired | 11 of 35 | every alert on this corpus is a false positive by construction |
+| Windows benign corpus | rules fired | 11 of 36 | every alert on this corpus is a false positive by construction |
 
 ## Numbers in this repository that are not measurements
 
