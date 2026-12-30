@@ -1,12 +1,12 @@
 {
-  "rules": 71,
-  "pinned": 68,
+  "rules": 72,
+  "pinned": 69,
   "unpinned": 3,
   "exceptions": [
     "LH-LNX-003",
     "LH-LNX-004",
     "LH-WEB-010"
   ],
-  "single_event_samples": 58,
+  "single_event_samples": 59,
   "sequence_samples": 10
 }

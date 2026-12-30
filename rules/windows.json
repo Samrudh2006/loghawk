@@ -1158,5 +1158,37 @@
    "Check the account that ran it and whether that account has admin rights on the target.",
    "Look for the same source host reaching several targets in a short window, which is how a ransomware operator moves."
   ]
- }
+ },
+  {
+    "id": "LH-WIN-036",
+    "title": "A program in the Public folder launched another process",
+    "description": "A process whose parent image sits under C:\\Users\\Public ran something else. The Public folder is world-writable and every user can read it, so it is where a dropper that arrived as a user, not as an administrator, can leave a binary and have it start a signed system program: the parent is unsigned and disposable, the child is rundll32, cmd or a service host.",
+    "source": [
+      "windows",
+      "sysmon"
+    ],
+    "match": {
+      "event_type": "process_create",
+      "parent_process:regex": "(?i)\\\\users\\\\public\\\\"
+    },
+    "mitre": [
+      {
+        "id": "T1036.005",
+        "tactic": "Defense Evasion",
+        "name": "Masquerading: Match Legitimate Name or Location"
+      }
+    ],
+    "severity": "medium",
+    "confidence": 0.55,
+    "entity": "host",
+    "false_positives": [
+      "installers and updaters that stage a helper binary in C:\\Users\\Public and run it from there",
+      "a management script an administrator keeps in the shared Public folder"
+    ],
+    "response": [
+      "Read the parent image: a name ending in .tmp or an unsigned file is the finding, a vendor installer is not.",
+      "Check when the parent file was written and by which account.",
+      "Follow the child: rundll32, cmd or a script host launched from Public is the payload step, not the alert on its own."
+    ]
+  }
 ]

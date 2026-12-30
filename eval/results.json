@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-30 00:47 UTC",
+  "generated_at": "2026-12-30 06:35 UTC",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 71,
+  "rules_loaded": 72,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
@@ -260,7 +260,7 @@
     },
     {
       "name": "MITRE ATT&CK captures (technique coverage)",
-      "detail": "18 scenarios, 17 evaluable, 39339 events, 68 alerts",
+      "detail": "18 scenarios, 17 evaluable, 39339 events, 71 alerts",
       "precision": null,
       "recall": 1.0,
       "f1": null,
@@ -271,15 +271,16 @@
           "scenario": "T1003.001-sysmon",
           "name": "",
           "events": 7960,
-          "alerts": 8,
+          "alerts": 9,
           "priorities": {
-            "P4": 2,
+            "P4": 3,
             "P2": 3,
             "P3": 3
           },
           "first_event": "2020-11-03T15:50:18.511369",
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1055",
             "T1059.001",
             "T1059.003",
@@ -617,15 +618,16 @@
           "scenario": "T1548.002",
           "name": "",
           "events": 6715,
-          "alerts": 4,
+          "alerts": 5,
           "priorities": {
-            "P4": 2,
+            "P4": 3,
             "P2": 1,
             "P3": 1
           },
           "first_event": "2020-11-18T10:05:55.844961",
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1548.002",
@@ -641,15 +643,16 @@
           "scenario": "T1553.004",
           "name": "",
           "events": 6561,
-          "alerts": 4,
+          "alerts": 5,
           "priorities": {
-            "P4": 2,
+            "P4": 3,
             "P2": 1,
             "P3": 1
           },
           "first_event": "2020-11-03T15:51:10.750181",
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1553.004",
@@ -683,13 +686,13 @@
           "detected": true
         }
       ],
-      "alerts_per_1000_events": 1.7,
+      "alerts_per_1000_events": 1.8,
       "counts": {
         "scenarios": 18,
         "evaluable": 17,
         "detected": 17,
         "events": 39339,
-        "alerts": 68
+        "alerts": 71
       }
     },
     {
@@ -698,23 +701,24 @@
         "scenarios": 11,
         "detected": 0,
         "events": 153824,
-        "alerts": 31
+        "alerts": 37
       },
-      "detail": "11 techniques, 153824 events, 31 alerts, coverage 0/11",
+      "detail": "11 techniques, 153824 events, 37 alerts, coverage 0/11",
       "precision": null,
       "recall": 0.0,
       "f1": null,
       "coverage": 0.0,
-      "alerts_per_1000_events": 0.2,
+      "alerts_per_1000_events": 0.24,
       "scenarios": [
         {
           "technique": "T1003.002",
           "name": "held out (no rule targets it)",
           "scenario": "T1003.002",
           "events": 7016,
-          "alerts": 3,
+          "alerts": 4,
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1564.003"
@@ -727,9 +731,10 @@
           "name": "held out (no rule targets it)",
           "scenario": "T1036.003",
           "events": 6951,
-          "alerts": 3,
+          "alerts": 4,
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1564.003"
@@ -793,9 +798,10 @@
           "name": "held out (no rule targets it)",
           "scenario": "T1222.001",
           "events": 6868,
-          "alerts": 3,
+          "alerts": 4,
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1564.003"
@@ -808,9 +814,10 @@
           "name": "held out (no rule targets it)",
           "scenario": "T1485",
           "events": 9721,
-          "alerts": 4,
+          "alerts": 5,
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1564.003"
@@ -823,9 +830,10 @@
           "name": "held out (no rule targets it)",
           "scenario": "T1546.003",
           "events": 11867,
-          "alerts": 4,
+          "alerts": 5,
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1564.003"
@@ -850,9 +858,10 @@
           "name": "held out (no rule targets it)",
           "scenario": "T1562.004",
           "events": 14184,
-          "alerts": 5,
+          "alerts": 6,
           "detected_techniques": [
             "T1003.001",
+            "T1036.005",
             "T1059.001",
             "T1059.003",
             "T1564.003"
@@ -864,7 +873,7 @@
     },
     {
       "name": "Windows false positives (benign corpus)",
-      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 35 Windows rules fired.",
+      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 36 Windows rules fired.",
       "precision": null,
       "recall": null,
       "f1": null,
@@ -878,7 +887,7 @@
       "files": 682,
       "alerts": 34,
       "alerts_per_1000_events": 0.03,
-      "rules_in_family": 35,
+      "rules_in_family": 36,
       "rules_fired": 11,
       "per_rule": [
         {
@@ -1157,6 +1166,14 @@
           "rule": "LH-WIN-035",
           "title": "PsExec-style tool used to run a command on another host",
           "severity": "high",
+          "alerts": 0,
+          "files": 0,
+          "events_per_alert": null
+        },
+        {
+          "rule": "LH-WIN-036",
+          "title": "A program in the Public folder launched another process",
+          "severity": "medium",
           "alerts": 0,
           "files": 0,
           "events_per_alert": null
@@ -1441,8 +1458,11 @@
       ]
     }
   ],
-  "source_commit": "65857e0f72d7518477aa8eb42b949d67e431393a",
-  "quotable": true,
-  "rules_sha256": "9988cebef31aa455c58b79f10eb81f54fc752c1cfa4e18dd5b0a27153fdae994",
+  "source_commit": "76c5e0a6210c25c947782c25dda6c69487319c89",
+  "quotable": false,
+  "source_dirty": true,
+  "source_dirty_note": "uncommitted changes to: docs/data/alert-timeline.json, rules/windows.json, tests/fixtures/rule_samples.json, eval/suite-attack.json, eval/suite-csic.json",
+  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "rules_sha256": "f3c98b6a87e62b5ef5dba2a7b6bc1663674308416ae9a13e7371a5fd316d035b",
   "rules_files": 5
 }

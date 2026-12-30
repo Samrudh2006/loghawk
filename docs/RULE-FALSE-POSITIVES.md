@@ -18,11 +18,11 @@ from that rule: higher is quieter. A dash means the rule never fired on that
 corpus.
 
 
-## Windows rules on the benign corpus: 34 alerts from 11 of 35 rules
+## Windows rules on the benign corpus: 34 alerts from 11 of 36 rules
 
-34 alerts over 1,026,289 events is 0.03 per 1,000, and 24 of the 35 rules stayed completely silent on ordinary activity.
+34 alerts over 1,026,289 events is 0.03 per 1,000, and 25 of the 36 rules stayed completely silent on ordinary activity.
 
-68 of the 71 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
+69 of the 72 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
 
 No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appears in the downloaded captures; `LH-LNX-004` - no cron line appears in the downloaded captures; `LH-WEB-010` - the CSIC attack set contains no format-string or oversized-parameter probe.
 
@@ -64,6 +64,7 @@ No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appear
 | LH-WIN-033 | BITS job created or repurposed from the command line | medium | 0 | 0 | - | yes | a software deployment tool that stages installers with bitsadmin |
 | LH-WIN-034 | UAC bypass through a shell open command hijack | high | 0 | 0 | - | yes | an installer that registers a file association under HKCU |
 | LH-WIN-035 | PsExec-style tool used to run a command on another host | high | 0 | 0 | - | yes | an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates |
+| LH-WIN-036 | A program in the Public folder launched another process | medium | 0 | 0 | - | yes | installers and updaters that stage a helper binary in C:\Users\Public and run it from there |
 
 ## Web rules on the normal half of CSIC: 36000 requests
 
