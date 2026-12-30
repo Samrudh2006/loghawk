@@ -149,6 +149,43 @@ def accounted_tokens(loaded: int, collected: int | None) -> set[str]:
     return accounted | allowed
 
 
+def find_alert_block(node):
+    """The corpus entry that records the alert total and its rate per 1,000."""
+    if isinstance(node, dict):
+        if "alerts" in node and "alerts_per_1000_events" in node:
+            return node
+        for value in node.values():
+            found = find_alert_block(value)
+            if found:
+                return found
+    elif isinstance(node, list):
+        for value in node:
+            found = find_alert_block(value)
+            if found:
+                return found
+    return None
+
+
+def required_phrases():
+    """The phrases the page must state, each derived from the file that owns it.
+
+    (what, text) pairs. The guard and its test both read this list, so a probe can
+    no longer go stale the way a typed "19 of 34" did the day the Wazuh export moved
+    to 34 of 35: the test failed while the guard was right.
+    """
+    phrases = []
+    wazuh_path = os.path.join(ROOT, "interop", "wazuh", "wazuh-summary.json")
+    if os.path.exists(wazuh_path):
+        wazuh = json.load(open(wazuh_path, encoding="utf-8"))
+        phrases.append(("Wazuh export", "%d of %d" % (
+            wazuh["rules_exported"], wazuh["rules_in_loghawk_windows"])))
+    block = find_alert_block(json.load(open(RESULTS, encoding="utf-8")))
+    if block:
+        phrases.append(("alert total", "%d alerts in total" % block["alerts"]))
+        phrases.append(("alert rate", "%.2f per 1,000 events" % block["alerts_per_1000_events"]))
+    return phrases
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     page_path = PAGE
@@ -193,39 +230,12 @@ def main(argv: list[str] | None = None) -> int:
                 failures.append("the page states %s tests, the suite collects %d"
                                 % (value, collected))
 
-    # "19 of 34" is the Wazuh export's own pair, checked beside its label.
-    wazuh_path = os.path.join(ROOT, "interop", "wazuh", "wazuh-summary.json")
-    if os.path.exists(wazuh_path):
-        wazuh = json.load(open(wazuh_path, encoding="utf-8"))
+    # The Wazuh pair and the alert volume are checked beside their own words, from the
+    # files that own them: see required_phrases().
+    for what, text in required_phrases():
         checks += 1
-        pair = "%d of %d" % (wazuh["rules_exported"], wazuh["rules_in_loghawk_windows"])
-        if pair not in flat:
-            failures.append("the page does not state the Wazuh export as %r" % pair)
-
-    # The alert volume block is checked beside its own words: "34 alerts in total" and
-    # the rate per 1,000 events, from the corpus entry that records them.
-    def find_block(node):
-        if isinstance(node, dict):
-            if "alerts" in node and "alerts_per_1000_events" in node:
-                return node
-            for value in node.values():
-                found = find_block(value)
-                if found:
-                    return found
-        elif isinstance(node, list):
-            for value in node:
-                found = find_block(value)
-                if found:
-                    return found
-        return None
-
-    block = find_block(results)
-    if block:
-        for text, what in ((f"{block['alerts']} alerts in total", "alert total"),
-                           (f"{block['alerts_per_1000_events']:.2f} per 1,000 events", "alert rate")):
-            checks += 1
-            if text not in flat:
-                failures.append("the page does not state the %s as %r" % (what, text))
+        if text not in flat:
+            failures.append("the page does not state the %s as %r" % (what, text))
 
     # Every other number must come from the committed files.
     allowed = accounted_tokens(loaded, collected)

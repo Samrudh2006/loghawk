@@ -119,8 +119,8 @@ them is only visible if both are printed.
 **Partly superseded, 25 Dec 2026.** This entry treated the misses as unfixable
 without application context. They were mostly a rule gap: a form field renamed by
 one character, or a character in a field that never carries one. Three rules reading
-a request profile learned from benign traffic lift recall to 0.9628 on the held-out
-half at precision 1.000. See LH-25.
+a request profile learned from benign traffic lift held-out recall to 0.9628 at
+precision 1.000, from the 0.28 the payload rules reached on their own. See LH-25.
 
 ---
 
