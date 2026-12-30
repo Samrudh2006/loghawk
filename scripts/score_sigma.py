@@ -127,7 +127,7 @@ def score_attack_captures(rules) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--sigma", required=True, help="a SigmaHQ/sigma checkout")
+    parser.add_argument("--sigma", default="/tmp/sigma", help="a SigmaHQ/sigma checkout")
     parser.add_argument("--data", default=os.path.join(ROOT, "datasets"))
     # The committed measurement excludes the two Sysmon logs - 763 MB and 199 MB,
     # which do not finish inside a bounded command - so the default is the same
@@ -141,6 +141,12 @@ def main(argv=None) -> int:
 
     from eval import suites
 
+    if not os.path.isdir(args.sigma):
+        # 3 is this repository's "cannot examine here" exit, so a gate counts it
+        # apart from a stale file rather than reading it as a failure.
+        print("skip needs a SigmaHQ checkout at %s (git clone --depth 1 "
+              "https://github.com/SigmaHQ/sigma.git)" % args.sigma)
+        return 3
     rules, import_result = converted_rules(args.sigma)
     if not rules:
         raise SystemExit("no converted rules to score")
