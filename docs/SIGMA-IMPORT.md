@@ -32,17 +32,18 @@ one `scripts/measure_sigma_fields.py` saw in parsed events (310 field names over
 events across the committed captures and the ATT&CK corpus), and the record it writes,
 `results/sigma-fields.json`, is what `tests/test_import_sigma.py` checks the map against.
 Extending the map to the 35 refused fields the parser already fills took the import from
-197 to 341 rules with no change to the model, and the scoring run measured the added rules
-at zero extra alerts on 105,834 benign events (see [SIGMA-SCORING.md](SIGMA-SCORING.md)).
+197 to 341 rules with no change to the model. Adding `all_of` to the rule model - a
+conjunction of OR-groups, which one `any_of` and one `none_of` could not hold - took it to
+1,034, and `tests/test_import_sigma.py` covers both shapes of conjunction a condition can
+ask for.
 
 Two of the refusals are worth naming because they are the shape of the next two pieces of work.
-The largest group, 520 rules, need a condition of the form "A and B" where A and B are
-each a group of alternatives; `match` holds one `any_of` and one `none_of`, so that shape
-has no home yet. The log-source refusals are the honest statement that this engine reads
-Windows Security events and process creation, not the registry, file events, PowerShell
-script blocks or cloud audit logs: a rule imported against a source the parsers do not
-read is a rule that can never fire, and importing it would inflate a coverage number with
-dead rules.
+The largest single reason left is the alternative cap: 205 rules expand a selection past
+eight alternatives, which is a number to raise deliberately rather than by accident. The
+log-source refusals are the honest statement that this engine reads Windows Security
+events and process creation, not the registry, file events, PowerShell script blocks or
+cloud audit logs: a rule imported against a source the parsers do not read is a rule that
+can never fire, and importing it would inflate a coverage number with dead rules.
 
 Two cases the converter refuses rather than approximates, both caught by writing the
 test for the behaviour it was supposed to have:
@@ -53,32 +54,23 @@ test for the behaviour it was supposed to have:
   second value would replace the first and the rule would match more than it says, so it
   is refused.
 * `all of selection_*` where more than one selection can itself be an OR is a conjunction
-  of groups. Refused, not collapsed into one OR.
+  of groups, and becomes one `all_of` entry per group. Collapsing it into a single OR would
+  make the rule fire on either half, which is wider than the rule says.
 
-Scoring the converted rules on the same captures as the hand-written set is the next
-step, and it needs this number first: 197 rules is a set worth measuring, and the 2,966
-refusals are a work list rather than a gap in the count.
+The 1,034 converted rules are scored on the same captures as the hand-written set, and
+the 2,129 refusals are a work list rather than a gap in the count.
 
 ## Scored on the same captures as the hand-written set
 
-`scripts/score_sigma.py` runs those 197 converted rules over the corpora the 70 hand-written
-rules are already measured on, and runs the hand-written Windows rules over the same files in
-the same pass, so the comparison is like for like:
-
-| | hand-written Windows rules | converted SigmaHQ rules |
-| --- | --- | --- |
-| rules | 35 | 197 |
-| events | 105,834 | 105,834 |
-| alerts on benign activity | 22 | 169 |
-| alerts per 1,000 events | 0.21 | 1.60 |
-| rules that fired at least once | 4 | 20 |
-| ATT&CK captures alerted (of 6) | 6 | 1 |
-
-Two honest readings. The community rules are **7.6 times noisier** on ordinary Windows
-activity than the hand-written set, and on these six ATT&CK captures they catch one where
-the hand-written rules catch all six. That is not an argument that Sigma's rules are bad:
-it is what a generic rule set does on a corpus it was not written against, and it is
-measured on 1,034 of 3,163 rules, the subset this model can express at all.
+`scripts/score_sigma.py` runs the 1,034 converted rules over the corpora the hand-written
+rules are already measured on, and runs the hand-written Windows rules over the same files
+in the same pass, so the comparison is like for like. The current numbers, with the method
+and the per-rule table, are on [SIGMA-SCORING.md](SIGMA-SCORING.md); the four that matter
+here: the converted set fires **1.69 times per 1,000 benign Windows events** where the
+hand-written set fires 0.03, it alerts on **2 of the 6 ATT&CK captures** the hand-written
+rules alert on all of, and it reaches **6 of the 17 techniques** the hand-written set
+covers. The community rules are the noisier and shallower set on a corpus they were not
+written against, which is what a generic rule set is expected to be.
 
 The scan covers 680 of the corpus's 682 files. The two `Microsoft-Windows-Sysmon%4Operational.evtx`
 logs - 763 MB and 199 MB, the bulk of the corpus's events - are excluded and named in
