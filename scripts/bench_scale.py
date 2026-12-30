@@ -167,14 +167,14 @@ sha256 is `{m['sha256']}`.
 ## Why the throughput moved from the last run
 
 The commit before the 71st rule (70 rules, `caa8b89`) measures 160,360 and
-175,680 lines/s, and 1.00 to 1.03 M lines/s parsing, when re-run on this box;
-this tree measures 174,372 to 177,173 lines/s and about 1.00 M parsing across
-its runs. The same tree that published 105,859 lines/s reads near 177,000
-today, so that figure came from a slower moment on the machine, not from a
-change in the engine. Parse throughput moved the other way for the same reason:
-both trees parse at about a million lines per second now, against the 1.49 M
-recorded when that number was taken.
-
+175,680 lines/s on two runs here, a spread of about 9%; this tree measures
+174,372, 176,502 and 177,173 on three, a spread of about 1.6%; both parse at
+1.00 to 1.03 M lines/s. The tree that published 105,859 lines/s reads near
+177,000 today, so that figure came from a slower moment on the machine rather
+than from a change in the engine, and the parse figure falling from 1.49 M to
+1.00 M on the other tree is the same story told twice. The numbers below are
+one run, not a ceiling: the box was slow at some point and is stable now, and
+what a reader should take is the range.
 ## What this does and does not say
 
 It says the engine keeps up: a million lines go through parsing and the full
