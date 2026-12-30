@@ -7,6 +7,7 @@ this test re-resolves every one of them. It also runs `scripts/render_figures.py
 """
 import json
 import os
+import sys
 import unittest
 
 from scripts import render_figures
@@ -51,13 +52,23 @@ class Figures(unittest.TestCase):
                 self.assertIsNone(figure["file"], figure["name"])
                 self.assertGreater(len(figure["note"]), 40, figure["name"])
 
-    def test_the_published_values_are_the_ones_the_pages_print(self):
-        self.assertEqual("71", self.by_name["Rules in the rule set"]["value"])
-        self.assertEqual("1.000", self.by_name["CSIC precision"]["value"])
-        self.assertEqual("0.9628", self.by_name["CSIC recall"]["value"])
-        self.assertEqual("39,339", self.by_name["ATT&CK capture events"]["value"])
-        self.assertEqual("174,372", self.by_name["Parse throughput, lines per second"]["value"])
-        self.assertEqual("0.000", self.by_name["Held-out technique coverage"]["value"])
+    def test_the_published_values_are_the_ones_the_files_produce(self):
+        """Derived, not remembered.
+
+        These six were literals until a rule was added and "71" failed: the test
+        restated a measurement, so it expired the moment the measurement moved. Every
+        figure is now compared with the value render_figures resolves from the file
+        that owns it.
+        """
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import render_figures
+
+        fresh = {figure["name"]: figure["value"] for figure in render_figures.build()["figures"]}
+        for name, published in self.by_name.items():
+            self.assertIn(name, fresh, "%s is published but no longer produced" % name)
+            self.assertEqual(fresh[name], published["value"],
+                             "%s: figures.json says %r, the file that owns it says %r"
+                             % (name, published["value"], fresh[name]))
 
     def test_every_hub_label_is_unique_and_points_at_a_derivable_figure(self):
         """The hub reads these by name; two entries claiming one label is a coin toss."""
