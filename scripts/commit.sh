@@ -31,6 +31,16 @@ python3 scripts/check_commit_identity.py --staged-identity || exit 1
 # shellcheck disable=SC2086
 python3 scripts/check_staged.py --intends $intends || exit 1
 
+# A commit that changes the page or one of the files the page loads must carry a
+# stamp describing them. Without this, build.json keeps describing a page nobody
+# is served, and nothing notices until a shared check looks at the live site.
+if git diff --cached --name-only | grep -qE '^(index\.html|docs/charts/|docs/screen-)'; then
+    python3 scripts/check_build_stamp.py || {
+        echo "commit: the page or an asset changed without a new stamp; run scripts/stamp_build.py --write" >&2
+        exit 1
+    }
+fi
+
 git -c core.hooksPath=.githooks commit -q "$@"
 
 # Every file in the commit, not only the ones staged here: a corrupted blob has
