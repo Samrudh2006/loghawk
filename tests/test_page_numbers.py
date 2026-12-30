@@ -52,8 +52,8 @@ class PageNumberTests(unittest.TestCase):
         return int(match.group(1))
 
     def test_the_guard_fails_when_the_wazuh_pair_moves(self):
-        self.assertIn("19 of 34", self.page)
-        self.assert_fails(self.page.replace("19 of 34", "20 of 34", 1), "Wazuh")
+        self.assertIn("34 of 35", self.page)
+        self.assert_fails(self.page.replace("34 of 35", "35 of 35", 1), "Wazuh")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         # The probe used to be the literal 412, and the day the suite collected 412
