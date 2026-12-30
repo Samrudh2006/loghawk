@@ -267,6 +267,23 @@ def landing_format_sentence(path: str) -> bool:
 
 
 # (guard script, page, breaker). The guard must reject the page after the break.
+def readme_attack_bullet_rate(path: str) -> bool:
+    """Put a stale rate back into the README's ATT&CK prose bullet.
+
+    The bullet sat at "1.7 alerts per 1,000" beside a correct "1.8" row and check_page
+    passed 831 checks, because only the row was stamped. This proves the guard that
+    now owns the bullet still bites.
+    """
+    text = open(path, encoding="utf-8").read()
+    match = re.search(r"\((\d+\.\d) alerts per 1,000 events\)", text)
+    if not match:
+        return False
+    stale = "%.1f" % (float(match.group(1)) - 0.1)
+    open(path, "w", encoding="utf-8").write(
+        text[:match.start(1)] + stale + text[match.end(1):])
+    return True
+
+
 TARGETED = [
     ("scripts/check_parser_count.py", "facts.html", derived_tagline_rule_count),
     ("scripts/check_parser_count.py", "llms.txt", derived_tagline_parser_count),
