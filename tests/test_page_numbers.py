@@ -51,9 +51,30 @@ class PageNumberTests(unittest.TestCase):
         match = re.search(r"(\d+) tests? collected", out.stdout) or re.search(r"collected (\d+) items", out.stdout)
         return int(match.group(1))
 
-    def test_the_guard_fails_when_the_wazuh_pair_moves(self):
-        self.assertIn("34 of 35", self.page)
-        self.assert_fails(self.page.replace("34 of 35", "35 of 35", 1), "Wazuh")
+    # The Wazuh row states a pair - rules exported of rules the engine carries - and two
+    # different things can be true of it, so they are two tests with names that say which.
+    #
+    # This one is a TRIPWIRE, not a property: it asserts the pair the page states today, and it
+    # is expected to be updated deliberately when the row's meaning changes (2026-12-30: 19 of
+    # 34 became 34 of 35 when the row stopped counting rules and started counting rule groups).
+    # It exists so that a change to that row forces a person to look at it.
+    def test_the_page_states_the_wazuh_pair_a_person_last_reviewed(self):
+        self.assertIn("34 of 35", self.page,
+                      "the Wazuh row changed; decide whether the new pair is right, then update "
+                      "this constant - and leave the property test below alone")
+
+    # This one is a PROPERTY and should never need touching: whatever pair the page states, the
+    # guard must fail when that pair is wrong. It reads the pair from the page, so a deliberate
+    # content change leaves it green and only a broken guard turns it red.
+    def test_the_guard_fails_when_whatever_pair_the_page_states_moves(self):
+        import re
+
+        pair = re.search(r"Wazuh\s*(?:&middot;|·)\s*(\d+ of \d+)", self.page)
+        self.assertIsNotNone(pair, "the Wazuh row no longer states a pair in the usual shape")
+        stated = pair.group(1)
+        first, rest = stated.split(" of ", 1)
+        wrong = "%d of %s" % (int(first) + 1, rest)
+        self.assert_fails(self.page.replace(stated, wrong, 1), "Wazuh")
 
     def test_the_guard_fails_on_a_number_no_committed_file_produces(self):
         # The probe used to be the literal 412, and the day the suite collected 412
