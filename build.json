@@ -1,9 +1,9 @@
 {
-  "digest": "e9cd9731d532826f",
+  "digest": "710a60de524cd1f4",
   "files": {
     "index.html": "68200ff7a7ae0384",
     "./docs/CLASS-COVERAGE.md": "98eed828e2a12b61",
-    "./docs/charts/architecture-390.svg": "49e517ee1385a421",
+    "./docs/charts/architecture-390.svg": "250b99df523f1d84",
     "./docs/charts/architecture.svg": "c76a2657420346de",
     "./docs/charts/comparison-390.svg": "89db3569d0076cd8",
     "./docs/charts/comparison.svg": "2178635773924a66",
