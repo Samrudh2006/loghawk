@@ -10,23 +10,23 @@
   "rules_loaded": 71,
   "runs": 3,
   "parse_runs_seconds": [
-    1.67,
+    1.66,
     0.97,
     0.98
   ],
   "triage_runs_seconds": [
-    5.6,
-    5.65,
-    5.64
+    5.66,
+    5.74,
+    5.73
   ],
   "parse_seconds": 0.98,
-  "parse_lines_per_second": 1024393,
+  "parse_lines_per_second": 1015431,
   "events_per_line": 0.0731,
-  "parse_events_per_second": 74911,
-  "triage_seconds": 5.64,
-  "triage_lines_per_second": 177173,
-  "triage_events_per_second": 12956,
-  "peak_rss_mb": 58.0,
+  "parse_events_per_second": 74256,
+  "triage_seconds": 5.73,
+  "triage_lines_per_second": 174372,
+  "triage_events_per_second": 12751,
+  "peak_rss_mb": 57.8,
   "python": "3.10.12",
   "cpu": "AMD EPYC 9654 96-Core Emb Processor",
   "vcpus": 1,
