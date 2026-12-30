@@ -15,7 +15,7 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 
 | | |
 | --- | --- |
-| CPU | AMD EPYC 9655 96-Core Processor |
+| CPU | AMD EPYC 9654 96-Core Emb Processor |
 | vCPUs visible to the process | 1 |
 | Python | 3.10.12 |
 | Platform | Linux-7.3.4-x86_64-with-glibc2.35 |
@@ -27,20 +27,20 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 | Lines | 1,000,000 |
 | Events parsed | 73,128 |
 | Rules loaded | 71 |
-| Parse only | 0.67 s - **1,487,730 lines/s** |
-| Parse, rules, scoring, correlation | 9.45 s - **105,859 lines/s** |
+| Parse only | 0.98 s - **1,024,393 lines/s** |
+| Parse, rules, scoring, correlation | 5.64 s - **177,173 lines/s** |
 | Events per line in this input | 0.0731 |
-| Parse only, by event | **108,794 events/s** |
-| Parse, rules, scoring, correlation, by event | **7,741 events/s** |
+| Parse only, by event | **74,911 events/s** |
+| Parse, rules, scoring, correlation, by event | **12,956 events/s** |
 | Alerts | 9 |
 | Incidents | 1 |
-| Peak memory (whole run) | 19.0 MB |
+| Peak memory (whole run) | 58.0 MB |
 
 ## What this does and does not say
 
 It says the engine keeps up: a million lines go through parsing and the full
-rule set in about 9.45 seconds on one vCPU, with a peak of
-19.0 MB, so a single laptop core handles a day of web traffic
+rule set in about 5.64 seconds on one vCPU, with a peak of
+58.0 MB, so a single laptop core handles a day of web traffic
 without streaming or a database.
 
 Lines per second is a property of the input as much as of the engine: this
