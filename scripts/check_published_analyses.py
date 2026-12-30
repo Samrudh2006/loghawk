@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
-"""A published analysis must be one its own generator still produces.
+"""Every published analysis is checked by the script that writes it, and nothing else.
 
-results/ holds the numbers the pages publish. Each file is written by a script
-that measures something, and nothing ran those scripts against each other: the
-conjunction sizing described an importer that had gained ``all_of`` and was
-still on the page saying 341 rules were expressible where 1,034 are. The file
-had a generator; the generator was never run again.
+results/ holds the numbers the pages publish. Two things went wrong with them and
+both were the same mistake in different clothes: the conjunction sizing and the
+|all weakening sizing described an importer that had moved on, and nothing ran
+their generators again.
 
-So this walks every results/*.json, finds the scripts that name it, and runs the
-one that can verify without writing (``--check``). Three outcomes are counted
-apart, never summed into one pass:
+The first version of this guard asked any script whose text named a file whether
+its --check passed. That is not ownership: size_sigma_channels.py reads
+sigma-fields.json, mentions it, and can pass its own check, so a stale file could
+be cleared by a neighbour's green. Ranking candidates by how much they looked
+like the writer helped and was still inference. So ownership is declared, and the
+declaration is the code itself: a generator states where it writes,
 
-  verified   the generator ran here and the committed file is what it produces
-  differing  the generator ran here and the file is stale - a failure
-  cannot     the generator needs an input this machine does not have, named
+    OUT = os.path.join(ROOT, "results", "figures.json")
 
-A file that no script names is a failure: a number published with nothing that
-can recompute it is a claim with no owner.
+and this reads that statement out of the scripts. A file is verified by the
+script that declares it, or it is not verified at all.
+
+Three outcomes are counted apart and never summed into one pass:
+
+  verified   the declared owner ran here and the committed file is what it writes
+  differing  the owner ran here and the file is stale - a failure
+  cannot     the owner cannot run here (no --check mode, or a missing input it names)
+
+Two completeness checks make the map impossible to rot in either direction: every
+file under results/ must be declared by exactly one script, and every declared
+output must exist. A new results file with no generator fails; a generator that
+stops writing a file fails; two scripts claiming one file fail.
 
     python3 scripts/check_published_analyses.py
 """
@@ -32,9 +43,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPTS = os.path.join(ROOT, "scripts")
 RESULTS = os.path.join(ROOT, "results")
 
+# A generator declares its output by joining ROOT, "results" and a file name.
+DECLARED = re.compile(r'^\s*([A-Z][A-Z0-9_]*)\s*=\s*os\.path\.join\(\s*ROOT\s*,\s*"results"\s*,\s*"([^"]+)"\s*\)', re.M)
 
-def _generators(name: str) -> list:
-    found = []
+
+def _declarations() -> dict:
+    """results file name -> the scripts that declare they write it."""
+    declared = {}
     for path in sorted(glob.glob(os.path.join(SCRIPTS, "*.py"))):
         if os.path.basename(path) == os.path.basename(__file__):
             continue
@@ -42,106 +57,77 @@ def _generators(name: str) -> list:
             text = open(path, encoding="utf-8").read()
         except OSError:
             continue
-        if name in text:
-            found.append(path)
-    return found
+        for match in DECLARED.finditer(text):
+            variable, name = match.group(1), match.group(2)
+            # Declaring the path is not writing it: a renderer reads the same
+            # results file through a constant of its own. The owner is the script
+            # that opens its declared path for writing.
+            if not re.search(r'open\(\s*%s\s*,\s*"w"' % re.escape(variable), text):
+                continue
+            declared.setdefault(name, []).append(path)
+    return declared
 
 
-def _requires(script: str) -> list:
-    """The inputs a generator declares it needs, so "cannot verify" can say what is missing."""
+def _verdict(owner: str, name: str) -> tuple:
+    """('verified'|'differing'|'cannot', reason) for one results file and its owner."""
+    text = open(owner, encoding="utf-8").read()
+    base = os.path.basename(owner)
+    if "--check" not in text:
+        return "cannot", "%s writes it but has no --check mode" % base
     try:
-        text = open(script, encoding="utf-8").read()
-    except OSError:
-        return []
-    match = re.search(r"^REQUIRES = \[(.*?)\]", text, re.S | re.M)
-    if not match:
-        return []
-    return re.findall(r'"([^"]+)"', match.group(1))
-
-
-def _owner_score(script: str, name: str) -> int:
-    """How much a script looks like the one that WRITES this file, not one that mentions it.
-
-    A text match is not ownership: size_sigma_channels.py mentions sigma-fields.json
-    while reading it, and it can pass its own --check, so a guard that takes any
-    passing mention as verification can clear a stale file with a neighbour's green.
-    """
-    try:
-        text = open(script, encoding="utf-8").read()
-    except OSError:
-        return 0
-    score = 0
-    if ('"results", "%s"' % name) in text or ("results/%s" % name) in text:
-        score += 2
-    for match in re.finditer(re.escape(name), text):
-        window = text[max(0, match.start() - 300):match.end() + 300]
-        if "open(" in window and '"w"' in window:
-            score += 1
-            break
-    return score
-
-
-def _verdict(path: str, name: str) -> tuple:
-    """('verified'|'differing'|'cannot', reason) for one results file."""
-    candidates = [p for p in _generators(name) if "--check" in open(p, encoding="utf-8").read()]
-    # The owner first: a file is checked against the script that writes it, not
-    # against whichever neighbour happens to pass.
-    candidates.sort(key=lambda p: (-_owner_score(p, name), p))
-    if not candidates:
-        paths = _generators(name)
-        named = [os.path.basename(p) for p in paths]
-        if not named:
-            return "differing", "no script names it, so nothing can recompute it"
-        needs = []
-        for script in paths:
-            needs += _requires(script)
-        reason = ("%s name%s it but none can check it (no --check mode)"
-                  % (", ".join(named), "" if len(named) > 1 else "s"))
-        if needs:
-            reason += "; recomputing it needs " + "; ".join(sorted(set(needs)))
-        return "cannot", reason
-    reasons = []
-    for script in candidates:
-        try:
-            run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
-                                 capture_output=True, text=True, timeout=600)
-        except subprocess.TimeoutExpired:
-            reasons.append("%s: did not finish inside 600s, so it cannot be checked here"
-                           % os.path.basename(script))
-            continue
-        if run.returncode == 0:
-            return "verified", os.path.basename(script)
-        tail = (run.stdout + run.stderr).strip().splitlines()
-        last = tail[-1][:160] if tail else "no output"
-        # exit 3 is this repository's "cannot examine here" convention.
-        if run.returncode == 3 or last.startswith("skip"):
-            reasons.append("%s: %s" % (os.path.basename(script), last))
-            continue
-        return "differing", "%s: %s" % (os.path.basename(script), last)
-    return "cannot", "; ".join(reasons) if reasons else "no generator could run"
+        run = subprocess.run([sys.executable, owner, "--check"], cwd=ROOT,
+                             capture_output=True, text=True, timeout=600)
+    except subprocess.TimeoutExpired:
+        return "cannot", "%s did not finish inside 600s" % base
+    if run.returncode == 0:
+        return "verified", base
+    lines = (run.stdout + run.stderr).strip().splitlines()
+    last = lines[-1][:160] if lines else "no output"
+    if run.returncode == 3 or last.startswith("skip"):
+        return "cannot", "%s: %s" % (base, last)
+    return "differing", "%s: %s" % (base, last)
 
 
 def main() -> int:
+    declared = _declarations()
+    files = sorted(os.path.basename(p) for p in glob.glob(os.path.join(RESULTS, "*.json")))
+    problems = []
+
+    for name in files:
+        owners = declared.get(name, [])
+        if not owners:
+            problems.append("%s is published with no script that declares writing it" % name)
+        elif len(owners) > 1:
+            problems.append("%s is declared by %d scripts: %s"
+                            % (name, len(owners), ", ".join(os.path.basename(o) for o in owners)))
+    for name, owners in sorted(declared.items()):
+        if not os.path.exists(os.path.join(RESULTS, name)):
+            problems.append("%s declares it writes %s, which does not exist"
+                            % (", ".join(os.path.basename(o) for o in owners), name))
+
     verified, differing, cannot = [], [], []
-    for path in sorted(glob.glob(os.path.join(RESULTS, "*.json"))):
-        name = os.path.basename(path)
-        outcome, reason = _verdict(path, name)
+    for name in files:
+        owners = declared.get(name, [])
+        if len(owners) != 1:
+            continue
+        outcome, reason = _verdict(owners[0], name)
         if outcome == "verified":
             verified.append(name)
         elif outcome == "differing":
             differing.append((name, reason))
         else:
             cannot.append((name, reason))
+
     for name, reason in differing:
         print("     %s: %s" % (name, reason))
     for name, reason in cannot:
         print("     cannot verify %s (%s)" % (name, reason))
-    print("ok   %d verified, %d differing, %d cannot verify here"
-          % (len(verified), len(differing), len(cannot))
-          if not differing else
-          "FAIL %d verified, %d differing, %d cannot verify here"
-          % (len(verified), len(differing), len(cannot)))
-    return 1 if differing else 0
+    for line in problems:
+        print("     " + line)
+    failed = bool(problems) or bool(differing)
+    print(("%s %d verified, %d differing, %d cannot verify here"
+           % ("FAIL" if failed else "ok  ", len(verified), len(differing), len(cannot))))
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
