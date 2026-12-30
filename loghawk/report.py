@@ -516,14 +516,20 @@ pre {{ background:#F4EFE2; border:1px solid var(--line); border-radius:8px; padd
   Rules and evaluation method are in the repository README.</div>
 {panels}
 <script>
-function openDetail(id) {{
+function openDetail(id, remember) {{
   document.querySelectorAll('.detail').forEach(function (el) {{ el.classList.remove('open'); }});
   var el = document.getElementById('detail-' + id);
-  if (el) {{ el.classList.add('open'); el.scrollTop = 0; }}
+  if (!el) {{ return false; }}
+  el.classList.add('open'); el.scrollTop = 0;
+  if (remember) {{ location.hash = id; }}
+  return true;
 }}
-function closeDetail() {{ document.querySelectorAll('.detail').forEach(function (el) {{ el.classList.remove('open'); }}); }}
+function closeDetail() {{
+  document.querySelectorAll('.detail').forEach(function (el) {{ el.classList.remove('open'); }});
+  if (location.hash) {{ location.hash = ''; }}
+}}
 document.querySelectorAll('tr.inc').forEach(function (row) {{
-  row.addEventListener('click', function () {{ openDetail(row.dataset.id); }});
+  row.addEventListener('click', function () {{ openDetail(row.dataset.id, true); }});
 }});
 function filterRows(btn, sev) {{
   document.querySelectorAll('.filters button').forEach(function (b) {{ b.classList.remove('active'); }});
@@ -533,7 +539,8 @@ function filterRows(btn, sev) {{
   }});
 }}
 document.addEventListener('keydown', function (event) {{ if (event.key === 'Escape') closeDetail(); }});
-if (location.hash && location.hash.length > 1) {{ openDetail(location.hash.slice(1)); }}
+var wanted = decodeURIComponent(location.hash.slice(1));
+if (wanted.length > 0) {{ openDetail(wanted); }}
 </script>
 </body></html>
 """.format(
