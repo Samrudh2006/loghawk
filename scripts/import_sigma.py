@@ -133,15 +133,6 @@ MAX_ALTERNATIVES = 8
 MAX_GROUPS = 6
 
 
-# Sizing only. With this set, a ``|all`` over several values keeps its first value
-# instead of being refused, which makes the rule it produces strictly WIDER than the
-# rule Sigma wrote. That is sound for sizing: a weaker condition fires at least as
-# often as the real one, so if the weakened set costs no extra alerts on the benign
-# corpus, the real set cannot either. Nothing sets this outside
-# scripts/size_sigma_all.py.
-WEAKEN_ALL = False
-
-
 def _expand(entry: dict) -> list:
     """One Sigma map as the alternatives that mean the same thing.
 
@@ -158,8 +149,6 @@ def _expand(entry: dict) -> list:
         values = value if isinstance(value, list) else [value]
         if not values:
             raise Refused("a condition has no values")
-        if needs_all and len(values) > 1 and WEAKEN_ALL:
-            values = values[:1]
         if needs_all and len(values) > 1:
             # Every value has to hold. The model carries that as one condition on one
             # field - "field:contains_all: [a, b]" - which is what Sigma's

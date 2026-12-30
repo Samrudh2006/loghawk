@@ -50,9 +50,10 @@ test for the behaviour it was supposed to have:
 
 * A field listing several values without `|all` is an OR over one field. It is expanded
   into alternatives (capped at eight), which is the same thing. A field with `|all` and
-  several values is an AND on one field, which a spec cannot hold twice: writing the
-  second value would replace the first and the rule would match more than it says, so it
-  is refused.
+  several values is an AND on one field: for a contains-like operator the model carries
+  it as one condition, `field:contains_all: [a, b]`, which is what Sigma means. On plain
+  equality there is no such reading - "field is a and field is b" cannot both hold unless
+  the values are the same one - so that shape is refused.
 * `all of selection_*` where more than one selection can itself be an OR is a conjunction
   of groups, and becomes one `all_of` entry per group. Collapsing it into a single OR would
   make the rule fire on either half, which is wider than the rule says.
