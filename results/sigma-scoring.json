@@ -354,12 +354,12 @@
       "evaluable": 17,
       "detected": 17,
       "events": 39339,
-      "alerts": 68,
+      "alerts": 71,
       "coverage": 1.0
     }
   },
   "hand_written": {
-    "rules": 35,
+    "rules": 36,
     "events": 105834,
     "alerts": 22,
     "alerts_per_1000_events": 0.21,

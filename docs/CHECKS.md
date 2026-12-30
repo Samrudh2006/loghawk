@@ -383,3 +383,23 @@ directory from an interrupted rebase blocks every later rebase with a message th
 reads as if a rebase were in progress; remove it after confirming `git status` shows
 the branch and a clean tree. And the gate refuses a dirty tree by design, so stage
 first.
+
+## Adding or changing a rule: the checklist
+
+A rule change is not a page change. It moves eight artefacts, and every one of them is
+compared against the committed copy by a test that fails a commit later if it was
+skipped. This is the list, and `python3 scripts/regen_after_rule_change.py` runs it in
+order (`--list` prints it, `--only measurement` runs just the slow three):
+
+1. `eval/results.json` - the five suites, via `eval/run_eval.py --suite <name>` then `--suite assemble`. Run each suite separately if the whole run does not fit in one command; a single-suite run writes only its own suite file, so the tree stays clean and the result stays quotable.
+2. `results/sigma-scoring.json` - the Sigma interop scoring, which records the rule count it was measured with.
+3. `eval/unseen.json` - the held-out measurement. If its rate moves, say whether the rule fires on held-out captures or the number was already stale; those mean different things.
+4. `docs/UNSEEN.md`, then `docs/ATTACK-MATRIX.md`, then `docs/CLASS-COVERAGE.md`.
+5. `docs/attack-layer.json` - the navigator layer, exported from the rule tree.
+6. `docs/data/comparison.json` and the charts under `docs/charts/`.
+7. `engine-bundle.json`.
+8. The surfaces that restate counts: `check_test_count.py --write`, `render_figures.py --write`, `render_measurements.py --write`, `stamp_build.py --write`.
+
+Then run the unit suite before committing, not the tests that come to mind: the six
+artefacts found in the first round were found by CI, and the last two were found by CI
+after that.

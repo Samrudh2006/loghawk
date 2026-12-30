@@ -2,8 +2,8 @@
   "measured_at": "2026-12-30",
   "pysigma": "1.5.1",
   "backend": "pysigma-backend-splunk",
-  "rules": 71,
-  "documents": 71,
-  "parsed": 71,
-  "converted": 71
+  "rules": 72,
+  "documents": 72,
+  "parsed": 72,
+  "converted": 72
 }
