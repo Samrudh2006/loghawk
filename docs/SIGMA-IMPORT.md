@@ -27,6 +27,13 @@ The refusals, largest first:
 | log source `macos/process_creation` is not one this engine reads | 67 |
 | log source `aws/-` is not one this engine reads | 58 |
 
+Two forms this model does not carry appear nowhere in this corpus, and that is measured
+rather than assumed: `grep -rlE '\|[[:space:]]*(count|sum|min|max|avg)[[:space:]]*\(' rules`
+and `grep -rl '^correlation:' rules` both return nothing over the 3,163 files. A word match is
+not a form: the one rule in `rules/` containing "timeframe" has it in its description, which is
+why the count that belongs on a page is the one taken with the command, and why a hit count of
+one is worth opening before it is published.
+
 The field map is measured, not assumed. Every Sigma field this engine maps to itself is
 one `scripts/measure_sigma_fields.py` saw in parsed events (310 field names over 39,408
 events across the committed captures and the ATT&CK corpus), and the record it writes,
