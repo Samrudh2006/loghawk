@@ -31,10 +31,13 @@ from __future__ import annotations
 import argparse
 import collections
 import glob
+import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -385,6 +388,48 @@ def scan(directory: str) -> dict:
     }
 
 
+CACHE = os.path.join(tempfile.gettempdir(), "loghawk-sigma-import-cache.json")
+
+
+def _cache_key(sigma_dir: str) -> str:
+    """What a cached conversion is only valid for: this importer, at this checkout.
+
+    A cached check answers from memory, so the key has to cover every input that
+    could change the answer: the converter's own source, and the SigmaHQ commit
+    the rules came from. Without the checkout's identity a rule edit upstream
+    would leave a stale cache agreeing with a stale file.
+    """
+    digest = hashlib.sha256(open(os.path.abspath(__file__), "rb").read())
+    try:
+        head = subprocess.run(["git", "-C", sigma_dir, "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+    except OSError:
+        head = ""
+    if not head:
+        newest = max((os.path.getmtime(os.path.join(root, name))
+                      for root, _, names in os.walk(os.path.join(sigma_dir, "rules"))
+                      for name in names if name.endswith(".yml")), default=0.0)
+        head = "mtime:%.0f" % newest
+    digest.update(head.encode("utf-8"))
+    return digest.hexdigest()
+
+
+def _cached_result(sigma_dir: str):
+    try:
+        with open(CACHE, encoding="utf-8") as handle:
+            stored = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    if stored.get("key") != _cache_key(sigma_dir):
+        return None
+    return stored.get("result")
+
+
+def _store_result(sigma_dir: str, result: dict) -> None:
+    with open(CACHE, "w", encoding="utf-8") as handle:
+        json.dump({"key": _cache_key(sigma_dir), "result": result}, handle)
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sigma", default="/tmp/sigma", help="a SigmaHQ/sigma checkout")
@@ -398,7 +443,20 @@ def main(argv=None) -> int:
         print("skip needs a SigmaHQ checkout at %s (git clone --depth 1 "
               "https://github.com/SigmaHQ/sigma.git)" % args.sigma)
         return 3
-    result = scan(args.sigma)
+    if args.check:
+        cached = _cached_result(args.sigma)
+        if cached is not None:
+            print("cache hit: this importer at this checkout was converted before")
+            result = dict(cached)
+            result["converted"] = []
+        else:
+            print("cache miss: converting %s" % args.sigma)
+            result = scan(args.sigma)
+            converted_for_cache = result.pop("converted", [])
+            _store_result(args.sigma, result)
+            result["converted"] = converted_for_cache
+    else:
+        result = scan(args.sigma)
     converted = result.pop("converted")
     if args.check:
         if not os.path.exists(OUT):
