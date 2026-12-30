@@ -59,9 +59,34 @@ def _requires(script: str) -> list:
     return re.findall(r'"([^"]+)"', match.group(1))
 
 
+def _owner_score(script: str, name: str) -> int:
+    """How much a script looks like the one that WRITES this file, not one that mentions it.
+
+    A text match is not ownership: size_sigma_channels.py mentions sigma-fields.json
+    while reading it, and it can pass its own --check, so a guard that takes any
+    passing mention as verification can clear a stale file with a neighbour's green.
+    """
+    try:
+        text = open(script, encoding="utf-8").read()
+    except OSError:
+        return 0
+    score = 0
+    if ('"results", "%s"' % name) in text or ("results/%s" % name) in text:
+        score += 2
+    for match in re.finditer(re.escape(name), text):
+        window = text[max(0, match.start() - 300):match.end() + 300]
+        if "open(" in window and '"w"' in window:
+            score += 1
+            break
+    return score
+
+
 def _verdict(path: str, name: str) -> tuple:
     """('verified'|'differing'|'cannot', reason) for one results file."""
     candidates = [p for p in _generators(name) if "--check" in open(p, encoding="utf-8").read()]
+    # The owner first: a file is checked against the script that writes it, not
+    # against whichever neighbour happens to pass.
+    candidates.sort(key=lambda p: (-_owner_score(p, name), p))
     if not candidates:
         paths = _generators(name)
         named = [os.path.basename(p) for p in paths]
