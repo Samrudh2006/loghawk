@@ -42,7 +42,16 @@
     <description>LH-WIN-004: Local user account created</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100004" level="8">
+  <rule id="100004" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4728|4732|4756)$</field>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+    <description>LH-WIN-005: Account added to a privileged group</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100005" level="8">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4698$</field>
     <mitre>
@@ -51,7 +60,7 @@
     <description>LH-WIN-006: Scheduled task created</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100005" level="12">
+  <rule id="100006" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^7045$</field>
     <mitre>
@@ -60,7 +69,7 @@
     <description>LH-WIN-007: New Windows service installed</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100006" level="8">
+  <rule id="100007" level="8">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4648$</field>
     <mitre>
@@ -69,7 +78,7 @@
     <description>LH-WIN-008: Logon with explicit credentials</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100007" level="14">
+  <rule id="100008" level="14">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^10$</field>
     <mitre>
@@ -78,7 +87,34 @@
     <description>LH-WIN-009: Process opened a handle to LSASS</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100008" level="8" frequency="3" timeframe="900">
+  <rule id="100009" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|4104)$</field>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <description>LH-WIN-010: Encoded PowerShell command line</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100010" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <description>LH-WIN-011: File download through a signed Windows binary</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100011" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1218.005</id>
+    </mitre>
+    <description>LH-WIN-012: Remote payload through mshta or regsvr32</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100012" level="8" frequency="3" timeframe="900">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4740$</field>
     <same_field>win.eventdata.targetUserName</same_field>
@@ -88,7 +124,7 @@
     <description>LH-WIN-013: Account lockout burst</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100009" level="12">
+  <rule id="100013" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4769$</field>
     <mitre>
@@ -97,7 +133,31 @@
     <description>LH-WIN-014: Kerberos service ticket requested with RC4</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100010" level="12" frequency="5" timeframe="900">
+  <rule id="100014" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1|4104)$</field>
+    <mitre>
+      <id>T1105</id>
+    </mitre>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <description>LH-WIN-015: PowerShell download cradle</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100015" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1|4104)$</field>
+    <mitre>
+      <id>T1059.001</id>
+    </mitre>
+    <mitre>
+      <id>T1564.003</id>
+    </mitre>
+    <description>LH-WIN-016: PowerShell started with execution policy bypass</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100016" level="12" frequency="5" timeframe="900">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4625$</field>
     <same_field>win.eventdata.ipAddress</same_field>
@@ -107,7 +167,7 @@
     <description>LH-WIN-017: Password spray across many accounts from one address</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100011" level="14">
+  <rule id="100017" level="14">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4662$</field>
     <mitre>
@@ -116,7 +176,43 @@
     <description>LH-WIN-018: Directory replication request from a non-machine account</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100012" level="12">
+  <rule id="100018" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1053.005</id>
+    </mitre>
+    <description>LH-WIN-019: Scheduled task created with schtasks</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100019" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1218.011</id>
+    </mitre>
+    <description>LH-WIN-020: Rundll32 loading a module from a user-writable path</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100020" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1036.005</id>
+    </mitre>
+    <description>LH-WIN-021: 32-bit system binary invoked with a 64-bit path</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100021" level="4">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1059.003</id>
+    </mitre>
+    <description>LH-WIN-022: cmd.exe running an administrative or scripting command</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100022" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^4794$</field>
     <mitre>
@@ -125,7 +221,25 @@
     <description>LH-WIN-023: Directory Services Restore Mode password changed</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100013" level="12">
+  <rule id="100023" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4656|4663)$</field>
+    <mitre>
+      <id>T1003.001</id>
+    </mitre>
+    <description>LH-WIN-024: Handle opened on the LSASS process</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100024" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(1|4688)$</field>
+    <mitre>
+      <id>T1564.004</id>
+    </mitre>
+    <description>LH-WIN-025: Rundll32 loading a DLL through an 8.3 short name</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100025" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^8$</field>
     <mitre>
@@ -134,7 +248,7 @@
     <description>LH-WIN-026: Remote thread created inside another process</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100014" level="12">
+  <rule id="100026" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^1$</field>
     <mitre>
@@ -143,7 +257,7 @@
     <description>LH-WIN-027: InstallUtil loading an assembly from outside the .NET directory</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100015" level="14">
+  <rule id="100027" level="14">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^1$</field>
     <mitre>
@@ -152,7 +266,7 @@
     <description>LH-WIN-028: regsvr32 loading a remote scriptlet</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100016" level="14">
+  <rule id="100028" level="14">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^1$</field>
     <mitre>
@@ -161,7 +275,7 @@
     <description>LH-WIN-029: Volume shadow copies deleted or recovery disabled</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100017" level="12">
+  <rule id="100029" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^1$</field>
     <mitre>
@@ -170,13 +284,40 @@
     <description>LH-WIN-030: Recovery disabled through bcdedit</description>
     <group>loghawk,windows,</group>
   </rule>
-  <rule id="100018" level="12">
+  <rule id="100030" level="12">
     <if_sid>60001</if_sid>
     <field name="win.system.eventID">^13$</field>
     <mitre>
       <id>T1547.001</id>
     </mitre>
     <description>LH-WIN-031: Run key written to start a program at logon</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100031" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1553.004</id>
+    </mitre>
+    <description>LH-WIN-032: Root certificate installed through certutil</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100032" level="8">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1)$</field>
+    <mitre>
+      <id>T1197</id>
+    </mitre>
+    <description>LH-WIN-033: BITS job created or repurposed from the command line</description>
+    <group>loghawk,windows,</group>
+  </rule>
+  <rule id="100033" level="12">
+    <if_sid>60001</if_sid>
+    <field name="win.system.eventID">^(4688|1|13)$</field>
+    <mitre>
+      <id>T1548.002</id>
+    </mitre>
+    <description>LH-WIN-034: UAC bypass through a shell open command hijack</description>
     <group>loghawk,windows,</group>
   </rule>
 </group>

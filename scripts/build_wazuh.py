@@ -50,8 +50,26 @@ def load_rules() -> list[dict]:
     return json.load(open(RULES, encoding="utf-8"))
 
 
+def event_ids(rule: dict):
+    """The Windows event ids a rule keys on, as a list, or None if it names none.
+
+    A rule may carry one id ("event_id": 4688) or several ("event_id:in": [4688,
+    4104]). This exported only the scalar, and skipped the rest - which turned one
+    function's type handling into a published claim that fifteen multi-event rules
+    were "behaviour rules with no single event id". They have two, three or four.
+    """
+    match = rule.get("match") or {}
+    single = match.get("event_id")
+    if isinstance(single, int):
+        return [single]
+    many = match.get("event_id:in")
+    if isinstance(many, list) and many:
+        return [int(value) for value in many]
+    return None
+
+
 def to_rule_xml(rule: dict, index: int) -> ET.Element:
-    event_id = (rule.get("match") or {}).get("event_id")
+    ids = event_ids(rule)
     attrs = {"id": str(100000 + index), "level": str(SEVERITY_LEVEL.get(rule.get("severity"), 8))}
     # Wazuh carries the burst threshold as attributes on <rule>, not as child
     # elements: <rule id="3151" level="10" frequency="8" timeframe="120">. Written
@@ -62,7 +80,11 @@ def to_rule_xml(rule: dict, index: int) -> ET.Element:
         attrs["timeframe"] = str(rule["window"])
     node = ET.Element("rule", attrs)
     ET.SubElement(node, "if_sid").text = str(PARENT_SID)
-    ET.SubElement(node, "field", {"name": "win.system.eventID"}).text = "^%s$" % event_id
+    # Anchored either way: one id is ^4688$, several are ^(4688|4104)$. An
+    # unanchored alternation would match 46880, and a rule that exports but
+    # matches more than it says is worse than one that was skipped.
+    ET.SubElement(node, "field", {"name": "win.system.eventID"}).text = (
+        "^%d$" % ids[0] if len(ids) == 1 else "^(%s)$" % "|".join(str(i) for i in ids))
     for key in rule.get("group_by") or []:
         field = GROUP_FIELD.get(key)
         if field:
@@ -78,7 +100,7 @@ def build(rules: list[dict]) -> tuple[str, list[str]]:
     root = ET.Element("group", {"name": "loghawk,windows,"})
     exported, skipped = [], []
     for rule in rules:
-        if (rule.get("match") or {}).get("event_id") is None:
+        if event_ids(rule) is None:
             skipped.append(rule["id"])
             continue
         root.append(to_rule_xml(rule, len(exported)))

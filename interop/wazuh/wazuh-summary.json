@@ -1,22 +1,7 @@
 {
   "rules_in_loghawk_windows": 35,
-  "rules_exported": 19,
+  "rules_exported": 34,
   "rules_skipped_no_event_id": [
-    "LH-WIN-005",
-    "LH-WIN-010",
-    "LH-WIN-011",
-    "LH-WIN-012",
-    "LH-WIN-015",
-    "LH-WIN-016",
-    "LH-WIN-019",
-    "LH-WIN-020",
-    "LH-WIN-021",
-    "LH-WIN-022",
-    "LH-WIN-024",
-    "LH-WIN-025",
-    "LH-WIN-032",
-    "LH-WIN-033",
-    "LH-WIN-034",
     "LH-WIN-035"
   ],
   "parent_sid": 60001,

@@ -3,13 +3,13 @@
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
   <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests: 626" src="https://img.shields.io/badge/tests-626%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="tests: 629" src="https://img.shields.io/badge/tests-629%20checked%20in%20CI-f0a726?style=flat-square">
   <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
   <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
   <a href="https://doi.org/10.5281/zenodo.25574281"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574281.svg"></a>
 </p>
 
-**626 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**629 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 174,372 lines/s (12,751 events/s, 0.0731 events per line) and 57.8 MB peak on one vCPU of an AMD EPYC 9654 Emb, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -165,9 +165,14 @@ ignored, and the rule fires on a single event instead of a burst; the check belo
 is what caught that, and it now validates element and attribute names against
 Wazuh's own rules as well as field names.
 
-**19 of 35 Windows rules export** (35 in `rules/windows.json`, 19 carry a Windows
-event id; the other 16 are behaviour rules with no single event id, and they are
-listed by id in `interop/wazuh/wazuh-summary.json` rather than guessed at). Every
+**34 of 35 Windows rules export** (35 in `rules/windows.json`; 19 key on one Windows
+event id and 15 on a set of them, exported as an anchored alternation, so only
+LH-WIN-035 is left out - it fires on an `any_of` over image and command line and
+names no event id at all, and it is listed in `interop/wazuh/wazuh-summary.json`
+rather than guessed at). This paragraph said "19 of 35, the other 15 are behaviour
+rules with no single event id" until the exporter learned to read `event_id:in`:
+they were not behaviour rules, they were multi-event rules that a scalar-only
+exporter skipped. Every
 emitted rule parses, every rule id is inside Wazuh's reserved local range, the
 parent rule 60001 exists in Wazuh's shipped ruleset, and all three field names
 the file uses (`win.system.eventID`, `win.eventdata.targetUserName`,
