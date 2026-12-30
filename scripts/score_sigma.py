@@ -129,8 +129,14 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sigma", required=True, help="a SigmaHQ/sigma checkout")
     parser.add_argument("--data", default=os.path.join(ROOT, "datasets"))
-    parser.add_argument("--skip", default="", help="skip corpus files whose path contains this")
+    # The committed measurement excludes the two Sysmon logs - 763 MB and 199 MB,
+    # which do not finish inside a bounded command - so the default is the same
+    # exclusion. A check run without it compares against a different measurement.
+    parser.add_argument("--skip", default="Sysmon",
+                        help="skip corpus files whose path contains this")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true",
+                        help="recompute and compare with the committed results file")
     args = parser.parse_args(argv)
 
     from eval import suites
@@ -232,6 +238,23 @@ def main(argv=None) -> int:
     complete = bool(benign.get("files_total")) and (
         benign.get("files_scanned") == benign.get("files_total"))
     document["benign_complete"] = complete
+    if args.check:
+        if not os.path.exists(OUT):
+            print("skip no committed %s to compare against" % os.path.relpath(OUT, ROOT))
+            return 3
+        if not complete:
+            print("skip the benign scan covered %s of %s files; run again to resume"
+                  % (benign.get("files_scanned"), benign.get("files_total")))
+            return 3
+        committed = json.load(open(OUT, encoding="utf-8"))
+        if committed != document:
+            for key in sorted(set(committed) | set(document)):
+                if committed.get(key) != document.get(key):
+                    print("FAIL %s: %r is %r in the committed file and %r now"
+                          % (os.path.relpath(OUT, ROOT), key, committed.get(key), document.get(key)))
+                    return 1
+        print("ok   %s is what this script produces now" % os.path.relpath(OUT, ROOT))
+        return 0
     if not args.write:
         print(json.dumps(document, indent=2)[:3000])
         return 0
