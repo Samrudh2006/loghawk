@@ -181,6 +181,26 @@ def main() -> int:
         "validated_against": "wazuh master ruleset/rules 0575-win-base and 0580-win-security, pinned by sha256",
         "not_an_import": "no Wazuh manager ran here; this is validation against the shipped ruleset",
     }
+    # The counts have to compose. Printing three numbers that do not add up is not
+    # a check: 19 exported plus 15 skipped against 35 rules sat on this page for a
+    # rule addition, and every one of the three was individually right.
+    if len(exported) + len(skipped) != len(rules):
+        problems.append("%d exported + %d skipped is not %d rules"
+                        % (len(exported), len(skipped), len(rules)))
+    if len(skipped) != len(summary["rules_skipped_no_event_id"]):
+        problems.append("the skipped list holds %d ids but the count says %d"
+                        % (len(summary["rules_skipped_no_event_id"]), len(skipped)))
+    if args.check:
+        if not os.path.exists(SUMMARY):
+            problems.append("%s is missing" % os.path.relpath(SUMMARY, ROOT))
+        else:
+            committed = json.load(open(SUMMARY, encoding="utf-8"))
+            for key in sorted(set(committed) | set(summary)):
+                if committed.get(key) != summary.get(key):
+                    problems.append("%s: %r is %r in the committed summary and %r now"
+                                    % (os.path.relpath(SUMMARY, ROOT), key,
+                                       committed.get(key), summary.get(key)))
+                    break
     if not args.check:
         with open(SUMMARY, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)

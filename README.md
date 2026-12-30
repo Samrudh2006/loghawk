@@ -165,8 +165,8 @@ ignored, and the rule fires on a single event instead of a burst; the check belo
 is what caught that, and it now validates element and attribute names against
 Wazuh's own rules as well as field names.
 
-**19 of 35 Windows rules export** (34 in `rules/windows.json`, 19 carry a Windows
-event id; the other 15 are behaviour rules with no single event id, and they are
+**19 of 35 Windows rules export** (35 in `rules/windows.json`, 19 carry a Windows
+event id; the other 16 are behaviour rules with no single event id, and they are
 listed by id in `interop/wazuh/wazuh-summary.json` rather than guessed at). Every
 emitted rule parses, every rule id is inside Wazuh's reserved local range, the
 parent rule 60001 exists in Wazuh's shipped ruleset, and all three field names
