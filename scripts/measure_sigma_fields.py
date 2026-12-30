@@ -65,6 +65,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if not (args.write or args.check):
         parser.error("pass --write or --check")
+    if not os.path.isdir(os.path.join(ROOT, "datasets", "raw", "evtx-baseline")):
+        # 3 is this repository's "cannot examine here" exit: without the corpus
+        # the field census is empty, and an empty census would read as "the
+        # parser stopped emitting everything" rather than "nothing was read".
+        print("skip needs datasets/raw/evtx-baseline, the benign Windows corpus "
+              "(python datasets/fetch.py --only evtx-baseline)")
+        return 3
     measured = measure()
     if args.check:
         if not os.path.exists(OUT):
