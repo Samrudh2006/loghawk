@@ -349,3 +349,10 @@ its provenance; the repository owns the current count. The alternative - re-runn
 measurement on every rule addition - was tried and rejected: it moved 4,762, 4,782 and 95.837 alerts
 per 1,000 across six surfaces for no reason anyone chose, and makes an unrelated machine's speed part
 of every rule commit.
+
+**A guard that needs a browser names it.** `tests/test_permalink.py` loads the dashboard in a real
+browser because the thing it checks - a link opening the incident it names - only happens on a page
+load, and loading the page from the page itself is a same-document navigation that never reloads.
+Its prerequisite is a Chrome binary (`google-chrome`, `google-chrome-stable` or `chromium` on PATH),
+which it names in the module docstring and in the skip message when it is absent, so a runner without
+one reports "could not check" rather than a quiet pass. The CI image has one, so the guard runs there.
