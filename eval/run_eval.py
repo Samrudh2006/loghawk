@@ -303,6 +303,58 @@ def render_markdown(payload: Dict) -> str:
     return "\n".join(lines)
 
 
+SUITE_SLUGS = ["csic", "hdfs", "attack", "holdout", "windows-benign"]
+
+
+def _suite_path(out_dir: str, slug: str) -> str:
+    return os.path.join(out_dir, "suite-%s.json" % slug)
+
+
+def _write_suite(out_dir: str, slug: str, suite: dict, loaded: int, fingerprint: dict) -> None:
+    """One suite, one file, so a suite that fits in a command is a unit of work.
+
+    The whole measurement takes longer than a lane's command may run on a small
+    machine. Writing each suite as it finishes means the run can be made in five
+    commands and assembled, instead of being unavailable to anyone whose command
+    has a two-minute ceiling - which is how a rule ended up unmeasurable.
+    """
+    payload = {"slug": slug, "suite": suite, "rules_loaded": loaded}
+    payload.update(fingerprint)
+    with open(_suite_path(out_dir, slug), "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
+        handle.write("\n")
+
+
+def _load_suites(out_dir: str, rule_paths) -> list:
+    """Assemble the per-suite files, refusing a missing or stale one.
+
+    A stale suite is worse than a missing one: it would be published beside suites
+    measured with a different rule set and read as one run. The fingerprint and the
+    rule count are compared before anything is assembled.
+    """
+    fingerprint = _rules_fingerprint(rule_paths)
+    loaded = len(load_rules(rule_paths))
+    suites_out, problems = [], []
+    for slug in SUITE_SLUGS:
+        path = _suite_path(out_dir, slug)
+        if not os.path.exists(path):
+            problems.append("%s is missing (run --suite %s)" % (path, slug))
+            continue
+        payload = json.load(open(path, encoding="utf-8"))
+        if payload.get("rules_sha256") != fingerprint.get("rules_sha256"):
+            problems.append("%s was measured with different rules (%s, now %s)"
+                            % (path, payload.get("rules_sha256"), fingerprint.get("rules_sha256")))
+            continue
+        if payload.get("rules_loaded") != loaded:
+            problems.append("%s was measured with %s rules, the tree loads %d"
+                            % (path, payload.get("rules_loaded"), loaded))
+            continue
+        suites_out.append(payload["suite"])
+    if problems:
+        raise SystemExit("cannot assemble results.json:\n  " + "\n  ".join(problems))
+    return suites_out
+
+
 def main(args: argparse.Namespace) -> int:
     rules = load_rules(args.rules)
     data_dir = args.data
@@ -315,17 +367,24 @@ def main(args: argparse.Namespace) -> int:
     # recorded as "measured with uncommitted changes".
     state = _git_state()
 
-    results = []
-    if wanted in ("all", "csic"):
-        results.append(suites.suite_csic(data_dir, rules))
-    if wanted in ("all", "hdfs"):
-        results.append(suites.suite_hdfs(data_dir))
-    if wanted in ("all", "attack"):
-        results.append(suites.suite_attack(data_dir, rules))
-    if wanted in ("all", "holdout"):
-        results.append(suites.suite_attack_holdout(data_dir, rules))
-    if wanted in ("all", "windows-benign"):
-        results.append(suites.suite_windows_benign(data_dir, rules))
+    fingerprint = _rules_fingerprint(args.rules)
+    runners = [
+        ("csic", lambda: suites.suite_csic(data_dir, rules)),
+        ("hdfs", lambda: suites.suite_hdfs(data_dir)),
+        ("attack", lambda: suites.suite_attack(data_dir, rules)),
+        ("holdout", lambda: suites.suite_attack_holdout(data_dir, rules)),
+        ("windows-benign", lambda: suites.suite_windows_benign(data_dir, rules)),
+    ]
+    if wanted == "assemble":
+        results = _load_suites(out_dir, args.rules)
+    else:
+        results = []
+        for slug, run in runners:
+            if wanted not in ("all", slug):
+                continue
+            suite = run()
+            _write_suite(out_dir, slug, suite, len(rules), fingerprint)
+            results.append(suite)
 
     # The chart data is written from the same run, so a chart cannot quote an
     # older alert volume than the results file beside it.
@@ -360,7 +419,7 @@ def main(args: argparse.Namespace) -> int:
     # A count is not an identity: rules can change without the count moving. Name
     # the code and hash the rules that produced these numbers, or say why not.
     payload.update(state)
-    payload.update(_rules_fingerprint(args.rules))
+    payload.update(fingerprint)
     with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)
     with open(os.path.join(out_dir, "RESULTS.md"), "w", encoding="utf-8") as handle:
@@ -376,7 +435,7 @@ def main(args: argparse.Namespace) -> int:
 
 def _parse_args(argv=None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="measure LogHawk detections on labelled public data")
-    parser.add_argument("--suite", default="all", choices=["all", "csic", "hdfs", "attack", "holdout", "windows-benign"])
+    parser.add_argument("--suite", default="all", choices=["all", "assemble", "csic", "hdfs", "attack", "holdout", "windows-benign"])
     parser.add_argument("--data", default="datasets")
     parser.add_argument("--out", default="eval")
     parser.add_argument("--rules", nargs="+", default=["rules"])

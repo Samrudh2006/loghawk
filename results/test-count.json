@@ -1,5 +1,5 @@
 {
-  "collected": 632,
+  "collected": 635,
   "command": "python3 -m pytest --collect-only -q",
   "note": "what the suite collects; results/figures.json reads this"
 }
