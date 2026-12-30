@@ -386,6 +386,17 @@ def main(args: argparse.Namespace) -> int:
             _write_suite(out_dir, slug, suite, len(rules), fingerprint)
             results.append(suite)
 
+    # A single-suite run writes only its own suite file. results.json is written by
+    # --suite all or --suite assemble, because a run that rewrote it here would leave
+    # the tree dirty for the next suite, and every suite after the first would then
+    # record itself as measured with uncommitted changes - which is what makes the
+    # numbers unquotable and sends a lane looking for a dirty tree it does not have.
+    if wanted not in ("all", "assemble"):
+        for suite in results:
+            print("%-46s measured; written to %s"
+                  % (suite["name"], os.path.basename(_suite_path(out_dir, wanted))))
+        return 0
+
     # The chart data is written from the same run, so a chart cannot quote an
     # older alert volume than the results file beside it.
     for suite in results:
