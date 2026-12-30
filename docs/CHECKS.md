@@ -295,3 +295,30 @@ the next reader to work out why a file looks wrong. `tests/test_killed_audit.py`
 halves. A SIGKILL can still leave the file mutated - the marker is what makes the next run
 say so instead of inheriting it silently. The rule is the same family as never reading a
 gate through a pipe: a run's own machinery must not be able to alter the thing it measures.
+
+**A generator longer than the command window runs detached, and the window stops mattering.**
+`eval/run_eval.py` takes about two minutes on this box. Four foreground attempts were killed
+at 110, 112, 114 and 116 seconds; the same run detached finished in under 75. The form is:
+
+```
+nohup sh -c 'cd /workspace/loghawk && python3 -m eval.run_eval --data datasets --out eval \
+  > /tmp/eval.log 2>&1; echo $? > /tmp/eval.status' >/dev/null 2>&1 &
+```
+
+then poll `/tmp/eval.status`. The rule is that the output is not read until the status file
+exists and says 0: a partial results file is worse than a stale one, because the stale one
+matches a run that finished.
+
+**Every results generator writes its file once, at the end.** So a killed run leaves the
+previous results intact rather than half-written, which is why four killed eval runs cost
+time and nothing else. The one append-mode writer in the tree is `loghawk/stream.py`'s alert
+sink, which is a live output stream rather than a results file. Anything new that writes a
+results file incrementally is the exception worth knowing about: it cannot be killed safely.
+
+**A rule count that lives on nine surfaces is repaired by the check, not by hand.** Adding
+one rule meant editing fourteen README sentences, eight documents and a header SVG, and then
+finding eleven more things that depended on the number. `scripts/check_rule_count.py --write`
+applies exactly the corrections the check would demand - same patterns, same groups - so the
+repair cannot use a different rule than the one that catches the next drift. Proven both
+ways: a stale count is flagged, `--write` repairs it, and the file comes back byte-identical
+to the committed one.

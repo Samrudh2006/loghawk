@@ -10,6 +10,7 @@ place that states a count.
 """
 from __future__ import annotations
 
+import argparse
 import glob
 import json
 import os
@@ -71,10 +72,50 @@ FILES = ("README.md",
          "docs/STREAMING.md")
 
 
-def main() -> int:
+def rewrite(text: str, counts: dict, pinned_total: int) -> tuple:
+    """Every stale count in one file, corrected. Returns (text, how many changed).
+
+    The check knows exactly which numbers are wrong and by how much, so the repair
+    is the same knowledge applied rather than a second opinion: a rule addition
+    used to mean hand-editing fourteen README sentences, eight documents and a
+    header SVG, and the hand edit is where a stale count survives. This is the
+    --write half of the same check, so a surface cannot be fixed by a different
+    rule than the one that would catch it next time.
+    """
+    changed = 0
+
+    def fix(match, group, which):
+        nonlocal changed
+        if int(match.group(group)) == counts[which]:
+            return match.group(0)
+        changed += 1
+        whole = match.group(0)
+        start, end = match.span(group)
+        return whole[:start - match.start()] + str(counts[which]) + whole[end - match.start():]
+
+    for pattern, group, which in CHECKS:
+        text = pattern.sub(lambda m, g=group, w=which: fix(m, g, w), text)
+
+    def pinned(match):
+        nonlocal changed
+        if (int(match.group(1)), int(match.group(2))) == (pinned_total, counts["total"]):
+            return match.group(0)
+        changed += 1
+        return "%d of %d%s" % (pinned_total, counts["total"], match.group(3))
+
+    text = re.sub(r"(\d+) of (\d+)(\** pinned)", pinned, text)
+    return text, changed
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--write", action="store_true",
+                        help="correct every stale count in the files this check reads")
+    args = parser.parse_args(argv)
     rules = load_rules([os.path.join(ROOT, "rules")])
     counts = {"total": len(rules),
               "windows": sum(1 for rule in rules if rule.id.startswith("LH-WIN-"))}
+    pinned_total = 0
     problems = []
     for name in FILES:
         path = os.path.join(ROOT, name)
@@ -117,6 +158,23 @@ def main() -> int:
             if (int(a), int(b)) != (pinned_total, counts["total"]):
                 problems.append("README.md says %s of %s pinned, the fixtures pin %d of %d"
                                 % (a, b, pinned_total, counts["total"]))
+
+    if args.write:
+        written = 0
+        for name in FILES:
+            path = os.path.join(ROOT, name)
+            if not os.path.exists(path):
+                continue
+            with open(path, "r", encoding="utf-8") as handle:
+                text = handle.read()
+            fixed, changes = rewrite(text, counts, pinned_total)
+            if changes:
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(fixed)
+                written += 1
+                print("fixed %d count(s) in %s" % (changes, name))
+        print("rewrote %d file(s); re-running the check" % written)
+        return main([])
 
     if problems:
         for problem in problems:
