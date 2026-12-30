@@ -369,3 +369,17 @@ than by a flag. A run that dies inside a file writes nothing for that file and l
 where it was, which reads identically to a run that is working slowly; the two huge Sysmon logs
 are why the published measurement excludes them by name, and a check that does not use the same
 exclusion is comparing two different measurements rather than checking one.
+
+## Running the gate in slices
+
+The full sweep takes longer than one command may run on a small machine, so
+`scripts/check_all.py --from N --to M` runs the guards at those indexes and prints
+`partial run: guards N..M of T`. A slice does not check the floor or the test suite,
+and it says so instead of printing the `guards: N of M ran and passed` line a full
+run prints: a partial sweep that printed the gate's own summary would read as a pass.
+
+Two things a lane should know before its first full run. A leftover `.git/rebase-merge`
+directory from an interrupted rebase blocks every later rebase with a message that
+reads as if a rebase were in progress; remove it after confirming `git status` shows
+the branch and a clean tree. And the gate refuses a dirty tree by design, so stage
+first.

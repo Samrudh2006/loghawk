@@ -151,7 +151,7 @@ def _heal_killed_audit() -> None:
         print("note restored %s, left altered by a killed audit" % artefact)
 
 
-def run_all(verbose: bool = True) -> int:
+def run_all(verbose: bool = True, start=None, end=None) -> int:
     failures = 0
     passed = 0
     skipped = 0
@@ -162,7 +162,9 @@ def run_all(verbose: bool = True) -> int:
     _heal_killed_audit()
     before = _tree_state()
     enumerated = guards()
-    for path, extra in enumerated:
+    partial = start is not None or end is not None
+    selected = enumerated[start:end] if partial else enumerated
+    for path, extra in selected:
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
@@ -190,6 +192,11 @@ def run_all(verbose: bool = True) -> int:
     # cannot see module-level test functions, and this suite once ran 313 here
     # while CI ran 317. The count and the runner are printed on every run, pass or
     # fail, so a smaller suite can never read as a pass.
+    if partial:
+        print("partial run: guards %s..%s of %d. The floor and the test suite are not "
+              "checked on a slice; run without --from/--to for the gate."
+              % (start or 0, end if end is not None else len(enumerated), len(enumerated)))
+        return 1 if guard_failures else 0
     tests = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
                            cwd=ROOT, capture_output=True, text=True)
     summary = (tests.stdout or "").strip().splitlines()[-1] if (tests.stdout or "").strip() else ""
@@ -387,11 +394,15 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--from", dest="start", type=int, default=None,
+                        help="first guard index to run (0-based), for a slice that fits in one call")
+    parser.add_argument("--to", dest="end", type=int, default=None,
+                        help="one past the last guard index to run")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
     undo_a_killed_audit()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, start=args.start, end=args.end)
 
 
 if __name__ == "__main__":

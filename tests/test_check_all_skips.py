@@ -8,6 +8,7 @@ sweep could not tell a missing dataset from a guard that stopped working.
 import importlib.util
 import os
 import subprocess
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -48,6 +49,35 @@ class SkipTests(unittest.TestCase):
         module = check_all()
         self.assertLess(module._run_floor(), module._guard_floor(),
                         "every guard cannot be required to run on a machine with no corpora")
+
+
+class SliceTests(unittest.TestCase):
+    """A slice of the gate must say it is a slice, not print a floor it never checked.
+
+    check_all.py takes longer than one command may run on a small machine, so the
+    sweep is run in ranges. The risk is that a range prints the same "guards: N of M"
+    line a full run prints, and a partial sweep reads as the gate passing.
+    """
+
+    def test_a_slice_reports_itself_and_does_not_claim_the_floor(self):
+        module = check_all()
+        out = []
+
+        class Capture(list):
+            def write(self, text):
+                out.append(text)
+
+        saved = sys.stdout, sys.stderr
+        sys.stdout, sys.stderr = Capture(), Capture()
+        try:
+            code = module.main(["--from", "0", "--to", "1"])
+        finally:
+            sys.stdout, sys.stderr = saved
+        text = "".join(out)
+        self.assertEqual(0, code, text)
+        self.assertIn("partial run", text)
+        self.assertNotIn("ran and passed,", text,
+                         "a slice printed the full-run floor line")
 
 
 if __name__ == "__main__":
