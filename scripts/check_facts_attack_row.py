@@ -40,6 +40,14 @@ README_ROW = re.compile(r"^\| MITRE ATT&CK captures \|.*$", re.M)
 # The cells carry a data-l label so the table stacks on a phone, and a row
 # matcher that insisted on a bare <td> reported the row as missing the moment
 # the label was added. Match the cell whatever attributes it carries.
+# The README states the same two numbers twice: once in the table row and once in the
+# prose bullet above it. The row was stamped and the bullet was typed, so a 68-alert run
+# left "1.7 alerts per 1,000" in the prose beside a correct "1.8" in the row and
+# check_page passed 831 checks. The bullet is stamped from the same suite now.
+README_BULLET = re.compile(
+    r"\((\d+) of (\d+) evaluable\) and how much noise the engine produces at realistic "
+    r"volume \((\d+\.\d) alerts per 1,000 events\)"
+)
 INDEX_ROW = re.compile(
     r'(<tr><td[^>]*>MITRE ATT&amp;CK captures</td>)<td[^>]*>[^<]*</td>'
     r"<td[^>]*>coverage <b>[^<]*</b>, [^<]* alerts per 1,000 events</td>"
@@ -157,6 +165,17 @@ def render_restatements(suite) -> list:
         if not pattern.search(text):
             raise SystemExit("%s has no ATT&CK summary row to stamp" % os.path.basename(path))
         stamped = pattern.sub(lambda m: wanted, text, count=1)
+        if path == README:
+            counts = suite["counts"]
+            rate = counts["alerts"] / counts["events"] * 1000 if counts["events"] else 0.0
+            if not README_BULLET.search(stamped):
+                raise SystemExit("README has no ATT&CK prose bullet to stamp; a guard that "
+                                 "silently checks nothing is worse than a missing guard")
+            stamped = README_BULLET.sub(
+                lambda m: "(%d of %d evaluable) and how much noise the engine produces at "
+                          "realistic volume (%.1f alerts per 1,000 events)"
+                          % (counts["detected"], counts["evaluable"], rate),
+                stamped, count=1)
         if stamped != text:
             problems.append((path, stamped))
     return problems
