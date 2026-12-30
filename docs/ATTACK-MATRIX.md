@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 44 techniques across 71 rules
+## Covered: 44 techniques across 72 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -31,7 +31,7 @@ makes no claim about data sources it cannot parse.
 | [T1003.008](https://attack.mitre.org/techniques/T1003/008/) | Credential Access | LH-LNX-001 | yes |
 | [T1005](https://attack.mitre.org/techniques/T1005/) | Collection | LH-WEB-003, LH-WEB-020 | not in the tuned set |
 | [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | Lateral Movement | LH-WIN-035 | yes |
-| [T1036.005](https://attack.mitre.org/techniques/T1036/005/) | Defense Evasion | LH-WIN-021 | not in the tuned set |
+| [T1036.005](https://attack.mitre.org/techniques/T1036/005/) | Defense Evasion | LH-WIN-021, LH-WIN-036 | not in the tuned set |
 | [T1053.003](https://attack.mitre.org/techniques/T1053/003/) | Persistence | LH-LNX-004 | not in the tuned set |
 | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Persistence | LH-WIN-006, LH-WIN-019 | yes |
 | [T1055](https://attack.mitre.org/techniques/T1055/) | Defense Evasion | LH-WIN-026 | not in the tuned set |
@@ -78,23 +78,23 @@ column says whether any rule attributed an alert to that technique.
 
 | Technique | Alerts in its capture | Attributed to it |
 | --- | --- | --- |
-| [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 3 | no |
-| [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 3 | no |
+| [T1003.002](https://attack.mitre.org/techniques/T1003/002/) | 4 | no |
+| [T1036.003](https://attack.mitre.org/techniques/T1036/003/) | 4 | no |
 | [T1069.001](https://attack.mitre.org/techniques/T1069/001/) | 4 | no |
 | [T1087.001](https://attack.mitre.org/techniques/T1087/001/) | 2 | no |
 | [T1218.001](https://attack.mitre.org/techniques/T1218/001/) | 2 | no |
 | [T1218.007](https://attack.mitre.org/techniques/T1218/007/) | 0 | no |
-| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 3 | no |
-| [T1485](https://attack.mitre.org/techniques/T1485/) | 4 | no |
-| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 4 | no |
+| [T1222.001](https://attack.mitre.org/techniques/T1222/001/) | 4 | no |
+| [T1485](https://attack.mitre.org/techniques/T1485/) | 5 | no |
+| [T1546.003](https://attack.mitre.org/techniques/T1546/003/) | 5 | no |
 | [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | 1 | no |
-| [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 5 | no |
+| [T1562.004](https://attack.mitre.org/techniques/T1562/004/) | 6 | no |
 
 ## Techniques a rule targets but the tuned suite does not replay
 
 - T1003.006 (OS Credential Dumping: DCSync): rule LH-WIN-018, no public capture in the tuned suite.
 - T1005 (Data from Local System): rule LH-WEB-003, LH-WEB-020, no public capture in the tuned suite.
-- T1036.005 (Masquerading: Match Legitimate Name or Location): rule LH-WIN-021, no public capture in the tuned suite.
+- T1036.005 (Masquerading: Match Legitimate Name or Location): rule LH-WIN-021, LH-WIN-036, no public capture in the tuned suite.
 - T1053.003 (Scheduled Task/Job: Cron): rule LH-LNX-004, no public capture in the tuned suite.
 - T1055 (Process Injection): rule LH-WIN-026, no public capture in the tuned suite.
 - T1059.003 (Command and Scripting Interpreter: Windows Command Shell): rule LH-WIN-022, no public capture in the tuned suite.

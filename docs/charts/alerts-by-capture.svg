@@ -2,7 +2,7 @@
 <title>Alerts per ATT&amp;CK capture</title>
 <rect width="880" height="606" rx="12" fill="#faf7f0"/>
 <text x="28" y="34" font-size="15" fill="#14140e" text-anchor="start" font-weight="600">Alerts per ATT&amp;CK capture</text>
-<text x="28" y="54" font-size="11.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">18 captures, 39,339 events, 68 alerts, 1.7 per 1,000 events; ordered by first event, bar split by priority</text>
+<text x="28" y="54" font-size="11.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">18 captures, 39,339 events, 71 alerts, 1.8 per 1,000 events; ordered by first event, bar split by priority</text>
 <rect x="560" y="62" width="9" height="9" rx="2" fill="#e5484d"/>
 <text x="574" y="71" font-size="10" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">P1</text>
 <rect x="616" y="62" width="9" height="9" rx="2" fill="#f2740b"/>
@@ -15,8 +15,8 @@
 <rect x="220" y="82" width="470" height="15" rx="3" fill="#fffdf8"/>
 <rect x="220" y="82" width="78.3" height="15" rx="0" fill="#f2740b"/>
 <rect x="298.3333333333333" y="82" width="78.3" height="15" rx="0" fill="#e0b23c"/>
-<rect x="376.66666666666663" y="82" width="52.2" height="15" rx="0" fill="#a89c88"/>
-<text x="700" y="95" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">8 alerts / 7,960 events</text>
+<rect x="376.66666666666663" y="82" width="78.3" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="95" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">9 alerts / 7,960 events</text>
 <text x="206" y="122" font-size="10.5" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.008</text>
 <rect x="220" y="109" width="470" height="15" rx="3" fill="#fffdf8"/>
 <rect x="220" y="109" width="26.1" height="15" rx="0" fill="#e0b23c"/>
@@ -82,14 +82,14 @@
 <rect x="220" y="487" width="470" height="15" rx="3" fill="#fffdf8"/>
 <rect x="220" y="487" width="26.1" height="15" rx="0" fill="#f2740b"/>
 <rect x="246.11111111111111" y="487" width="26.1" height="15" rx="0" fill="#e0b23c"/>
-<rect x="272.22222222222223" y="487" width="52.2" height="15" rx="0" fill="#a89c88"/>
-<text x="700" y="500" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4 alerts / 6,715 events</text>
+<rect x="272.22222222222223" y="487" width="78.3" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="500" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">5 alerts / 6,715 events</text>
 <text x="206" y="527" font-size="10.5" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1553.004</text>
 <rect x="220" y="514" width="470" height="15" rx="3" fill="#fffdf8"/>
 <rect x="220" y="514" width="26.1" height="15" rx="0" fill="#f2740b"/>
 <rect x="246.11111111111111" y="514" width="26.1" height="15" rx="0" fill="#e0b23c"/>
-<rect x="272.22222222222223" y="514" width="52.2" height="15" rx="0" fill="#a89c88"/>
-<text x="700" y="527" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4 alerts / 6,561 events</text>
+<rect x="272.22222222222223" y="514" width="78.3" height="15" rx="0" fill="#a89c88"/>
+<text x="700" y="527" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">5 alerts / 6,561 events</text>
 <text x="206" y="554" font-size="10.5" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
 <rect x="220" y="541" width="470" height="15" rx="3" fill="#fffdf8"/>
 <rect x="220" y="541" width="26.1" height="15" rx="0" fill="#a89c88"/>

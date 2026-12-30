@@ -2,7 +2,7 @@
 <title>False positives on benign Windows activity</title>
 <rect width="880" height="447" rx="12" fill="#faf7f0"/>
 <text x="28" y="34" font-size="15" fill="#14140e" text-anchor="start" font-weight="600">False positives on benign Windows activity</text>
-<text x="28" y="54" font-size="11.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">1,026,289 events from 682 goodware evtx files; 34 alerts, 0.03 per 1,000 events; 11 of 35 Windows rules fired</text>
+<text x="28" y="54" font-size="11.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">1,026,289 events from 682 goodware evtx files; 34 alerts, 0.03 per 1,000 events; 11 of 36 Windows rules fired</text>
 <text x="28" y="97" font-size="10.5" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">LH-WIN-008</text>
 <text x="112" y="97" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400">Logon with explicit credentia</text>
 <rect x="250" y="84" width="430" height="15" rx="3" fill="#fffdf8"/>

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARTS = os.path.join(ROOT, "docs", "charts")
@@ -297,8 +298,17 @@ def check_consistency(results, timeline, comparison):
         problems.append("the per-capture bars sum to %d alerts, eval/results.json says %d" % (summed, attack["counts"]["alerts"]))
     if comparison.get("captures"):
         total = sum(c["loghawk_alerts"] for c in comparison["captures"])
-        if total != 10:
-            problems.append("docs/data/comparison.json now sums to %d LogHawk alerts, the README says 10" % total)
+        # The README states the same total in its comparison row. Read it rather than
+        # remembering it: this check said "the README says 10" as a literal, and the
+        # day the comparison gained an alert it named a number the README no longer
+        # stated.
+        readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+        stated = re.search(r"\| Per capture \| (\d+) alerts across", readme)
+        if not stated:
+            problems.append("the README has no comparison row stating the alert total")
+        elif int(stated.group(1)) != total:
+            problems.append("docs/data/comparison.json now sums to %d LogHawk alerts, "
+                            "the README says %s" % (total, stated.group(1)))
     if problems:
         raise SystemExit("charts not written, numbers disagree:\n  " + "\n  ".join(problems))
 

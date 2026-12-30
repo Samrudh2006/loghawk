@@ -1,12 +1,12 @@
 {
-  "digest": "71c36180a95597d3",
+  "digest": "7bf37ddfb93d5dfd",
   "files": {
     "index.html": "5221eb11f59844bf",
-    "./docs/CLASS-COVERAGE.md": "cf99830abc96e4e4",
+    "./docs/CLASS-COVERAGE.md": "01ca5b34b77dc8d8",
     "./docs/charts/architecture-390.svg": "250b99df523f1d84",
-    "./docs/charts/architecture.svg": "c76a2657420346de",
+    "./docs/charts/architecture.svg": "691d0b6b5c51beea",
     "./docs/charts/comparison-390.svg": "89db3569d0076cd8",
-    "./docs/charts/comparison.svg": "2178635773924a66",
+    "./docs/charts/comparison.svg": "ee323927fb251295",
     "./docs/charts/payload-recall-390.svg": "fea1f2bcaf33e2ab",
     "./docs/charts/payload-recall.svg": "0c306dada7f7a659",
     "./docs/charts/precision-recall-390.svg": "937fcedf783c0d88",

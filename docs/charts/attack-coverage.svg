@@ -11,10 +11,10 @@
 <line x1="28" y1="88" x2="852" y2="88" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
 <text x="28" y="105" font-size="11" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001-sysmon</text>
 <text x="224" y="105" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">7960</text>
-<text x="284" y="105" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">8</text>
+<text x="284" y="105" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">9</text>
 <rect x="304" y="95" width="8" height="8" rx="2" fill="#63c184"/>
 <text x="318" y="105" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="105" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1055, T1059.001, T1059.003</text>
+<text x="400" y="105" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1036.005, T1055, T1059.001</text>
 <line x1="28" y1="114" x2="852" y2="114" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
 <text x="28" y="131" font-size="11" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.008</text>
 <text x="224" y="131" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">14</text>
@@ -116,17 +116,17 @@
 <line x1="28" y1="478" x2="852" y2="478" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
 <text x="28" y="495" font-size="11" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1548.002</text>
 <text x="224" y="495" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">6715</text>
-<text x="284" y="495" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4</text>
+<text x="284" y="495" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">5</text>
 <rect x="304" y="485" width="8" height="8" rx="2" fill="#63c184"/>
 <text x="318" y="495" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="495" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1548.002</text>
+<text x="400" y="495" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1036.005, T1059.001, T1059.003</text>
 <line x1="28" y1="504" x2="852" y2="504" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
 <text x="28" y="521" font-size="11" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1553.004</text>
 <text x="224" y="521" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">6561</text>
-<text x="284" y="521" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">4</text>
+<text x="284" y="521" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">5</text>
 <rect x="304" y="511" width="8" height="8" rx="2" fill="#63c184"/>
 <text x="318" y="521" font-size="11" fill="#63c184" text-anchor="start" font-weight="400">covered</text>
-<text x="400" y="521" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1059.001, T1059.003, T1553.004</text>
+<text x="400" y="521" font-size="10.5" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1003.001, T1036.005, T1059.001, T1059.003</text>
 <line x1="28" y1="530" x2="852" y2="530" stroke="rgba(20,20,14,.18)" stroke-width="1"/>
 <text x="28" y="547" font-size="11" fill="#3a3526" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">T1558.003</text>
 <text x="224" y="547" font-size="11" fill="#3a3526" text-anchor="end" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">458</text>
