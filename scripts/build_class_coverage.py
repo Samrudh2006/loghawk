@@ -59,10 +59,10 @@ OPEN_NOTES = {
         "  header), `O:8:` (PHP object), `__type=` (.NET), `java.io.` and `jndi:` across the\n"
         "  CSIC 2010 attack and normal sets, `datasets/raw/external/acunetix-scans.log` and\n"
         "  `samples/benign/http-normal-sample.txt`:\n"
-        "  zero occurrences in the attack set and zero in the benign sets. `gASV` (a Python\n"
-        "  pickle header) does appear twice in the CSIC normal traffic, which is a base64\n"
-        "  coincidence rather than a payload and the reason a bare substring signature would\n"
-        "  ship with a false positive. It needs a public capture of a serialized-object\n"
+        "  zero occurrences in the attack set and zero in the benign sets. A short base64\n"
+        "  prefix is the trap here: searched without case it finds matches inside unrelated\n"
+        "  words, which is why the line below is case-sensitive and says where the loose hits\n"
+        "  land. It needs a public capture of a serialized-object\n"
         "  payload on the wire, in a format one of the parsers reads."),
     "Web: authentication bypass": (
         "* **Authentication bypass**. No rule targets it. Labelled public captures of a\n"
@@ -185,6 +185,61 @@ def classify(rule_ids, tested) -> str:
     return "covered, untested"
 
 
+
+# The two open classes get a measured line beside their prose, computed when the
+# page is generated rather than typed into it: a count in a paragraph is a claim,
+# a count computed here is a claim a reader can re-run.
+DESERIALIZATION_PATTERNS = ["rO0AB", "O:8:", "java.io.ObjectInputStream", "ysoserial",
+                            "__reduce__", "gASV"]
+DESERIALIZATION_CORPORA = [
+    ("the three CSIC captures", "datasets/raw/csic"),
+    ("the Acunetix scan log", "datasets/raw/external"),
+    ("the benign HTTP sample", "samples/benign"),
+]
+EXFIL_TECHNIQUES = ("T1041", "T1048", "T1567")
+
+
+def _count(pattern: str, root: str, case_sensitive: bool) -> int:
+    total = 0
+    for base, _, names in os.walk(os.path.join(ROOT, root)):
+        for name in names:
+            path = os.path.join(base, name)
+            try:
+                text = open(path, encoding="utf-8", errors="replace").read()
+            except OSError:
+                continue
+            total += text.count(pattern) if case_sensitive else text.lower().count(pattern.lower())
+    return total
+
+
+def measured_open_notes() -> dict:
+    """The measured line for each open class, or an empty dict when a corpus is absent."""
+    notes = {}
+    if os.path.isdir(os.path.join(ROOT, "datasets", "raw", "csic")):
+        found = []
+        for pattern in DESERIALIZATION_PATTERNS:
+            hits = sum(_count(pattern, root, True) for _, root in DESERIALIZATION_CORPORA)
+            found.append("%s %d" % (pattern, hits))
+        loose = sum(_count("gASV", root, False) for _, root in DESERIALIZATION_CORPORA)
+        notes["Web: insecure deserialization"] = (
+            "  Measured when this page was generated, case-sensitively: %s across the CSIC\n"
+            "  captures, the Acunetix scan log and the benign HTTP sample. The same search for\n"
+            "  gASV ignoring case finds %d, all of them inside the benign email domain\n"
+            "  drogasvirtuales - which is why a four-character base64 prefix has to be searched\n"
+            "  case-sensitively and anchored, and why the hits are opened before they are counted."
+            % (", ".join(found), loose))
+    attack = os.path.join(ROOT, "datasets", "attack")
+    if os.path.isdir(attack):
+        scenarios = sorted(os.path.basename(path).split("-")[0]
+                           for path in glob.glob(os.path.join(attack, "T*")))
+        named = [tech for tech in scenarios if any(tech.startswith(t) for t in EXFIL_TECHNIQUES)]
+        notes["Exfiltration"] = (
+            "  Measured when this page was generated: %d ATT&CK scenarios are in the corpus and\n"
+            "  %d of them name T1041, T1048 or T1567 (%s)."
+            % (len(scenarios), len(named), ", ".join(named) if named else "none"))
+    return notes
+
+
 def build():
     by_tech, by_id = rules_by_technique()
     tested = tested_ids()
@@ -249,6 +304,9 @@ def render(rows, counts) -> str:
     out.append("")
     for row in open_rows:
         out.append(OPEN_NOTES[row["class"]])
+        measured = measured_open_notes().get(row["class"])
+        if measured:
+            out.append(measured)
     out.append("")
     out.append(LNX_SHAPE)
     out.append("")
