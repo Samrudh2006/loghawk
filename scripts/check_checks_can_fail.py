@@ -120,12 +120,31 @@ def restore_before_anything():
     return {"killed": killed, "restored": restored}
 
 
+def committed_content(artefact: str):
+    """The artefact as HEAD has it, or None when ROOT is not a git checkout.
+
+    A backup outlives the run that made it, so it can be older than a commit that
+    landed since. Restoring it then reverts committed content: llms.txt came back
+    holding a three-decimal F1 that no committed number matches, because the backup
+    predated the commit that fixed it. HEAD is the authority on what the file holds.
+    """
+    run = subprocess.run(["git", "-C", ROOT, "show", "HEAD:%s" % artefact],
+                         capture_output=True, text=True)
+    if run.returncode != 0:
+        return None
+    return run.stdout
+
+
 def restore_leftovers() -> list:
-    """Put back anything a killed audit left altered. Returns what it restored."""
+    """Put back anything a killed audit left altered. Returns what it restored.
+
+    An artefact is restored only when its backup is the version HEAD carries. A backup
+    that disagrees with HEAD is stale, and writing it would revert a commit.
+    """
     if not os.path.exists(MANIFEST):
         return []
     entries = json.load(open(MANIFEST, encoding="utf-8"))
-    restored = []
+    restored, stale = [], []
     for artefact, name in sorted(entries.items()):
         path = os.path.join(ROOT, artefact)
         copy = os.path.join(BACKUP_DIR, name)
@@ -134,17 +153,26 @@ def restore_leftovers() -> list:
         original = open(copy, encoding="utf-8").read()
         if os.path.exists(path) and open(path, encoding="utf-8").read() == original:
             continue
+        committed = committed_content(artefact)
+        if committed is not None and committed != original:
+            # The backup predates a commit. Repair to what HEAD carries rather than
+            # revert to the older text the backup holds.
+            stale.append(artefact)
+            if open(path, encoding="utf-8").read() != committed:
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(committed)
+                restored.append(artefact)
+            continue
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(original)
         restored.append(artefact)
+    if stale:
+        print("backup predates HEAD: %s (repaired to the committed version, not the backup)"
+              % ", ".join(stale))
     shutil.rmtree(BACKUP_DIR, ignore_errors=True)
     return restored
 
-# The page guards read a page, not an artefact a generator wrote, so breaking "the
-# first number in the file" would usually break something they never look at. Each
-# of these breaks the number the guard is actually about, and the number is taken
-# from the guard's own derivation rather than typed here: a breaker that names 70
-# would go stale the moment a rule landed and would then be breaking nothing.
+
 def derived_tagline_rule_count(path: str) -> bool:
     module = load_guard("check_parser_count.py")
     wanted = module.tagline()

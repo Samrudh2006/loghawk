@@ -85,6 +85,27 @@ class MetaGuard(unittest.TestCase):
         finally:
             audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
 
+    def test_a_backup_older_than_head_is_not_restored(self):
+        """A stale backup must not revert a commit that landed after it was taken."""
+        import subprocess
+        root, saved = self._sandbox()
+        try:
+            path = os.path.join(root, "page.md")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("F1 0.9810\n")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "page.md"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.email=a@b", "-c", "user.name=a",
+                            "commit", "-qm", "the fixed number"], cwd=root, check=True)
+            audit.backup("page.md", "F1 0.981\n")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write("F1 0.982\n")
+            audit.restore_leftovers()
+            self.assertEqual(open(path, encoding="utf-8").read(), "F1 0.9810\n",
+                             "a stale backup reverted the committed number")
+        finally:
+            audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
+
 
 if __name__ == "__main__":
     unittest.main()
