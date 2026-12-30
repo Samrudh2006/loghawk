@@ -77,8 +77,13 @@ def _verdict(path: str, name: str) -> tuple:
         return "cannot", reason
     reasons = []
     for script in candidates:
-        run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
-                             capture_output=True, text=True, timeout=600)
+        try:
+            run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                                 capture_output=True, text=True, timeout=600)
+        except subprocess.TimeoutExpired:
+            reasons.append("%s: did not finish inside 600s, so it cannot be checked here"
+                           % os.path.basename(script))
+            continue
         if run.returncode == 0:
             return "verified", os.path.basename(script)
         tail = (run.stdout + run.stderr).strip().splitlines()

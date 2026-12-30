@@ -1,36 +1,7 @@
 {
   "sigma_rules": 3163,
-  "expressible_today": 936,
+  "expressible_today": 1034,
   "channels": [
-    {
-      "channel": "linux/process_creation",
-      "rules_refused": 123,
-      "would_convert": 98,
-      "fields_needed": [
-        "CurrentDirectory",
-        "LogonId",
-        "ParentCommandLine",
-        "command_line",
-        "parent_process",
-        "process_name",
-        "user"
-      ],
-      "fields_the_parser_already_emits": [
-        "CurrentDirectory",
-        "LogonId",
-        "ParentCommandLine",
-        "command_line",
-        "parent_process",
-        "process_name",
-        "user"
-      ],
-      "fields_missing": [],
-      "top_blockers_after_mapping": {
-        "a selection expands past 8 alternatives": 20,
-        "a condition that joins clauses with or": 3,
-        "field LogonId is not one this parser fills": 2
-      }
-    },
     {
       "channel": "macos/process_creation",
       "rules_refused": 67,
@@ -1853,467 +1824,457 @@
   ],
   "cumulative_if_each_channel_comes_in_alone": [
     {
-      "channel": "linux/process_creation",
-      "rules": 1034,
-      "share": 32.7
-    },
-    {
       "channel": "macos/process_creation",
-      "rules": 992,
-      "share": 31.4
+      "rules": 1090,
+      "share": 34.5
     },
     {
       "channel": "windows/dns_query",
-      "rules": 956,
-      "share": 30.2
+      "rules": 1054,
+      "share": 33.3
     },
     {
       "channel": "windows/image_load",
-      "rules": 939,
-      "share": 29.7
+      "rules": 1037,
+      "share": 32.8
     },
     {
       "channel": "windows/create_remote_thread",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "windows/create_stream_hash",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "windows/file_event",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "windows/network_connection",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "windows/pipe_created",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "windows/sysmon_error",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "windows/wmi_event",
-      "rules": 937,
-      "share": 29.6
+      "rules": 1035,
+      "share": 32.7
     },
     {
       "channel": "-/antivirus",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/apache",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/database",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/dns",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/firewall",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/nginx",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/proxy",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "-/webserver",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "aws/cloudtrail",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "azure/activitylogs",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "azure/auditlogs",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "azure/pim",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "azure/riskdetection",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "azure/signinlogs",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "bitbucket/audit",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "cisco/aaa",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "cisco/bgp",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "cisco/duo",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "cisco/ldp",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "django/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "fortigate/event",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "gcp/gcp.audit",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "gcp/google_workspace.admin",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "gcp/google_workspace.login",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "github/audit",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "huawei/bgp",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "juniper/bgp",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "jvm/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "kubernetes/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "kubernetes/audit",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/-",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/auditd",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/clamav",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/cron",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/file_event",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/guacamole",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/network_connection",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/sshd",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/syslog",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "linux/vsftpd",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "m365/audit",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "m365/exchange",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "m365/threat_detection",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "m365/threat_management",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "macos/file_event",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "nodejs/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "okta/okta",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "onelogin/onelogin.events",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "opencanary/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "python/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "rpc_firewall/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "ruby_on_rails/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "spring/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "sql/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "velocity/application",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/driver_load",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/file_access",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/file_change",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/file_delete",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/file_executable_detected",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/file_rename",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/process_access",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/process_tampering",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/ps_classic_provider_start",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/ps_classic_start",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/ps_module",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/ps_script",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/raw_access_thread",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/registry_add",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/registry_delete",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/registry_event",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/registry_set",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "windows/sysmon_status",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/dce_rpc",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/dns",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/http",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/kerberos",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/rdp",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/smb_files",
-      "rules": 936,
-      "share": 29.6
-    },
-    {
-      "channel": "zeek/x509",
-      "rules": 936,
-      "share": 29.6
-    }
-  ],
-  "cumulative_all_in_cheapest_first": [
-    {
-      "channel": "linux/process_creation",
       "rules": 1034,
       "share": 32.7
     },
+    {
+      "channel": "-/apache",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "-/database",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "-/dns",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "-/firewall",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "-/nginx",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "-/proxy",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "-/webserver",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "aws/cloudtrail",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "azure/activitylogs",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "azure/auditlogs",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "azure/pim",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "azure/riskdetection",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "azure/signinlogs",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "bitbucket/audit",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "cisco/aaa",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "cisco/bgp",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "cisco/duo",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "cisco/ldp",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "django/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "fortigate/event",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "gcp/gcp.audit",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "gcp/google_workspace.admin",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "gcp/google_workspace.login",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "github/audit",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "huawei/bgp",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "juniper/bgp",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "jvm/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "kubernetes/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "kubernetes/audit",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/-",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/auditd",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/clamav",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/cron",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/file_event",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/guacamole",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/network_connection",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/sshd",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/syslog",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "linux/vsftpd",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "m365/audit",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "m365/exchange",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "m365/threat_detection",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "m365/threat_management",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "macos/file_event",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "nodejs/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "okta/okta",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "onelogin/onelogin.events",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "opencanary/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "python/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "rpc_firewall/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "ruby_on_rails/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "spring/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "sql/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "velocity/application",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/driver_load",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/file_access",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/file_change",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/file_delete",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/file_executable_detected",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/file_rename",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/process_access",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/process_tampering",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/ps_classic_provider_start",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/ps_classic_start",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/ps_module",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/ps_script",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/raw_access_thread",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/registry_add",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/registry_delete",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/registry_event",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/registry_set",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "windows/sysmon_status",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/dce_rpc",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/dns",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/http",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/kerberos",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/rdp",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/smb_files",
+      "rules": 1034,
+      "share": 32.7
+    },
+    {
+      "channel": "zeek/x509",
+      "rules": 1034,
+      "share": 32.7
+    }
+  ],
+  "cumulative_all_in_cheapest_first": [
     {
       "channel": "macos/process_creation",
       "rules": 1090,
@@ -2766,8 +2727,8 @@
     }
   ],
   "cheapest_single_channel": {
-    "channel": "linux/process_creation",
-    "rules": 98,
+    "channel": "macos/process_creation",
+    "rules": 56,
     "fields_missing": 0,
     "fields_missing_names": []
   }

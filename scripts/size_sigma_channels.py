@@ -28,8 +28,7 @@ import json
 import os
 import sys
 
-REQUIRES = ["a SigmaHQ checkout (--sigma, default /tmp/sigma)",
-            "datasets/raw/evtx-baseline, the benign Windows corpus"]
+REQUIRES = ["a SigmaHQ checkout (--sigma, default /tmp/sigma)"]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -176,10 +175,15 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sigma", default="/tmp/sigma")
     parser.add_argument("--write", action="store_true")
+    parser.add_argument("--check", action="store_true",
+                        help="recompute and compare with the committed results file")
     args = parser.parse_args(argv)
     if not os.path.isdir(args.sigma):
-        print("no SigmaHQ checkout at %s" % args.sigma, file=sys.stderr)
-        return 2
+        # 3 is this repository's "cannot examine here" exit, so a gate can count
+        # it apart from a stale file rather than reading it as a failure.
+        print("skip needs a SigmaHQ checkout at %s (git clone --depth 1 "
+              "https://github.com/SigmaHQ/sigma.git)" % args.sigma)
+        return 3
     measured = measure(args.sigma)
     print("%d rules, %d expressible today" % (measured["sigma_rules"], measured["expressible_today"]))
     print("\n%-28s %7s %9s %8s  %s" % ("channel", "refused", "would in", "missing", "fields missing"))
@@ -195,6 +199,20 @@ def main(argv=None) -> int:
         print("\ncheapest single channel: %s, %d rules for %d missing field(s): %s"
               % (cheapest["channel"], cheapest["rules"], cheapest["fields_missing"],
                  ", ".join(cheapest["fields_missing_names"])))
+    if args.check:
+        if not os.path.exists(OUT):
+            print("skip no committed %s to compare against" % os.path.relpath(OUT, ROOT))
+            return 3
+        committed = json.load(open(OUT, encoding="utf-8"))
+        if committed != measured:
+            for key in sorted(set(committed) | set(measured)):
+                if committed.get(key) != measured.get(key):
+                    print("FAIL %s: %r is %r in the committed file and %r now"
+                          % (os.path.relpath(OUT, ROOT), key, committed.get(key), measured.get(key)))
+                    break
+            return 1
+        print("ok   %s is what this script produces now" % os.path.relpath(OUT, ROOT))
+        return 0
     if args.write:
         with open(OUT, "w", encoding="utf-8") as handle:
             json.dump(measured, handle, indent=2)
