@@ -103,7 +103,10 @@ def rewrite(text: str, counts: dict, pinned_total: int) -> tuple:
         changed += 1
         return "%d of %d%s" % (pinned_total, counts["total"], match.group(3))
 
+    # Two shapes: "67 of 70** pinned" and "68 of 71 rules are pinned". The check
+    # demands the second, so the repair has to be able to write it.
     text = re.sub(r"(\d+) of (\d+)(\** pinned)", pinned, text)
+    text = re.sub(r"(\d+) of (\d+)( rules are pinned)", pinned, text)
     return text, changed
 
 

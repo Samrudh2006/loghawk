@@ -26,7 +26,7 @@ sha256 is `c7d45a483ba90fa8cdefc778517dc4609cbfe8859314e677dd1dc4af9411bf1c`.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 73,128 |
-| Rules loaded | 70 |
+| Rules loaded | 71 |
 | Parse only | 0.67 s - **1,487,730 lines/s** |
 | Parse, rules, scoring, correlation | 9.45 s - **105,859 lines/s** |
 | Events per line in this input | 0.0731 |

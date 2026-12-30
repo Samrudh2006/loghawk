@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "70 rules across 43 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
+  "description": "71 rules across 44 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
   "techniques": [
     {
       "techniqueID": "T1003.001",
@@ -133,6 +133,14 @@
       "tactic": "Defense Evasion",
       "score": 1,
       "comment": "LH-AUTH-004 Direct root login over SSH",
+      "enabled": true,
+      "showSubtechniques": true
+    },
+    {
+      "techniqueID": "T1082",
+      "tactic": "Discovery",
+      "score": 1,
+      "comment": "LH-LNX-007 Host enumeration burst from one parent",
       "enabled": true,
       "showSubtechniques": true
     },

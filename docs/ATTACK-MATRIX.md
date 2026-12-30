@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 43 techniques across 70 rules
+## Covered: 44 techniques across 71 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -42,6 +42,7 @@ makes no claim about data sources it cannot parse.
 | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) | Defense Evasion | LH-WIN-003 | yes |
 | [T1078](https://attack.mitre.org/techniques/T1078/) | Defense Evasion | LH-AUTH-003, LH-WIN-002, LH-WIN-008 | not in the tuned set |
 | [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Defense Evasion | LH-AUTH-004 | not in the tuned set |
+| [T1082](https://attack.mitre.org/techniques/T1082/) | Discovery | LH-LNX-007 | not in the tuned set |
 | [T1083](https://attack.mitre.org/techniques/T1083/) | Discovery | LH-WEB-006, LH-WEB-015, LH-WEB-018 | not in the tuned set |
 | [T1098](https://attack.mitre.org/techniques/T1098/) | Persistence | LH-WIN-005, LH-WIN-023 | yes |
 | [T1105](https://attack.mitre.org/techniques/T1105/) | Command and Control | LH-LNX-003, LH-LNX-006, LH-WIN-011, LH-WIN-015 | yes |
@@ -101,6 +102,7 @@ column says whether any rule attributed an alert to that technique.
 - T1059.007 (Command and Scripting Interpreter: JavaScript): rule LH-WEB-002, no public capture in the tuned suite.
 - T1078 (Valid Accounts): rule LH-AUTH-003, LH-WIN-002, LH-WIN-008, no public capture in the tuned suite.
 - T1078.003 (Valid Accounts: Local Accounts): rule LH-AUTH-004, no public capture in the tuned suite.
+- T1082 (System Information Discovery): rule LH-LNX-007, no public capture in the tuned suite.
 - T1083 (File and Directory Discovery): rule LH-WEB-006, LH-WEB-015, LH-WEB-018, no public capture in the tuned suite.
 - T1110 (Brute Force): rule LH-WEB-007, no public capture in the tuned suite.
 - T1110.001 (Brute Force: Password Guessing): rule LH-AUTH-001, LH-AUTH-003, LH-AUTH-006, LH-WIN-001, LH-WIN-002, LH-WIN-013, no public capture in the tuned suite.
