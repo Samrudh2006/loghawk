@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import glob
 import os
+import re
 import subprocess
 import sys
 
@@ -46,15 +47,34 @@ def _generators(name: str) -> list:
     return found
 
 
+def _requires(script: str) -> list:
+    """The inputs a generator declares it needs, so "cannot verify" can say what is missing."""
+    try:
+        text = open(script, encoding="utf-8").read()
+    except OSError:
+        return []
+    match = re.search(r"^REQUIRES = \[(.*?)\]", text, re.S | re.M)
+    if not match:
+        return []
+    return re.findall(r'"([^"]+)"', match.group(1))
+
+
 def _verdict(path: str, name: str) -> tuple:
     """('verified'|'differing'|'cannot', reason) for one results file."""
     candidates = [p for p in _generators(name) if "--check" in open(p, encoding="utf-8").read()]
     if not candidates:
-        named = [os.path.basename(p) for p in _generators(name)]
+        paths = _generators(name)
+        named = [os.path.basename(p) for p in paths]
         if not named:
             return "differing", "no script names it, so nothing can recompute it"
-        return "cannot", ("%s name%s it but none can check it (no --check mode)"
-                          % (", ".join(named), "" if len(named) > 1 else "s"))
+        needs = []
+        for script in paths:
+            needs += _requires(script)
+        reason = ("%s name%s it but none can check it (no --check mode)"
+                  % (", ".join(named), "" if len(named) > 1 else "s"))
+        if needs:
+            reason += "; recomputing it needs " + "; ".join(sorted(set(needs)))
+        return "cannot", reason
     reasons = []
     for script in candidates:
         run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,

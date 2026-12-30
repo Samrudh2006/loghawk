@@ -28,6 +28,9 @@ import json
 import os
 import sys
 
+REQUIRES = ["a SigmaHQ checkout (--sigma, default /tmp/sigma)",
+            "datasets/raw/evtx-baseline, the benign Windows corpus"]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
