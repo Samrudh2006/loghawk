@@ -23,6 +23,7 @@ import shutil
 import signal
 import re
 import subprocess
+from typing import List
 import sys
 import tempfile
 
@@ -252,14 +253,27 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-def tree_is_clean(paths) -> bool:
-    """True when git reports no change to the artefacts this script touches."""
+def dirty_paths(paths) -> List[str]:
+    """The artefacts git reports as changed, so a caller can say which and why.
+
+    A caller that only asks "is the tree clean" cannot tell an uncommitted edit
+    from a broken artefact: git status sees both as a change. Returning the
+    paths lets the caller say "this check cannot run here" instead of reporting
+    a failure that is not one.
+    """
     try:
         run = subprocess.run(["git", "status", "--porcelain", "--"] + list(paths),
                              cwd=ROOT, capture_output=True, text=True)
     except OSError:
-        return True
-    return run.returncode == 0 and not run.stdout.strip()
+        return []
+    if run.returncode != 0:
+        return []
+    return [line[3:].strip() for line in run.stdout.splitlines() if line.strip()]
+
+
+def tree_is_clean(paths) -> bool:
+    """True when git reports no change to the artefacts this script touches."""
+    return not dirty_paths(paths)
 
 
 def break_one(path: str) -> bool:

@@ -33,6 +33,21 @@ python3 scripts/check_staged.py --intends $intends || exit 1
 
 git -c core.hooksPath=.githooks commit -q "$@"
 
+# Every file in the commit, not only the ones staged here: a corrupted blob has
+# landed in a file this script had just added. The comparison is against the
+# working file's own hash, never against git status, because the failure mode is
+# git believing a file is clean while the bytes it recorded are not the file.
+for path in $(git show --name-only --format= HEAD); do
+    [ -f "$path" ] || continue
+    committed=$(git rev-parse "HEAD:$path")
+    working=$(git hash-object "$path")
+    if [ "$committed" != "$working" ]; then
+        echo "commit: HEAD:$path is $committed but the working file hashes to $working" >&2
+        echo "commit: the commit does not carry the file it claims to carry" >&2
+        exit 1
+    fi
+done
+
 read_back=$(git log -1 --format='%an <%ae> / %cn <%ce>')
 want="$NAME <$EMAIL> / $NAME <$EMAIL>"
 if [ "$read_back" != "$want" ]; then

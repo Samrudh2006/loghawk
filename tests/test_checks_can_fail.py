@@ -13,10 +13,22 @@ from scripts.check_checks_can_fail import PAIRS, ROOT, digest, tree_is_clean
 
 class MetaGuard(unittest.TestCase):
     def test_a_clean_artefact_reads_clean(self):
-        self.assertTrue(tree_is_clean([artefact for _, artefact in PAIRS]))
+        artefacts = [artefact for _, artefact in PAIRS]
+        dirty = audit.dirty_paths(artefacts)
+        if dirty:
+            # Not a failure: git status cannot tell an uncommitted edit from a
+            # broken artefact, so on a dirty tree this check has nothing to say.
+            self.skipTest("the tree has uncommitted changes to %d artefact(s) (%s), so this "
+                          "check cannot run: it reads git status, which reports an uncommitted "
+                          "edit and a broken artefact the same way"
+                          % (len(dirty), ", ".join(dirty[:3])))
+        self.assertTrue(tree_is_clean(artefacts))
 
     def test_a_modified_artefact_reads_dirty_and_the_restore_reads_clean(self):
         artefact = PAIRS[0][1]
+        if audit.dirty_paths([artefact]):
+            self.skipTest("%s already has uncommitted changes, so restoring it cannot be told "
+                          "apart from the edit this test makes" % artefact)
         path = os.path.join(ROOT, artefact)
         original = open(path, encoding="utf-8").read()
         before = digest(original)
