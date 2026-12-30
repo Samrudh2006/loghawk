@@ -212,31 +212,58 @@ def _count(pattern: str, root: str, case_sensitive: bool) -> int:
     return total
 
 
-def measured_open_notes() -> dict:
-    """The measured line for each open class, or an empty dict when a corpus is absent."""
-    notes = {}
+SEARCHES = os.path.join(ROOT, "results", "class-coverage-searches.json")
+
+
+def compute_searches() -> dict:
+    """Run the searches. Only possible where the corpora are, so it is stored."""
+    measured = {}
     if os.path.isdir(os.path.join(ROOT, "datasets", "raw", "csic")):
-        found = []
-        for pattern in DESERIALIZATION_PATTERNS:
-            hits = sum(_count(pattern, root, True) for _, root in DESERIALIZATION_CORPORA)
-            found.append("%s %d" % (pattern, hits))
-        loose = sum(_count("gASV", root, False) for _, root in DESERIALIZATION_CORPORA)
-        notes["Web: insecure deserialization"] = (
-            "  Measured when this page was generated, case-sensitively: %s across the CSIC\n"
-            "  captures, the Acunetix scan log and the benign HTTP sample. The same search for\n"
-            "  gASV ignoring case finds %d, all of them inside the benign email domain\n"
-            "  drogasvirtuales - which is why a four-character base64 prefix has to be searched\n"
-            "  case-sensitively and anchored, and why the hits are opened before they are counted."
-            % (", ".join(found), loose))
+        measured["deserialization"] = {
+            pattern: sum(_count(pattern, root, True) for _, root in DESERIALIZATION_CORPORA)
+            for pattern in DESERIALIZATION_PATTERNS}
+        measured["deserialization_case_insensitive_gasv"] = sum(
+            _count("gASV", root, False) for _, root in DESERIALIZATION_CORPORA)
     attack = os.path.join(ROOT, "datasets", "attack")
     if os.path.isdir(attack):
         scenarios = sorted(os.path.basename(path).split("-")[0]
                            for path in glob.glob(os.path.join(attack, "T*")))
-        named = [tech for tech in scenarios if any(tech.startswith(t) for t in EXFIL_TECHNIQUES)]
+        measured["attack_scenarios"] = scenarios
+        measured["attack_scenarios_naming_exfil"] = [
+            tech for tech in scenarios if any(tech.startswith(t) for t in EXFIL_TECHNIQUES)]
+    return measured
+
+
+def measured_open_notes() -> dict:
+    """The measured line for each open class, rendered from the committed searches.
+
+    The searches need the corpora; the page does not. So they are stored in
+    results/class-coverage-searches.json when they can be run, and the page renders
+    from that file - otherwise a checkout without datasets would generate a
+    different page from the committed one, and a page that changes with the machine
+    it is built on is not a page anyone can check.
+    """
+    notes = {}
+    try:
+        measured = json.load(open(SEARCHES, encoding="utf-8"))
+    except (OSError, ValueError):
+        return notes
+    found = measured.get("deserialization") or {}
+    if found:
+        notes["Web: insecure deserialization"] = (
+            "  Measured, case-sensitively: %s across the CSIC captures, the Acunetix scan\n"
+            "  log and the benign HTTP sample. The same search for gASV ignoring case finds\n"
+            "  %d, all of them inside the benign email domain drogasvirtuales - which is why a\n"
+            "  four-character base64 prefix has to be searched case-sensitively and anchored,\n"
+            "  and why the hits are opened before they are counted."
+            % (", ".join("%s %d" % (pattern, hits) for pattern, hits in found.items()),
+               measured.get("deserialization_case_insensitive_gasv", 0)))
+    scenarios = measured.get("attack_scenarios") or []
+    if scenarios:
+        named = measured.get("attack_scenarios_naming_exfil") or []
         notes["Exfiltration"] = (
-            "  Measured when this page was generated: %d ATT&CK scenarios are in the corpus and\n"
-            "  %d of them name T1041, T1048 or T1567 (%s)."
-            % (len(scenarios), len(named), ", ".join(named) if named else "none"))
+            "  Measured: %d ATT&CK scenarios are in the corpus and %d of them name T1041,\n"
+            "  T1048 or T1567 (%s)." % (len(scenarios), len(named), ", ".join(named) or "none"))
     return notes
 
 
@@ -396,6 +423,14 @@ def main() -> int:
     rows, counts = build()
     text = render(rows, counts)
     if args.write:
+        # The searches need the corpora; store them so the page renders the same
+        # anywhere. Written before the page so the page renders from the new file.
+        searches = compute_searches()
+        if searches:
+            with open(SEARCHES, "w", encoding="utf-8") as handle:
+                json.dump(searches, handle, indent=2, sort_keys=True)
+                handle.write("\n")
+            text = render(rows, counts)
         with open(OUT, "w", encoding="utf-8") as handle:
             handle.write(text)
         print("wrote %s: %d covered, %d covered-untested, %d not covered"

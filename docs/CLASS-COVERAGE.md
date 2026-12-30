@@ -73,8 +73,8 @@ guess with a rule file around it.
   stream. It needs a capture of a host moving data out with its benign
   counterpart, so a bytes-out window per host can be measured for false positives
   before it ships.
-  Measured when this page was generated: 18 ATT&CK scenarios are in the corpus and
-  0 of them name T1041, T1048 or T1567 (none).
+  Measured: 18 ATT&CK scenarios are in the corpus and 0 of them name T1041,
+  T1048 or T1567 (none).
 * **Insecure deserialization**. Grepped on 2026-12-28 for `rO0AB` (Java stream
   header), `O:8:` (PHP object), `__type=` (.NET), `java.io.` and `jndi:` across the
   CSIC 2010 attack and normal sets, `datasets/raw/external/acunetix-scans.log` and
@@ -84,11 +84,11 @@ guess with a rule file around it.
   words, which is why the line below is case-sensitive and says where the loose hits
   land. It needs a public capture of a serialized-object
   payload on the wire, in a format one of the parsers reads.
-  Measured when this page was generated, case-sensitively: rO0AB 0, O:8: 0, java.io.ObjectInputStream 0, ysoserial 0, __reduce__ 0, gASV 0 across the CSIC
-  captures, the Acunetix scan log and the benign HTTP sample. The same search for
-  gASV ignoring case finds 4, all of them inside the benign email domain
-  drogasvirtuales - which is why a four-character base64 prefix has to be searched
-  case-sensitively and anchored, and why the hits are opened before they are counted.
+  Measured, case-sensitively: O:8: 0, __reduce__ 0, gASV 0, java.io.ObjectInputStream 0, rO0AB 0, ysoserial 0 across the CSIC captures, the Acunetix scan
+  log and the benign HTTP sample. The same search for gASV ignoring case finds
+  4, all of them inside the benign email domain drogasvirtuales - which is why a
+  four-character base64 prefix has to be searched case-sensitively and anchored,
+  and why the hits are opened before they are counted.
 
 One gap is a shape rather than a class: `LH-LNX-006` (a download piped into an
 interpreter) reads the command line of a process-creation record, which is what the
