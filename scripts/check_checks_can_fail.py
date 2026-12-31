@@ -432,8 +432,11 @@ def main() -> int:
             pre_digests[artefact] = digest(open(path, encoding="utf-8").read())
     pre_dirty = set(dirty_paths(artefacts))
     weak, checked, skipped = [], 0, []
-    # The constant lives in this file, so the file that defines the sentinel is excluded from
-    # the search for it: otherwise the answer is always "yes" and the check is noise.
+    # A sentinel must be absent from what the guard COMPARES AGAINST - the artefact each case
+    # mutates - not from the whole tree. A tree-wide refusal would reject a sentinel that is
+    # only a CSS length somewhere else, and a value carried by an unrelated file says nothing
+    # about whether this artefact could legitimately hold it. The tree answer is printed as a
+    # note; the per-artefact answer is checked and printed for every case.
     carried = subprocess.run(["git", "grep", "-l", "--fixed-strings", SENTINEL, "--", ".",
                               ":(exclude)scripts/check_checks_can_fail.py"],
                              cwd=ROOT, capture_output=True, text=True)
@@ -441,14 +444,9 @@ def main() -> int:
         print("FAIL could not ask git whether the tree carries %s: %s"
               % (SENTINEL, (carried.stderr or "").strip()[:160]), file=sys.stderr)
         return 1
-    carriers = [line for line in carried.stdout.splitlines() if line.strip()]
-    print("sentinel %s carried by the tree before the mutation? %s"
-          % (SENTINEL, "yes: " + ", ".join(carriers[:5]) if carriers else "no"))
-    if carriers:
-        print("FAIL %s is a value this repository already holds, so a guard that accepts it "
-              "after the mutation may be right rather than blind: choose a sentinel the tree "
-              "does not carry" % SENTINEL, file=sys.stderr)
-        return 1
+    tree_carriers = [line for line in carried.stdout.splitlines() if line.strip()]
+    print("sentinel %s in the tree? %s (irrelevant unless it is an artefact below)"
+          % (SENTINEL, ", ".join(tree_carriers[:5]) if tree_carriers else "no"))
     for script, artefact in PAIRS:
         path = os.path.join(ROOT, artefact)
         if not os.path.exists(path):
@@ -457,9 +455,9 @@ def main() -> int:
         original = open(path, encoding="utf-8").read()
         before = digest(original)
         if SENTINEL in original:
-            # The sentinel is already in the file, so a rejection after the break could be
+            # The sentinel is already in this artefact, so a rejection after the break could be
             # about that rather than about the number this case changed.
-            skipped.append("%s (%s already contains %s)" % (script, artefact, SENTINEL))
+            skipped.append("%s (%s already carries %s)" % (script, artefact, SENTINEL))
             continue
         baseline_ok, why = baseline_passes(script)
         if not baseline_ok:
