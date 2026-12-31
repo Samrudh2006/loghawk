@@ -53,6 +53,20 @@ def git(repo: str, *args: str) -> str:
     return result.stdout
 
 
+def read(repo: str, path: str) -> str:
+    """A file as a reader will get it: the working tree first, the commit second.
+
+    Reading HEAD only meant a fix could not pass the guard that asked for it - the
+    drawn 71 was corrected in the tree and this check still saw the committed 71, so
+    the repair and the guard could never agree before a push. The working tree is
+    what the commit will carry; HEAD is the fallback for a path that is not on disk.
+    """
+    full = os.path.join(repo, path)
+    if os.path.isfile(full):
+        return open(full, encoding="utf-8").read()
+    return git(repo, "show", "HEAD:%s" % path)
+
+
 def figures_of(repo: str, ref: str = "HEAD") -> list[dict]:
     """The owning entries, read at a ref so a stale checkout cannot answer for it."""
     for path in ("results/figures.json", "figures.json"):
@@ -75,12 +89,21 @@ def figures_of(repo: str, ref: str = "HEAD") -> list[dict]:
 
 
 def svgs_of(repo: str) -> list[str]:
+    found = []
+    for root, _directories, names in os.walk(repo):
+        if ".git" in root.split(os.sep):
+            continue
+        for name in names:
+            if name.lower().endswith(".svg"):
+                found.append(os.path.relpath(os.path.join(root, name), repo))
+    if found:
+        return sorted(found)
     out = git(repo, "ls-tree", "-r", "--name-only", "HEAD")
     return sorted(p for p in out.splitlines() if p.lower().endswith(".svg"))
 
 
 def svg_text(repo: str, path: str) -> str:
-    raw = git(repo, "show", "HEAD:%s" % path)
+    raw = read(repo, path)
     raw = re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
     return re.sub(r"\s+", " ", TAG.sub(" ", raw)).strip()
 
@@ -92,7 +115,7 @@ def svg_raw(repo: str, path: str) -> str:
     flattened text returned the whole picture as one group, so every label matched every
     number and the label binding did nothing. The groups are read from here instead.
     """
-    raw = git(repo, "show", "HEAD:%s" % path)
+    raw = read(repo, path)
     return re.sub(r"<script.*?</script>|<style.*?</style>", " ", raw, flags=re.S | re.I)
 
 
@@ -211,7 +234,7 @@ def pin_of(repo: str, other: str) -> str | None:
     """
     for path in ("figures.json", "results/figures.json"):
         try:
-            doc = json.loads(git(repo, "show", "HEAD:%s" % path))
+            doc = json.loads(read(repo, path))
         except (SystemExit, ValueError):
             continue
         spec = (doc.get("tools") or {}).get(other) or {}

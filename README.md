@@ -96,7 +96,7 @@ No service, no database, no agent: a Python file tree and the standard library.
 | Windows rules on benign activity | **0.03 alerts per 1,000 events** | 1,026,289 events from 682 real Windows VMs | `eval/results.json` → `suites[4]` |
 | ATT&CK capture coverage | **17 of 17** evaluable techniques | coverage and alert volume only; these captures are attacks only, so precision is not measurable here | `eval/results.json` → `suites[2]` |
 | Held-out techniques | **0 of 11** | eleven techniques frozen before any rule targeted them | `eval/results.json` → `suites[3]` |
-| Rule regression suite | **68 of 71** rules pinned by a real sample | the other 3 carry a written reason | `tests/fixtures/rule_samples.json` |
+| Rule regression suite | **69 of 72** rules pinned by a real sample | the other 3 carry a written reason | `results/rule-samples.json` |
 
 ![Precision, recall and coverage, from eval/results.json](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/precision-recall.svg)
 
@@ -211,7 +211,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | MITRE ATT&CK captures | 18 scenarios, 39,339 events, 17 evaluable techniques | technique coverage and alert volume, not precision | coverage **17/17**, **1.8 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
 | Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 36 Windows rules fired | `eval/results.json` → `suites[4]`, `.per_rule` |
 | Held-out ATT&CK techniques | 11 techniques, none of them used to write a rule | technique coverage | coverage **0/11** | `eval/results.json` → `suites[3]` |
-| Rule regression suite | 71 rules | rules pinned by a real sample from the public captures | **69 of 72** pinned, 3 with a written reason | `results/rule-samples.json` |
+| Rule regression suite | 72 rules | rules pinned by a real sample from the public captures | **69 of 72** pinned, 3 with a written reason | `results/rule-samples.json` |
 
 The held-out set was frozen on 23 December 2026, and the earlier set of fifteen techniques measured nothing before any rule targeted them; both are recorded in [`docs/UNSEEN.md`](docs/UNSEEN.md). `results/rule-samples.json` is written by `scripts/check_rule_samples.py`, which fails when a rule gains or loses its sample without the sentence above changing.
 
@@ -257,7 +257,8 @@ The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 
 | First run, 38 rules | 2 | 2 | 20 | 9 | `docs/COMPARISON.md`, first table |
 | Second run, 46 rules | **10** | **9** | 20 | 9 | `docs/data/comparison.json` |
 | Re-run, 70 rules (29 Dec 2026) | **10** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
-| Per capture | 10 alerts across 6 files | 9 | 20 detections on 13 documents | 9 | `docs/data/comparison.json`, `captures[]` |
+| Re-run, 72 rules (30 Dec 2026) | **11** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
+| Per capture | 11 alerts across 6 files | 9 | 20 detections on 13 documents | 9 | `docs/data/comparison.json`, `captures[]` |
 
 ![LogHawk and Chainsaw on the same captures](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/comparison.svg)
 

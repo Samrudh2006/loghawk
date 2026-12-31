@@ -22,10 +22,17 @@ different defects:
 Cross-repository rows name the repository in the source cell: `loghawk:eval/results.json`.
 Such a source is read at the commit this repository pins that repository at, not at its
 origin/main, because a number checked against a newer commit than the one drawn is stale in
-the way the pin exists to prevent.
+the way the pin exists to prevent. A sibling with no pin is read at its origin/main, which
+is the only ref that can mean anything for a repository this one does not own.
+
+This repository's own rows are read at HEAD, not at origin/main. The guard exists to catch a
+row that has gone stale against the file beside it, and the commit that fixes such a row is
+by definition not on origin yet - reading origin/main made that commit unable to pass the
+guard that asked for it. HEAD is the tree a reader gets; origin/main is a tree that may not
+contain the fix.
 
     python3 scripts/readme_numbers_report.py --repo .
-    python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main
+    python3 scripts/readme_numbers_report.py --repo ../loghawk --ref HEAD
 """
 
 from __future__ import annotations
@@ -36,6 +43,10 @@ import os
 import re
 import subprocess
 import sys
+
+# Read the working tree, not a ref, for this repository's own rows: the commit that
+# fixes a stale row has to be able to pass the guard that asked for it.
+WORKTREE = "WORKTREE"
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SOURCE = re.compile(r"`?(?:([A-Za-z0-9_.-]+):)?`?`?([\w./-]+\.(?:json|csv|md|txt|html))`?"
@@ -138,10 +149,28 @@ def walk(doc, pointer: str):
     return node
 
 
+def read(repo: str, ref: str, path: str) -> str:
+    """A file as the commit about to be made will carry it.
+
+    ``WORKTREE`` reads the file on disk: a guard that reads only a commit cannot pass
+    on the commit that fixes the row it is checking, which is the whole reason this
+    repository's own rows are not read at origin/main any more. Anything else is a ref
+    (a sibling's pinned commit), read through git.
+    """
+    if ref == WORKTREE:
+        full = os.path.join(repo, path)
+        if os.path.isfile(full):
+            return open(full, encoding="utf-8").read()
+        raise SystemExit("%s is not in the working tree" % path)
+    return git(repo, "show", "%s:%s" % (ref, path))
+
+
 def pin_of(repo: str, other: str) -> str | None:
     for path in ("figures.json", "results/figures.json"):
         try:
-            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+            # This repository's own pin file, so read it at HEAD: the commit that adds a
+            # pin is not on origin/main yet, and the row it feeds is being checked now.
+            doc = json.loads(read(repo, WORKTREE, path))
         except (SystemExit, ValueError):
             continue
         spec = (doc.get("tools") or {}).get(other) or {}
@@ -152,7 +181,7 @@ def pin_of(repo: str, other: str) -> str | None:
 
 
 def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict,
-                   ref: str = "origin/main") -> set[str] | None:
+                   ref: str = WORKTREE) -> set[str] | None:
     key = (name, path, pointer)
     if key in cache:
         return cache[key]
@@ -174,9 +203,15 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict,
         if not os.path.isdir(target):
             cache[key] = None
             return None
-        ref = pin_of(repo, name) or ref
+        # A sibling is read where this repository pins it; with no pin, its own
+        # origin/main is the only meaningful ref, and that is not this repository's HEAD.
+        ref = pin_of(repo, name) or "origin/main"
     raw = None
     for candidate in candidates:
+        if target == repo and ref == WORKTREE and os.path.isfile(os.path.join(repo, candidate)):
+            raw = open(os.path.join(repo, candidate), encoding="utf-8").read()
+            path = candidate
+            break
         result = subprocess.run(["git", "-C", target, "show", "%s:%s" % (ref, candidate)],
                                 capture_output=True, text=True)
         if result.returncode == 0:
@@ -222,14 +257,14 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
-    text = git(repo, "show", "%s:README.md" % ref)
+def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
+    text = read(repo, ref, "README.md")
     problems: list[str] = []
     cache: dict = {}
     notes: list[str] = []
     claims = {}
     try:
-        claims = json.loads(git(repo, "show", "%s:docs/readme-claims.json" % ref))
+        claims = json.loads(read(repo, ref, "docs/readme-claims.json"))
     except (SystemExit, ValueError):
         claims = {}
     sections = {k.lower(): v for k, v in (claims.get("sections") or {}).items()}
@@ -357,7 +392,9 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default=WORKTREE,
+                    help="git ref to read (default WORKTREE: the tree the commit about to be "
+                         "made will carry, so a row fixed here can pass here)")
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))

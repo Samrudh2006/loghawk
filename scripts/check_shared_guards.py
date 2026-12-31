@@ -13,7 +13,7 @@ Three guards arrived from soc-suite as files, and each needs a different moment:
                                  pushed. It sweeps every SVG for a number no claim
                                  accounts for.
   shared/check_readme_row_numbers.py reads README rows against the file each row names,
-                                 at HEAD: the row and the file it names have to be read at
+                                 in the working tree: the row and the file it names have to be read at
                                  one commit, and a guard that only passes after a push is
                                  a guard nobody runs before one.
                                  It runs here as a guard: it reports zero problems on
@@ -52,7 +52,7 @@ def main() -> int:
         failures.append("the SVG claims guard examined nothing (docs/svg-claims.json "
                         "claims no figure, so this is not a pass)")
 
-    readme = run("check_readme_row_numbers.py", "--repo", ".", "--ref", "HEAD")
+    readme = run("check_readme_row_numbers.py", "--repo", ".", "--ref", "WORKTREE")
     # The report prefixes its summary with the repository directory's name, so
     # looking for "loghawk" only found it in a clone that happened to be called
     # loghawk. Match the shape of the line instead.
@@ -77,8 +77,8 @@ def main() -> int:
         for line in failures:
             print("     " + line)
         return 1
-    print("ok   the shared guards ran: svg claims against origin/main, README rows against "
-          "their named sources")
+    print("ok   the shared guards ran: svg claims and README rows, both read from the working "
+          "tree, against their named sources")
     return 0
 
 

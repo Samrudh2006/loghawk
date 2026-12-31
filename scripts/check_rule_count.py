@@ -60,6 +60,14 @@ CHECKS = [
     (re.compile(r"\b(\d+) rules ship in `rules/`"), 1, "total"),
     (re.compile(r"\b(\d+) rules is a working set"), 1, "total"),
     (re.compile(r"\b(\d+) rules as JSON, reviewed like code"), 1, "total"),
+    # The animated header draws the count as a tspan. It said 71 while rules/ held 72
+    # and no surface on this list covered the shape, so only the SVG claims guard
+    # noticed - a check that names the number but not the file it is drawn in.
+    (re.compile(r"<tspan>(\d+) rules</tspan>"), 1, "total"),
+    # The README header image draws the count as a big numeral above the word RULES.
+    # It said 71 for a day; the SVG claims guard reported it as advisory and nothing
+    # rewrote it, which is how a served image keeps a stale number.
+    (re.compile(r"(<text[^>]*>)(\d+)(</text>\s*<text[^>]*>RULES</text>)"), 2, "total"),
 ]
 
 FILES = ("README.md",
@@ -72,7 +80,9 @@ FILES = ("README.md",
          "docs/DETECTIONS.md",
          "docs/SCALE.md",
          "docs/UNSEEN.md",
-         "docs/STREAMING.md")
+         "docs/STREAMING.md",
+         "docs/charts/header-animated.svg",
+         "docs/img/loghawk-header.svg")
 
 
 def rewrite(text: str, counts: dict, pinned_total: int) -> tuple:

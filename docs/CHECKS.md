@@ -427,3 +427,23 @@ than debug it: the corruption is the mount, not the repository. Check
 `git rev-parse --is-shallow-repository` as well before trusting a verification run -
 a shallow clone narrows every guard that reads history without saying so, and the
 two are the same family of fault: a tree that looks complete and is not.
+
+## A guard that reads the pushed tree cannot pass the commit that fixes it
+
+Both shared guards read this repository's own files at `origin/main`, and
+`check_readme_row_numbers.py` read them at `HEAD`. A stale row is fixed in the tree
+being committed, which is neither of those: the repair was invisible to the guard
+that asked for it, so the guard could only go green on the next commit - and the
+commit that fixed the row would fail.
+
+They read the working tree now, and fall back to a ref only where a ref is the
+right answer: a sibling repository is still read at the commit this one pins it at,
+and an unpinned sibling at its own `origin/main`. `check_svg_claims.py` also walks
+the tree for SVGs rather than `ls-tree HEAD` for the same reason.
+
+What that exposed in one pass, all stale since the rule set reached 72: the README
+said "68 of 71" pinned where `results/rule-samples.json` says 69 of 72, the README
+comparison table stopped at the 70-rule run and said 10 alerts where the captures
+now produce 11, `docs/charts/header-animated.svg` drew "71 rules", and
+`docs/img/loghawk-header.svg` drew a large "71" above the word RULES. None of the
+four was visible to a guard reading a tree that already contained them.
