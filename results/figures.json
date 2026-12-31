@@ -60,7 +60,7 @@
     "loghawk.alerts"
    ],
    "computed": 11,
-   "note": "same six .evtx, same 69 events",
+   "note": "same six .evtx, 69 events",
    "derivable": true,
    "hub_name": ""
   },
@@ -288,7 +288,7 @@
     "suites.2.alerts_per_1000_events"
    ],
    "computed": 1.8,
-   "note": "68 alerts over 39,339 events of attack captures",
+   "note": "71 alerts over 39,339 events of attack captures",
    "derivable": true,
    "hub_name": "ATT&CK alerts per 1,000 events"
   },
@@ -459,13 +459,13 @@
   },
   {
    "name": "Held-out alerts per 1,000 events",
-   "value": "0.2",
+   "value": "0.24",
    "file": "eval/results.json",
    "keys": [
     "suites.3.alerts_per_1000_events"
    ],
    "computed": 0.24,
-   "note": "the volume the rules produce on traffic they were not written for",
+   "note": "37 alerts over 153,824 events of held-out attack captures",
    "derivable": true,
    "hub_name": ""
   },
@@ -835,12 +835,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "639",
+   "value": "640",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 639,
+   "computed": 640,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

@@ -7,6 +7,7 @@ this test re-resolves every one of them. It also runs `scripts/render_figures.py
 """
 import json
 import os
+import re
 import sys
 import unittest
 
@@ -78,6 +79,31 @@ class Figures(unittest.TestCase):
             if figure.get("hub_name"):
                 self.assertTrue(figure["derivable"], figure["name"])
                 self.assertTrue(figure["file"], figure["name"])
+
+    def test_a_count_in_a_note_is_derived_from_the_run(self):
+        """A note may not type a count the run already states.
+
+        The ATT&CK rate's note read "68 alerts over 39,339 events" for a day after the run
+        moved to 71: the sentence was a literal beside a number that was resolved, so the
+        row had two writers and the hub copied the stale half verbatim. A note now fills
+        its counts from the same block the value comes from, and this fails if one is
+        typed back in.
+        """
+        for name, path, keys, note, _fmt, _hub in render_figures.FIGURES:
+            with open(os.path.join(ROOT, path), encoding="utf-8") as handle:
+                document = json.load(handle)
+            parent = document
+            for part in keys[0].split(".")[:-1]:
+                parent = parent[int(part)] if isinstance(parent, list) else parent[part]
+            block = parent.get("counts") if isinstance(parent, dict) and isinstance(parent.get("counts"), dict) else parent
+            if not isinstance(block, dict):
+                continue
+            for field in ("alerts", "events", "events_parsed", "rules", "incidents"):
+                if field not in block:
+                    continue
+                typed = re.search(r"\b\d[\d,]* " + field + r"\b", note)
+                self.assertIsNone(typed, "%s: the note types %r; derive it from the run"
+                                  % (name, typed.group(0) if typed else ""))
 
     def test_check_mode_accepts_the_committed_file(self):
         self.assertEqual(0, render_figures.main(["--check"]))

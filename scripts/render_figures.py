@@ -44,7 +44,7 @@ FIGURES = [
     ("Largest number of events in one Chainsaw detection", COMPARISON, ["chainsaw.max_documents_per_detection"],
      "chainsaw hunt has no correlation layer; measured on the same run", "{:,}", ""),
     ("LogHawk alerts on the same six captures", COMPARISON, ["loghawk.alerts"],
-     "same six .evtx, same 69 events", "{:,}", ""),
+     "same six .evtx, {events} events", "{:,}", ""),
     ("LogHawk incidents", COMPARISON, ["loghawk.incidents"],
      "alerts grouped into tickets by host, time and entities", "{:,}", ""),
     ("Alerts in the largest LogHawk incident", COMPARISON, ["loghawk.max_alerts_in_one_incident"],
@@ -89,10 +89,10 @@ FIGURES = [
     ("ATT&CK capture events", RESULTS, ["suites.2.counts.events"],
      "Splunk attack_data Windows Security and Sysmon captures", "{:,}", ""),
     ("ATT&CK alerts per 1,000 events", RESULTS, ["suites.2.alerts_per_1000_events"],
-     "68 alerts over 39,339 events of attack captures", "%.1f",
+     "{alerts} alerts over {events:,} events of attack captures", "%.1f",
      "ATT&CK alerts per 1,000 events"),
     ("Benign Windows alerts per 1,000 events", RESULTS, ["suites.4.alerts_per_1000_events"],
-     "34 alerts over 1,026,289 events of ordinary Windows activity", "%.2f",
+     "{alerts} alerts over {events:,} events of ordinary Windows activity", "%.2f",
      "Windows benign alerts per 1,000 events"),
     ("Benign Windows events scanned", RESULTS, ["suites.4.events"],
      "682 evtx files from trial Windows VMs, Nextron evtx-baseline (Apache-2.0)", "{:,}", ""),
@@ -104,20 +104,20 @@ FIGURES = [
     # lines/s number on its own is a property of the input, and these are what make it
     # comparable, so they are figures in their own right.
     ("Throughput, events per second", SCALE, ["triage_events_per_second"],
-     "the same run as the lines/s figure: 73,128 events through parse, rules, scoring "
+     "the same run as the lines/s figure: {events_parsed:,} events through parse, rules, scoring "
      "and correlation", "{:,}", ""),
     ("Events per line", SCALE, ["events_per_line"],
      "how many of the input's lines become events, which is what makes a lines/s figure "
      "comparable or not", "%g", ""),
     ("Stream throughput, events per second", STREAM, ["result.events_per_second"],
-     "10,000,000 events through the bounded-state follower", "{:,}",
+     "{input[events]:,} events through the bounded-state follower", "{:,}",
      "Streaming events per second"),
     # The many-files row is one figure with three keys on purpose: a per-file overhead
     # quoted without the two wall times beside it is a number a reader cannot check.
     ("Many files, one file: the same 200,000 lines", MANY,
      ["one_file_seconds", "many_files_seconds", "per_file_ms"],
      "200,000 real NASA access-log lines: one file vs 1,000 files, wall seconds, then "
-     "what a file costs end to end in the split run; the same 199,672 events and 4 "
+     "what a file costs end to end in the split run; the same {events:,} events and {alerts} "
      "alerts either way", ("%g", "%g", "%.1f"), "Many files, one file: the same 200,000 lines"),
     ("Many files, events parsed", MANY, ["events"],
      "the same run, identical in one file and in 1,000", "{:,}", ""),
@@ -127,14 +127,14 @@ FIGURES = [
     ("Held-out techniques caught", RESULTS, ["suites.3.scenarios"],
      "techniques detected out of the techniques in the held-out suite", "of", ""),
     ("Held-out technique coverage", RESULTS, ["suites.3.coverage"],
-     "0 of 11 techniques written up on purpose to stay blind, 153,824 events", "%.3f", ""),
+     "0 of 11 techniques written up on purpose to stay blind, {events:,} events", "%.3f", ""),
     ("Held-out events", RESULTS, ["suites.3.counts.events"],
      "the traffic the held-out techniques were measured on", "{:,}", ""),
     ("Held-out alerts", RESULTS, ["suites.3.counts.alerts"],
      "every alert the rules raised on that traffic; none of them for a held-out technique",
      "{:,}", ""),
     ("Held-out alerts per 1,000 events", RESULTS, ["suites.3.alerts_per_1000_events"],
-     "the volume the rules produce on traffic they were not written for", "%.1f", ""),
+     "{alerts} alerts over {events:,} events of held-out attack captures", "%.2f", ""),
     # Numbers the page prints in its tables that had no entry here: a reader who
     # quotes "2,448 of 2,477" or "34 of 69" is quoting this file, not the page.
     ("Payload-bearing attacks detected", RESULTS, ["suites.0.payload_bearing_detected"],
@@ -278,6 +278,39 @@ def format_value(value, fmt: str) -> str:
     return fmt.format(value)
 
 
+def note_for(note: str, document, keys) -> str:
+    """A note that states a count is generated from the same block as the value.
+
+    The ATT&CK rate's note read "68 alerts over 39,339 events" for a day after the run
+    moved to 71, because the sentence was a literal beside a number that was resolved.
+    Two writers for one row, and the hub copies the note verbatim, so its row read 1.8
+    beside a note saying 68. A note with {alerts}/{events} in it is filled from the
+    block the value comes from, so the two cannot disagree.
+    """
+    if "{" not in note:
+        return note
+    parent = document
+    for part in keys[0].split(".")[:-1]:
+        parent = parent[int(part)] if isinstance(parent, list) else parent[part]
+    block = parent.get("counts") if isinstance(parent, dict) and isinstance(parent.get("counts"), dict) else parent
+    if not isinstance(block, dict):
+        return note
+
+    class Lookup(dict):
+        """The block's own counts first, then any dotted key off the document root."""
+
+        def __missing__(self, key):
+            found = document
+            for part in key.split("."):
+                found = found[int(part)] if isinstance(found, list) else found[part]
+            return found
+
+    try:
+        return note.format_map(Lookup(block))
+    except (KeyError, IndexError, TypeError, ValueError):
+        return note
+
+
 def build() -> dict:
     cache = {}
     figures = []
@@ -294,7 +327,7 @@ def build() -> dict:
             figures.append({
                 "name": name, "value": shown, "file": path, "keys": keys,
                 "computed": [sum(1 for row in scenarios if row.get("detected")), len(scenarios)],
-                "note": note, "derivable": True, "hub_name": hub_name,
+                "note": note_for(note, cache[full], keys), "derivable": True, "hub_name": hub_name,
             })
             continue
         values = [resolve(cache[full], key) for key in keys]
@@ -316,7 +349,7 @@ def build() -> dict:
             "file": path,
             "keys": keys,
             "computed": computed,
-            "note": note,
+            "note": note_for(note, cache[full], keys),
             "derivable": True,
             "hub_name": hub_name,
         })
@@ -327,7 +360,7 @@ def build() -> dict:
             "file": None,
             "keys": [],
             "computed": None,
-            "note": note,
+            "note": note_for(note, cache[full], keys),
             "derivable": False,
             "hub_name": "",
         })
