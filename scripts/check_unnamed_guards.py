@@ -95,7 +95,7 @@ def main(argv=None) -> int:
                         help="a guard whose input is missing fails instead of skipping")
     parser.add_argument("--only", default=None,
                         help="comma-separated guard names, for running one shard locally")
-    parser.add_argument("--timeout", type=int, default=300,
+    parser.add_argument("--timeout", type=int, default=90,
                         help="seconds one guard may take before it is a failure (default 300)")
     args = parser.parse_args(argv)
 
@@ -123,6 +123,9 @@ def main(argv=None) -> int:
             _report("| %s | TIMEOUT | longer than %ds |" % (guard, args.timeout))
             continue
         tail = (result.stdout.strip().splitlines() or [""])[-1]
+        # One line per guard as it finishes, so a run that dies part way still shows how
+        # far it got in the log, not only in the file the artifact carries.
+        print("ran %-40s exit %-3s %s" % (guard, result.returncode, tail[:80]), flush=True)
         if result.returncode == 0:
             passed.append(guard)
             _report("| %s | passed | |" % guard)

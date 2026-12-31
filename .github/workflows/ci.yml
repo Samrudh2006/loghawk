@@ -37,7 +37,7 @@ jobs:
           (google-chrome --version || chromium --version || chromium-browser --version) 2>&1
           ss -ltnp 2>/dev/null | grep -i chrome || echo "no chrome debugging port yet; the guards bind one"
       - name: every guard, and nothing may be skipped
-        run: python scripts/check_unnamed_guards.py --require-no-skips
+        run: python scripts/check_unnamed_guards.py --require-no-skips --timeout 900
   unit:
     name: unit tests and rule regression
     runs-on: ubuntu-latest
@@ -99,8 +99,11 @@ jobs:
       # is run without anyone remembering to add it. A guard whose dataset is
       # missing exits 3 and is counted as a skip; the scheduled job below fetches
       # the datasets and requires none.
+      # 90 seconds each: a guard that needs longer than that needs a dataset or a
+      # network the push route does not have, and the scheduled job runs it with a
+      # longer bound. A hang here becomes a named TIMEOUT instead of a silent step.
       - name: every guard no workflow names
-        run: python scripts/check_unnamed_guards.py
+        run: python scripts/check_unnamed_guards.py --timeout 90
       - name: the per-guard table, even when the step above failed
         if: always()
         uses: actions/upload-artifact@v4
