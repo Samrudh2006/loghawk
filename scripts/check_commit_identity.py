@@ -2,9 +2,12 @@
 
 The rule is his: author *and* committer are Venkata Satya Samrudh Dwivedula
 <samrudhdwivedula12@gmail.com>, with no agent, bot or tool name in either field.
-It was broken twice by accident - once by a clone with no identity configured,
-once by a co-author trailer - and both times it was caught by reading the commit
-back rather than by anything in the repository.
+It was broken twice by accident - once by a clone that had never been configured,
+and every clone on this machine starts configured with something: /etc/gitconfig
+carries `Instinct Agent <agent@instinct.com>` and `core.hooksPath = /dev/null`, so a
+fresh clone commits as the agent with no hooks at all. The second break was a
+co-author trailer. Both were caught by reading the commit back rather than by
+anything in the repository.
 
 This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
@@ -39,6 +42,11 @@ EMAIL = "samrudhdwivedula12@gmail.com"
 #                because the next variant after a first name is somebody else.
 ALSO_HIS_NAMES = ("Samrudh2006", "Samrudh")
 
+# His own addresses. The rule is "his handle or his gmail": GitHub's web editor
+# writes the author as <handle>@users.noreply.github.com, and those commits are his.
+# They appear on other refs here rather than on main, which is why main reads clean.
+ALSO_HIS_EMAILS = ("samrudh2006@users.noreply.github.com",)
+
 # GitHub's own web-flow identity, which is the committer on every pull-request
 # merge made in the browser. It is the forge recording a merge, not a person or
 # a tool taking credit for the work, and rewriting merge history to remove it
@@ -57,10 +65,11 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     where = (" (%s)" % ref) if ref else ""
     if role == "committer" and (name.strip(), email.strip().lower()) == MERGE_COMMITTER:
         return problems
-    if email.strip().lower() != EMAIL:
+    if email.strip().lower() not in (EMAIL,) + ALSO_HIS_EMAILS:
         problems.append(
-            "%s email%s is %r, and every commit on this repository must be %s"
-            % (role, where, email, EMAIL)
+            "%s email%s is %r, and every commit on this repository must be %s or his "
+            "GitHub handle address (%s)"
+            % (role, where, email, EMAIL, ", ".join(ALSO_HIS_EMAILS))
         )
     if FORBIDDEN_NAME.search(name or ""):
         problems.append(

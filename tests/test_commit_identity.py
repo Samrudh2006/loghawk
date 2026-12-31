@@ -57,13 +57,28 @@ class IdentityTests(unittest.TestCase):
     def test_his_identity_passes(self):
         self.assertEqual(identity_problems(NAME, EMAIL, "author"), [])
 
+    def test_his_github_handle_address_is_his(self):
+        """The rule is "his handle or his gmail": the web editor writes the handle."""
+        self.assertEqual(identity_problems("Samrudh2006", "samrudh2006@users.noreply.github.com",
+                                           "author"), [])
+
+    def test_the_agent_identity_is_refused_and_the_reason_is_named(self):
+        problems = identity_problems("Instinct Agent", "agent@instinct.com", "author")
+        self.assertTrue(problems)
+        self.assertTrue(any("agent@instinct.com" in problem for problem in problems), problems)
+        self.assertTrue(any("names an agent or a bot" in problem for problem in problems), problems)
+
     def test_the_identity_a_commit_would_use_now_is_his(self):
-        """A clone with no identity configured is how the first one happened."""
+        """A fresh clone here is configured with the agent identity, not with nothing.
+
+        /etc/gitconfig carries Instinct Agent <agent@instinct.com>, so a clone that was
+        never configured would commit as the agent with no hooks. That is the state this
+        test reports rather than a missing identity.
+        """
         identity = configured_identity()
         if identity is None:
-            self.skipTest("this clone has no git identity configured, so there is no "
-                          "identity for a commit to use yet: set git config user.name "
-                          "and user.email, then this asserts the rule")
+            self.skipTest("this clone reports no identity at all; set git config "
+                          "user.name and user.email, then this asserts the rule")
         name, email = identity
         if (name, email) != (NAME, EMAIL):
             # Someone else's clone commits as themselves, and a sandbox clone commits
