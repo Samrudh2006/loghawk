@@ -74,6 +74,21 @@ def scheduled_full_gate(workflows: str = WORKFLOWS) -> str | None:
     return None
 
 
+REPORT = os.path.join(ROOT, "unnamed-guards-report.md")
+
+
+def _report(line: str) -> None:
+    """Append one row to the report file, as the run goes.
+
+    The step summary is written at the end, so a crash leaves nothing - which is exactly
+    what happened when the reporter formatted an exit code with %d and died. This file is
+    appended per guard and uploaded as an artifact, so it survives the run that produced
+    it and needs no token to read.
+    """
+    with open(REPORT, "a", encoding="utf-8") as handle:
+        handle.write(line + "\n")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--require-no-skips", action="store_true",
@@ -93,6 +108,10 @@ def main(argv=None) -> int:
         wanted = [name.strip() for name in args.only.split(",") if name.strip()]
         unnamed = [guard for guard in unnamed if guard.removesuffix(".py") in wanted]
     passed, skipped, failed = [], [], []
+    if os.path.exists(REPORT):
+        os.unlink(REPORT)
+    _report("| guard | outcome | first line |")
+    _report("| --- | --- | --- |")
     for guard in unnamed:
         try:
             result = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", guard)]
@@ -101,14 +120,19 @@ def main(argv=None) -> int:
                                     timeout=args.timeout)
         except subprocess.TimeoutExpired:
             failed.append((guard, "timeout", "took longer than %ds" % args.timeout))
+            _report("| %s | TIMEOUT | longer than %ds |" % (guard, args.timeout))
             continue
         tail = (result.stdout.strip().splitlines() or [""])[-1]
         if result.returncode == 0:
             passed.append(guard)
+            _report("| %s | passed | |" % guard)
         elif result.returncode == 3:
             skipped.append((guard, tail))
+            _report("| %s | skipped | %s |" % (guard, tail.replace("|", "/")[:120]))
         else:
             failed.append((guard, result.returncode, tail))
+            _report("| %s | FAILED (%s) | %s |"
+                    % (guard, result.returncode, tail.replace("|", "/")[:200]))
 
     all_guards = guards()
     unnamed_total = [guard for guard in all_guards if guard not in named and guard not in EXCLUDED]
