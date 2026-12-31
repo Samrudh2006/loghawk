@@ -341,6 +341,18 @@ def main() -> int:
         signal.signal(signal_number, _terminate)
     for artefact in restore_leftovers():
         print("restored %s left altered by a killed audit" % artefact)
+    # Snapshot before the audit, not after: this repository is routinely worked on with
+    # changes staged and uncommitted, and `git status` cannot tell that from an artefact
+    # the audit failed to put back. It reported exactly that as a failure here, without
+    # naming a file, which is the worst of both - a red that is not one and a message
+    # that does not say what is wrong.
+    artefacts = [artefact for _, artefact in PAIRS] + [artefact for _, artefact, _ in TARGETED]
+    pre_digests = {}
+    for artefact in artefacts:
+        path = os.path.join(ROOT, artefact)
+        if os.path.exists(path):
+            pre_digests[artefact] = digest(open(path, encoding="utf-8").read())
+    pre_dirty = set(dirty_paths(artefacts))
     weak, checked, skipped = [], 0, []
     for script, artefact in PAIRS:
         path = os.path.join(ROOT, artefact)
@@ -391,10 +403,26 @@ def main() -> int:
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
             drop_backup(artefact)
 
-    artefacts = [artefact for _, artefact in PAIRS] + [artefact for _, artefact, _ in TARGETED]
-    if not tree_is_clean(artefacts):
-        print("FAIL the working tree is not clean after the audit; an artefact was left modified")
+    changed = []
+    for artefact, before_digest in pre_digests.items():
+        path = os.path.join(ROOT, artefact)
+        if not os.path.exists(path):
+            changed.append("%s (gone)" % artefact)
+            continue
+        if digest(open(path, encoding="utf-8").read()) != before_digest:
+            changed.append(artefact)
+    if changed:
+        print("FAIL the audit changed %d artefact(s) and did not put them back: %s"
+              % (len(changed), ", ".join(changed)), file=sys.stderr)
         return 1
+    became_dirty = sorted(set(dirty_paths(artefacts)) - pre_dirty)
+    if became_dirty:
+        print("FAIL %d artefact(s) git reports dirty after the audit and clean before it: %s"
+              % (len(became_dirty), ", ".join(became_dirty)), file=sys.stderr)
+        return 1
+    if pre_dirty:
+        print("note %d artefact(s) were already uncommitted before the audit and are "
+              "byte-identical after it: %s" % (len(pre_dirty), ", ".join(sorted(pre_dirty))))
     for item in skipped:
         print("note: skipped " + item)
     if weak:

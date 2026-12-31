@@ -1,10 +1,40 @@
 {
-  "min_guards": 49,
-  "note": "the number of broken figures the self-test proves today, and the number of guards this repository has; raising either is welcome, lowering either is a red build. The floor is kept equal to the guard count on purpose: a floor below the count lets the most inconvenient guard be deleted without a failure",
-  "self_test_floor": 5,
   "ci_parity_exceptions": {
     "compare_coverage": "CI runs scripts/compare_coverage.py --check-local, which is the same flag tests/test_compare_coverage.py runs at line 64; the parity guard looks for a literal --check and cannot see that the two match, so this is a scan limit rather than a gap. Settled by the guard comparing flags by prefix, or by CI switching to --check."
   },
+  "exclusions": {
+    "docs/build_phone_charts.py": {
+      "reason": "a chart writer whose --check regenerates the charts; the gate runs the guard that wraps it rather than the writer",
+      "runs_at": "scripts/check_phone_charts.py (in this run) runs it with --check and fails when a chart keeps a stale number"
+    },
+    "eval/check_floors.py": {
+      "reason": "reads the published per-suite floors and needs no corpus, but lives in eval/ beside a guard that retrains; CI runs it as its own step",
+      "runs_at": ".github/workflows/ci.yml, 'python -m eval.check_floors'"
+    },
+    "eval/check_results.py": {
+      "reason": "re-runs the whole evaluation against the fetched corpus, minutes long, so it does not belong in a sweep that runs on every commit",
+      "runs_at": ".github/workflows/ci.yml, 'python -m eval.check_results --data datasets'; exits 3 with a skip when the corpus is not here"
+    },
+    "scripts/build_request_profile.py": {
+      "reason": "--check retrains on the CSIC training capture, which is fetched and not committed, so run here it is a false red in a fresh clone",
+      "runs_at": "scripts/check_generated_artifacts.py when the corpus is present, and says so when it skips"
+    },
+    "scripts/check_all.py": {
+      "reason": "a runner that includes itself in the glob it runs recurses: the inner run truncates the outer run's report and the counts come from the wreckage",
+      "runs_at": "invoked directly, by scripts/commit.sh and by CI as the gate itself"
+    },
+    "scripts/shared/check_readme_row_numbers.py": {
+      "reason": "takes --repo and --ref, so it cannot be run bare by the sweep; its wrapper runs it against both the working tree and origin/main",
+      "runs_at": "scripts/check_shared_guards.py (in this run), 'check_readme_row_numbers.py --repo . --ref WORKTREE'"
+    },
+    "scripts/shared/check_svg_claims.py": {
+      "reason": "takes --repo and reads a pushed ref, so it cannot be run bare by the sweep; its wrapper runs it against HEAD and origin/main",
+      "runs_at": "scripts/check_shared_guards.py (in this run), 'check_svg_claims.py --repo .'"
+    }
+  },
+  "min_guards": 59,
   "min_run": 44,
+  "note": "the number of broken figures the self-test proves today, and the number of guard files this repository has, run or excluded; raising either is welcome, lowering either is a red build. The floor is kept equal to the guard count on purpose: a floor below the count lets the most inconvenient guard be deleted without a failure. exclusions is the register of guards this gate does not run, each with a reason and where it does run; the gate fails on an exclusion naming a file that no longer exists, and on a guard file that sits outside the directories it enumerates",
+  "self_test_floor": 5,
   "skip_note": "a guard that cannot examine anything here exits 3 and prints 'skip <what is missing>'; skips are counted apart from passes, so the number printed is the number that actually examined the repository. min_run is how many must run even with no fetched corpora and no optional libraries"
 }

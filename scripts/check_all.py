@@ -60,21 +60,124 @@ def _supports(path: str, flag: str) -> bool:
 NEEDS_MODE = {"check_sigma_pair.py": ["--check"]}
 
 
+def _config() -> dict:
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return {}
+
+
+def exclusions() -> dict:
+    """Guards this gate does not run, each with its reason and where it does run.
+
+    Kept as an inline `continue` this is invisible: nothing compared the directory to
+    the run, so a guard could sit in neither list and still look like coverage because
+    the file existed. _audit_register() checks the register in both directions.
+    """
+    found = _config().get("exclusions") or {}
+    return {k: v for k, v in found.items() if isinstance(v, dict)}
+
+
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
-    found = [(p, NEEDS_MODE.get(os.path.basename(p), []))
-             for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
+    skip = exclusions()
+    found = []
+    for path in _python_files("check_*.py"):
+        if os.path.relpath(path, ROOT) in skip:
+            continue
+        found.append((path, NEEDS_MODE.get(os.path.basename(path), [])))
     for pattern in ("render_*.py", "build_*.py"):
         for path in _python_files(pattern):
-            # build_request_profile.py --check retrains on the CSIC training capture,
-            # which is fetched and not committed: run here it is a false red in a
-            # fresh clone, so check_generated_artifacts.py runs it when the corpus is
-            # present and says so when it skips.
-            if path.endswith("build_request_profile.py"):
+            if os.path.relpath(path, ROOT) in skip:
                 continue
             if _supports(path, "--check"):
                 found.append((path, ["--check"]))
     return found
+
+
+def _audit_register() -> int:
+    """Check the register in the directions that can actually go wrong.
+
+    Within GUARD_DIRS nothing can be in neither list: guards() enumerates the directory,
+    so a check script is run the moment it exists and only an entry in `exclusions` can
+    take it out. A loop for "in neither" there would be dead code, and a check that can
+    never fire is a comment. What can go wrong, and is checked here:
+
+    - a guard file outside GUARD_DIRS and not in the register: enumerated by nothing, so
+      run by nothing, and the file exists so it reads as coverage. This is the real
+      version of the hole, and it found five such files the first time it ran.
+    - an exclusion naming a file that no longer exists, or that no longer supports
+      --check: a permission with nothing behind it.
+    - an exclusion with no reason or no place it runs: a deletion wearing a comment
+      rather than a decision.
+    """
+    skip = exclusions()
+    # Register keys are paths relative to the repository root, because that is what a
+    # reader recognises: "scripts/shared/check_svg_claims.py", not a bare filename that
+    # could be any of three files.
+    def rel(path):
+        return os.path.relpath(path, ROOT)
+
+    ran = {rel(p) for p, _ in guards()}
+    inside = set()
+    for pattern in ("check_*.py", "render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if pattern != "check_*.py" and not _supports(path, "--check"):
+                continue
+            inside.add(rel(path))
+    outside = {rel(p) for p in _guards_outside_guard_dirs()}
+    on_disk = inside | outside
+    failures = 0
+    for name in sorted(outside - set(skip)):
+        print("FAIL %s is a guard outside %s and in no register: this gate enumerates only "
+              "those directories, so nothing runs it and it looks like coverage because the "
+              "file exists. Add it to the run, or to exclusions in scripts/check_all.json "
+              "with a reason and where it runs"
+              % (name, " and ".join(GUARD_DIRS) + "/"), file=sys.stderr)
+        failures += 1
+    for name in sorted(set(skip) - on_disk):
+        print("FAIL exclusions names %s, which is not a guard on disk: a permission for a file "
+              "that no longer exists" % name, file=sys.stderr)
+        failures += 1
+    for name, entry in sorted(skip.items()):
+        for field in ("reason", "runs_at"):
+            if not str(entry.get(field, "")).strip():
+                print("FAIL exclusion %s has no %s: an exclusion without a reason is a deletion "
+                      "wearing a comment" % (name, field), file=sys.stderr)
+                failures += 1
+    print("guard register: %d run, %d excluded with a reason (%d of them outside the "
+          "enumerated directories), %d on disk"
+          % (len(ran), len(skip), len(set(skip) & outside), len(on_disk)))
+    if not ran or not on_disk:
+        print("FAIL the register examined nothing: zero guards is not a pass", file=sys.stderr)
+        failures += 1
+    return failures
+
+
+SKIP_DIRS = {".git", "datasets", "node_modules", "__pycache__", ".pytest_cache", "build", "dist"}
+
+
+def _guards_outside_guard_dirs() -> list:
+    """check_*/render_*/build_* scripts that the gate's enumeration cannot see."""
+    inside = {os.path.abspath(p) for p in _python_files("*")}
+    found = []
+    for base, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+        for name in files:
+            if not name.endswith(".py"):
+                continue
+            if not (name.startswith("check_") or name.startswith("render_")
+                    or name.startswith("build_")):
+                continue
+            path = os.path.abspath(os.path.join(base, name))
+            if path in inside:
+                continue
+            if name.startswith("build_") or name.startswith("render_"):
+                if not _supports(path, "--check"):
+                    continue
+            found.append(path)
+    return sorted(found)
 
 
 # A guard that cannot examine anything on this machine - a fetched corpus is not
@@ -172,6 +275,8 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
     _heal_killed_audit()
     before = _tree_state()
     enumerated = guards()
+    register_failures = _audit_register()
+    failures += register_failures
     partial = start is not None or end is not None
     selected = enumerated[start:end] if partial else enumerated
     for path, extra in selected:
@@ -206,7 +311,7 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
         print("partial run: guards %s..%s of %d. The floor and the test suite are not "
               "checked on a slice; run without --from/--to for the gate."
               % (start or 0, end if end is not None else len(enumerated), len(enumerated)))
-        return 1 if guard_failures else 0
+        return 1 if (guard_failures or register_failures) else 0
     tests = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
                            cwd=ROOT, capture_output=True, text=True)
     summary = (tests.stdout or "").strip().splitlines()[-1] if (tests.stdout or "").strip() else ""
@@ -245,14 +350,20 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
     # examined nothing and saying "43 of 43" over three skips is how a gate stops
     # being reproducible on a machine that is not this one.
     examined = passed + guard_failures
-    print("guards: %d of %d ran and passed, %d skipped, floor %d"
-          % (passed, examined, skipped, floor))
-    if floor < len(enumerated):
-        print("FAIL the floor is %d and %d guards are enumerated: raise min_guards in "
+    # The floor counts guard FILES, run or excluded: an excluded guard is still a guard this
+    # repository has, and the register check above is what proves the exclusion is honest.
+    # Counting only the run would let a guard be moved into the register to dodge the floor.
+    excluded = len(exclusions())
+    total_guards = len(enumerated) + excluded
+    print("guards: %d of %d ran and passed, %d skipped, %d excluded by register, "
+          "%d guard file(s) in total, floor %d"
+          % (passed, examined, skipped, excluded, total_guards, floor))
+    if floor < total_guards:
+        print("FAIL the floor is %d and %d guard files exist: raise min_guards in "
               "scripts/check_all.json so a deleted guard cannot pass as a smaller suite"
-              % (floor, len(enumerated)), file=sys.stderr)
+              % (floor, total_guards), file=sys.stderr)
         failures += 1
-    if passed + skipped < floor:
+    if passed + skipped + excluded < floor:
         failures += 1
         print("FAIL only %d guard(s) accounted for, the floor is %d: a guard was removed "
               "rather than fixed" % (passed + skipped, floor), file=sys.stderr)

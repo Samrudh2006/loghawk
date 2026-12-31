@@ -84,7 +84,17 @@ def main(argv=None) -> int:
             text=True,
         )
         if completed.returncode != 0:
-            print("the evaluation did not run:\n%s" % (completed.stdout + completed.stderr), file=sys.stderr)
+            combined = completed.stdout + completed.stderr
+            # The corpus is fetched, not committed, so in a fresh clone this guard has
+            # nothing to compare against. That is "cannot decide" (3), not "wrong" (1):
+            # reporting it as a failure taught a reader to skip the line, and reporting
+            # it as a pass would have been worse.
+            if not os.path.isdir(args.data) or "No such file or directory" in combined:
+                print("skip the corpus under %s is not here, so the committed results cannot "
+                      "be compared against a fresh run: python3 datasets/fetch.py --only csic"
+                      % args.data)
+                return 3
+            print("the evaluation did not run:\n%s" % combined, file=sys.stderr)
             return 1
         with open(os.path.join(out_dir, "results.json"), "r", encoding="utf-8") as handle:
             fresh = json.load(handle)

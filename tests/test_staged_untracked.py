@@ -50,10 +50,17 @@ class Untracked(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("pkg/mod.py", result.stderr)
 
-    def test_a_clean_tree_with_nothing_untracked_still_says_so(self):
+    def test_a_clean_tree_passes_and_says_why(self):
+        """Nothing staged on a clean tree is a fact, not a fault.
+
+        The refusal exists for the case it was written for: files are named and one is in
+        the tree but not in HEAD. Failing a clean tree taught people to ignore this guard,
+        which is the same failure as a minute of red after a push.
+        """
         directory = self.repo()
         result = self.check(directory)
-        self.assertNotEqual(0, result.returncode, "a tree with nothing to commit is not a pass")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("nothing staged, nothing to check", result.stdout)
         self.assertNotIn("untracked", result.stderr)
 
 
