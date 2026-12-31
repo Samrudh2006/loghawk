@@ -48,6 +48,10 @@ BROWSER = {
 }
 
 EXCLUDED = {
+    # check_all is the gate runner and its glob includes this script: running it from
+    # here runs every guard again, and the inner run of this script truncates the report
+    # the outer one is writing. That is why the CI artifact held only the last ten rows.
+    "check_all.py": "the gate runner; running it here would run this script again",
     "check_staged.py": "asserts the working tree matches the index: a landing check",
     "check_worktree_matches_index.py": "the same check from the other side",
 }
@@ -100,7 +104,10 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     named = named_in_workflows()
-    unnamed = [guard for guard in guards() if guard not in named]
+    # The exclusions have to apply to the run, not only to the count: check_all is in the
+    # tree, its glob includes this script, and running it here ran every guard again
+    # while the inner run of this script truncated the report the outer one was writing.
+    unnamed = [guard for guard in guards() if guard not in named and guard not in EXCLUDED]
     deferred = [] if args.require_no_skips else [g for g in unnamed if g in BROWSER]
     if deferred:
         unnamed = [guard for guard in unnamed if guard not in BROWSER]
