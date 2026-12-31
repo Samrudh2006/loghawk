@@ -16,6 +16,18 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
+# Before anything is staged into a commit: a commit that cannot be pushed is a
+# commit that exists only here. --no-push-check is the first argument, for a
+# deliberately local commit; anything else goes to git commit as written.
+push_check=1
+if [ "${1:-}" = "--no-push-check" ]; then
+    push_check=0
+    shift
+fi
+if [ "$push_check" = 1 ]; then
+    sh scripts/check_push_access.sh || exit $?
+fi
+
 NAME="Venkata Satya Samrudh Dwivedula"
 EMAIL="samrudhdwivedula12@gmail.com"
 export GIT_AUTHOR_NAME="$NAME" GIT_AUTHOR_EMAIL="$EMAIL"

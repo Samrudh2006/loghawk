@@ -10,8 +10,10 @@ script rather than a habit.
 """
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -55,6 +57,56 @@ class CommitScriptTests(unittest.TestCase):
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("agent@example.invalid", result.stdout + result.stderr)
         self.assertIn("Instinct Agent", result.stdout + result.stderr)
+
+    def test_the_script_proves_it_can_push_before_committing(self):
+        """A commit that cannot be pushed exists only here, which is the one state not allowed."""
+        text = read_script()
+        self.assertIn("scripts/check_push_access.sh", text)
+        self.assertIn("--no-push-check", text)
+        # The check must run before the commit, not after it.
+        self.assertLess(text.index("check_push_access.sh"), text.index("core.hooksPath=.githooks commit"),
+                        "the push check runs after the commit it was meant to prevent")
+
+
+class PushAccessTests(unittest.TestCase):
+    """The preflight, measured against real remotes: one that accepts and one that cannot."""
+
+    SCRIPT = os.path.join(ROOT, "scripts", "check_push_access.sh")
+
+    def repo(self, remote=None):
+        directory = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, directory, True)
+        git = ["git", "-C", directory, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run(git + ["init", "-q", "-b", "main"], check=True, capture_output=True)
+        with open(os.path.join(directory, "file.txt"), "w", encoding="utf-8") as handle:
+            handle.write("x")
+        subprocess.run(git + ["add", "file.txt"], check=True, capture_output=True)
+        subprocess.run(git + ["commit", "-qm", "first"], check=True, capture_output=True)
+        if remote:
+            subprocess.run(git + ["remote", "add", "origin", remote], check=True, capture_output=True)
+        return directory
+
+    def check(self, directory):
+        return subprocess.run(["sh", self.SCRIPT], cwd=directory, capture_output=True, text=True)
+
+    def test_a_remote_that_accepts_the_push_passes(self):
+        bare = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, bare, True)
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True,
+                       capture_output=True)
+        result = self.check(self.repo(bare))
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("would accept", result.stdout)
+
+    def test_a_remote_that_refuses_the_push_is_a_refusal(self):
+        result = self.check(self.repo(os.path.join(tempfile.gettempdir(), "no-such-remote.git")))
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+        self.assertIn("cannot prove write access", result.stderr)
+
+    def test_a_repository_with_no_remote_is_not_a_refusal(self):
+        result = self.check(self.repo())
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertIn("nowhere to push", result.stdout)
 
 
 if __name__ == "__main__":
