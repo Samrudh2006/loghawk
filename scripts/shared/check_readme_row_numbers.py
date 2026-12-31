@@ -275,6 +275,7 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
     not_figures = {k.lower(): v for k, v in (claims.get("not_detection_figures") or {}).items()}
     parsed = []
     notes: list[str] = []
+    unread_labels = 0
     section = ""
     for kind, header, cells in rows_of(text):
         if kind == "section":
@@ -286,6 +287,16 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
+        # Cell 0 is the row's LABEL here - "Second run, 46 rules", "Re-run, 70 rules (29 Dec
+        # 2026)" - not a claim the cited file carries: docs/data/comparison.json records the
+        # comparison and carries no loghawk rule count, and the 29 is a date. Including it
+        # produced four false STALEs on a page whose figures are right, so it stays out of
+        # the comparison - but it is COUNTED and printed. A silent exemption is exactly what
+        # made the single-digit filter invisible: the reader could not see that a figure was
+        # never read. If a row ever puts its claim in the first cell, the run says how many
+        # label figures went unread and a reader can see it.
+        label_figures = {norm(n) for n in NUMBER.findall(cells[0])} - {"0", "1"}
+        unread_labels += len(label_figures)
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
@@ -398,7 +409,7 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
     # A unit mismatch is information, not a defect: the row states the right number in the unit
     # a reader wants and the file stores it in another. It is printed as a note and does not fail.
     problems = notes + [("NOTE " + p if p.startswith("UNIT ") else p) for p in problems]
-    return problems, len(parsed), checked
+    return problems, len(parsed), checked, unread_labels
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -411,10 +422,12 @@ def main(argv: list[str] | None = None) -> int:
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
     try:
-        problems, rows, checked = check(repo, args.ref)
+        problems, rows, checked, unread_labels = check(repo, args.ref)
     except SystemExit as exc:
+        # Cannot decide, not verified: a guard that could not read the tree used to exit 0
+        # with a skip line, which is a pass over nothing.
         print("skip  %s: %s" % (name, exc))
-        return 0
+        return 3
     # A unit note is not a defect: the row states the right number in the unit a reader wants,
     # and the file stores it in another. It is worth printing and not worth failing.
     notes = [p for p in problems if p.startswith("NOTE")]
@@ -426,8 +439,9 @@ def main(argv: list[str] | None = None) -> int:
     kinds = {}
     for problem in failures:
         kinds[problem.split(" ")[0].rstrip(":")] = kinds.get(problem.split(" ")[0].rstrip(":"), 0) + 1
-    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), %d note(s)%s"
-          % (name, rows, checked, len(failures), len(notes),
+    print("%-14s %d row(s) with a named source, %d number(s) checked, %d problem(s), "
+          "%d note(s), %d label figure(s) not compared%s"
+          % (name, rows, checked, len(failures), len(notes), unread_labels,
              "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "
