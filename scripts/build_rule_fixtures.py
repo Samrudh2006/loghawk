@@ -23,6 +23,9 @@ from loghawk.rules import load_rules, matches
 
 import glob
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 CORPORA = [
     ("sshd", "datasets/raw/openssh/OpenSSH_2k.log", "sshd"),
     # One LAN client hitting the server's authentication limit: the only real
@@ -383,13 +386,13 @@ def main() -> int:
 
     sequences = build_sequences(ROOT)
     seq_out = os.path.join(ROOT, "tests", "fixtures", "rule_sequences.json")
-    with open(seq_out, "w", encoding="utf-8") as handle:
+    with open_atomic(seq_out, "w", encoding="utf-8") as handle:
         json.dump(sequences, handle, indent=2, sort_keys=True)
     print("wrote %d sequences to %s" % (len(sequences), seq_out))
 
     out = os.path.join(ROOT, "tests", "fixtures", "rule_samples.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as handle:
+    with open_atomic(out, "w", encoding="utf-8") as handle:
         json.dump(fixtures, handle, indent=2, sort_keys=True)
     print("wrote %d fixtures to %s" % (len(fixtures), out))
     return 0

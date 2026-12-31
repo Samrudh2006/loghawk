@@ -25,6 +25,9 @@ import sys
 import time
 from collections import Counter
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -41,7 +44,7 @@ def prepare() -> tuple[int, int, str]:
     written = 0
     digest = hashlib.sha256()
     with gzip.open(SOURCE, "rt", encoding="utf-8", errors="replace") as src, \
-            open(SLICE, "w", encoding="utf-8") as out:
+            open_atomic(SLICE, "w", encoding="utf-8") as out:
         for line in src:
             if written >= LINES:
                 break
@@ -106,7 +109,7 @@ def main() -> int:
         # the block carries its own line count rather than borrowing the other's.
         profile_slice = SLICE + ".profile"
         read = 0
-        with open(SLICE, encoding="utf-8", errors="replace") as src, open(profile_slice, "w", encoding="utf-8") as out:
+        with open(SLICE, encoding="utf-8", errors="replace") as src, open_atomic(profile_slice, "w", encoding="utf-8") as out:
             for line in src:
                 if read >= args.profile_lines:
                     break
@@ -126,7 +129,7 @@ def main() -> int:
             "seconds": round(seconds, 1),
             "per_rule": [{"rule": rid, "alerts": n} for rid, n in per_rule.most_common()],
         }
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with open_atomic(OUT, "w", encoding="utf-8") as fh:
             json.dump(measurement, fh, indent=2)
             fh.write("\n")
         print(json.dumps(measurement["with_csic_profile"], indent=2))
@@ -155,7 +158,7 @@ def main() -> int:
         "per_rule": [{"rule": rid, "alerts": n} for rid, n in per_rule.most_common()],
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as fh:
+    with open_atomic(OUT, "w", encoding="utf-8") as fh:
         json.dump(measurement, fh, indent=2)
         fh.write("\n")
     print(json.dumps({k: measurement[k] for k in ("lines", "events", "alerts", "alerts_per_1000_events", "seconds")}, indent=2))

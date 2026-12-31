@@ -24,6 +24,9 @@ import sys
 import urllib.request
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic, write_text  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules", "windows.json")
 OUT = os.path.join(ROOT, "interop", "wazuh", "loghawk_rules.xml")
@@ -132,7 +135,7 @@ def main() -> int:
     body, exported, skipped = build(rules)
     if not args.check:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        open(OUT, "w", encoding="utf-8").write(body)
+        write_text(OUT, body)
 
     if args.check:
         # Validate the file that is committed, not the one this run just built:
@@ -224,7 +227,7 @@ def main() -> int:
                                        committed.get(key), summary.get(key)))
                     break
     if not args.check:
-        with open(SUMMARY, "w", encoding="utf-8") as fh:
+        with open_atomic(SUMMARY, "w", encoding="utf-8") as fh:
             json.dump(summary, fh, indent=2)
             fh.write("\n")
     print("rules exported %d of %d (%d have no Windows event id), parent %s in Wazuh: %s, "

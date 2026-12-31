@@ -28,6 +28,9 @@ sys.path.insert(0, ROOT)
 from loghawk.export import export_rules
 from loghawk.rules import load_rules
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ARTIFACT = os.path.join(ROOT, "interop", "sigma", "sigma-summary.json")
 INDEX = os.path.join(ROOT, "index.html")
 # The landing page states the Sigma numbers in three places. Each one is checked
@@ -158,7 +161,7 @@ def main() -> int:
           % (len(rules), len(documents), parsed, converted))
     if args.write:
         os.makedirs(os.path.dirname(ARTIFACT), exist_ok=True)
-        with open(ARTIFACT, "w", encoding="utf-8") as handle:
+        with open_atomic(ARTIFACT, "w", encoding="utf-8") as handle:
             json.dump(measured, handle, indent=2)
             handle.write("\n")
         print("measurement written to %s" % ARTIFACT)

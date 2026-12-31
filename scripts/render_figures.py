@@ -23,6 +23,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "results", "figures.json")
 
@@ -389,7 +392,7 @@ def main(argv=None) -> int:
     body = render(build())
     if args.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             handle.write(body)
         print("wrote results/figures.json (%d figures)" % len(build()["figures"]))
         return 0

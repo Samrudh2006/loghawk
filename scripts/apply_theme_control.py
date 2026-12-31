@@ -28,6 +28,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import write_text  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # The pages this script owns. index.html builds its control in its own script, next
 # to the search button, so it is checked rather than rewritten here; facts.html and
@@ -99,7 +102,7 @@ def patch(path: str) -> list:
             i = html.rindex("</body>")
             html = html[:i] + block + html[i:]
             changes.append("control added before </body>")
-    open(full, "w", encoding="utf-8").write(html)
+    write_text(full, html)
     return changes
 
 

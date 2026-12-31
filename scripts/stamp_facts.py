@@ -21,6 +21,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "facts.html")
 RESULTS = ["eval/results.json"]
@@ -89,7 +92,7 @@ def main() -> int:
     expected = stamp(text, sha, day)
     if args.write:
         if expected != text:
-            with open(PAGE, "w", encoding="utf-8") as fh:
+            with open_atomic(PAGE, "w", encoding="utf-8") as fh:
                 fh.write(expected)
         print("facts page stamped from results at %s (%s)" % (sha, day))
         return 0

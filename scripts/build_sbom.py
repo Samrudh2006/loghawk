@@ -24,6 +24,9 @@ import re
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TARGET = os.path.join(ROOT, "sbom.cdx.json")
 SPEC = "CycloneDX 1.5"
@@ -157,7 +160,7 @@ def main() -> int:
             return 1
         print("sbom.cdx.json matches its generator and validates against %s" % SPEC)
         return 0
-    with open(TARGET, "w", encoding="utf-8") as handle:
+    with open_atomic(TARGET, "w", encoding="utf-8") as handle:
         handle.write(text)
     print("wrote sbom.cdx.json for %s, validates against %s" % (_pyproject()["name"], SPEC))
     return 0

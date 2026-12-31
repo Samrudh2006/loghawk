@@ -27,6 +27,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -288,7 +291,7 @@ def main(argv=None) -> int:
                           % (os.path.relpath(OUT, ROOT), key, committed.get(key), result.get(key)))
                     return 1
     if args.write:
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, sort_keys=True)
             handle.write("\n")
         print("wrote %s" % os.path.relpath(OUT, ROOT))
@@ -317,7 +320,7 @@ def main(argv=None) -> int:
                                  committed.get(key), detection.get(key)))
                         return 1
         if args.write:
-            with open(ATTACK_OUT, "w", encoding="utf-8") as handle:
+            with open_atomic(ATTACK_OUT, "w", encoding="utf-8") as handle:
                 json.dump(detection, handle, indent=2, sort_keys=True)
                 handle.write("\n")
             print("wrote %s" % os.path.relpath(ATTACK_OUT, ROOT))

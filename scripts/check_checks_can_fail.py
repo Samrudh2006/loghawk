@@ -27,6 +27,9 @@ from typing import List
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic, write_text  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -75,10 +78,10 @@ def backup(artefact: str, original: str) -> None:
     if os.path.exists(MANIFEST):
         entries = json.load(open(MANIFEST, encoding="utf-8"))
     name = hashlib.sha256(artefact.encode()).hexdigest()[:16]
-    with open(os.path.join(BACKUP_DIR, name), "w", encoding="utf-8") as handle:
+    with open_atomic(os.path.join(BACKUP_DIR, name), "w", encoding="utf-8") as handle:
         handle.write(original)
     entries[artefact] = name
-    with open(MANIFEST, "w", encoding="utf-8") as handle:
+    with open_atomic(MANIFEST, "w", encoding="utf-8") as handle:
         json.dump(entries, handle, indent=1, sort_keys=True)
     with open(marker(), "a", encoding="utf-8") as handle:
         handle.write(artefact + "\n")
@@ -93,12 +96,12 @@ def drop_backup(artefact: str) -> None:
         os.remove(os.path.join(BACKUP_DIR, name)) if os.path.exists(
             os.path.join(BACKUP_DIR, name)) else None
     if entries:
-        with open(MANIFEST, "w", encoding="utf-8") as handle:
+        with open_atomic(MANIFEST, "w", encoding="utf-8") as handle:
             json.dump(entries, handle, indent=1, sort_keys=True)
         if os.path.exists(marker()):
             keep = [line for line in open(marker(), encoding="utf-8").read().splitlines()
                     if line and line != artefact]
-            with open(marker(), "w", encoding="utf-8") as handle:
+            with open_atomic(marker(), "w", encoding="utf-8") as handle:
                 handle.write("".join(line + "\n" for line in keep))
     else:
         shutil.rmtree(BACKUP_DIR, ignore_errors=True)
@@ -159,11 +162,11 @@ def restore_leftovers() -> list:
             # revert to the older text the backup holds.
             stale.append(artefact)
             if open(path, encoding="utf-8").read() != committed:
-                with open(path, "w", encoding="utf-8") as handle:
+                with open_atomic(path, "w", encoding="utf-8") as handle:
                     handle.write(committed)
                 restored.append(artefact)
             continue
-        with open(path, "w", encoding="utf-8") as handle:
+        with open_atomic(path, "w", encoding="utf-8") as handle:
             handle.write(original)
         restored.append(artefact)
     if stale:
@@ -198,8 +201,7 @@ def rule_count_sentence(path: str) -> bool:
     match = re.search(r"\b%d detection rules\b" % total, text)
     if not match:
         return False
-    open(path, "w", encoding="utf-8").write(
-        text[:match.start()] + "%d detection rules" % (total + 1) + text[match.end():])
+    write_text(path, text[:match.start()] + "%d detection rules" % (total + 1) + text[match.end():])
     return True
 
 
@@ -217,7 +219,7 @@ def replace_once(path: str, wanted: str, broken: str) -> bool:
     text = open(path, encoding="utf-8").read()
     if wanted not in text or wanted == broken:
         return False
-    open(path, "w", encoding="utf-8").write(text.replace(wanted, broken, 1))
+    write_text(path, text.replace(wanted, broken, 1))
     return True
 
 
@@ -231,8 +233,7 @@ def architecture_format_list(path: str) -> bool:
     if len(names) < 2:
         return False
     broken = " | ".join(names[:-1])
-    open(path, "w", encoding="utf-8").write(
-        text[: match.start(2)] + broken + text[match.end(2):])
+    write_text(path, text[: match.start(2)] + broken + text[match.end(2):])
     return True
 
 
@@ -246,8 +247,7 @@ def cli_format_help_hand_typed(path: str) -> bool:
     wanted = 'help=_format_help()'
     if wanted not in text:
         return False
-    open(path, "w", encoding="utf-8").write(
-        text.replace(wanted, 'help="sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto"', 1))
+    write_text(path, text.replace(wanted, 'help="sshd | syslog | weblog | httpraw | windows | auditd | hdfs | auto"', 1))
     return True
 
 
@@ -262,7 +262,7 @@ def landing_format_sentence(path: str) -> bool:
              "alerts, correlated incidents and a ticket an analyst can work.")
     if match.group(0) == stale:
         return False
-    open(path, "w", encoding="utf-8").write(text.replace(match.group(0), stale, 1))
+    write_text(path, text.replace(match.group(0), stale, 1))
     return True
 
 
@@ -279,8 +279,7 @@ def readme_attack_bullet_rate(path: str) -> bool:
     if not match:
         return False
     stale = "%.1f" % (float(match.group(1)) - 0.1)
-    open(path, "w", encoding="utf-8").write(
-        text[:match.start(1)] + stale + text[match.end(1):])
+    write_text(path, text[:match.start(1)] + stale + text[match.end(1):])
     return True
 
 
@@ -328,7 +327,7 @@ def break_one(path: str) -> bool:
     if not match:
         return False
     changed = text[: match.start()] + str(int(match.group(1)) + 1) + text[match.end():]
-    open(path, "w", encoding="utf-8").write(changed)
+    write_text(path, changed)
     return True
 
 
@@ -361,7 +360,7 @@ def main() -> int:
             if run.returncode == 0:
                 weak.append("%s --check passed with %s altered" % (script, artefact))
         finally:
-            with open(path, "w", encoding="utf-8") as handle:
+            with open_atomic(path, "w", encoding="utf-8") as handle:
                 handle.write(original)
             if digest(open(path, encoding="utf-8").read()) != before:
                 # Loud, not a note: a file left altered is worse than a check that
@@ -386,7 +385,7 @@ def main() -> int:
             if run.returncode == 0:
                 weak.append("%s --check passed with %s altered" % (script, artefact))
         finally:
-            with open(path, "w", encoding="utf-8") as handle:
+            with open_atomic(path, "w", encoding="utf-8") as handle:
                 handle.write(original)
             if digest(open(path, encoding="utf-8").read()) != before:
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)

@@ -22,6 +22,9 @@ sys.path.insert(0, ROOT)
 
 from loghawk.rules import load_rules
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 # Every shape a count is published in. Each entry names the group that has to
 # equal a count, and which count: "total" is every rule, "windows" is the
 # LH-WIN family. A group that names a subset - "11 of the 31 rules" - is not a
@@ -172,7 +175,7 @@ def main(argv=None) -> int:
                 text = handle.read()
             fixed, changes = rewrite(text, counts, pinned_total)
             if changes:
-                with open(path, "w", encoding="utf-8") as handle:
+                with open_atomic(path, "w", encoding="utf-8") as handle:
                     handle.write(fixed)
                 written += 1
                 print("fixed %d count(s) in %s" % (changes, name))

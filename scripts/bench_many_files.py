@@ -22,6 +22,9 @@ import shutil
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -52,7 +55,7 @@ def build_input() -> tuple[int, str]:
     # count from the same content, which is how this was noticed.
     chunk = -(-LINES // SPLIT)
     with gzip.open(SOURCE, "rt", encoding="utf-8", errors="replace") as src, \
-            open(ONE, "w", encoding="utf-8") as out:
+            open_atomic(ONE, "w", encoding="utf-8") as out:
         handle = None
         for index, line in enumerate(src):
             if index >= LINES:
@@ -61,7 +64,7 @@ def build_input() -> tuple[int, str]:
             if index % chunk == 0:
                 if handle is not None:
                     handle.close()
-                handle = open(os.path.join(MANY, "part%04d.log" % (index // chunk)), "w",
+                handle = open_atomic(os.path.join(MANY, "part%04d.log" % (index // chunk)), "w",
                               encoding="utf-8")
             handle.write(line)
         if handle is not None:
@@ -297,10 +300,10 @@ def main() -> int:
 
     measurement = measure()
     os.makedirs(os.path.dirname(JSON), exist_ok=True)
-    with open(JSON, "w", encoding="utf-8") as fh:
+    with open_atomic(JSON, "w", encoding="utf-8") as fh:
         json.dump(measurement, fh, indent=2)
         fh.write("\n")
-    with open(DOC, "w", encoding="utf-8") as fh:
+    with open_atomic(DOC, "w", encoding="utf-8") as fh:
         fh.write(render(measurement))
     shutil.rmtree(WORK, ignore_errors=True)
     print(json.dumps(measurement, indent=2))

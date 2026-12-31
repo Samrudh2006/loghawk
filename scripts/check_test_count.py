@@ -18,6 +18,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic, write_text  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README = os.path.join(ROOT, "README.md")
 # The count also belongs in results/figures.json, and a figure has to be resolved
@@ -113,7 +116,7 @@ def main() -> int:
     if live is not None and recorded != count:
         if args.write:
             os.makedirs(os.path.dirname(COUNT_FILE), exist_ok=True)
-            with open(COUNT_FILE, "w", encoding="utf-8") as fh:
+            with open_atomic(COUNT_FILE, "w", encoding="utf-8") as fh:
                 json.dump({"collected": count,
                            "command": "python3 -m pytest --collect-only -q",
                            "note": "what the suite collects; results/figures.json reads this"},
@@ -141,9 +144,9 @@ def main() -> int:
         print("README, its badge, the index stats strip and the suite all say %d tests" % count)
         return 0
     if new_index is not None and new_index != index_html:
-        open(INDEX, "w", encoding="utf-8").write(new_index)
+        write_text(INDEX, new_index)
     if fixed != text:
-        open(README, "w", encoding="utf-8").write(fixed)
+        write_text(README, fixed)
     for change in changes:
         print(change)
     print("the test count is %d on every surface" % count)

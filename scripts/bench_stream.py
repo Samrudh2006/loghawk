@@ -25,6 +25,9 @@ from loghawk.engine import ALERT_BYTES, GROUP_ENTRY_BYTES, WINDOW_RECORD_BYTES, 
 from loghawk.model import Event
 from loghawk.rules import load_rule
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 BURST = {
     "id": "LH-BENCH-001",
     "title": "Failed logon burst from one host",
@@ -101,7 +104,7 @@ def main() -> int:
         },
     }
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as handle:
+    with open_atomic(args.out, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
         handle.write("\n")
     print(json.dumps(payload["result"], indent=2, sort_keys=True))

@@ -31,6 +31,9 @@ from loghawk.engine import Engine
 from loghawk.parsers import parse_file
 from loghawk.rules import load_rule, load_rules
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 BASELINE_RULES = [
     {
         "id": "LH-BASE-001",
@@ -132,7 +135,7 @@ def main() -> int:
         "captures_baseline_only": [c["capture"] for c in per_capture if c["baseline_only"]],
     }
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
-    with open(args.out, "w", encoding="utf-8") as handle:
+    with open_atomic(args.out, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2, sort_keys=True)
         handle.write("\n")
     print(json.dumps({k: payload[k] for k in ("benign", "attack_captures",

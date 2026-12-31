@@ -23,6 +23,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # (name, argv, stdout target relative to ROOT or None)
@@ -58,7 +61,7 @@ def run(name, argv, target) -> int:
     started = time.time()
     if target:
         path = os.path.join(ROOT, target)
-        with open(path, "w", encoding="utf-8") as handle:
+        with open_atomic(path, "w", encoding="utf-8") as handle:
             result = subprocess.run(argv, cwd=ROOT, stdout=handle, stderr=subprocess.PIPE,
                                     text=True)
     else:

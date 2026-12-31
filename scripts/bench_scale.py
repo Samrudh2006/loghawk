@@ -25,6 +25,9 @@ import subprocess
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 RAW = os.path.join(ROOT, "datasets", "raw", "csic")
@@ -39,7 +42,7 @@ def build_input() -> tuple[int, int, str]:
     if not os.path.isdir(RAW):
         raise SystemExit("datasets/raw/csic is missing; run datasets/fetch.py --only csic")
     written = 0
-    with open(INPUT, "w", encoding="utf-8", errors="replace") as out:
+    with open_atomic(INPUT, "w", encoding="utf-8", errors="replace") as out:
         for name in SOURCES:
             with open(os.path.join(RAW, name), encoding="utf-8", errors="replace") as fh:
                 for line in fh:
@@ -215,7 +218,7 @@ def update_readme(m: dict) -> None:
     new, n = _re.subn(r"\*\*Scale:\*\*[^\n]*", line, text)
     if n != 1:
         raise SystemExit("README has no scale line to update")
-    with open(README, "w", encoding="utf-8") as fh:
+    with open_atomic(README, "w", encoding="utf-8") as fh:
         fh.write(new)
 
 
@@ -267,10 +270,10 @@ def main() -> int:
     measurement = measure()
     update_readme(measurement)
     os.makedirs(os.path.dirname(JSON), exist_ok=True)
-    with open(JSON, "w", encoding="utf-8") as fh:
+    with open_atomic(JSON, "w", encoding="utf-8") as fh:
         json.dump(measurement, fh, indent=2)
         fh.write("\n")
-    with open(DOC, "w", encoding="utf-8") as fh:
+    with open_atomic(DOC, "w", encoding="utf-8") as fh:
         fh.write(render(measurement))
     print(json.dumps(measurement, indent=2))
     return 0

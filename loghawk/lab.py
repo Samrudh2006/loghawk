@@ -22,6 +22,8 @@ from .model import Event
 from .parsers import available, parse_file
 from .rules import load_rule, matches
 
+from .atomic_io import open_atomic
+
 # The rule the page offers as a starting point. It lives here rather than in
 # console.html because nothing could measure it there: a template that stops
 # matching, or that the loader refuses, would have taught a reader the wrong thing
@@ -258,7 +260,7 @@ def run_on_text(payload: Dict[str, Any], text: str, fmt: str = "auto",
                 known_ids: Sequence[str] = ()) -> Dict[str, Any]:
     """Parse a capture and evaluate the candidate rule against it."""
     path = "/tmp/lab-" + (name or "input.log").replace("/", "_")
-    with open(path, "w", encoding="utf-8", errors="replace") as handle:
+    with open_atomic(path, "w", encoding="utf-8", errors="replace") as handle:
         handle.write(text or "")
     try:
         events = list(parse_file(path, fmt=fmt))

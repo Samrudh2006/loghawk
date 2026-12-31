@@ -24,6 +24,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUNDLE = os.path.join(ROOT, "engine-bundle.json")
 PACKAGE = os.path.join(ROOT, "loghawk")
@@ -95,7 +98,7 @@ def check() -> int:
         for name, text in payload["files"].items():
             path = os.path.join(tmp, name)
             os.makedirs(os.path.dirname(path), exist_ok=True)
-            with open(path, "w", encoding="utf-8") as handle:
+            with open_atomic(path, "w", encoding="utf-8") as handle:
                 handle.write(text)
         probe = "import %s" % ", ".join(IMPORT_PROBE)
         result = subprocess.run(
@@ -124,7 +127,7 @@ def main(argv=None) -> int:
         return check()
     payload = build()
     os.makedirs(os.path.dirname(BUNDLE), exist_ok=True)
-    with open(BUNDLE, "w", encoding="utf-8") as handle:
+    with open_atomic(BUNDLE, "w", encoding="utf-8") as handle:
         handle.write(render(payload))
     print("wrote %s (%d files, %d bytes)" % (BUNDLE, len(payload["files"]), os.path.getsize(BUNDLE)))
     return 0

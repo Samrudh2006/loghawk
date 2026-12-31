@@ -20,6 +20,8 @@ from loghawk.rules import load_rules
 
 from . import suites
 
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 NOTE = (
     "Precision and recall are computed only where the dataset ships per-record "
     "labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, "
@@ -320,7 +322,7 @@ def _write_suite(out_dir: str, slug: str, suite: dict, loaded: int, fingerprint:
     """
     payload = {"slug": slug, "suite": suite, "rules_loaded": loaded}
     payload.update(fingerprint)
-    with open(_suite_path(out_dir, slug), "w", encoding="utf-8") as handle:
+    with open_atomic(_suite_path(out_dir, slug), "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)
         handle.write("\n")
 
@@ -417,7 +419,7 @@ def main(args: argparse.Namespace) -> int:
                 ],
             }
             os.makedirs(os.path.join("docs", "data"), exist_ok=True)
-            with open(os.path.join("docs", "data", "alert-timeline.json"), "w", encoding="utf-8") as handle:
+            with open_atomic(os.path.join("docs", "data", "alert-timeline.json"), "w", encoding="utf-8") as handle:
                 json.dump(timeline, handle, indent=2)
                 handle.write("\n")
 
@@ -431,9 +433,9 @@ def main(args: argparse.Namespace) -> int:
     # the code and hash the rules that produced these numbers, or say why not.
     payload.update(state)
     payload.update(fingerprint)
-    with open(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as handle:
+    with open_atomic(os.path.join(out_dir, "results.json"), "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=2)
-    with open(os.path.join(out_dir, "RESULTS.md"), "w", encoding="utf-8") as handle:
+    with open_atomic(os.path.join(out_dir, "RESULTS.md"), "w", encoding="utf-8") as handle:
         handle.write(render_markdown(payload))
 
     for suite in results:

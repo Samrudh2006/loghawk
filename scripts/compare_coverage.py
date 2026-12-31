@@ -27,6 +27,9 @@ import re
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
@@ -268,7 +271,7 @@ def main() -> int:
                 return 2
         upstream = sources_from_trees(args)
         if args.write_artifact:
-            with open(ARTIFACT, "w", encoding="utf-8") as handle:
+            with open_atomic(ARTIFACT, "w", encoding="utf-8") as handle:
                 json.dump({
                     "note": (
                         "The upstream side of docs/COMPARISON-COVERAGE.md, counted from the "
@@ -312,7 +315,7 @@ def main() -> int:
             "the three upstream trees" if args.check else "the pinned artifact and rules/"))
         return 0
 
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         handle.write(page)
     print("wrote docs/COMPARISON-COVERAGE.md")
     return 0

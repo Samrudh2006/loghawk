@@ -54,6 +54,8 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 from urllib.parse import unquote, unquote_plus
 
+from .atomic_io import open_atomic
+
 VERSION = 2
 
 # Characters that only mean something to an interpreter. A value carrying one of
@@ -257,7 +259,7 @@ class RequestProfile:
 
     def save(self, path: str) -> None:
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
+        with open_atomic(path, "w", encoding="utf-8") as handle:
             json.dump(self.to_dict(), handle, indent=1, sort_keys=True)
             handle.write("\n")
 

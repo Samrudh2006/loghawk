@@ -27,6 +27,8 @@ from .engine import Engine
 from .model import Alert, Event
 from .rules import Rule
 
+from .atomic_io import write_text
+
 DEFAULT_POLL_SECONDS = 0.5
 
 
@@ -266,7 +268,7 @@ class StreamRunner:
         self.counts: Dict[str, int] = collections.Counter()
         if self.alerts_path:
             os.makedirs(out_dir, exist_ok=True)
-            open(self.alerts_path, "w", encoding="utf-8").close()
+            write_text(self.alerts_path, "")
         self.engine = Engine(
             rules,
             correlate_window=correlate_window,

@@ -19,6 +19,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 UNSEEN = os.path.join(ROOT, "eval", "unseen.json")
@@ -204,7 +207,7 @@ def main() -> int:
     text = build()
     if args.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with open_atomic(OUT, "w", encoding="utf-8") as fh:
             fh.write(text)
         print("wrote %s" % os.path.relpath(OUT, ROOT))
         return 0

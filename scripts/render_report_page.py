@@ -25,6 +25,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = os.path.join("loghawk", "demo", "openssh-sample.txt")
 PAGE = os.path.join("docs", "report.html")
@@ -73,7 +76,7 @@ def main(argv=None) -> int:
     path = os.path.join(ROOT, PAGE)
     if args.write:
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w", encoding="utf-8") as handle:
+        with open_atomic(path, "w", encoding="utf-8") as handle:
             handle.write(fresh)
         print("wrote %s (%d bytes) from %s" % (PAGE, len(fresh), SAMPLE))
         return 0

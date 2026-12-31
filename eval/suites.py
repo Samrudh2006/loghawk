@@ -31,6 +31,8 @@ from loghawk.parsers import parse_file
 from loghawk.profile import PROFILE_NAME, fingerprint, load_beside
 from loghawk.rules import Rule, matches
 
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 # Event IDs that carry the technique's own signal. When a capture does not
 # contain any of them the scenario is reported as not evaluable instead of
 # counted as a miss, because no rule could have fired on data that is absent.
@@ -498,7 +500,7 @@ def suite_windows_benign(data_dir: str, rules: List[Rule], prefix: str = "LH-WIN
                 )
             entry = {"events": count, "alerts": file_alerts}
             cache[key] = entry
-            with open(cache_path, "w", encoding="utf-8") as handle:
+            with open_atomic(cache_path, "w", encoding="utf-8") as handle:
                 json.dump({"fingerprint": fingerprint, "files": cache}, handle)
         scanned += 1
         if with_scan_metadata:

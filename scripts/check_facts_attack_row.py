@@ -23,6 +23,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "facts.html")
 README = os.path.join(ROOT, "README.md")
@@ -211,13 +214,13 @@ def main(argv=None) -> int:
 
     if args.write:
         if wanted != page:
-            with open(PAGE, "w", encoding="utf-8") as fh:
+            with open_atomic(PAGE, "w", encoding="utf-8") as fh:
                 fh.write(wanted)
             print("facts.html ATT&CK row rewritten from eval/results.json")
         else:
             print("facts.html ATT&CK row already current")
         for path, text in render_restatements(suite):
-            with open(path, "w", encoding="utf-8") as fh:
+            with open_atomic(path, "w", encoding="utf-8") as fh:
                 fh.write(text)
             print("%s ATT&CK summary row rewritten" % os.path.basename(path))
         return 0

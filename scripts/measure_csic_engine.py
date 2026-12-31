@@ -36,6 +36,9 @@ from loghawk.parsers import parse_file  # noqa: E402
 from loghawk.profile import PROFILE_NAME, RequestProfile  # noqa: E402
 from loghawk.rules import load_rules  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 DATA = os.path.join(ROOT, "datasets", "raw", "csic")
 
 
@@ -129,7 +132,7 @@ def main() -> int:
     }
     out = os.path.join(ROOT, "eval", "csic-engine.json")
     if args.write:
-        with open(out, "w", encoding="utf-8") as handle:
+        with open_atomic(out, "w", encoding="utf-8") as handle:
             json.dump(block, handle, indent=1)
             handle.write("\n")
         print("wrote %s" % out)

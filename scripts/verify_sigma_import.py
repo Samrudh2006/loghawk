@@ -24,6 +24,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -77,7 +80,7 @@ def main(argv=None) -> int:
               % (measured["rules"], measured["expressible"],
                  sum(measured["refused"].values()), len(measured["refused"])))
         return 0
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         json.dump(measured, handle, indent=2)
         handle.write("\n")
     print("wrote %s: %d rules, %d expressible" % (

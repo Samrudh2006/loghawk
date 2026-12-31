@@ -19,6 +19,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "index.html"
 OUT = os.path.join(ROOT, "build.json")
@@ -64,7 +67,7 @@ def main() -> int:
 
     current = digest()
     if args.write:
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with open_atomic(OUT, "w", encoding="utf-8") as fh:
             json.dump(current, fh, indent=2)
             fh.write("\n")
         print("build.json: digest %s over %d file(s)" % (current["digest"], len(current["files"])))

@@ -16,6 +16,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "results", "sigma-scoring.json")
 LINUX = os.path.join(ROOT, "results", "linux-benign.json")
@@ -423,7 +426,7 @@ def main(argv=None) -> int:
                 return 1
         print("docs/SIGMA-SCORING.md matches the scoring it renders")
         return 0
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         handle.write(text)
     print("wrote %s (%d lines)" % (os.path.relpath(OUT, ROOT), text.count("\n")))
     return 0

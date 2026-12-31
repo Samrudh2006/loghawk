@@ -25,6 +25,9 @@ import statistics
 import sys
 import time
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -51,7 +54,7 @@ def measure(lines: list) -> dict:
     if not rules:
         raise SystemExit("loaded no rules; the measurement would be of nothing")
     path = "/tmp/loghawk-matcher.log"
-    with open(path, "w", encoding="utf-8") as handle:
+    with open_atomic(path, "w", encoding="utf-8") as handle:
         handle.writelines(lines)
 
     # The engine walks each rule's compiled tree. To measure the dict walk it
@@ -132,7 +135,7 @@ def main(argv=None) -> int:
             return 1
         print("bench/matcher.json matches a fresh measurement")
         return 0
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         json.dump(measured, handle, indent=2)
         handle.write("\n")
     print(json.dumps(measured, indent=2))

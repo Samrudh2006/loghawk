@@ -18,6 +18,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SUMMARY = os.path.join(ROOT, "interop", "sigma", "sigma-summary.json")
 INDEX = os.path.join(ROOT, "index.html")
@@ -76,7 +79,7 @@ def main(argv=None) -> int:
     wanted = stamp(page, rules, converted)
     if args.write:
         if wanted != page:
-            with open(INDEX, "w", encoding="utf-8") as handle:
+            with open_atomic(INDEX, "w", encoding="utf-8") as handle:
                 handle.write(wanted)
             print("index.html sigma pair stamped: %d/%d in four shapes" % (converted, rules))
         else:

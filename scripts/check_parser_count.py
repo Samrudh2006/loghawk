@@ -45,6 +45,9 @@ sys.path.insert(0, ROOT)
 from loghawk.parsers import available, get  # noqa: E402
 from loghawk.rules import load_rules  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic, write_text  # noqa: E402
+
 PAGES = ("facts.html", "llms.txt")
 # Every page that carries the one-line tagline. console.html is on this list
 # because it is served, and it said 64 rules and six parsers long after both
@@ -177,8 +180,7 @@ def format_lists(write: bool) -> int:
         if write:
             path = os.path.join(ROOT, ARCHITECTURE)
             text = open(path, encoding="utf-8").read()
-            open(path, "w", encoding="utf-8").write(
-                SOURCE_LINE.sub(lambda m: m.group(1) + " | ".join(formats), text, count=1))
+            write_text(path, SOURCE_LINE.sub(lambda m: m.group(1) + " | ".join(formats), text, count=1))
             print("%s: format list rewritten" % ARCHITECTURE)
         else:
             print("FAIL %s lists %d format(s); the registry has %d"
@@ -261,7 +263,7 @@ def readme_lists(write: bool) -> int:
             problems += 1
 
     if write and text != original:
-        open(path, "w", encoding="utf-8").write(text)
+        write_text(path, text)
 
     if not problems:
         print("ok   the README names all %d parsers and lists their modules" % len(modules))
@@ -333,7 +335,7 @@ def landing_sentence(write: bool) -> int:
         # The page sets the two dashes as entities; the comparison is on words, but
         # a rewrite should not downgrade the typography of the hero line.
         page = wanted.replace(" - ", " &mdash; ")
-        open(path, "w", encoding="utf-8").write(text.replace(match.group(0), page, 1))
+        write_text(path, text.replace(match.group(0), page, 1))
         print("%s: format sentence rewritten" % LANDING)
         return 0
     print("FAIL %s says %r" % (LANDING, plain), file=sys.stderr)
@@ -369,7 +371,7 @@ def main(argv=None) -> int:
         if match.group(0) == wanted:
             continue
         if args.write:
-            with open(path, "w", encoding="utf-8") as handle:
+            with open_atomic(path, "w", encoding="utf-8") as handle:
                 handle.write(text.replace(match.group(0), wanted, 1))
             print("%s: parser sentence rewritten" % name)
         else:
@@ -396,7 +398,7 @@ def main(argv=None) -> int:
         if not wrong:
             continue
         if args.write:
-            with open(path, "w", encoding="utf-8") as handle:
+            with open_atomic(path, "w", encoding="utf-8") as handle:
                 handle.write(TAGLINE.sub(wanted_tagline, text))
             print("%s: tagline rewritten (%d occurrence(s))" % (name, len(wrong)))
         else:

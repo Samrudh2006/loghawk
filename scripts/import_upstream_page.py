@@ -20,6 +20,10 @@ import json
 import os
 import re
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "docs", "COMPARISON-COVERAGE.md")
 OUT = os.path.join(ROOT, "docs", "data", "upstream-techniques.json")
@@ -81,7 +85,7 @@ def main() -> int:
         "loghawk_when_read": dict(sorted(loghawk.items())),
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         json.dump(payload, handle, indent=1, sort_keys=True)
         handle.write("\n")
     print("wrote %s: %d sigma techniques, %d splunk techniques, %d loghawk techniques at read time"

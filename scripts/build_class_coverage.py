@@ -26,6 +26,10 @@ import glob
 import json
 import os
 
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules", "*.json")
 SAMPLES = os.path.join(ROOT, "tests", "fixtures", "rule_samples.json")
@@ -408,7 +412,7 @@ def sync_index(rows, write: bool) -> str | None:
         return None
     if not write:
         return "index.html names the wrong open classes; run --write"
-    with open(INDEX, "w", encoding="utf-8") as handle:
+    with open_atomic(INDEX, "w", encoding="utf-8") as handle:
         handle.write(page[:start] + want + page[end:])
     return None
 
@@ -427,11 +431,11 @@ def main() -> int:
         # anywhere. Written before the page so the page renders from the new file.
         searches = compute_searches()
         if searches:
-            with open(SEARCHES, "w", encoding="utf-8") as handle:
+            with open_atomic(SEARCHES, "w", encoding="utf-8") as handle:
                 json.dump(searches, handle, indent=2, sort_keys=True)
                 handle.write("\n")
             text = render(rows, counts)
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             handle.write(text)
         print("wrote %s: %d covered, %d covered-untested, %d not covered"
               % (OUT, counts["covered"], counts["untested"], counts["uncovered"]))

@@ -28,6 +28,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 REQUIRES = ["a SigmaHQ checkout (--sigma, default /tmp/sigma)"]
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -214,7 +217,7 @@ def main(argv=None) -> int:
         print("ok   %s is what this script produces now" % os.path.relpath(OUT, ROOT))
         return 0
     if args.write:
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             json.dump(measured, handle, indent=2)
             handle.write("\n")
         print("\nwrote %s" % os.path.relpath(OUT, ROOT))

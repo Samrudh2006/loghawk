@@ -33,6 +33,9 @@ import sys
 import time
 from datetime import datetime
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -84,7 +87,7 @@ def time_triage(lines: list) -> dict:
 
     rules = rules_mod.load_rules([os.path.join(ROOT, "rules")])
     path = "/tmp/loghawk-weblog-ts.log"
-    with open(path, "w", encoding="utf-8") as handle:
+    with open_atomic(path, "w", encoding="utf-8") as handle:
         handle.writelines(lines)
 
     fast_path = weblog.parse_clf_ts
@@ -163,7 +166,7 @@ def main(argv=None) -> int:
                 return 1
         print("bench/weblog-ts.json matches a fresh measurement")
         return 0
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         json.dump(measured, handle, indent=2)
         handle.write("\n")
     print(json.dumps(measured, indent=2))

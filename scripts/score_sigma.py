@@ -26,6 +26,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -268,7 +271,7 @@ def main(argv=None) -> int:
         print("scan is not complete: %s of %s files; run again to resume"
               % (benign.get("files_scanned"), benign.get("files_total")), file=sys.stderr)
         return 3
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         json.dump(document, handle, indent=2)
         handle.write("\n")
     print("wrote %s: %d rules scored, %s alerts over %s events on benign activity "

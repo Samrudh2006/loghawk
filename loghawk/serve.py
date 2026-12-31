@@ -9,6 +9,8 @@ import sys
 import threading
 import webbrowser
 
+from .atomic_io import open_atomic
+
 
 def prepare(run_dir: str) -> str:
     """The page to advertise for this run directory, building it if it is missing.
@@ -29,7 +31,7 @@ def prepare(run_dir: str) -> str:
         print("loghawk: no dashboard.html in %s and it could not be built (%s); "
               "serving the directory as it is" % (run_dir, exc), file=sys.stderr)
         return ""
-    with open(dashboard, "w", encoding="utf-8") as handle:
+    with open_atomic(dashboard, "w", encoding="utf-8") as handle:
         handle.write(html)
     print("built dashboard.html from run.json in %s" % run_dir)
     return "dashboard.html"

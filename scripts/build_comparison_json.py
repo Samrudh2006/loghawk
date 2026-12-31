@@ -28,6 +28,9 @@ import os
 import subprocess
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPTURES = os.path.join(ROOT, "samples", "evtx")
 CHAINSaw = os.path.join(ROOT, "docs", "data", "chainsaw-2.18.1.json")
@@ -127,7 +130,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     body = render(build())
     if args.write:
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             handle.write(body)
         print("wrote docs/data/comparison.json")
         return 0

@@ -16,6 +16,8 @@ import json
 import os
 import re
 
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CHARTS = os.path.join(ROOT, "docs", "charts")
 ICONS = os.path.join(ROOT, "docs", "icons")
@@ -389,7 +391,7 @@ def write_icons():
         doc = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" '
                'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" '
                'stroke-linejoin="round">%s</svg>\n' % body)
-        with open(os.path.join(ICONS, name + ".svg"), "w", encoding="utf-8") as handle:
+        with open_atomic(os.path.join(ICONS, name + ".svg"), "w", encoding="utf-8") as handle:
             handle.write(doc)
         symbols.append('<symbol id="i-%s" viewBox="0 0 24 24">%s</symbol>' % (name, body))
     return ('<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">'
@@ -405,7 +407,7 @@ def inject_sprite(sprite):
         return False
     head, rest = page.split(start, 1)
     _, tail = rest.split(end, 1)
-    with open(path, "w", encoding="utf-8") as handle:
+    with open_atomic(path, "w", encoding="utf-8") as handle:
         handle.write(head + start + "\n" + sprite + "\n" + end + tail)
     return True
 
@@ -438,7 +440,7 @@ def main():
         "architecture.svg": chart_architecture(rules),
     }
     for name, content in outputs.items():
-        with open(os.path.join(CHARTS, name), "w", encoding="utf-8") as handle:
+        with open_atomic(os.path.join(CHARTS, name), "w", encoding="utf-8") as handle:
             handle.write(content)
         print("wrote docs/charts/" + name)
     sprite = write_icons()

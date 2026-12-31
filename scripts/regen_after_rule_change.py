@@ -67,7 +67,7 @@ def main(argv=None) -> int:
             print("  stopped at %s; the steps after it have not run" % name, file=sys.stderr)
             return 1
         if target:
-            with open(os.path.join(ROOT, target), "w", encoding="utf-8") as handle:
+            with open_atomic(os.path.join(ROOT, target), "w", encoding="utf-8") as handle:
                 handle.write(result.stdout)
         print("ok   %s" % name)
     print("\nevery artefact derived from the rule tree has been regenerated; "

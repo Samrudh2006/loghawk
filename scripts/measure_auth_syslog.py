@@ -31,6 +31,9 @@ from loghawk.engine import Engine  # noqa: E402
 from loghawk.parsers import parse_file  # noqa: E402
 from loghawk.rules import load_rules  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 CAPTURE = os.path.join(ROOT, "datasets", "raw", "elastic", "auth.log")
 OUT = os.path.join(ROOT, "eval", "auth-syslog.json")
 WATCHED = ("LH-AUTH-001", "LH-AUTH-002", "LH-AUTH-003")
@@ -112,7 +115,7 @@ def main(argv=None) -> int:
         args.check = True
     result = measure()
     if args.write:
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, sort_keys=True)
             handle.write("\n")
         print("wrote %s: %d alerts, %d on an address that authenticated"

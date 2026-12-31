@@ -17,6 +17,9 @@ sys.path.insert(0, ROOT)
 
 from loghawk.parsers import parse_file
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 
 def document(event) -> dict:
     """Render one event in the evtx_dump JSON shape Chainsaw reads."""
@@ -56,7 +59,7 @@ def main(argv=None) -> int:
         return 2
     source, target = argv
     count = 0
-    with open(target, "w", encoding="utf-8") as out:
+    with open_atomic(target, "w", encoding="utf-8") as out:
         for event in parse_file(source, fmt="windows"):
             out.write(json.dumps(document(event)) + "\n")
             count += 1

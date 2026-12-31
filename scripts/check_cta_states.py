@@ -26,6 +26,9 @@ sys.path.insert(0, ROOT)
 
 from scripts import cdp  # noqa: E402
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 PAGE = os.path.join(ROOT, "index.html")
 # The three desktop widths the page's note claims the control holds its size at.
 WIDTHS = (1180, 1280, 1440)
@@ -310,7 +313,7 @@ def record(results: list) -> None:
         "note": ("driven by scripts/check_cta_states.py over the DevTools protocol: real "
                  "mouse press held down, real Tab presses, reduced motion set before load"),
     }
-    with open(RECORD, "w", encoding="utf-8") as handle:
+    with open_atomic(RECORD, "w", encoding="utf-8") as handle:
         json.dump(document, handle, indent=2)
         handle.write("\n")
     print("wrote %s: %d states, %d Tab stops, widths %s"

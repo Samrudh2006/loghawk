@@ -19,6 +19,9 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules", "*.json")
 RESULTS = os.path.join(ROOT, "eval", "results.json")
@@ -179,7 +182,7 @@ def stamp_index(techniques: int, rules: int, write: bool) -> int:
     if stamped == page:
         return 0
     if write:
-        with open(INDEX, "w", encoding="utf-8") as handle:
+        with open_atomic(INDEX, "w", encoding="utf-8") as handle:
             handle.write(stamped)
         print("index.html coverage sentences stamped: %s; %s" % (wanted, prose_wanted))
         return 0
@@ -200,7 +203,7 @@ def main() -> int:
     techniques, rules = index_counts(text)
     if args.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open(OUT, "w", encoding="utf-8") as fh:
+        with open_atomic(OUT, "w", encoding="utf-8") as fh:
             fh.write(text)
         print("wrote %s" % os.path.relpath(OUT, ROOT))
         return stamp_index(techniques, rules, write=True)

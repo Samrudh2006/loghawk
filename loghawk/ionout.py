@@ -18,6 +18,8 @@ from __future__ import annotations
 import json
 from typing import Any, Dict
 
+from .atomic_io import open_atomic
+
 MISSING = ("Ion output needs the optional dependency:  pip install \"loghawk[ion]\"\n"
            "(amazon-ion and its one dependency, jsonconversion; nothing else is pulled in).")
 
@@ -42,6 +44,6 @@ def dumps(run: Dict[str, Any]) -> bytes:
 
 def write(run: Dict[str, Any], path: str) -> int:
     payload = dumps(run)
-    with open(path, "wb") as handle:
+    with open_atomic(path, "wb") as handle:
         handle.write(payload)
     return len(payload)

@@ -18,6 +18,8 @@ from . import __version__, engine, explain, export, ingest, ionout, listen as li
 from . import profile as profile_mod
 from .model import SEVERITY_BASE
 
+from .atomic_io import open_atomic
+
 def _default_rules_dir() -> str:
     """Find rules/ whether running from the repository or an installed package."""
     here = os.path.dirname(os.path.abspath(__file__))
@@ -315,7 +317,7 @@ def cmd_triage(args: argparse.Namespace) -> int:
         written = ionout.write(run, ion_path)
         print("wrote %s (%d bytes of Ion)" % (ion_path, written))
     queue = os.path.join(args.out, "queue.md")
-    with open(queue, "w", encoding="utf-8") as handle:
+    with open_atomic(queue, "w", encoding="utf-8") as handle:
         handle.write(tickets.render_queue(result.incidents))
     stats = result.stats()
     print("events: %d" % stats["events"])
@@ -417,7 +419,7 @@ def cmd_report(args: argparse.Namespace) -> int:
     html = report.build(args.run, title=args.title)
     out = args.out or os.path.join(args.run, "dashboard.html")
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
-    with open(out, "w", encoding="utf-8") as handle:
+    with open_atomic(out, "w", encoding="utf-8") as handle:
         handle.write(html)
     print("dashboard written to %s (%d bytes)" % (out, len(html)))
     return 0

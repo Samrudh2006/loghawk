@@ -7,6 +7,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCE = os.path.join(ROOT, "results", "hdfs-recall.json")
 OUT = os.path.join(ROOT, "docs", "HDFS-RECALL.md")
@@ -136,7 +139,7 @@ def main(argv=None) -> int:
                 return 1
         print("docs/HDFS-RECALL.md matches the measurement it renders")
         return 0
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         handle.write(text)
     print("wrote %s" % os.path.relpath(OUT, ROOT))
     return 0

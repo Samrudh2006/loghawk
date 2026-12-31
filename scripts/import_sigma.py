@@ -39,6 +39,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "results", "sigma-import.json")
@@ -430,7 +433,7 @@ def _cached_result(sigma_dir: str):
 
 
 def _store_result(sigma_dir: str, result: dict) -> None:
-    with open(CACHE, "w", encoding="utf-8") as handle:
+    with open_atomic(CACHE, "w", encoding="utf-8") as handle:
         json.dump({"key": _cache_key(sigma_dir), "result": result}, handle)
 
 
@@ -477,7 +480,7 @@ def main(argv=None) -> int:
         print("ok   %s is what this script produces now" % os.path.relpath(OUT, ROOT))
         return 0
     if args.write:
-        with open(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(OUT, "w", encoding="utf-8") as handle:
             json.dump(result, handle, indent=2, sort_keys=False)
             handle.write("\n")
         print("wrote %s: %d of %d rules expressible (%.1f%%)"

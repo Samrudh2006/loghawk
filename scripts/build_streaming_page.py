@@ -13,6 +13,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STREAM = os.path.join(ROOT, "eval", "stream.json")
 BASELINE = os.path.join(ROOT, "eval", "baseline.json")
@@ -165,7 +168,7 @@ def main() -> int:
                 return 1
         print("streaming page matches the committed measurements")
         return 0
-    with open(PAGE, "w", encoding="utf-8") as handle:
+    with open_atomic(PAGE, "w", encoding="utf-8") as handle:
         handle.write(text)
     print("wrote %s" % PAGE)
     return 0

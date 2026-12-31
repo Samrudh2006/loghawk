@@ -24,6 +24,9 @@ import os
 import sys
 from collections import Counter
 
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from loghawk.atomic_io import open_atomic  # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
@@ -279,7 +282,7 @@ def main(argv=None) -> int:
             return 1
         print("results/hdfs-recall.json matches a fresh measurement")
         return 0
-    with open(OUT, "w", encoding="utf-8") as handle:
+    with open_atomic(OUT, "w", encoding="utf-8") as handle:
         json.dump(measured, handle, indent=2)
         handle.write("\n")
     print("wrote results/hdfs-recall.json: published test f1 %.3f, validation prefers p%d "
