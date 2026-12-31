@@ -54,9 +54,16 @@ def _supports(path: str, flag: str) -> bool:
         return False
 
 
+# A guard that takes a mode instead of running bare needs it here. check_sigma_pair
+# exits 2 - a usage error - when invoked with neither --write nor --check, and the
+# gate counted that as a failure of the guard rather than of its invocation.
+NEEDS_MODE = {"check_sigma_pair.py": ["--check"]}
+
+
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
-    found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
+    found = [(p, NEEDS_MODE.get(os.path.basename(p), []))
+             for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
     for pattern in ("render_*.py", "build_*.py"):
         for path in _python_files(pattern):
             # build_request_profile.py --check retrains on the CSIC training capture,
