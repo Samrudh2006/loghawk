@@ -30,11 +30,16 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from loghawk.atomic_io import open_atomic  # noqa: E402
+from loghawk.stamp import measurement_stamp  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPTURES = os.path.join(ROOT, "samples", "evtx")
 CHAINSaw = os.path.join(ROOT, "docs", "data", "chainsaw-2.18.1.json")
 OUT = os.path.join(ROOT, "docs", "data", "comparison.json")
+# The record the figures read: one file, one writer. It was hand-edited until now,
+# which is why check_published_analyses reported it as a results file no script
+# declared writing - a published number nobody could re-derive.
+RECORD = os.path.join(ROOT, "results", "comparison.json")
 
 
 def _inputs_digest() -> str:
@@ -119,6 +124,78 @@ def build() -> dict:
     }
 
 
+def record() -> dict:
+    """The aggregate record, from the same run the page data comes from.
+
+    LogHawk's side is re-derived every time: the engine runs once over all six
+    captures with correlation on, so incidents and the largest incident are counts
+    rather than statements. Chainsaw's side needs its raw hunt output, which is not
+    committed; when that file is absent the committed record's section is kept and
+    the run says so, because a writer that silently drops a section it was given is
+    how the per-capture document counts disappeared from this file once already.
+    """
+    from loghawk import engine, rules as rules_mod
+
+    rule_set = rules_mod.load_rules([os.path.join(ROOT, "rules")])
+    paths = sorted(glob.glob(os.path.join(CAPTURES, "*.evtx.xml")))
+    result = engine.triage_files(paths, rule_set, fmt="windows")
+    incidents = result.incidents
+    per_capture = {}
+    for path in paths:
+        name = os.path.basename(path)[: -len(".xml")]
+        single = engine.triage_files([path], rule_set, fmt="windows")
+        per_capture[name] = {
+            "events": single.stats()["events"],
+            "alerts": len(single.alerts),
+            "incidents": len(single.incidents),
+        }
+    rules_fired = sorted({alert.rule_id for alert in result.alerts
+                          if getattr(alert, "rule_id", None)})
+    loghawk = {
+        "alerts": len(result.alerts),
+        "events": result.stats()["events"],
+        "incidents": len(incidents),
+        "max_alerts_in_one_incident": max((len(i.alerts) for i in incidents), default=0),
+        "incident_alert_counts": [len(i.alerts) for i in incidents],
+        "rules_fired": len(rules_fired),
+        "per_capture": per_capture,
+    }
+    previous = {}
+    if os.path.exists(RECORD):
+        with open(RECORD, encoding="utf-8") as handle:
+            previous = json.load(handle)
+    chainsaw = previous.get("chainsaw") or {}
+    if not chainsaw:
+        with open(CHAINSaw, encoding="utf-8") as handle:
+            raw = json.load(handle)
+        chainsaw = {
+            "detections": raw["detections_total"],
+            "distinct_rules_fired": None,
+            "documents_with_a_detection": raw["documents"],
+            "max_documents_per_detection": None,
+            "per_capture": {name: {"detections": row["detections"]}
+                            for name, row in raw["captures"].items()},
+            "rules_loaded": raw["rules_loaded"],
+            "rules_not_loaded": raw["rules_not_loaded"],
+        }
+    else:
+        print("kept the Chainsaw section from the committed record: its raw hunt output "
+              "is not committed, so it cannot be re-derived here")
+    document = {
+        "pins": previous.get("pins") or {},
+        "commands": previous.get("commands") or [],
+        "chainsaw": chainsaw,
+        "loghawk": loghawk,
+        "reproduced": previous.get("reproduced") or {},
+    }
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True)
+    stamp = measurement_stamp(["rules", os.path.join("samples", "evtx")])
+    document["pins"] = dict(document["pins"], loghawk_rules=len(rule_set),
+                            loghawk_head=head.stdout.strip() or "unknown",
+                            measured_at=stamp)
+    return document
+
+
 def render(document: dict) -> str:
     return json.dumps(document, indent=2) + "\n"
 
@@ -133,6 +210,9 @@ def main(argv=None) -> int:
         with open_atomic(OUT, "w", encoding="utf-8") as handle:
             handle.write(body)
         print("wrote docs/data/comparison.json")
+        with open_atomic(RECORD, "w", encoding="utf-8") as handle:
+            handle.write(render(record()))
+        print("wrote results/comparison.json")
         return 0
     try:
         with open(OUT, encoding="utf-8") as handle:

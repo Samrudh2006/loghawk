@@ -7,10 +7,15 @@
     "sigma_rules_windows_files": 2379,
     "captures_repo": "sbousseaden/EVTX-ATTACK-SAMPLES",
     "captures_commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
-    "loghawk_head": "29e4e6653ad2ade1dcdd44f32e0457f470118848",
-    "measured_at": "2026-12-30",
+    "loghawk_head": "41bee54cba456776ea337f577f0475a292378cb2",
+    "measured_at": "2026-12-30 06:38 UTC (newest input commit)",
     "loghawk_rules": 72
   },
+  "commands": [
+    "python scripts/fetch_evtx_corpus.py",
+    "chainsaw hunt datasets/raw/evtx-attack-samples -s sigma/rules/windows -m sigma-event-logs-all.yml --json -o chainsaw.json",
+    "python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx"
+  ],
   "chainsaw": {
     "detections": 20,
     "documents_with_a_detection": 13,
@@ -52,8 +57,8 @@
     }
   },
   "loghawk": {
-    "events": 69,
     "alerts": 11,
+    "events": 69,
     "incidents": 6,
     "max_alerts_in_one_incident": 6,
     "incident_alert_counts": [
@@ -104,10 +109,5 @@
     "chainsaw_documents_match": true,
     "loghawk_alerts_match": true,
     "note": "re-run at 72 rules on 30 December 2026; the 71-rule run gave 10 alerts"
-  },
-  "commands": [
-    "python scripts/fetch_evtx_corpus.py",
-    "chainsaw hunt datasets/raw/evtx-attack-samples -s sigma/rules/windows -m sigma-event-logs-all.yml --json -o chainsaw.json",
-    "python -m loghawk.cli triage --input datasets/raw/evtx-attack-samples/*.evtx --out runs/evtx"
-  ]
+  }
 }
