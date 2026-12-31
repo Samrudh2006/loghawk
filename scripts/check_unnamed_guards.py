@@ -37,6 +37,16 @@ MODES = {"check_sigma_pair.py": ["--check"]}
 # Guards that assert the tree is committed, not that its content is right. They belong
 # to a landing, where the tree is staged, and running them here would fail every time
 # this runs before a commit - a red that means nothing is how a gate stops being read.
+# Guards that need a browser. They are content checks that happen to drive Chrome, so
+# the push route does not run them: a push route that depends on a browser fails on a
+# runner image change nobody made. The scheduled job installs nothing extra - the
+# image ships Chrome - but it prints the version and the debugging port it bound, so a
+# future failure names the cause instead of looking like a missing binary.
+BROWSER = {
+    "check_cta_states.py": "drives the page through Chrome's debugging port",
+    "check_theme_tokens.py": "drives the page through Chrome's debugging port",
+}
+
 EXCLUDED = {
     "check_staged.py": "asserts the working tree matches the index: a landing check",
     "check_worktree_matches_index.py": "the same check from the other side",
@@ -76,6 +86,9 @@ def main(argv=None) -> int:
 
     named = named_in_workflows()
     unnamed = [guard for guard in guards() if guard not in named]
+    deferred = [] if args.require_no_skips else [g for g in unnamed if g in BROWSER]
+    if deferred:
+        unnamed = [guard for guard in unnamed if guard not in BROWSER]
     if args.only:
         wanted = [name.strip() for name in args.only.split(",") if name.strip()]
         unnamed = [guard for guard in unnamed if guard.removesuffix(".py") in wanted]
@@ -105,22 +118,43 @@ def main(argv=None) -> int:
              len(passed) + len(skipped) + len(failed), len(passed), len(skipped), len(failed)))
     for guard, reason in sorted(EXCLUDED.items()):
         print("  land  %s: %s" % (guard, reason))
+    for guard in deferred:
+        print("  later %s: %s; the scheduled job runs it" % (guard, BROWSER[guard]))
     for guard, tail in skipped:
         print("  skip  %s: %s" % (guard, tail[:120]))
     for guard, code, tail in failed:
         print("  FAIL  %s (exit %d): %s" % (guard, code, tail[:200]), file=sys.stderr)
+        # A workflow annotation, because the job log needs a token with actions:read and
+        # this does not: the run page and the check-run annotations API both show it, so
+        # a red here names the guard that failed instead of only naming this step.
+        print("::error file=scripts/%s::exit %s: %s" % (guard, code, tail.replace("\n", " ")[:200]))
 
     route = scheduled_full_gate()
     if route is None:
         print("FAIL no scheduled workflow runs this script with --require-no-skips, so a guard "
               "that needs a dataset is never run by anything", file=sys.stderr)
     problems = len(failed) + (0 if route else 1)
+    for guard, tail in skipped:
+        print("::warning file=scripts/%s::skipped: %s" % (guard, tail.replace("\n", " ")[:160]))
     if args.require_no_skips and skipped:
         print("FAIL %d guard(s) skipped in a run that fetched what they need: %s"
               % (len(skipped), ", ".join(g for g, _ in skipped)), file=sys.stderr)
         problems += len(skipped)
     if problems:
         return 1
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write("\n### guards no workflow names\n\n")
+            handle.write("| guard | outcome | first line |\n| --- | --- | --- |\n")
+            for guard in passed:
+                handle.write("| %s | passed | |\n" % guard)
+            for guard, tail in skipped:
+                handle.write("| %s | skipped | %s |\n" % (guard, tail.replace("|", "/")[:120]))
+            for guard, code, tail in failed:
+                handle.write("| %s | FAILED (%s) | %s |\n" % (guard, code, tail.replace("|", "/")[:120]))
+            for guard in deferred:
+                handle.write("| %s | nightly | %s |\n" % (guard, BROWSER[guard]))
     print("ok   every guard a workflow does not name passed here (%d), %d skipped for a "
           "missing dataset, and %s runs the full gate nightly" % (len(passed), len(skipped), route))
     return 0

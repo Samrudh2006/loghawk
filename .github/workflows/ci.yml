@@ -32,6 +32,10 @@ jobs:
           git config user.email "samrudhdwivedula12@gmail.com"
       - name: fetch every dataset the guards read
         run: python datasets/fetch.py
+      - name: the browser the two page guards need
+        run: |
+          (google-chrome --version || chromium --version || chromium-browser --version) 2>&1
+          ss -ltnp 2>/dev/null | grep -i chrome || echo "no chrome debugging port yet; the guards bind one"
       - name: every guard, and nothing may be skipped
         run: python scripts/check_unnamed_guards.py --require-no-skips
   unit:

@@ -123,6 +123,18 @@ def main(argv: list[str] | None = None) -> int:
         # nothing and passes. That bug was in the shipped version of this file.
         changed = git("diff", "HEAD", "--name-only").splitlines()
         intended.extend(p for p in changed if p not in intended)
+    if args.intends_all:
+        # A file that is not in HEAD at all is invisible to a comparison against HEAD, so
+        # --intends-all can report "the tree matches HEAD" while a brand-new file sits
+        # untracked beside it. Ask git for the untracked set separately: that is the only
+        # way to see a file neither HEAD nor the index knows about.
+        untracked = [line[3:] for line in git("status", "--porcelain").splitlines()
+                     if line.startswith("?? ")]
+        if untracked:
+            print("STAGING: %d untracked file(s) this commit would not carry: %s"
+                  % (len(untracked), ", ".join(untracked)), file=sys.stderr)
+            return 1
+
     if not intended and not args.intends_all:
         # Bare invocation happens in the repo-wide check sweep, where there is no commit to
         # check. Rather than reporting nothing to do (the "0 checks, ok" failure mode), compare
