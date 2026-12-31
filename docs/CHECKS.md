@@ -403,3 +403,27 @@ order (`--list` prints it, `--only measurement` runs just the slow three):
 Then run the unit suite before committing, not the tests that come to mind: the six
 artefacts found in the first round were found by CI, and the last two were found by CI
 after that.
+
+## A clean tree on this mount is not a clean tree
+
+`git status` and `git diff HEAD` can both report clean while the bytes disagree. A
+regenerated file was rewritten by `scripts/check_test_count.py --write`, `git add
+README.md` staged the old blob, and the commit carried the stale count into CI: the
+stat cache decided the file was unchanged because the mount's metadata does not
+survive the way git expects. `git diff HEAD` printed nothing. The blob hashes did
+not - `git rev-parse HEAD:README.md` was `71c3f22` and `git hash-object README.md`
+was `475e372`.
+
+The rule is the one `scripts/commit.sh` already applies after committing: compare
+the blob, never the status. When a regenerated file claims to be unchanged, stage
+it by hash:
+
+    blob=$(git hash-object -w README.md)
+    git update-index --cacheinfo 100644,$blob,README.md
+
+The same mount has twice produced `error: file .git/objects/pack/... is not a GIT
+packfile` in a fresh clone, with commits and pushes unaffected. Re-clone rather
+than debug it: the corruption is the mount, not the repository. Check
+`git rev-parse --is-shallow-repository` as well before trusting a verification run -
+a shallow clone narrows every guard that reads history without saying so, and the
+two are the same family of fault: a tree that looks complete and is not.
