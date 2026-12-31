@@ -461,3 +461,30 @@ step with no subject.
 Exit codes and anything that may be a string or missing use `%s`, or are converted
 explicitly before formatting. The same rule as never reading `$?` through a pipe: the
 reporting path is code, and it fails the same way the thing it reports on does.
+
+## A guard that is copied into another repository
+
+Three repositories ended up with the test-count-delta guard tonight and no two agreed.
+This one required the reason in brackets after the numbers: `tests: 719 -> 723 (+4: what
+changed)`. Another demanded a different shape, and the commit message written here said
+why in prose wrapped across two lines, which this guard read as no explanation at all - so
+the first commit to meet its own guard was red on a movement the message accounted for. A
+check whose subject is "an unexplained movement is a red" was red on an explained one.
+
+The contract is that a reason exists and names the right numbers, not that it is
+punctuated a particular way. This guard now accepts `tests: A -> B because <reason>` and
+`tests: A -> B (+N: <reason>)`, reads a reason that runs onto the following lines, and does
+not compare the delta in brackets - the bracket is the author's arithmetic, and refusing a
+message over it refuses a message that says why. A statement whose numbers are not the real
+movement still does not count.
+
+Two rules follow for guards that travel. If a guard is meant to be shared it belongs in one
+place and is imported, not copied. If it is copied anyway, the copy says in its own header
+which contract it implements and why it differs, because a copy that silently demands
+another shape teaches the next person to write to the guard instead of to the reader.
+
+And a guard's failure line has to be self-contained. The runner prints the last line of a
+guard's output, so a reason indented on a second line reaches the reader as
+`check_test_count_delta.py (exit 1): ` with nothing after the colon - the one place the
+explanation needed to be read is the place it was missing. Numbers, what is wanted, and the
+shape accepted go on the FAIL line itself.
