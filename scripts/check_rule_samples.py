@@ -62,6 +62,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--out", default=None,
+                        help="the artefact to compare against (default: the committed one)")
     args = parser.parse_args(argv)
     # Bare, it checks: check_all runs every check_*.py with no arguments, and a guard
     # that refuses to run bare is a guard that never runs there.
@@ -72,7 +74,7 @@ def main(argv=None) -> int:
         if not os.path.exists(OUT):
             print("results/rule-samples.json is missing; run --write", file=sys.stderr)
             return 1
-        with open(OUT, encoding="utf-8") as handle:
+        with open(args.out or OUT, encoding="utf-8") as handle:
             recorded = json.load(handle)
         if recorded != measured:
             print("the rule sample counts changed", file=sys.stderr)

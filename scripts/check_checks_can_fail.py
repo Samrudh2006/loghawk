@@ -72,6 +72,8 @@ CHECK_ACCEPTS_PATH = {
     "scripts/render_measurements.py": "--out",
     "scripts/bench_scale.py": "--out",
     "scripts/bench_many_files.py": "--out",
+    "scripts/stamp_build.py": "--out",
+    "scripts/check_rule_samples.py": "--out",
 }
 
 # The audit alters a real artefact, runs the guard that watches it, and restores it in
@@ -587,6 +589,36 @@ def main() -> int:
         original = raw.decode("utf-8")
         before = hashlib.sha256(raw).hexdigest()
         pre_digests.setdefault(artefact, before)
+        flag = CHECK_ACCEPTS_PATH.get(script)
+        if flag:
+            # Same copy case as the listed pairs: the tracked artefact is never mutated.
+            workdir = tempfile.mkdtemp(prefix="audit-copy-")
+            copy = os.path.join(workdir, os.path.basename(artefact))
+            try:
+                shutil.copyfile(path, copy)
+                if not break_one(copy):
+                    skipped.append("%s (%s has no number to break)" % (script, artefact))
+                    continue
+                run = subprocess.run([sys.executable, script, "--check", flag, copy],
+                                     cwd=ROOT, capture_output=True, text=True)
+                if run.returncode == 3:
+                    reason = ""
+                    for line in (run.stdout or "").splitlines():
+                        if line.startswith("skip "):
+                            reason = line[len("skip "):].strip()
+                    if not reason:
+                        weak.append("%s --check exited 3 without saying what is missing" % script)
+                    else:
+                        skipped.append("%s (%s)" % (script, reason))
+                    continue
+                checked += 1
+                on_copy += 1
+                if run.returncode == 0:
+                    weak.append("%s --check passed with a copy of %s altered"
+                                % (script, artefact))
+            finally:
+                shutil.rmtree(workdir, ignore_errors=True)
+            continue
         backup(artefact, raw)
         try:
             if not break_one(path):

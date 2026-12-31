@@ -67,22 +67,26 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy.
+    parser.add_argument("--out", default=None,
+                        help="the stamp to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or OUT
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 
     current = digest()
     if args.write:
-        with open_atomic(OUT, "w", encoding="utf-8") as fh:
+        with open_atomic(target, "w", encoding="utf-8") as fh:
             json.dump(current, fh, indent=2)
             fh.write("\n")
         print("build.json: digest %s over %d file(s)" % (current["digest"], len(current["files"])))
         return 0
 
-    if not os.path.exists(OUT):
+    if not os.path.exists(target):
         print("build.json is missing; run scripts/stamp_build.py --write")
         return 1
-    stored = json.load(open(OUT, encoding="utf-8"))
+    stored = json.load(open(target, encoding="utf-8"))
     stored_files = stored.get("files") or {}
     # The per-file entries are checked whether or not the digest moved. A planted hash
     # for one served file used to pass here whenever the digest was intact, because the
