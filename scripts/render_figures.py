@@ -400,8 +400,9 @@ def main(argv=None) -> int:
         with open(OUT, encoding="utf-8") as handle:
             committed = handle.read()
     except OSError as exc:
-        print("check: cannot read %s (%s)" % (OUT, exc), file=sys.stderr)
-        return 2
+        # Cannot decide (3), not a usage error (2): nothing was compared.
+        print("skip %s cannot be read (%s), so nothing was compared" % (OUT, exc))
+        return 3
     if committed == body:
         print("ok   results/figures.json matches the files that own its numbers")
         return 0

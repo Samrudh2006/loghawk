@@ -218,12 +218,16 @@ def main(argv=None) -> int:
         with open(OUT, encoding="utf-8") as handle:
             committed = handle.read()
     except OSError as exc:
-        print("check: cannot read %s (%s)" % (OUT, exc), file=sys.stderr)
-        return 2
+        # Cannot decide (3), not a usage error (2): the file this check compares against is
+        # not readable, so nothing was compared. 2 belongs to argparse and to nothing else.
+        print("skip %s cannot be read (%s), so nothing was compared" % (OUT, exc))
+        return 3
     if committed != body:
+        # Wrong and nameable (1): the committed file disagrees with the files that own its
+        # numbers, and the message says which command regenerates it.
         print("check: docs/data/comparison.json does not match the captures and the "
               "Chainsaw output; run scripts/build_comparison_json.py --write", file=sys.stderr)
-        return 2
+        return 1
     print("ok   docs/data/comparison.json matches the captures and the Chainsaw output")
     return 0
 
