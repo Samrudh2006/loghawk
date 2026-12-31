@@ -57,6 +57,9 @@ NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
 # each one moves here when its --check learns to take a path.
 CHECK_ACCEPTS_PATH = {
     "scripts/render_figures.py": "--out",
+    # The artefact a killed audit left changed in CI: moving it to the copy case closes the
+    # window that actually fired, not a hypothetical one.
+    "scripts/build_wazuh.py": "--out",
 }
 
 # The audit alters a real artefact, runs the guard that watches it, and restores it in

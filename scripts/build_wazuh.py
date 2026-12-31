@@ -129,25 +129,37 @@ def fetch_pinned() -> dict[str, str]:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy, so no instant
+    # exists in which the tracked XML holds a mutation. This is the artefact a killed audit
+    # left changed in CI, which is what the copy case exists to stop happening.
+    parser.add_argument("--out", default=None,
+                        help="the XML to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or OUT
 
     rules = load_rules()
     body, exported, skipped = build(rules)
     if not args.check:
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        write_text(OUT, body)
+        # The declared path is written through the constant that declares it: the ownership
+        # check reads this line to decide which script owns the file.
+        if args.out:
+            os.makedirs(os.path.dirname(args.out), exist_ok=True)
+            write_text(args.out, body)
+        else:
+            os.makedirs(os.path.dirname(OUT), exist_ok=True)
+            write_text(OUT, body)
 
     if args.check:
         # Validate the file that is committed, not the one this run just built:
         # the previous version checked the fresh output, so a hand-edited or stale
         # XML file passed. It also has to be the file the rules produce.
         try:
-            committed = open(OUT, encoding="utf-8").read()
+            committed = open(target, encoding="utf-8").read()
         except FileNotFoundError:
-            print("%s is missing; run scripts/build_wazuh.py" % OUT)
+            print("%s is missing; run scripts/build_wazuh.py" % target)
             return 1
         if committed != body:
-            print("%s does not match the rules; run scripts/build_wazuh.py" % OUT)
+            print("%s does not match the rules; run scripts/build_wazuh.py" % target)
             return 1
         body = committed
 
