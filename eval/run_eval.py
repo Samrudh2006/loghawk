@@ -13,7 +13,6 @@ import hashlib
 import json
 import os
 import subprocess
-from datetime import datetime, timezone
 from typing import Dict, List
 
 from loghawk.rules import load_rules
@@ -21,6 +20,7 @@ from loghawk.rules import load_rules
 from . import suites
 
 from loghawk.atomic_io import open_atomic  # noqa: E402
+from loghawk.stamp import measurement_stamp  # noqa: E402
 
 NOTE = (
     "Precision and recall are computed only where the dataset ships per-record "
@@ -424,7 +424,7 @@ def main(args: argparse.Namespace) -> int:
                 handle.write("\n")
 
     payload = {
-        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "generated_at": measurement_stamp([args.data] + list(args.rules)),
         "note": NOTE,
         "rules_loaded": len(rules),
         "suites": results,

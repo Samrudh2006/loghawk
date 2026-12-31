@@ -16,7 +16,6 @@ installed rather than reporting a green result it did not measure:
 from __future__ import annotations
 
 import argparse
-import datetime
 import json
 import os
 import re
@@ -30,6 +29,7 @@ from loghawk.rules import load_rules
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from loghawk.atomic_io import open_atomic  # noqa: E402
+from loghawk.stamp import measurement_stamp  # noqa: E402
 
 ARTIFACT = os.path.join(ROOT, "interop", "sigma", "sigma-summary.json")
 INDEX = os.path.join(ROOT, "index.html")
@@ -149,7 +149,7 @@ def main() -> int:
         converted += 1
 
     measured = {
-        "measured_at": datetime.date.today().isoformat(),
+        "measured_at": measurement_stamp(["rules"], fmt="%Y-%m-%d"),
         "pysigma": _version("pysigma"),
         "backend": "pysigma-backend-splunk",
         "rules": len(rules),
