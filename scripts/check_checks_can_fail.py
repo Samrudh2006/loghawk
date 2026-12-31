@@ -365,10 +365,19 @@ def tree_is_clean(paths) -> bool:
     return not dirty_paths(paths)
 
 
-# A value no artefact here can produce. The first version of this audit added one to the
-# number instead, and +1 is a weak mutation: it can land on a value the file already holds
-# elsewhere (a row that said 9 and now says 8 passes a guard that reads a file containing
-# 8 - measured in check_readme_row_numbers.py, where 9 -> 8 was accepted and correctly so).
+# A mutation case has three forms, in rising order of how long it stays true:
+#   - a fixture value asserted absent from the source: true until the source grows;
+#   - a sentinel grepped and printed as absent: true until someone plants it;
+#   - a value the comparison CANNOT accept by construction: true for as long as the code is
+#     the code. "Decisive by construction" beats "decisive because I checked today", and it
+#     is the form to reach for when the comparison derives its expected value rather than
+#     looking the number up - a phrase built from a results block cannot be satisfied by the
+#     same digits appearing somewhere else in the file.
+#
+# The first version of this audit added one to the number instead, and +1 is a weak
+# mutation: it can land on a value the file already holds elsewhere (a row that said 9 and
+# now says 8 passes a guard that reads a file containing 8 - measured in
+# check_readme_row_numbers.py, where 9 -> 8 was accepted and correctly so).
 #
 # A sentinel is not safe because it looks impossible: 999999 was this audit's first choice
 # and the tree carries it. So the sentinel is verified absent before any case runs, and the
