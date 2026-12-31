@@ -40,14 +40,36 @@ jobs:
         run: python scripts/check_unnamed_guards.py --require-no-skips --timeout 900
       # The registry check that would have caught the README linking another project's DOI
       # without a human comparing two plausible numbers. DataCite is Zenodo's registry and
-      # answers where Zenodo's own site returns 403; when it cannot be read the step says so
-      # and passes, because an unverified owner in a log is better than a red for the network.
+      # answers where Zenodo's own site returns 403.
+      #
+      # WHAT GREEN MEANS HERE: green with "DOI owner: verified" in the run summary means the
+      # record was read and it points at this repository. Green with "DOI owner: UNVERIFIED"
+      # means DataCite did not answer and only the local consistency check ran - the step does
+      # not fail for the network, but it must not look like a confirmation either, so the
+      # difference is a warning annotation and a line in the run summary rather than a reason
+      # buried in the log.
       - name: the DOI record points at this repository
         run: |
-          python scripts/check_doi.py --datacite
-          rc=$?
-          if [ "$rc" -eq 3 ]; then echo "DataCite unreachable: the record's owner is unverified"; exit 0; fi
-          exit "$rc"
+          set +e
+          output=$(python scripts/check_doi.py --datacite 2>&1); rc=$?
+          set -e
+          printf '%s\n' "$output"
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning title=DOI owner unverified::DataCite was unreachable, so the archived record was not checked against this repository"
+            {
+              echo "### DOI owner: UNVERIFIED"
+              echo ""
+              echo "DataCite did not answer, so \`check_doi.py --datacite\` exited 3 and the"
+              echo "record's owner was not checked. Only local DOI consistency ran in this job."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$rc" -ne 0 ]; then exit "$rc"; fi
+          {
+            echo "### DOI owner: verified"
+            echo ""
+            echo "\`10.5281/zenodo.25574350\` points at this repository (DataCite)."
+          } >> "$GITHUB_STEP_SUMMARY"
   unit:
     name: unit tests and rule regression
     runs-on: ubuntu-latest
