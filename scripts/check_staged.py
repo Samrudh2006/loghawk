@@ -128,11 +128,17 @@ def main(argv: list[str] | None = None) -> int:
         # --intends-all can report "the tree matches HEAD" while a brand-new file sits
         # untracked beside it. Ask git for the untracked set separately: that is the only
         # way to see a file neither HEAD nor the index knows about.
-        untracked = [line[3:] for line in git("status", "--porcelain").splitlines()
+        # --untracked-files=all: plain --porcelain collapses a new directory to "dir/",
+        # which names the folder and not the files a commit would lose.
+        untracked = [line[3:] for line in
+                     git("status", "--porcelain", "--untracked-files=all").splitlines()
                      if line.startswith("?? ")]
         if untracked:
-            print("STAGING: %d untracked file(s) this commit would not carry: %s"
-                  % (len(untracked), ", ".join(untracked)), file=sys.stderr)
+            for path in untracked:
+                print("STAGING: %s is in the tree, is not in HEAD, and would not be in the "
+                      "commit" % path, file=sys.stderr)
+            print("STAGING: %d file(s) in the tree are not in HEAD and not staged; a commit "
+                  "now would leave them out" % len(untracked), file=sys.stderr)
             return 1
 
     if not intended and not args.intends_all:

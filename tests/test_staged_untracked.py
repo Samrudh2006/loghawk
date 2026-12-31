@@ -38,7 +38,17 @@ class Untracked(unittest.TestCase):
         result = self.check(directory)
         self.assertNotEqual(0, result.returncode, "an untracked file passed")
         self.assertIn("new-module.py", result.stderr)
-        self.assertIn("untracked", result.stderr)
+        self.assertIn("would not be in the commit", result.stderr)
+
+    def test_a_new_directory_is_named_by_its_files_not_its_folder(self):
+        """--porcelain collapses a new directory to "dir/", which hides the files."""
+        directory = self.repo()
+        os.makedirs(os.path.join(directory, "pkg"))
+        with open(os.path.join(directory, "pkg", "mod.py"), "w", encoding="utf-8") as handle:
+            handle.write("x = 1\n")
+        result = self.check(directory)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("pkg/mod.py", result.stderr)
 
     def test_a_clean_tree_with_nothing_untracked_still_says_so(self):
         directory = self.repo()
