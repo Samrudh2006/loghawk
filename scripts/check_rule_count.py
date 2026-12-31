@@ -68,6 +68,14 @@ CHECKS = [
     # It said 71 for a day; the SVG claims guard reported it as advisory and nothing
     # rewrote it, which is how a served image keeps a stale number.
     (re.compile(r"(<text[^>]*>)(\d+)(</text>\s*<text[^>]*>RULES</text>)"), 2, "total"),
+    # "11 of 36 rules fired" is a Windows count, not the total: the landing page said
+    # 35 in two places after the Windows set reached 36, and nothing read that shape.
+    (re.compile(r"\b(\d+) of (\d+) rules fired\b"), 2, "windows"),
+    (re.compile(r"\b(\d+) of (\d+) rules &middot;"), 2, "windows"),
+    # Two more shapes that named the total and were typed: the Sigma sentence on the
+    # landing page and the comparison heading.
+    (re.compile(r"All (\d+) rules export as Sigma"), 1, "total"),
+    (re.compile(r"LogHawk \((\d+) rules\)"), 1, "total"),
 ]
 
 FILES = ("README.md",

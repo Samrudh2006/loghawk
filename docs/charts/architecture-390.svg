@@ -17,7 +17,7 @@
 <rect x="16" y="196" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
 <rect x="16" y="204" width="3" height="34" rx="1.5" fill="#8a6a00"/>
 <text x="28" y="216" font-size="11.5" fill="#14140e" text-anchor="start" font-weight="650">Rules</text>
-<text x="28" y="233" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">71 JSON rules: match + window + threshold</text>
+<text x="28" y="233" font-size="9.8" fill="rgba(20,20,14,.70)" text-anchor="start" font-weight="400" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">72 JSON rules: match + window + threshold</text>
 <path d="M195 246 V257" stroke="rgba(20,20,14,.45)" stroke-width="1.2" marker-end="url(#a)"/>
 <rect x="16" y="258" width="358" height="50" rx="8" fill="#fffdf8" stroke="rgba(20,20,14,.18)"/>
 <rect x="16" y="266" width="3" height="34" rx="1.5" fill="#8a6a00"/>

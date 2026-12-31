@@ -131,7 +131,7 @@ The counts above say how much each tool emits. They do not say what one item is
 worth, and that is the difference a reader actually cares about. Measured on the
 same run, from `results/comparison.json`:
 
-| Measure | Chainsaw 2.18.1 | LogHawk (71 rules) |
+| Measure | Chainsaw 2.18.1 | LogHawk (72 rules) |
 | --- | --- | --- |
 | Output items | 20 detections | 11 alerts, grouped into 6 incidents |
 | Distinct rules that fired | 12 | 10 |

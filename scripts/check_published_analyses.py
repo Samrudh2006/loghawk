@@ -61,8 +61,16 @@ def _declarations() -> dict:
             variable, name = match.group(1), match.group(2)
             # Declaring the path is not writing it: a renderer reads the same
             # results file through a constant of its own. The owner is the script
-            # that opens its declared path for writing.
-            if not re.search(r'open\(\s*%s\s*,\s*"w"' % re.escape(variable), text):
+            # that opens its declared path for writing - through open(), or through
+            # the atomic writer every writer here uses now. Only matching open() made
+            # every results file report "no script declares writing it" the moment
+            # the writers were converted.
+            name_in_code = re.escape(variable)
+            writes = (r'open\(\s*%s\s*,\s*"w"' % name_in_code,
+                      r'open_atomic\(\s*%s\s*,\s*"w"' % name_in_code,
+                      r'write_text\(\s*%s\s*,' % name_in_code,
+                      r'write_bytes\(\s*%s\s*,' % name_in_code)
+            if not any(re.search(pattern, text) for pattern in writes):
                 continue
             declared.setdefault(name, []).append(path)
     return declared

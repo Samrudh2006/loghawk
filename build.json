@@ -1,11 +1,11 @@
 {
-  "digest": "d9b1d63b7e01b134",
+  "digest": "9be0c994a30dde8a",
   "files": {
-    "index.html": "5ade3d9613d94da6",
+    "index.html": "042d193611648814",
     "./docs/CLASS-COVERAGE.md": "01ca5b34b77dc8d8",
-    "./docs/charts/architecture-390.svg": "250b99df523f1d84",
+    "./docs/charts/architecture-390.svg": "cd06237e6e209df2",
     "./docs/charts/architecture.svg": "691d0b6b5c51beea",
-    "./docs/charts/comparison-390.svg": "89db3569d0076cd8",
+    "./docs/charts/comparison-390.svg": "421c1eda020abb52",
     "./docs/charts/comparison.svg": "ee323927fb251295",
     "./docs/charts/payload-recall-390.svg": "fea1f2bcaf33e2ab",
     "./docs/charts/payload-recall.svg": "0c306dada7f7a659",
