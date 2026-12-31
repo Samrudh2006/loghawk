@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -53,6 +54,34 @@ class MetaGuard(unittest.TestCase):
         self.assertEqual(before, hashlib.sha256(restored).hexdigest(),
                          "the test did not put %s back byte for byte" % artefact)
         self.assertTrue(tree_is_clean([artefact]))
+
+
+    def test_a_generator_registered_as_path_taking_accepts_its_flag(self):
+        """The audit breaks a copy for these, so the flag has to work.
+
+        A registry entry whose flag the generator does not accept would make the audit's
+        copy case pass for the wrong reason - the generator would exit 2 on an unknown
+        argument, which reads as a rejection.
+        """
+        from scripts.check_checks_can_fail import CHECK_ACCEPTS_PATH
+        self.assertTrue(CHECK_ACCEPTS_PATH, "no generator takes a path, so the copy case is "
+                                            "not exercised anywhere")
+        for script, flag in sorted(CHECK_ACCEPTS_PATH.items()):
+            # The pair may come from the hand-written list or from the derived one: the
+            # audit derives a pair from each script's OUT declaration, and render_figures is
+            # derived rather than listed.
+            artefact = dict(PAIRS).get(script) or dict(audit.declared_pairs()).get(script)
+            self.assertIsNotNone(artefact, "%s takes a path but owns no artefact in PAIRS"
+                                 % script)
+            copy = os.path.join(tempfile.mkdtemp(), os.path.basename(artefact))
+            self.addCleanup(lambda path=copy: os.path.exists(path) and os.unlink(path))
+            import shutil as _shutil
+            _shutil.copyfile(os.path.join(ROOT, artefact), copy)
+            result = subprocess.run([sys.executable, os.path.join(ROOT, script), "--check",
+                                     flag, copy], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode,
+                             "%s %s %s did not pass on an unmodified copy: %s"
+                             % (script, "--check", flag, (result.stdout + result.stderr)[-300:]))
 
     def _sandbox(self):
         """Point the audit's backup at a throwaway tree so no test touches the repo."""

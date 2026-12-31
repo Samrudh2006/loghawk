@@ -388,20 +388,26 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    # --out exists so the audit that proves this check can fail does not have to write into
+    # the repository: it breaks a COPY and points --check at it, so no instant exists in
+    # which a tracked file holds the mutation. One generator at a time.
+    parser.add_argument("--out", default=OUT,
+                        help="the artefact to compare against (default: the committed one)")
     args = parser.parse_args(argv)
+    out = args.out
     body = render(build())
     if args.write:
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open_atomic(OUT, "w", encoding="utf-8") as handle:
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        with open_atomic(out, "w", encoding="utf-8") as handle:
             handle.write(body)
         print("wrote results/figures.json (%d figures)" % len(build()["figures"]))
         return 0
     try:
-        with open(OUT, encoding="utf-8") as handle:
+        with open(out, encoding="utf-8") as handle:
             committed = handle.read()
     except OSError as exc:
         # Cannot decide (3), not a usage error (2): nothing was compared.
-        print("skip %s cannot be read (%s), so nothing was compared" % (OUT, exc))
+        print("skip %s cannot be read (%s), so nothing was compared" % (out, exc))
         return 3
     if committed == body:
         print("ok   results/figures.json matches the files that own its numbers")

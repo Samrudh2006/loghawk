@@ -51,6 +51,14 @@ PAIRS = [
 
 NUMBER = re.compile(r"(?<![\w.])(\d{1,6})(?![\w])")
 
+# Generators whose --check can be pointed at a file. For these the audit breaks a COPY, so
+# no instant exists in which a tracked file holds the mutation - the finished property. The
+# rest are broken in place and restored, which leaves the window the killed-run test measures;
+# each one moves here when its --check learns to take a path.
+CHECK_ACCEPTS_PATH = {
+    "scripts/render_figures.py": "--out",
+}
+
 # The audit alters a real artefact, runs the guard that watches it, and restores it in
 # a finally. A finally does not run when the process is killed, so a SIGKILL mid-audit
 # leaves a published file holding the number the audit wrote on purpose: llms.txt
@@ -479,6 +487,27 @@ def main() -> int:
         baseline_ok, why = baseline_passes(script)
         if not baseline_ok:
             skipped.append("%s (%s)" % (script, why))
+            continue
+        flag = CHECK_ACCEPTS_PATH.get(script)
+        if flag:
+            # A copy, outside the tree: the tracked artefact is never mutated, so a kill
+            # anywhere in this case leaves the repository untouched rather than holding a
+            # broken number until the next run restores it.
+            workdir = tempfile.mkdtemp(prefix="audit-copy-")
+            copy = os.path.join(workdir, os.path.basename(artefact))
+            try:
+                shutil.copyfile(path, copy)
+                if not break_one(copy):
+                    skipped.append("%s (%s has no number to break)" % (script, artefact))
+                    continue
+                run = subprocess.run([sys.executable, script, "--check", flag, copy],
+                                     cwd=ROOT, capture_output=True, text=True)
+                checked += 1
+                if run.returncode == 0:
+                    weak.append("%s --check passed with a copy of %s altered"
+                                % (script, artefact))
+            finally:
+                shutil.rmtree(workdir, ignore_errors=True)
             continue
         backup(artefact, raw)
         try:
