@@ -18,6 +18,13 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "shared", "check_readme_row_numbers.py")
 
+PAGE_WITH_RULES = """# A page
+
+| Run | Count | Read from |
+| --- | --- | --- |
+| Re-run, 72 rules (30 Dec 2026) | 11 | `data.json` |
+"""
+
 PAGE = """# A page
 
 | Thing | Count | Read from |
@@ -81,6 +88,32 @@ class Rows(unittest.TestCase):
         result = self.run_guard()
         self.assertEqual(1, result.returncode)
         self.assertIn("STALE", result.stdout)
+
+    def test_a_label_that_states_a_rule_count_is_compared_when_the_artefact_records_one(self):
+        """A count the generator records is a claim; a count nothing records is not."""
+        self.write("README.md", PAGE_WITH_RULES)
+        self.write("data.json", json.dumps({"artefacts": 11, "loghawk_rules": 72}) + "\n")
+        result = self.run_guard()
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        unread = [line for line in result.stdout.splitlines() if "not compared, in row labels" in line]
+        self.assertTrue(unread, result.stdout)
+        self.assertNotIn("72", unread[0], "the recorded rule count should have been compared")
+
+    def test_a_wrong_rule_count_in_a_label_is_rejected(self):
+        self.write("README.md", PAGE_WITH_RULES.replace("72 rules", "70 rules"))
+        self.write("data.json", json.dumps({"artefacts": 11, "loghawk_rules": 72}) + "\n")
+        result = self.run_guard()
+        self.assertEqual(1, result.returncode)
+        self.assertIn("the label states 70 rules", result.stdout)
+        self.assertIn("records 72", result.stdout)
+
+    def test_a_label_figure_the_artefact_does_not_record_is_reported_unread(self):
+        self.write("README.md", PAGE_WITH_RULES.replace("72 rules", "72 things"))
+        self.write("data.json", json.dumps({"artefacts": 11}) + "\n")
+        result = self.run_guard()
+        unread = [line for line in result.stdout.splitlines() if "not compared, in row labels" in line]
+        self.assertTrue(unread, result.stdout)
+        self.assertIn("72", unread[0], "a label figure nothing records must be named as unread")
 
     def test_the_label_figures_are_reported_as_unread(self):
         self.write("README.md", PAGE.replace("| Artefacts |", "| Artefacts 42 |"))

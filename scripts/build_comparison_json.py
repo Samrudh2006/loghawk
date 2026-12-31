@@ -82,6 +82,19 @@ def loghawk_rows() -> dict:
     return rows
 
 
+def loghawk_rule_ids() -> list:
+    """The rule ids the engine loads from rules/, which is what the label counts."""
+    import glob as _glob
+    ids = []
+    for path in sorted(_glob.glob(os.path.join(ROOT, "rules", "*.json"))):
+        with open(path, encoding="utf-8") as handle:
+            payload = json.load(handle)
+        for rule in payload if isinstance(payload, list) else [payload]:
+            if isinstance(rule, dict) and rule.get("id"):
+                ids.append(rule["id"])
+    return ids
+
+
 def build() -> dict:
     with open(CHAINSaw, encoding="utf-8") as handle:
         chainsaw = json.load(handle)
@@ -121,6 +134,11 @@ def build() -> dict:
             "chainsaw_techniques": len({tech for row in captures for tech in row["chainsaw_techniques"]}),
         },
         "captures": captures,
+        # The rule count this comparison was made with. A row on the README states it in
+        # its label, and a number the generator does not record is a number that drifts:
+        # the label is hand-written, so the only way it can be checked is against a figure
+        # recorded here at generation time.
+        "loghawk_rules": len(loghawk_rule_ids()),
     }
 
 

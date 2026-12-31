@@ -180,6 +180,25 @@ def pin_of(repo: str, other: str) -> str | None:
     return None
 
 
+def recorded_rule_count(repo: str, path: str) -> "int | None":
+    """The loghawk_rules value a cited JSON records, or None when it records none.
+
+    A row label that states a rule count is a claim like any other - it just lives in the
+    cell this guard treats as a title. A count the generator records at generation time can
+    be compared; a count nothing records cannot, and that is why the older labels no longer
+    state one.
+    """
+    if not path.endswith(".json"):
+        return None
+    try:
+        with open(os.path.join(repo, path), encoding="utf-8") as handle:
+            payload = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    value = payload.get("loghawk_rules") if isinstance(payload, dict) else None
+    return value if isinstance(value, int) else None
+
+
 def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict,
                    ref: str = WORKTREE) -> set[str] | None:
     key = (name, path, pointer)
@@ -297,8 +316,6 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         # never read. If a row ever puts its claim in the first cell, the run says how many
         # label figures went unread and a reader can see it.
         label_figures = {norm(n) for n in NUMBER.findall(cells[0])} - {"0", "1"}
-        unread_labels += len(label_figures)
-        unread_values.update(label_figures)
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
@@ -332,6 +349,16 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         # A row may name more than one file - the metrics in one, the corpus total in another.
         # Every named file is read and their numbers are unioned; a row is only unowned when it
         # names none.
+        # A label that states "<n> rules" is a claim the cited artefact can own, and since
+        # the generator records it there is no reason to exempt it from the count.
+        stated_rules = re.search(r"(\d+)\s+rules", label)
+        if stated_rules:
+            for _, cited, _ in matches:
+                if recorded_rule_count(repo, cited) is not None:
+                    label_figures.discard(stated_rules.group(1))
+                    break
+        unread_labels += len(label_figures)
+        unread_values.update(label_figures)
         parsed.append((label, stated, matches))
 
     owned: list[tuple[str, set[str]]] = []
@@ -370,6 +397,15 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         if not names:
             continue
         name = names[0]
+        label_rule = re.search(r"(\d+)\s+rules", label)
+        if label_rule:
+            recorded = [recorded_rule_count(repo, cited) for _, cited, _ in matches]
+            recorded = [value for value in recorded if value is not None]
+            if recorded:
+                checked += 1
+                if int(label_rule.group(1)) not in recorded:
+                    problems.append("STALE %r: the label states %s rules and %s records %s"
+                                    % (label, label_rule.group(1), name, recorded[0]))
         for number in sorted(stated):
             checked += 1
             if number in known or rounds_to(number, known):

@@ -3,13 +3,13 @@
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
   <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests: 729" src="https://img.shields.io/badge/tests-729%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="tests: 732" src="https://img.shields.io/badge/tests-732%20checked%20in%20CI-f0a726?style=flat-square">
   <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
   <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
   <a href="https://doi.org/10.5281/zenodo.25574350"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574350.svg"></a>
 </p>
 
-**729 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**732 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
 **Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 174,634 lines/s (12,770 events/s, 0.0731 events per line) and 57.2 MB peak on one vCPU of an AMD EPYC 9654, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
@@ -254,9 +254,9 @@ The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 
 
 | Run | LogHawk alerts | LogHawk techniques | Chainsaw detections | Chainsaw techniques | Source |
 | --- | --- | --- | --- | --- | --- |
-| First run, 38 rules | 2 | 2 | 20 | 9 | `docs/COMPARISON.md`, first table |
-| Second run, 46 rules | **10** | **9** | 20 | 9 | `docs/data/comparison.json` |
-| Re-run, 70 rules (29 Dec 2026) | **10** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
+| First run | 2 | 2 | 20 | 9 | `docs/COMPARISON.md`, first table |
+| Second run | **10** | **9** | 20 | 9 | `docs/data/comparison.json` |
+| Re-run, 29 Dec 2026 | **10** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
 | Re-run, 72 rules (30 Dec 2026) | **11** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
 | Per capture | 11 alerts across 6 files | 9 | 20 detections on 13 documents | 9 | `docs/data/comparison.json`, `captures[]` |
 
