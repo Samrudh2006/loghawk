@@ -77,13 +77,25 @@ def main() -> int:
         print("build.json is missing; run scripts/stamp_build.py --write")
         return 1
     stored = json.load(open(OUT, encoding="utf-8"))
-    if stored.get("digest") != current["digest"]:
-        changed = sorted(set(current["files"]) | set(stored.get("files") or {})
-                         - set(current["files"]))
-        drifted = [f for f in current["files"]
-                   if (stored.get("files") or {}).get(f) != current["files"][f]]
-        print("build.json is stale: the page digest is %s and build.json says %s (%s)"
-              % (current["digest"], stored.get("digest"), ", ".join(drifted) or "file list"))
+    stored_files = stored.get("files") or {}
+    # The per-file entries are checked whether or not the digest moved. A planted hash
+    # for one served file used to pass here whenever the digest was intact, because the
+    # comparison lived inside the digest-mismatch branch: the digest answers "did the
+    # page change", and the entries are what a reader compares their own bytes against.
+    missing = sorted(set(current["files"]) - set(stored_files))
+    extra = sorted(set(stored_files) - set(current["files"]))
+    drifted = sorted(f for f in current["files"]
+                     if f in stored_files and stored_files[f] != current["files"][f])
+    if missing or extra or drifted or stored.get("digest") != current["digest"]:
+        print("build.json does not describe this page: the page digest is %s and build.json "
+              "says %s" % (current["digest"], stored.get("digest")))
+        for name in drifted:
+            print("  FAIL %s: build.json says %s, the file hashes to %s"
+                  % (name, stored_files[name], current["files"][name]))
+        for name in missing:
+            print("  FAIL %s: the page uses it and build.json does not list it" % name)
+        for name in extra:
+            print("  FAIL %s: build.json lists it and the page does not use it" % name)
         return 1
     print("build.json names this page: digest %s over %d file(s)"
           % (current["digest"], len(current["files"])))

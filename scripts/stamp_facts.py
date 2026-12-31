@@ -97,7 +97,10 @@ def main() -> int:
         print("facts page stamped from results at %s (%s)" % (sha, day))
         return 0
     if expected != text:
-        print("facts page cites a stale commit; run scripts/stamp_facts.py --write")
+        cited = SENTENCE.search(text)
+        print("facts page cites a stale commit: the page says %s and the result files were "
+              "last committed at %s (%s); run scripts/stamp_facts.py --write"
+              % (cited.group(0) if cited else "no commit at all", sha, day))
         return 1
     print("facts page cites the commit its numbers came from (%s)" % sha)
     return 0
