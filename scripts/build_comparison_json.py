@@ -204,7 +204,12 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--write", action="store_true", help="write docs/data/comparison.json")
     parser.add_argument("--check", action="store_true", help="compare with the committed file")
+    # --out lets the audit that proves --check can fail point it at a copy, so the tracked
+    # comparison.json is never mutated by the audit.
+    parser.add_argument("--out", default=None,
+                        help="the artefact to compare against (default: the committed one)")
     args = parser.parse_args(argv)
+    target = args.out or OUT
     body = render(build())
     if args.write:
         with open_atomic(OUT, "w", encoding="utf-8") as handle:
@@ -215,12 +220,12 @@ def main(argv=None) -> int:
         print("wrote results/comparison.json")
         return 0
     try:
-        with open(OUT, encoding="utf-8") as handle:
+        with open(target, encoding="utf-8") as handle:
             committed = handle.read()
     except OSError as exc:
         # Cannot decide (3), not a usage error (2): the file this check compares against is
         # not readable, so nothing was compared. 2 belongs to argparse and to nothing else.
-        print("skip %s cannot be read (%s), so nothing was compared" % (OUT, exc))
+        print("skip %s cannot be read (%s), so nothing was compared" % (target, exc))
         return 3
     if committed != body:
         # Wrong and nameable (1): the committed file disagrees with the files that own its

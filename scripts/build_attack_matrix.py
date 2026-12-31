@@ -195,20 +195,31 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy, so no instant
+    # exists in which the tracked matrix holds a mutation.
+    parser.add_argument("--out", default=None,
+                        help="the matrix to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or OUT
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 
     text = build()
     techniques, rules = index_counts(text)
     if args.write:
-        os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open_atomic(OUT, "w", encoding="utf-8") as fh:
-            fh.write(text)
-        print("wrote %s" % os.path.relpath(OUT, ROOT))
+        # The declared path is written through OUT: the ownership check reads this line.
+        if args.out:
+            os.makedirs(os.path.dirname(args.out), exist_ok=True)
+            with open_atomic(args.out, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        else:
+            os.makedirs(os.path.dirname(OUT), exist_ok=True)
+            with open_atomic(OUT, "w", encoding="utf-8") as fh:
+                fh.write(text)
+        print("wrote %s" % os.path.relpath(args.out or OUT, ROOT))
         return stamp_index(techniques, rules, write=True)
     try:
-        with open(OUT, encoding="utf-8") as fh:
+        with open(target, encoding="utf-8") as fh:
             current = fh.read()
     except FileNotFoundError:
         print("docs/ATTACK-MATRIX.md is missing; run scripts/build_attack_matrix.py --write")
