@@ -5,8 +5,10 @@ caught by reading the commit back afterwards. This does that reading on every ru
 the last fifty commits, author and committer, name and email.
 """
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -81,6 +83,30 @@ class IdentityTests(unittest.TestCase):
         self.assertTrue(os.access(hook, os.X_OK), "the pre-commit hook is not executable")
         with open(hook, encoding="utf-8") as handle:
             self.assertIn("check_commit_identity.py", handle.read())
+
+    def test_a_shallow_clone_is_refused_without_a_nonsense_count(self):
+        """In a --depth 1 clone the window is 0, and "the last 0 commits" reads as a bug.
+
+        The refusal is right either way; the number in it was not. The state is what
+        has to be named.
+        """
+        shallow = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, shallow, True)
+        clone = os.path.join(shallow, "clone")
+        subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + ROOT, clone],
+                       check=True, capture_output=True)
+        # The clone carries the committed script; copy the one under test over it, so the
+        # test is about this file rather than about the last commit of it.
+        os.makedirs(os.path.join(clone, "scripts"), exist_ok=True)
+        shutil.copy(os.path.join(ROOT, "scripts", "check_commit_identity.py"),
+                    os.path.join(clone, "scripts", "check_commit_identity.py"))
+        result = subprocess.run([sys.executable, os.path.join(clone, "scripts",
+                                                              "check_commit_identity.py")],
+                                cwd=clone, capture_output=True, text=True)
+        self.assertEqual(3, result.returncode, result.stdout + result.stderr)
+        self.assertIn("this clone is shallow", result.stderr)
+        self.assertNotIn("last 0 commits", result.stderr)
+        self.assertNotIn(" 0 commits", result.stderr)
 
 
 if __name__ == "__main__":

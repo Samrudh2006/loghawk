@@ -154,11 +154,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     if not args.staged_identity and shallow_clone():
-        print("REFUSED: this clone is shallow, so the last %d commits are not the history "
+        # No count here: in a --depth 1 clone the window is 0, and "the last 0 commits
+        # are not the history this check reads" is a right refusal with a nonsense
+        # number in it. The state is the thing to name, not the window.
+        print("REFUSED: this clone is shallow, so the commits in it are not the history "
               "this check reads. A shallow clone answers with the commits it has and reads "
               "green while seeing one. Fetch the full history - actions/checkout with "
-              "fetch-depth: 0, or git fetch --unshallow - and run again." % args.limit,
-              file=sys.stderr)
+              "fetch-depth: 0, or git fetch --unshallow - and run again.", file=sys.stderr)
         return 3
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
     if problems:
