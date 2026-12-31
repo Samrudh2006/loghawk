@@ -267,8 +267,11 @@ def main(argv=None) -> int:
     if not (args.write or args.check):
         parser.error("pass --write or --check")
     if not os.path.exists(DATA):
-        print("the HDFS corpus is not downloaded: python3 datasets/fetch.py --only hdfs",
-              file=sys.stderr)
+        # Exit 3 is the fleet's "cannot decide", and the sweep reads the reason from a
+        # stdout line beginning "skip ". Printed to stderr without the prefix it was a
+        # skip nobody could see: check_all counted the guard as skipped with the reason
+        # "no reason given", and the audit could not tell it from a guard that broke.
+        print("skip the HDFS corpus is not downloaded: python3 datasets/fetch.py --only hdfs")
         return 3
     measured = measure()
     if args.check:

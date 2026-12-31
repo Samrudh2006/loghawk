@@ -293,6 +293,44 @@ TARGETED = [
 ]
 
 
+OUT_DECLARATION = re.compile(r'^OUT\s*=\s*os\.path\.join\(\s*ROOT\s*,(.*?)\)\s*$', re.M)
+
+# Generators that answer --check and own an artefact, but cannot be audited here. Each
+# says why. The audit derives its list from the OUT declaration instead of keeping one,
+# because a hand-kept list is exactly what went stale: fourteen generators answered
+# --check and nothing proved any of them could reject a broken artefact.
+NOT_AUDITED = {}
+
+
+def declared_pairs() -> "List[tuple]":
+    """(script, artefact) for every generator that declares OUT and answers --check.
+
+    Ownership is read from the declaration - OUT = os.path.join(ROOT, ...) - because a
+    script that writes a published file is the one that has to be able to reject it.
+    """
+    found = []
+    for folder in ("scripts", "eval", "docs", os.path.join("scripts", "shared")):
+        directory = os.path.join(ROOT, folder)
+        if not os.path.isdir(directory):
+            continue
+        for name in sorted(os.listdir(directory)):
+            if not name.endswith(".py"):
+                continue
+            path = os.path.join(directory, name)
+            text = open(path, encoding="utf-8").read()
+            if '"--check"' not in text and "'--check'" not in text:
+                continue
+            match = OUT_DECLARATION.search(text)
+            if not match:
+                continue
+            parts = re.findall(r'"([^"]+)"|\'([^\']+)\'', match.group(1))
+            if not parts:
+                continue
+            artefact = os.path.join(*[a or b for a, b in parts])
+            found.append((os.path.join(folder, name).replace(os.sep, "/"), artefact))
+    return found
+
+
 def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
@@ -403,6 +441,50 @@ def main() -> int:
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
             drop_backup(artefact)
 
+    for script, artefact in declared_pairs():
+        if script in {s for s, _ in PAIRS} or script in {s for s, _, _ in TARGETED}:
+            continue
+        if script in NOT_AUDITED:
+            skipped.append("%s (%s)" % (script, NOT_AUDITED[script]))
+            continue
+        path = os.path.join(ROOT, artefact)
+        if not os.path.exists(path):
+            skipped.append("%s (%s is not in the tree)" % (script, artefact))
+            continue
+        original = open(path, encoding="utf-8").read()
+        before = digest(original)
+        pre_digests.setdefault(artefact, before)
+        backup(artefact, original)
+        try:
+            if not break_one(path):
+                skipped.append("%s (%s has no number to break)" % (script, artefact))
+                continue
+            run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                                 capture_output=True, text=True)
+            if run.returncode == 3:
+                # a guard that could not examine anything is not a guard that refused a
+                # broken artefact; counting it as one is the silent pass this audit exists
+                # to catch
+                reason = ""
+                for line in (run.stdout or "").splitlines():
+                    if line.startswith("skip "):
+                        reason = line[len("skip "):].strip()
+                if not reason:
+                    weak.append("%s --check exited 3 without saying what is missing, so a "
+                                "skip cannot be told from a guard that stopped working" % script)
+                else:
+                    skipped.append("%s (%s)" % (script, reason))
+                continue
+            checked += 1
+            if run.returncode == 0:
+                weak.append("%s --check passed with %s altered" % (script, artefact))
+        finally:
+            with open_atomic(path, "w", encoding="utf-8") as handle:
+                handle.write(original)
+            if digest(open(path, encoding="utf-8").read()) != before:
+                raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
+            drop_backup(artefact)
+
     changed = []
     for artefact, before_digest in pre_digests.items():
         path = os.path.join(ROOT, artefact)
@@ -429,8 +511,11 @@ def main() -> int:
         for item in weak:
             print("FAIL " + item)
         return 1
-    print("ok   every generator check rejects a broken artefact: %d of %d checked"
-          % (checked, len(PAIRS) + len(TARGETED)))
+    # The denominator is the number attempted, not a list length: the list stopped being
+    # the whole story the moment the pairs were derived from each generator's OUT.
+    print("ok   every generator check rejects a broken artefact: %d of %d attempted, "
+          "%d skipped for a corpus or a missing artefact"
+          % (checked, checked + len(weak), len(skipped)))
     return 0
 
 

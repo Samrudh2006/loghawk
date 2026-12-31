@@ -76,17 +76,55 @@ def main() -> int:
         parser.error("pass --write, --write-profile or --check")
 
     if args.check:
+        # This used to assert that the keys were present, which is a guard that cannot
+        # fail: every number in the file could disagree with the corpus, the rules and
+        # each other and it still passed. check_checks_can_fail.py found it by altering
+        # eval/unseen.json and watching this exit 0. It now re-derives what it can.
         try:
             data = json.load(open(OUT, encoding="utf-8"))
         except FileNotFoundError:
             print("eval/unseen.json is missing; run scripts/measure_unseen.py --write")
             return 1
-        for key in ("lines", "events", "alerts", "alerts_per_1000_events", "sha256"):
+        problems = []
+        for key in ("lines", "events", "alerts", "alerts_per_1000_events", "sha256",
+                    "rules_loaded", "per_rule"):
             if key not in data:
-                print("eval/unseen.json is missing %r" % key)
-                return 1
-        print("unseen-corpus measurement present: %d lines, %.2f alerts per 1,000 events"
-              % (data["lines"], data["alerts_per_1000_events"]))
+                problems.append("eval/unseen.json is missing %r" % key)
+        if not problems:
+            events, alerts = data["events"], data["alerts"]
+            if events and abs(data["alerts_per_1000_events"]
+                              - round(1000.0 * alerts / events, 3)) > 1e-9:
+                problems.append("alerts_per_1000_events is %s and %d alerts over %d events is %.3f"
+                                % (data["alerts_per_1000_events"], alerts, events,
+                                   round(1000.0 * alerts / events, 3)))
+            drawn = sum(entry.get("alerts", 0) for entry in data["per_rule"])
+            if drawn != alerts:
+                problems.append("per_rule draws %d alert(s) and the total says %d"
+                                % (drawn, alerts))
+            from loghawk import rules as rules_now
+            loaded = len(rules_now.load_rules([os.path.join(ROOT, "rules")]))
+            if data["rules_loaded"] != loaded:
+                problems.append("measured with %s rules, the tree loads %d"
+                                % (data["rules_loaded"], loaded))
+        if problems:
+            for problem in problems:
+                print("FAIL " + problem, file=sys.stderr)
+            return 1
+        if not os.path.exists(SOURCE):
+            print("skip the NASA corpus is not here (datasets/raw/nasa); the recorded "
+                  "line count and sha256 cannot be re-derived: python3 datasets/fetch.py "
+                  "--only nasa")
+            return 3
+        lines, size, sha = prepare()
+        if (lines, size, sha) != (data["lines"], data["bytes"], data["sha256"]):
+            print("FAIL the slice re-derived from the corpus is %d lines, %d bytes, sha %s; "
+                  "eval/unseen.json records %s lines, %s bytes, sha %s"
+                  % (lines, size, sha[:12], data["lines"], data["bytes"], str(data["sha256"])[:12]),
+                  file=sys.stderr)
+            return 1
+        print("unseen-corpus measurement re-derived: %d lines, sha %s, %.2f alerts per 1,000 "
+              "events, %d rule(s)"
+              % (data["lines"], str(data["sha256"])[:12], data["alerts_per_1000_events"], loaded))
         return 0
 
     from loghawk import rules as rules_mod
