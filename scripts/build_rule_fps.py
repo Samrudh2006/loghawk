@@ -247,19 +247,22 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--out", default=None,
+                        help="the artefact to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or OUT
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 
     text = build()
     if args.write:
         os.makedirs(os.path.dirname(OUT), exist_ok=True)
-        with open_atomic(OUT, "w", encoding="utf-8") as fh:
+        with open_atomic(args.out or OUT, "w", encoding="utf-8") as fh:
             fh.write(text)
         print("wrote %s" % os.path.relpath(OUT, ROOT))
         return 0
     try:
-        with open(OUT, encoding="utf-8") as fh:
+        with open(target, encoding="utf-8") as fh:
             current = fh.read()
     except FileNotFoundError:
         print("docs/RULE-FALSE-POSITIVES.md is missing; run scripts/build_rule_fps.py --write")

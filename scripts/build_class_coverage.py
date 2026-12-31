@@ -421,7 +421,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--out", default=None,
+                    help="the artefact to compare against (default: the committed one)")
     args = ap.parse_args()
+    target = args.out or OUT
     if not (args.write or args.check):
         ap.error("pass --write or --check")
     rows, counts = build()
@@ -435,7 +438,7 @@ def main() -> int:
                 json.dump(searches, handle, indent=2, sort_keys=True)
                 handle.write("\n")
             text = render(rows, counts)
-        with open_atomic(OUT, "w", encoding="utf-8") as handle:
+        with open_atomic(args.out or OUT, "w", encoding="utf-8") as handle:
             handle.write(text)
         print("wrote %s: %d covered, %d covered-untested, %d not covered"
               % (OUT, counts["covered"], counts["untested"], counts["uncovered"]))
@@ -447,7 +450,7 @@ def main() -> int:
               % (counts["untested"] + counts["uncovered"], len(rows)))
         return 0
     try:
-        with open(OUT, "r", encoding="utf-8") as handle:
+        with open(target, "r", encoding="utf-8") as handle:
             current = handle.read()
     except OSError:
         print("docs/CLASS-COVERAGE.md is missing; run --write")

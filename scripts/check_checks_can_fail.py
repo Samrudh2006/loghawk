@@ -62,6 +62,9 @@ CHECK_ACCEPTS_PATH = {
     "scripts/build_wazuh.py": "--out",
     "scripts/build_attack_matrix.py": "--out",
     "scripts/build_comparison_json.py": "--out",
+    "scripts/build_class_coverage.py": "--out",
+    "scripts/build_rule_fps.py": "--out",
+    "scripts/build_unseen_page.py": "--out",
 }
 
 # The audit alters a real artefact, runs the guard that watches it, and restores it in
@@ -461,6 +464,7 @@ def main() -> int:
             pre_digests[artefact] = hashlib.sha256(open(path, "rb").read()).hexdigest()
     pre_dirty = set(dirty_paths(artefacts))
     weak, checked, skipped = [], 0, []
+    on_copy = 0
     # A sentinel must be absent from what the guard COMPARES AGAINST - the artefact each case
     # mutates - not from the whole tree. A tree-wide refusal would reject a sentinel that is
     # only a CSS length somewhere else, and a value carried by an unrelated file says nothing
@@ -508,6 +512,7 @@ def main() -> int:
                 run = subprocess.run([sys.executable, script, "--check", flag, copy],
                                      cwd=ROOT, capture_output=True, text=True)
                 checked += 1
+                on_copy += 1
                 if run.returncode == 0:
                     weak.append("%s --check passed with a copy of %s altered"
                                 % (script, artefact))
@@ -637,8 +642,8 @@ def main() -> int:
     # The denominator is the number attempted, not a list length: the list stopped being
     # the whole story the moment the pairs were derived from each generator's OUT.
     print("ok   every generator check rejects a broken artefact: %d of %d attempted, "
-          "%d skipped for a corpus or a missing artefact"
-          % (checked, checked + len(weak), len(skipped)))
+          "%d on a copy and %d broken in place, %d skipped for a corpus or a missing artefact"
+          % (checked, checked + len(weak), on_copy, checked - on_copy, len(skipped)))
     return 0
 
 
