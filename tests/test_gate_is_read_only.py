@@ -27,6 +27,17 @@ def blob_hashes():
     return hashes
 
 
+def torn_paths(contents, allowed):
+    """Paths whose bytes are neither the committed content nor the mutation the audit writes.
+
+    Split out so the property can be proved on a deliberately torn file rather than trusted
+    because the suite is green: a check that has never rejected anything is the thing this
+    whole day has been about.
+    """
+    return sorted(path for path, data in contents.items()
+                  if path not in allowed or data not in allowed[path])
+
+
 class ReadOnly(unittest.TestCase):
     def mutated(self, path):
         """What the audit would have written: the first number replaced by the sentinel.
@@ -58,17 +69,39 @@ class ReadOnly(unittest.TestCase):
                             os.path.join(ROOT, "scripts", "check_checks_can_fail.py")],
                            cwd=ROOT, capture_output=True)
             changed = [path for path, blob in blob_hashes().items() if before.get(path) != blob]
+            contents, allowed = {}, {}
             for path in changed:
                 with open(os.path.join(ROOT, path), "rb") as handle:
-                    on_disk = handle.read()
-                self.assertEqual(self.mutated(path), on_disk,
-                                 "a killed audit left %s holding bytes that are neither the "
-                                 "committed content nor the mutation it writes - a torn write, "
-                                 "which no restore can be trusted to undo" % path)
+                    contents[path] = handle.read()
+                committed = subprocess.run(["git", "show", "HEAD:%s" % path], cwd=ROOT,
+                                           capture_output=True).stdout
+                allowed[path] = {committed, self.mutated(path)}
+            self.assertEqual([], torn_paths(contents, allowed),
+                             "a killed audit left a tracked file holding bytes that are neither "
+                             "the committed content nor the mutation it writes - a torn write, "
+                             "which no restore can be trusted to undo")
             from scripts.check_checks_can_fail import restore_before_anything
             restore_before_anything()
             self.assertEqual(before, blob_hashes(),
                              "the restore did not put the tree back byte-for-byte")
+
+    def test_a_torn_file_is_named(self):
+        """The property is worth nothing unless it rejects the thing it exists to catch."""
+        import tempfile
+        directory = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(directory, True))
+        committed, mutation = b"21 of 21 guards\n", b"424242 of 21 guards\n"
+        paths = {}
+        for name, data in (("intact", committed), ("mutated", mutation),
+                           ("torn", committed[:6])):
+            path = os.path.join(directory, name)
+            with open(path, "wb") as handle:
+                handle.write(data)
+            paths[name] = path
+        contents = {name: open(path, "rb").read() for name, path in paths.items()}
+        allowed = {name: {committed, mutation} for name in paths}
+        self.assertEqual(["torn"], torn_paths(contents, allowed),
+                         "a file holding a prefix of the committed content was accepted")
 
     def test_the_gate_passes_a_mode_to_a_guard_that_requires_one(self):
         """check_sigma_pair exits 2 with neither --write nor --check: a usage error is
