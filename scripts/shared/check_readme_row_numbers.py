@@ -276,6 +276,7 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
     parsed = []
     notes: list[str] = []
     unread_labels = 0
+    unread_values = set()
     section = ""
     for kind, header, cells in rows_of(text):
         if kind == "section":
@@ -297,6 +298,7 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         # label figures went unread and a reader can see it.
         label_figures = {norm(n) for n in NUMBER.findall(cells[0])} - {"0", "1"}
         unread_labels += len(label_figures)
+        unread_values.update(label_figures)
         body = [c for i, c in enumerate(cells) if i != column and i != 0]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
@@ -409,7 +411,7 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
     # A unit mismatch is information, not a defect: the row states the right number in the unit
     # a reader wants and the file stores it in another. It is printed as a note and does not fail.
     problems = notes + [("NOTE " + p if p.startswith("UNIT ") else p) for p in problems]
-    return problems, len(parsed), checked, unread_labels
+    return problems, len(parsed), checked, unread_labels, unread_values
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -422,7 +424,7 @@ def main(argv: list[str] | None = None) -> int:
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
     try:
-        problems, rows, checked, unread_labels = check(repo, args.ref)
+        problems, rows, checked, unread_labels, unread_values = check(repo, args.ref)
     except SystemExit as exc:
         # Cannot decide, not verified: a guard that could not read the tree used to exit 0
         # with a skip line, which is a pass over nothing.
@@ -443,6 +445,11 @@ def main(argv: list[str] | None = None) -> int:
           "%d note(s), %d label figure(s) not compared%s"
           % (name, rows, checked, len(failures), len(notes), unread_labels,
              "".join(" %s=%d" % (k, v) for k, v in sorted(kinds.items()))))
+    if unread_values:
+        # Named rather than counted: a figure this guard declined to read is a decision, and
+        # a reader should be able to see which ones it was without opening the source.
+        print("               not compared, in row labels: %s"
+              % ", ".join(sorted(unread_values, key=lambda v: (len(v), v))))
     if checked == 0:
         print("  - EXAMINED NOTHING %s: no row with a named source and a number, so this run is "
               "not a pass" % name)
