@@ -130,7 +130,10 @@ class PostTests(unittest.TestCase):
         os.environ.pop("LOGHAWK_INGEST_TOKEN", None)
         with Recorder() as queue:
             code, out, err = self.triage(queue.url)
-        self.assertEqual(code, 2)
+        # 3, not 2: the invocation was correct and the environment did not supply the
+        # instrument. 1 would accuse the code and 2 would tell every wrapper the command
+        # line was wrong, sending a reader after a mistake that does not exist.
+        self.assertEqual(code, 3)
         self.assertIn("LOGHAWK_INGEST_TOKEN", err)
         self.assertEqual(queue.requests, [], "nothing should be sent without a token")
 

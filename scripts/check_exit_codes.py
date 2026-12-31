@@ -7,6 +7,11 @@ for the code it already uses for a bad command line, and a caller then cannot te
 mistake in the invocation from a defect in the repository. Two generators here did exactly
 that until they were found by hand.
 
+A missing instrument is 3, not 2 and not 1: the invocation was correct and the environment
+did not supply a token, a corpus or a rate limit. "The operator's configuration" reads like
+a usage error and is not one - 1 accuses the code, and 2 tells every wrapper the invocation
+was wrong, which sends a reader looking for a mistake that does not exist.
+
 This reads the source, not the behaviour: a `return 2` or `sys.exit(2)` inside a function
 that builds an argparse parser is a usage error by construction. Every other site must be
 in EXCEPTIONS with the reason it is one anyway, and an entry naming a site that no longer
@@ -32,12 +37,6 @@ EXCEPTIONS = {
                                                 "anything, which is a usage error",
     ("scripts/to_evtx_json.py", "main"): "checks its own argv length before doing anything, "
                                          "which is a usage error",
-    ("loghawk/ingest.py", "deliver"): "a missing or malformed token is the operator's "
-                                      "configuration rather than a defect in the repository, "
-                                      "the same class as a bad command line, and the message "
-                                      "names the variable to set. Registered rather than "
-                                      "silently kept: main's rule is that 2 belongs to "
-                                      "argparse, so this is the one place it does not",
 }
 
 ARGPARSE_HINTS = ("argparse", "parser.error", "usage:")

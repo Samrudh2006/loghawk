@@ -108,8 +108,12 @@ def deliver(url: str, report: dict, *, alert_id: str, revision: str, title: str 
     try:
         token = token_from_env(token_var)
     except ValueError as exc:
+        # Cannot decide (3), not a usage error (2): the command line was right and the
+        # environment did not supply an instrument. 1 would accuse the code, and 2 would
+        # tell every wrapper the invocation was wrong - so a caller retries with a
+        # credential rather than filing a bug. Same class as a shallow clone.
         print("loghawk: %s" % exc, file=sys.stderr)
-        return 2
+        return 3
     envelope = {"engine": ENGINE, "alert_id": alert_id, "revision": revision, "report": report}
     if title:
         envelope["title"] = title
