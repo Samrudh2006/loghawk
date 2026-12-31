@@ -123,7 +123,7 @@ def main(argv=None) -> int:
     for guard, tail in skipped:
         print("  skip  %s: %s" % (guard, tail[:120]))
     for guard, code, tail in failed:
-        print("  FAIL  %s (exit %d): %s" % (guard, code, tail[:200]), file=sys.stderr)
+        print("  FAIL  %s (exit %s): %s" % (guard, code, tail[:200]), file=sys.stderr)
         # A workflow annotation, because the job log needs a token with actions:read and
         # this does not: the run page and the check-run annotations API both show it, so
         # a red here names the guard that failed instead of only naming this step.

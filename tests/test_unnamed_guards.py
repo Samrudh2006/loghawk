@@ -52,6 +52,31 @@ class Routes(unittest.TestCase):
     def test_a_scheduled_workflow_that_asks_for_no_skips_is_the_route(self):
         self.assertEqual("ci.yml", runner.scheduled_full_gate(self.workflows(SCHEDULED)))
 
+    def test_a_timed_out_guard_is_named_rather_than_crashing_the_reporter(self):
+        """The reporter printed "exit %d" and code is "timeout" for a guard that ran long.
+
+        The line that should have named the failing guard died with TypeError, so the only
+        visible symptom was a red step with no subject.
+        """
+        import subprocess as real
+        original = real.run
+
+        def fake(argv, **kwargs):
+            raise real.TimeoutExpired(argv, 1)
+
+        real.run = fake
+        try:
+            import io
+            from contextlib import redirect_stderr, redirect_stdout
+            out, err = io.StringIO(), io.StringIO()
+            with redirect_stdout(out), redirect_stderr(err):
+                code = runner.main(["--only", "check_build_stamp"])
+        finally:
+            real.run = original
+        self.assertEqual(1, code)
+        self.assertIn("check_build_stamp.py", err.getvalue() + out.getvalue())
+        self.assertIn("timeout", err.getvalue() + out.getvalue())
+
     def test_the_named_set_is_read_from_the_workflows(self):
         named = runner.named_in_workflows(self.workflows(
             "steps:\n  - run: python scripts/check_build_stamp.py --check\n"))

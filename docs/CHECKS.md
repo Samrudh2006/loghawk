@@ -447,3 +447,17 @@ comparison table stopped at the 70-rule run and said 10 alerts where the capture
 now produce 11, `docs/charts/header-animated.svg` drew "71 rules", and
 `docs/img/loghawk-header.svg` drew a large "71" above the word RULES. None of the
 four was visible to a guard reading a tree that already contained them.
+
+## A format string is a type assertion
+
+`%d` on a value that can be a string or `None` is a crash inside the branch that was
+supposed to explain a failure. Three of them in one night across the fleet: a shallow
+refusal that formatted a window as `%d`, and this repository's unnamed-guard reporter,
+which printed `"  FAIL  %s (exit %d)" % (guard, code, ...)` where `code` is `"timeout"`
+for a guard that ran too long. The job output showed one guard had failed and the line
+that would have named it died with `TypeError`, so the only visible symptom was a red
+step with no subject.
+
+Exit codes and anything that may be a string or missing use `%s`, or are converted
+explicitly before formatting. The same rule as never reading `$?` through a pipe: the
+reporting path is code, and it fails the same way the thing it reports on does.
