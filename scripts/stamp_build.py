@@ -21,6 +21,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from loghawk.atomic_io import open_atomic  # noqa: E402
+from loghawk.content import content_digest  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = "index.html"
@@ -50,11 +51,16 @@ def digest() -> dict:
     total = hashlib.sha256()
     for rel in files:
         raw = open(os.path.join(ROOT, rel), "rb").read()
-        parts[rel] = hashlib.sha256(raw).hexdigest()[:16]
-        total.update(rel.encode() + b"\0" + hashlib.sha256(raw).digest())
+        # Content, not bytes: a Windows checkout holds CRLF where this commit holds LF, and
+        # a digest over raw bytes then blames a correct page for its checkout's line endings.
+        # See loghawk/content.py - text is normalised, a binary is hashed as it is.
+        hashed = content_digest(raw)
+        parts[rel] = hashed.hexdigest()[:16]
+        total.update(rel.encode() + b"\0" + hashed.digest())
     return {"digest": total.hexdigest()[:16], "files": parts,
-            "note": "sha256 over index.html and the docs/ assets it references, in name "
-                    "order; the page reads this file and sets data-build"}
+            "note": "sha256 over the content of index.html and the docs/ assets it "
+                    "references, in name order, with CRLF normalised for text and binaries "
+                    "hashed raw; the page reads this file and sets data-build"}
 
 
 def main() -> int:

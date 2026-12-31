@@ -1,7 +1,7 @@
 {
-  "digest": "a3e1e34c9ee11ae6",
+  "digest": "dd338d4316edc99e",
   "files": {
-    "index.html": "781503b2789bc410",
+    "index.html": "917d0213783fe2fa",
     "./docs/CLASS-COVERAGE.md": "01ca5b34b77dc8d8",
     "./docs/charts/architecture-390.svg": "cd06237e6e209df2",
     "./docs/charts/architecture.svg": "691d0b6b5c51beea",
@@ -18,5 +18,5 @@
     "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
     "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
-  "note": "sha256 over index.html and the docs/ assets it references, in name order; the page reads this file and sets data-build"
+  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and sets data-build"
 }
