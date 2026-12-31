@@ -358,13 +358,51 @@ def tree_is_clean(paths) -> bool:
     return not dirty_paths(paths)
 
 
+# A value no generator can produce: six digits, where every artefact here states counts,
+# rates and hashes that are small, decimal, or a hash fragment. The first version of this
+# audit added one to the number instead, and +1 is a weak mutation: it can land on a value
+# the file already holds elsewhere (a row that said 9 and now says 8 passes a guard that
+# reads a file containing 8 - measured in check_readme_row_numbers.py, where 9 -> 8 was
+# accepted and correctly so), and it proves nothing when it does. A mutation case is only
+# worth its green when the value it writes is one the artefact cannot legitimately carry.
+SENTINEL = "999999"
+
+
+def baseline_passes(script: str) -> "tuple":
+    """(bool, str): does the generator's --check pass on the artefact as committed?
+
+    A mutation case is vacuous when the guard is already red before the mutation: it would
+    have "rejected" a broken file by being broken itself. This is the audit's version of
+    "the source resolved" - without it, a red on the mutated file cannot be attributed to
+    the mutation.
+    """
+    run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                         capture_output=True, text=True)
+    if run.returncode == 0:
+        return True, ""
+    if run.returncode == 3:
+        reason = ""
+        for line in (run.stdout or "").splitlines():
+            if line.startswith("skip "):
+                reason = line[len("skip "):].strip()
+        return False, reason or "it skipped without saying what is missing"
+    tail = (run.stdout + run.stderr).strip().splitlines()[-1:] or [""]
+    return False, "its --check already fails on the intact artefact: %s" % tail[0][:120]
+
+
 def break_one(path: str) -> bool:
-    """Change the first standalone number in the artefact. False if it has none."""
+    """Write a value the artefact cannot hold over its first standalone number.
+
+    False when the file has no number to break, which the caller reports as a skip rather
+    than a pass: a guard cannot be proved on an artefact that states nothing.
+    """
     text = open(path, encoding="utf-8").read()
     match = NUMBER.search(text)
     if not match:
         return False
-    changed = text[: match.start()] + str(int(match.group(1)) + 1) + text[match.end():]
+    if match.group(1) == SENTINEL:
+        return False
+    changed = text[: match.start()] + SENTINEL + text[match.end():]
     write_text(path, changed)
     return True
 
@@ -399,6 +437,15 @@ def main() -> int:
             continue
         original = open(path, encoding="utf-8").read()
         before = digest(original)
+        if SENTINEL in original:
+            # The sentinel is already in the file, so a rejection after the break could be
+            # about that rather than about the number this case changed.
+            skipped.append("%s (%s already contains %s)" % (script, artefact, SENTINEL))
+            continue
+        baseline_ok, why = baseline_passes(script)
+        if not baseline_ok:
+            skipped.append("%s (%s)" % (script, why))
+            continue
         backup(artefact, original)
         try:
             if not break_one(path):
