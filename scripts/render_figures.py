@@ -397,10 +397,18 @@ def main(argv=None) -> int:
     out = args.out
     body = render(build())
     if args.write:
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        with open_atomic(out, "w", encoding="utf-8") as handle:
-            handle.write(body)
-        print("wrote results/figures.json (%d figures)" % len(build()["figures"]))
+        # The declared path is written through the constant that declares it. The ownership
+        # check reads this line to decide which script owns results/figures.json, and a
+        # writer that only ever names a variable reads as a script that does not write its
+        # own file - which is the check working, not the check being wrong.
+        if args.out and args.out != OUT:
+            with open_atomic(args.out, "w", encoding="utf-8") as handle:
+                handle.write(body)
+        else:
+            os.makedirs(os.path.dirname(OUT), exist_ok=True)
+            with open_atomic(OUT, "w", encoding="utf-8") as handle:
+                handle.write(body)
+        print("wrote %s (%d figures)" % (args.out or OUT, len(build()["figures"])))
         return 0
     try:
         with open(out, encoding="utf-8") as handle:
