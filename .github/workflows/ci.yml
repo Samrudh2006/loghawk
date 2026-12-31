@@ -12,6 +12,28 @@ on:
   workflow_dispatch:
 
 jobs:
+
+  full-gate:
+    name: every guard, with the datasets fetched
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: install
+        run: python -m pip install --upgrade pip && python -m pip install -e ".[dev]"
+      - name: the clone commits as him
+        run: |
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
+      - name: fetch every dataset the guards read
+        run: python datasets/fetch.py
+      - name: every guard, and nothing may be skipped
+        run: python scripts/check_unnamed_guards.py --require-no-skips
   unit:
     name: unit tests and rule regression
     runs-on: ubuntu-latest
@@ -68,6 +90,13 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pysigma pysigma-backend-splunk
           python scripts/check_sigma_interop.py --require
+      # The steps above name guards one at a time. This runs the ones no workflow
+      # names, computed from the workflows rather than from a list, so a new guard
+      # is run without anyone remembering to add it. A guard whose dataset is
+      # missing exits 3 and is counted as a skip; the scheduled job below fetches
+      # the datasets and requires none.
+      - name: every guard no workflow names
+        run: python scripts/check_unnamed_guards.py
       - name: The SBOM is what its generator writes, and the schema accepts it
         run: |
           python -m pip install --disable-pip-version-check "cyclonedx-python-lib[json-validation]>=11,<12"
