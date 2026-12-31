@@ -75,6 +75,21 @@ class AtomicWrite(unittest.TestCase):
             handle.write("same permissions")
         self.assertEqual(0o644, stat.S_IMODE(os.stat(self.path).st_mode))
 
+    def test_a_new_file_is_readable_by_the_user_who_mounts_the_directory(self):
+        """The container wrote run.json 0600 as uid 10001 and the CI runner could not read it.
+
+        mkstemp is 0600 by design; an artefact in an output directory is meant to be read,
+        so a new file must get what a plain open() would have given it under the umask.
+        """
+        fresh = os.path.join(self.directory, "run.json")
+        previous = os.umask(0o022)
+        try:
+            with open_atomic(fresh, "w", encoding="utf-8") as handle:
+                handle.write("{}")
+        finally:
+            os.umask(previous)
+        self.assertEqual(0o644, stat.S_IMODE(os.stat(fresh).st_mode))
+
     def test_a_mode_it_cannot_honour_is_refused(self):
         for mode in ("a", "x", "r+"):
             with self.assertRaises(ValueError):

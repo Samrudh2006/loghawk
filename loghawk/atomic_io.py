@@ -36,9 +36,16 @@ class _AtomicFile:
         descriptor, self._temporary = tempfile.mkstemp(
             dir=directory, prefix=".%s." % os.path.basename(self.path), suffix=".tmp")
         os.close(descriptor)
-        # mkstemp creates 0600; a page that was 0644 must not lose that by being rewritten.
+        # mkstemp creates 0600. That is right for a secret and wrong for a report: the
+        # container runs as uid 10001 and wrote its run.json 0600, so the CI runner
+        # could stat the file and not read it. A file being replaced keeps its own mode;
+        # a new one gets what a plain open() would have given it under the same umask.
         if os.path.exists(self.path):
             os.chmod(self._temporary, stat.S_IMODE(os.stat(self.path).st_mode))
+        else:
+            umask = os.umask(0)
+            os.umask(umask)
+            os.chmod(self._temporary, 0o666 & ~umask)
         binary = "b" in mode
         self._handle = open(self._temporary, mode,
                             encoding=None if binary else (encoding or "utf-8"),
