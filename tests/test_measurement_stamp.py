@@ -8,6 +8,7 @@ a fixed date.
 """
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -44,9 +45,41 @@ class MeasurementStamp(unittest.TestCase):
         os.utime(self.input, (later, later))
         self.assertNotEqual(first, measurement_stamp([self.directory], environ={}))
 
-    def test_source_date_epoch_pins_the_stamp(self):
-        stamp = measurement_stamp([self.directory], environ={"SOURCE_DATE_EPOCH": "1700000000"})
-        self.assertEqual("2023-11-14 22:13 UTC", stamp)
+    def test_source_date_epoch_pins_a_stamp_when_the_input_has_no_history(self):
+        # cwd is the temp directory, which is not a repository, so there is no first
+        # commit to judge the epoch against and the pin is a real build epoch.
+        stamp = measurement_stamp([self.directory], environ={"SOURCE_DATE_EPOCH": "1700000000"},
+                                  cwd=self.directory)
+        self.assertEqual("2023-11-14 22:13 UTC (SOURCE_DATE_EPOCH)", stamp)
+
+    def test_a_pin_before_the_repository_began_is_refused(self):
+        """This sandbox exports SOURCE_DATE_EPOCH=1641013200, which is 2022-01-01.
+
+        An epoch older than the repository is a variable nobody meant to bake in, not
+        a build epoch, so it is printed, named against the first commit, and refused.
+        """
+        result = subprocess.run(
+            [sys.executable, "-c",
+             "import sys; sys.path.insert(0, %r); from loghawk.stamp import measurement_stamp;"
+             " print(measurement_stamp(['not-a-real-path'], cwd=%r))" % (ROOT, ROOT)],
+            env=dict(os.environ, SOURCE_DATE_EPOCH="1641013200"),
+            capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("before this repository's first commit", result.stderr)
+        self.assertNotIn("2022-01-01", result.stdout,
+                         "an epoch older than the repository reached the stamp")
+
+    def test_a_versioned_input_is_dated_by_its_commit_not_by_the_pin(self):
+        """This sandbox exports SOURCE_DATE_EPOCH=1641013200, which is 2022-01-01.
+
+        Taking the pin first would stamp December 2026 measurements as 2022 - the
+        same false date pinned mtimes produce, by a different route. The commit time
+        of a versioned input is true and identical in every clone, so it wins.
+        """
+        stamp = measurement_stamp(["rules"], cwd=ROOT,
+                                  environ={"SOURCE_DATE_EPOCH": "1641013200"})
+        self.assertIn("(newest input commit)", stamp)
+        self.assertNotIn("2022-01-01", stamp)
 
     def test_a_malformed_source_date_epoch_is_carried_into_the_stamp(self):
         result = subprocess.run(
@@ -64,6 +97,23 @@ class MeasurementStamp(unittest.TestCase):
         missing = os.path.join(self.directory, "not-there")
         self.assertEqual("unrecorded (no input file to date)",
                          measurement_stamp([missing], environ={}))
+
+    def test_two_clones_of_one_commit_agree(self):
+        """The property an mtime stamp could never have: a fresh checkout dates the same."""
+        clone = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, clone, True)
+        subprocess.run(["git", "clone", "-q", "--no-hardlinks", ROOT, clone], check=True,
+                       capture_output=True)
+        here = measurement_stamp(["rules"], cwd=ROOT, environ={})
+        there = measurement_stamp(["rules"], cwd=clone, environ={})
+        self.assertEqual(here, there, "two clones of one commit disagree about its date")
+        subprocess.run([sys.executable, "scripts/render_figures.py", "--write"],
+                       cwd=clone, check=True, capture_output=True)
+        committed = subprocess.run(["git", "show", "HEAD:results/figures.json"], cwd=clone,
+                                   capture_output=True).stdout
+        self.assertEqual(committed,
+                         open(os.path.join(clone, "results", "figures.json"), "rb").read(),
+                         "a fresh clone does not reproduce the figures it shipped with")
 
 
 class TheWritersUseIt(unittest.TestCase):

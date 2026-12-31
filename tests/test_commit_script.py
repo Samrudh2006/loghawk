@@ -103,6 +103,27 @@ class PushAccessTests(unittest.TestCase):
         self.assertEqual(3, result.returncode, result.stdout + result.stderr)
         self.assertIn("cannot prove write access", result.stderr)
 
+    def test_a_remote_that_is_ahead_is_refused_before_the_commit(self):
+        """A push rejected for being behind is the same corner as one that cannot authenticate."""
+        bare = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, bare, True)
+        subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True,
+                       capture_output=True)
+        mine = self.repo(bare)
+        other = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, other, True)
+        subprocess.run(["git", "clone", "-q", bare, other], check=True, capture_output=True)
+        git = ["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        with open(os.path.join(other, "theirs.txt"), "w", encoding="utf-8") as handle:
+            handle.write("another lane\n")
+        subprocess.run(git + ["add", "theirs.txt"], check=True, capture_output=True)
+        subprocess.run(git + ["commit", "-qm", "another lane"], check=True, capture_output=True)
+        subprocess.run(git + ["push", "-q", "origin", "HEAD:refs/heads/main"], check=True,
+                       capture_output=True)
+        result = self.check(mine)
+        self.assertEqual(4, result.returncode, result.stdout + result.stderr)
+        self.assertIn("could not be pushed", result.stderr)
+
     def test_a_repository_with_no_remote_is_not_a_refusal(self):
         result = self.check(self.repo())
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)

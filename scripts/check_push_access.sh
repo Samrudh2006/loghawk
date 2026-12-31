@@ -24,6 +24,20 @@ if ! git remote | grep -qx "$remote"; then
     exit 0
 fi
 
+# A push that would be rejected for being behind is the same corner as one that
+# cannot authenticate: the commit is real and cannot leave. This is checked first so
+# a tree that is behind gets that message rather than a credential error it does not
+# have - the dry-run below fails on the non-fast-forward too.
+git fetch --quiet "$remote" "$branch" 2>/dev/null || true
+if git rev-parse --verify --quiet "refs/remotes/$remote/$branch" >/dev/null; then
+    if ! git merge-base --is-ancestor "refs/remotes/$remote/$branch" HEAD; then
+        echo "push check: $remote/$branch holds commits this tree does not, so a commit here" >&2
+        echo "push check: could not be pushed. Another lane landed something real: fetch it and" >&2
+        echo "push check: merge or rebase deliberately, then commit. Nothing was committed." >&2
+        exit 4
+    fi
+fi
+
 if output=$(git push --dry-run --quiet "$remote" "HEAD:refs/heads/$branch" 2>&1); then
     echo "push check: $remote would accept $branch"
     exit 0
