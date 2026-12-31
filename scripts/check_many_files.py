@@ -23,6 +23,12 @@ def main() -> int:
     if result.returncode == 0:
         print("ok   " + result.stdout.strip())
         return 0
+    if result.returncode == 3:
+        # The measurement cannot be checked without the corpus it was taken from. That is
+        # cannot-decide, and this wrapper has to carry it rather than turn it into a red:
+        # the sweep counts 3 as a skip and prints the reason, which is the honest outcome.
+        print("skip " + result.stdout.strip().splitlines()[-1].replace("skip ", "", 1))
+        return 3
     print("FAIL the many-files benchmark does not match its page")
     for line in (result.stdout + result.stderr).strip().splitlines():
         print("     " + line)

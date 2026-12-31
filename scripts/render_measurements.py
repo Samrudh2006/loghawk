@@ -130,10 +130,12 @@ def main(argv=None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
+    parser.add_argument("--out", default=None,
+                        help="the page to compare against (default: the committed one)")
     args = parser.parse_args(argv)
 
     fresh = build()
-    path = os.path.join(ROOT, PAGE)
+    path = args.out or os.path.join(ROOT, PAGE)
     if args.write:
         with open_atomic(path, "w", encoding="utf-8") as handle:
             handle.write(fresh)

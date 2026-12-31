@@ -257,7 +257,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy.
+    parser.add_argument("--out", default=None,
+                        help="the page to compare against (default: the committed one)")
     args = parser.parse_args()
+    doc = args.out or DOC
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 
@@ -273,7 +277,7 @@ def main() -> int:
             print("bench/many-files.json is missing fields: %s" % ", ".join(missing))
             return 1
         try:
-            committed = open(DOC, encoding="utf-8").read()
+            committed = open(doc, encoding="utf-8").read()
         except FileNotFoundError:
             print("docs/MANY-FILES.md is missing; run scripts/bench_many_files.py --write")
             return 1
@@ -286,12 +290,13 @@ def main() -> int:
             return 1
         if not os.path.exists(SOURCE):
             # The raw corpora are fetched, not committed, so a fresh clone cannot check
-            # the input hash. That is a limit of the check, not drift: say so and let
-            # the page and its measurement stand, rather than fail a clone for a file
-            # it was never given.
-            print("cannot verify the input hash: datasets/raw/nasa is not fetched "
-                  "(run datasets/fetch.py --only nasa); the page and its measurement agree")
-            return 0
+            # the input hash. That is a limit of the check, not drift - but it is also not
+            # a pass: the page agreed with the measurement and the input it was measured
+            # from was never read. Cannot-decide is 3, with a line the sweep can print.
+            print("skip datasets/raw/nasa is not fetched, so the input hash cannot be "
+                  "checked (run datasets/fetch.py --only nasa); the page and its "
+                  "measurement agree with each other")
+            return 3
         print("many-files benchmark matches its page: %d files, %d events, %s us per "
               "file end to end, %d Windows files at %s ms each"
               % (data["files"], data["events"], data["per_file_ms"],

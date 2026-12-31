@@ -79,9 +79,15 @@ class MetaGuard(unittest.TestCase):
             _shutil.copyfile(os.path.join(ROOT, artefact), copy)
             result = subprocess.run([sys.executable, os.path.join(ROOT, script), "--check",
                                      flag, copy], cwd=ROOT, capture_output=True, text=True)
-            self.assertEqual(0, result.returncode,
-                             "%s %s %s did not pass on an unmodified copy: %s"
-                             % (script, "--check", flag, (result.stdout + result.stderr)[-300:]))
+            # 3 is a generator that cannot examine anything here (a fetched corpus is
+            # absent). That is not a pass, but it is not this case's failure either: the
+            # audit skips it, and a skip carries its reason.
+            self.assertIn(result.returncode, (0, 3),
+                          "%s %s %s did not pass on an unmodified copy: %s"
+                          % (script, "--check", flag, (result.stdout + result.stderr)[-300:]))
+            if result.returncode == 3:
+                self.assertIn("skip", result.stdout,
+                              "%s skipped without saying what is missing" % script)
 
     def _sandbox(self):
         """Point the audit's backup at a throwaway tree so no test touches the repo."""

@@ -226,7 +226,11 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy.
+    parser.add_argument("--out", default=None,
+                        help="the page to compare against (default: the committed one)")
     args = parser.parse_args()
+    doc = args.out or DOC
     if not (args.write or args.check):
         parser.error("pass --write or --check")
 
@@ -247,7 +251,7 @@ def main() -> int:
             print("bench/scale.json is missing fields: %s" % ", ".join(missing))
             return 1
         try:
-            committed = open(DOC, encoding="utf-8").read()
+            committed = open(doc, encoding="utf-8").read()
         except FileNotFoundError:
             print("docs/SCALE.md is missing; run scripts/bench_scale.py --write")
             return 1

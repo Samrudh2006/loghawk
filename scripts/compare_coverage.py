@@ -262,7 +262,10 @@ def main() -> int:
                         help="fail when the page does not match the artifact and rules/, no network")
     parser.add_argument("--write-artifact", action="store_true",
                         help="also rewrite docs/data/upstream-techniques.json from the trees")
+    parser.add_argument("--out", default=None,
+                        help="the artefact to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or OUT
 
     if args.sigma or args.splunk or args.zeek:
         for path in (args.sigma, args.splunk, args.zeek):
@@ -301,7 +304,7 @@ def main() -> int:
     page = build(upstream)
     if args.check or args.check_local:
         try:
-            with open(OUT, encoding="utf-8") as handle:
+            with open(target, encoding="utf-8") as handle:
                 current = handle.read()
         except OSError:
             print("docs/COMPARISON-COVERAGE.md is missing; run scripts/compare_coverage.py",

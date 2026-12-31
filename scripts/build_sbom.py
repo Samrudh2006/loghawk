@@ -139,7 +139,11 @@ def _validator_missing() -> bool:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy.
+    parser.add_argument("--out", default=None,
+                        help="the SBOM to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or TARGET
     if args.check and _validator_missing():
         print("skip cyclonedx-python-lib is not installed, so the SBOM cannot be validated "
               "here; pip install 'cyclonedx-python-lib[json-validation]' to make this a "
@@ -148,7 +152,7 @@ def main() -> int:
     text = render()
     if args.check:
         try:
-            current = open(TARGET, encoding="utf-8").read()
+            current = open(target, encoding="utf-8").read()
         except OSError:
             print("sbom.cdx.json is missing; run python scripts/build_sbom.py", file=sys.stderr)
             return 1

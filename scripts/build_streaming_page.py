@@ -156,13 +156,18 @@ def build() -> str:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    # --out lets the audit that proves --check can fail point it at a copy, so the tracked
+    # page is never mutated by the audit.
+    parser.add_argument("--out", default=None,
+                        help="the page to compare against (default: the committed one)")
     args = parser.parse_args()
+    target = args.out or PAGE
     text = build()
     if args.check:
-        if not os.path.exists(PAGE):
+        if not os.path.exists(target):
             sys.stderr.write("docs/STREAMING.md is missing\n")
             return 1
-        with open(PAGE, "r", encoding="utf-8") as handle:
+        with open(target, "r", encoding="utf-8") as handle:
             if handle.read() != text:
                 sys.stderr.write("docs/STREAMING.md is out of date: run scripts/build_streaming_page.py\n")
                 return 1

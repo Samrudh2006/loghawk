@@ -65,6 +65,13 @@ CHECK_ACCEPTS_PATH = {
     "scripts/build_class_coverage.py": "--out",
     "scripts/build_rule_fps.py": "--out",
     "scripts/build_unseen_page.py": "--out",
+    "scripts/build_streaming_page.py": "--out",
+    "scripts/compare_coverage.py": "--out",
+    "scripts/build_sbom.py": "--out",
+    "scripts/render_report_page.py": "--out",
+    "scripts/render_measurements.py": "--out",
+    "scripts/bench_scale.py": "--out",
+    "scripts/bench_many_files.py": "--out",
 }
 
 # The audit alters a real artefact, runs the guard that watches it, and restores it in
