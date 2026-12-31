@@ -133,9 +133,21 @@ def main() -> int:
     for line in problems:
         print("     " + line)
     failed = bool(problems) or bool(differing)
-    print(("%s %d verified, %d differing, %d cannot verify here"
-           % ("FAIL" if failed else "ok  ", len(verified), len(differing), len(cannot))))
-    return 1 if failed else 0
+    if failed:
+        print("FAIL %d verified, %d differing, %d cannot verify here"
+              % (len(verified), len(differing), len(cannot)))
+        return 1
+    if cannot:
+        # Nothing failed, but some published artefacts could not be examined here: that is
+        # "cannot decide" (3), not "verified" (0). Exiting 0 printed "ok ... 5 cannot verify
+        # here", which is a pass over five artefacts nobody read. The line starts with
+        # "skip " so the sweep can print what is missing instead of "no reason given".
+        print("skip %d verified, 0 differing, %d cannot verify here: %s"
+              % (len(verified), len(cannot),
+                 "; ".join("%s (%s)" % (name, reason) for name, reason in cannot[:3])))
+        return 3
+    print("ok   %d verified, 0 differing, 0 cannot verify here" % len(verified))
+    return 0
 
 
 if __name__ == "__main__":

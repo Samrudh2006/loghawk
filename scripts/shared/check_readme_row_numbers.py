@@ -296,8 +296,14 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         # "per 1,000 events" is a scale, not a measurement: 1,000 appears in every row that
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
+        # Single-digit figures were dropped here with `len(norm(n)) > 1`, on the theory that
+        # a one-digit number is prose noise. It is not: this page's artefact count is 9 and
+        # its scenario counts are 6, so the filter left exactly the numbers the table exists
+        # to publish unguarded - a row changed 9 -> 8 passed with "13 number(s) checked",
+        # while 9 -> 77 was caught. Only 0 and 1 are exempt, because "0 false positives" and
+        # "1 of 300" really do appear in every file on the page.
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+                  if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
