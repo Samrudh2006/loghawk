@@ -38,6 +38,16 @@ jobs:
           ss -ltnp 2>/dev/null | grep -i chrome || echo "no chrome debugging port yet; the guards bind one"
       - name: every guard, and nothing may be skipped
         run: python scripts/check_unnamed_guards.py --require-no-skips --timeout 900
+      # The registry check that would have caught the README linking another project's DOI
+      # without a human comparing two plausible numbers. DataCite is Zenodo's registry and
+      # answers where Zenodo's own site returns 403; when it cannot be read the step says so
+      # and passes, because an unverified owner in a log is better than a red for the network.
+      - name: the DOI record points at this repository
+        run: |
+          python scripts/check_doi.py --datacite
+          rc=$?
+          if [ "$rc" -eq 3 ]; then echo "DataCite unreachable: the record's owner is unverified"; exit 0; fi
+          exit "$rc"
   unit:
     name: unit tests and rule regression
     runs-on: ubuntu-latest
