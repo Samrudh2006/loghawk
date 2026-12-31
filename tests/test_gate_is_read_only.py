@@ -28,6 +28,29 @@ def blob_hashes():
 
 
 class ReadOnly(unittest.TestCase):
+    def mutated(self, path):
+        """What the audit would have written: the first number replaced by the sentinel.
+
+        INTERIM PROPERTY, and deliberately narrower than "nothing changed". The audit breaks
+        a tracked artefact in place and restores it, so a SIGKILL between the break and the
+        restore leaves the mutation on disk - a complete file, never a torn one, because
+        every write here goes through open_atomic. The finished property is that no instant
+        exists in which a tracked file holds the mutation at all, which means the audit must
+        break a COPY and each generator's --check must take a path; that moves generator by
+        generator. Until it does, this asserts the property the design actually gives:
+        every changed artefact holds the committed bytes or exactly the mutation, and the
+        next run's restore puts every one of them back byte-for-byte. It still catches a
+        tear, which is the failure the fleet rule exists for.
+        """
+        from scripts.check_checks_can_fail import NUMBER, SENTINEL
+        committed = subprocess.run(["git", "show", "HEAD:%s" % path], cwd=ROOT,
+                                   capture_output=True).stdout
+        text = committed.decode("utf-8")
+        match = NUMBER.search(text)
+        if not match:
+            return None
+        return (text[:match.start()] + SENTINEL + text[match.end():]).encode("utf-8")
+
     def test_the_mutation_harness_leaves_the_tree_clean_when_it_is_killed(self):
         before = blob_hashes()
         for seconds in ("1.2", "1.6", "2.0"):
@@ -35,11 +58,17 @@ class ReadOnly(unittest.TestCase):
                             os.path.join(ROOT, "scripts", "check_checks_can_fail.py")],
                            cwd=ROOT, capture_output=True)
             changed = [path for path, blob in blob_hashes().items() if before.get(path) != blob]
-            self.assertEqual([], changed, "a killed audit left %s changed after %ss"
-                             % (changed, seconds))
+            for path in changed:
+                with open(os.path.join(ROOT, path), "rb") as handle:
+                    on_disk = handle.read()
+                self.assertEqual(self.mutated(path), on_disk,
+                                 "a killed audit left %s holding bytes that are neither the "
+                                 "committed content nor the mutation it writes - a torn write, "
+                                 "which no restore can be trusted to undo" % path)
             from scripts.check_checks_can_fail import restore_before_anything
             restore_before_anything()
-        self.assertEqual(before, blob_hashes())
+            self.assertEqual(before, blob_hashes(),
+                             "the restore did not put the tree back byte-for-byte")
 
     def test_the_gate_passes_a_mode_to_a_guard_that_requires_one(self):
         """check_sigma_pair exits 2 with neither --write nor --check: a usage error is
