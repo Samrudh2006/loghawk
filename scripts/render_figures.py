@@ -97,6 +97,8 @@ FIGURES = [
     ("Benign Windows alerts per 1,000 events", RESULTS, ["suites.4.alerts_per_1000_events"],
      "{alerts} alerts over {events:,} events of ordinary Windows activity", "%.2f",
      "Windows benign alerts per 1,000 events"),
+    ("Benign Windows alerts", RESULTS, ["suites.4.alerts"],
+     "every alert on the benign corpus is a false positive by construction", "{:,}", ""),
     ("Benign Windows events scanned", RESULTS, ["suites.4.events"],
      "682 evtx files from trial Windows VMs, Nextron evtx-baseline (Apache-2.0)", "{:,}", ""),
     ("Parse throughput, lines per second", SCALE, ["triage_lines_per_second"],

@@ -305,6 +305,18 @@
    "hub_name": "Windows benign alerts per 1,000 events"
   },
   {
+   "name": "Benign Windows alerts",
+   "value": "34",
+   "file": "eval/results.json",
+   "keys": [
+    "suites.4.alerts"
+   ],
+   "computed": 34,
+   "note": "every alert on the benign corpus is a false positive by construction",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Benign Windows events scanned",
    "value": "1,026,289",
    "file": "eval/results.json",

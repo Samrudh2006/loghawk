@@ -2,5 +2,16 @@
   "docs/charts/header-animated.svg": [
     "Rules in the rule set",
     "Benign Windows events scanned"
-  ]
+  ],
+  "docs/img/loghawk-header.svg": [
+    "Rules in the rule set",
+    "Benign Windows events scanned",
+    "Benign Windows alerts per 1,000 events",
+    "Held-out techniques caught"
+  ],
+  "label_numbers": {
+    "docs/img/loghawk-header.svg": {
+      "1,000": "the scale in 'ALERTS PER 1,000', not a figure: the rate beside it is claimed"
+    }
+  }
 }
