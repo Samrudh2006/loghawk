@@ -18,7 +18,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from loghawk.stamp import measurement_stamp  # noqa: E402
+from loghawk.stamp import build_stamp, measurement_stamp  # noqa: E402
 
 
 class MeasurementStamp(unittest.TestCase):
@@ -45,12 +45,19 @@ class MeasurementStamp(unittest.TestCase):
         os.utime(self.input, (later, later))
         self.assertNotEqual(first, measurement_stamp([self.directory], environ={}))
 
-    def test_source_date_epoch_pins_a_stamp_when_the_input_has_no_history(self):
+    def test_a_build_stamp_honours_a_real_epoch(self):
         # cwd is the temp directory, which is not a repository, so there is no first
         # commit to judge the epoch against and the pin is a real build epoch.
+        stamp = build_stamp([self.directory], environ={"SOURCE_DATE_EPOCH": "1700000000"},
+                            cwd=self.directory)
+        self.assertEqual("2023-11-14 22:13 UTC (SOURCE_DATE_EPOCH)", stamp)
+
+    def test_a_measurement_ignores_the_epoch_entirely(self):
+        """A build variable dates a build; it cannot know when a measurement was taken."""
         stamp = measurement_stamp([self.directory], environ={"SOURCE_DATE_EPOCH": "1700000000"},
                                   cwd=self.directory)
-        self.assertEqual("2023-11-14 22:13 UTC (SOURCE_DATE_EPOCH)", stamp)
+        self.assertNotIn("SOURCE_DATE_EPOCH", stamp)
+        self.assertIn("(input modification time)", stamp)
 
     def test_a_pin_before_the_repository_began_is_refused(self):
         """This sandbox exports SOURCE_DATE_EPOCH=1641013200, which is 2022-01-01.
@@ -60,8 +67,8 @@ class MeasurementStamp(unittest.TestCase):
         """
         result = subprocess.run(
             [sys.executable, "-c",
-             "import sys; sys.path.insert(0, %r); from loghawk.stamp import measurement_stamp;"
-             " print(measurement_stamp(['not-a-real-path'], cwd=%r))" % (ROOT, ROOT)],
+             "import sys; sys.path.insert(0, %r); from loghawk.stamp import build_stamp;"
+             " print(build_stamp(['not-a-real-path'], cwd=%r))" % (ROOT, ROOT)],
             env=dict(os.environ, SOURCE_DATE_EPOCH="1641013200"),
             capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(0, result.returncode, result.stderr)
@@ -84,8 +91,8 @@ class MeasurementStamp(unittest.TestCase):
     def test_a_malformed_source_date_epoch_is_carried_into_the_stamp(self):
         result = subprocess.run(
             [sys.executable, "-c",
-             "import sys; sys.path.insert(0, %r); from loghawk.stamp import measurement_stamp;"
-             " print(measurement_stamp([%r]))" % (ROOT, self.directory)],
+             "import sys; sys.path.insert(0, %r); from loghawk.stamp import build_stamp;"
+             " print(build_stamp([%r], cwd=%r))" % (ROOT, self.directory, self.directory)],
             env=dict(os.environ, SOURCE_DATE_EPOCH="yesterday"),
             capture_output=True, text=True)
         self.assertEqual(0, result.returncode, result.stderr)
