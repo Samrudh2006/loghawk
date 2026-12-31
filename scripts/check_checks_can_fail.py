@@ -358,14 +358,16 @@ def tree_is_clean(paths) -> bool:
     return not dirty_paths(paths)
 
 
-# A value no generator can produce: six digits, where every artefact here states counts,
-# rates and hashes that are small, decimal, or a hash fragment. The first version of this
-# audit added one to the number instead, and +1 is a weak mutation: it can land on a value
-# the file already holds elsewhere (a row that said 9 and now says 8 passes a guard that
-# reads a file containing 8 - measured in check_readme_row_numbers.py, where 9 -> 8 was
-# accepted and correctly so), and it proves nothing when it does. A mutation case is only
-# worth its green when the value it writes is one the artefact cannot legitimately carry.
-SENTINEL = "999999"
+# A value no artefact here can produce. The first version of this audit added one to the
+# number instead, and +1 is a weak mutation: it can land on a value the file already holds
+# elsewhere (a row that said 9 and now says 8 passes a guard that reads a file containing
+# 8 - measured in check_readme_row_numbers.py, where 9 -> 8 was accepted and correctly so).
+#
+# A sentinel is not safe because it looks impossible: 999999 was this audit's first choice
+# and the tree carries it. So the sentinel is verified absent before any case runs, and the
+# answer is printed whether it is absent or not - "carried by the tree? no" is the evidence
+# that the mutation wrote a value nothing could legitimately hold.
+SENTINEL = "424242"
 
 
 def baseline_passes(script: str) -> "tuple":
@@ -430,6 +432,23 @@ def main() -> int:
             pre_digests[artefact] = digest(open(path, encoding="utf-8").read())
     pre_dirty = set(dirty_paths(artefacts))
     weak, checked, skipped = [], 0, []
+    # The constant lives in this file, so the file that defines the sentinel is excluded from
+    # the search for it: otherwise the answer is always "yes" and the check is noise.
+    carried = subprocess.run(["git", "grep", "-l", "--fixed-strings", SENTINEL, "--", ".",
+                              ":(exclude)scripts/check_checks_can_fail.py"],
+                             cwd=ROOT, capture_output=True, text=True)
+    if carried.returncode not in (0, 1):
+        print("FAIL could not ask git whether the tree carries %s: %s"
+              % (SENTINEL, (carried.stderr or "").strip()[:160]), file=sys.stderr)
+        return 1
+    carriers = [line for line in carried.stdout.splitlines() if line.strip()]
+    print("sentinel %s carried by the tree before the mutation? %s"
+          % (SENTINEL, "yes: " + ", ".join(carriers[:5]) if carriers else "no"))
+    if carriers:
+        print("FAIL %s is a value this repository already holds, so a guard that accepts it "
+              "after the mutation may be right rather than blind: choose a sentinel the tree "
+              "does not carry" % SENTINEL, file=sys.stderr)
+        return 1
     for script, artefact in PAIRS:
         path = os.path.join(ROOT, artefact)
         if not os.path.exists(path):
