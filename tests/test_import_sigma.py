@@ -14,6 +14,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from loghawk.rules import Rule, matches_compiled
+from loghawk.testing import run_main  # noqa: E402
 
 PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                     "scripts", "import_sigma.py")
@@ -37,7 +38,8 @@ class FixtureTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("verify_sigma_import", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
-        self.assertEqual(0, module.main(["--check"]))
+        code, out, err = run_main(module, ["--check"])
+        self.assertEqual(0, code, out + err)
 
     def test_the_fixture_covers_each_kind_of_decision(self):
         import json

@@ -10,6 +10,7 @@ import os
 import subprocess
 import sys
 import unittest
+from loghawk.testing import run_main  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -70,7 +71,7 @@ class SliceTests(unittest.TestCase):
         saved = sys.stdout, sys.stderr
         sys.stdout, sys.stderr = Capture(), Capture()
         try:
-            code = module.main(["--from", "0", "--to", "1"])
+            code, out, err = run_main(module, ["--from", "0", "--to", "1"])
         finally:
             sys.stdout, sys.stderr = saved
         text = "".join(out)

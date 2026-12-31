@@ -5,6 +5,7 @@ import sys
 import tempfile
 import textwrap
 import unittest
+from loghawk.testing import run_main  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "check_exit_codes.py")
@@ -37,7 +38,9 @@ class Guard(unittest.TestCase):
                 return 2
         """)
         module = self.load()
-        self.assertEqual(1, module.main([]))
+        code, out, err = run_main(module, [])
+        self.assertEqual(1, code, "the planted failure must not print into the log")
+        self.assertIn("2 belongs to argparse", err)
 
     def test_a_site_inside_argparse_passes(self):
         self.write("scripts/thing.py", """
@@ -53,7 +56,9 @@ class Guard(unittest.TestCase):
         """)
         module = self.load()
         module.EXCEPTIONS = {}
-        self.assertEqual(0, module.main([]))
+        code, out, err = run_main(module, [])
+        self.assertEqual(0, code, err)
+        self.assertIn("from argparse", out)
 
     def test_a_register_entry_for_a_site_that_is_gone_fails(self):
         self.write("scripts/thing.py", """
@@ -62,13 +67,17 @@ class Guard(unittest.TestCase):
         """)
         module = self.load()
         module.EXCEPTIONS = {("scripts/thing.py", "main"): "gone"}
-        self.assertEqual(1, module.main([]))
+        code, out, err = run_main(module, [])
+        self.assertEqual(1, code)
+        self.assertIn("no longer returns 2", err)
 
     def test_a_guard_that_examined_nothing_fails(self):
         self.write("scripts/thing.py", "def main():\n    return 0\n")
         module = self.load()
         module.EXCEPTIONS = {}
-        self.assertEqual(1, module.main([]))
+        code, out, err = run_main(module, [])
+        self.assertEqual(1, code)
+        self.assertIn("zero is not a pass", err)
 
 
 if __name__ == "__main__":

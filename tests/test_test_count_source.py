@@ -9,6 +9,7 @@ import importlib.util
 import json
 import os
 import unittest
+from loghawk.testing import run_main  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 COUNT_FILE = os.path.join(ROOT, "results", "test-count.json")
@@ -47,7 +48,8 @@ class CommittedCountTests(unittest.TestCase):
         module.collected = lambda: None
         sys.argv = ["check_test_count.py"]
         try:
-            self.assertEqual(0, module.main())
+            code, out, err = run_main(module, [])
+            self.assertEqual(0, code, out + err)
         finally:
             module.collected, sys.argv = original, original_argv
 
