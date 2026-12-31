@@ -32,7 +32,7 @@
       "runs_at": "scripts/check_shared_guards.py (in this run), 'check_svg_claims.py --repo .'"
     }
   },
-  "min_guards": 60,
+  "min_guards": 61,
   "min_run": 44,
   "note": "the number of broken figures the self-test proves today, and the number of guard files this repository has, run or excluded; raising either is welcome, lowering either is a red build. The floor is kept equal to the guard count on purpose: a floor below the count lets the most inconvenient guard be deleted without a failure. exclusions is the register of guards this gate does not run, each with a reason and where it does run; the gate fails on an exclusion naming a file that no longer exists, and on a guard file that sits outside the directories it enumerates",
   "self_test_floor": 5,
