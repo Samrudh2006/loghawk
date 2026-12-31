@@ -1,0 +1,15 @@
+# Pin the bytes. `-text` stops git converting line endings in either direction, so every
+# checkout on every platform holds exactly the bytes in the commit: asset hashing,
+# served-vs-tree and file-vs-index-blob comparisons are content comparisons everywhere,
+# and no guard has to normalise anything. scripts/check_checkout_bytes.py keeps this line
+# true - it fails if this file stops saying `* -text`, or if a tracked text file grows a
+# CRLF that is not a fixture recorded below.
+* -text
+
+# The sample corpus is DATA, not source: these files carry CRLF because the Windows and
+# OpenSSH logs they came from carry it, and a line-ending policy would rewrite the bytes
+# the parsers are tested against.
+samples/evtx/*.xml -text
+samples/*.txt -text
+samples/benign/*.txt -text
+loghawk/demo/*.txt -text

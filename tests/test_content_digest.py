@@ -33,12 +33,13 @@ class Content(unittest.TestCase):
         self.assertEqual(png, content_bytes(png))
 
     def test_the_repository_carries_crlf_fixtures_on_purpose(self):
-        """A line-ending policy would rewrite real Windows log samples.
+        """The bytes are pinned, not converted: a line-ending policy would rewrite data.
 
         samples/evtx/*.xml and samples/openssh-sample.txt hold CRLF because that is what
-        the source data holds. The fix for the digest is content-aware normalisation, not
-        `* text=auto` in .gitattributes: that would normalise the fixtures and change the
-        bytes the parsers are tested against.
+        the source data holds. The fix is `* -text` in .gitattributes - no conversion in
+        either direction, so the checkout is byte-exact everywhere and these fixtures keep
+        the bytes the parsers are tested against - and content-aware normalisation in the
+        digest for the case where a checkout ignores it anyway.
         """
         fixture = os.path.join(ROOT, "samples", "openssh-sample.txt")
         if not os.path.exists(fixture):
@@ -46,8 +47,11 @@ class Content(unittest.TestCase):
         with open(fixture, "rb") as handle:
             raw = handle.read()
         self.assertIn(b"\r\n", raw, "this fixture is meant to carry CRLF")
-        self.assertFalse(os.path.exists(os.path.join(ROOT, ".gitattributes")),
-                         "a .gitattributes line-ending policy would rewrite these fixtures")
+        attributes = os.path.join(ROOT, ".gitattributes")
+        self.assertTrue(os.path.exists(attributes), "the checkout bytes are not pinned")
+        with open(attributes, encoding="utf-8") as handle:
+            lines = [line.strip() for line in handle]
+        self.assertIn("* -text", lines, "a conversion would rewrite this fixture")
 
     def test_the_page_digest_is_what_the_stamp_records(self):
         page = os.path.join(ROOT, "index.html")
