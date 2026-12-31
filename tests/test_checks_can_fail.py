@@ -1,5 +1,6 @@
 """The meta-guard must notice a modified artefact, and leave none behind."""
 
+import hashlib
 import os
 import sys
 import tempfile
@@ -30,17 +31,27 @@ class MetaGuard(unittest.TestCase):
             self.skipTest("%s already has uncommitted changes, so restoring it cannot be told "
                           "apart from the edit this test makes" % artefact)
         path = os.path.join(ROOT, artefact)
-        original = open(path, encoding="utf-8").read()
-        before = digest(original)
+        # Bytes in, bytes out. Reading the artefact as text and writing it back through a
+        # binary handle truncated it to nothing when this ran: open(..., "wb") empties the
+        # file before the write, the write raised on a str, and the repository's own
+        # ATTACK-MATRIX.md was left at zero bytes for the next run to find. A test that
+        # edits the tree it runs in has to put it back byte-exactly, or the next run checks
+        # a tree the last one wrote.
+        with open(path, "rb") as handle:
+            original = handle.read()
+        before = hashlib.sha256(original).hexdigest()
         try:
-            with open(path, "a", encoding="utf-8") as handle:
-                handle.write("\nbroken by a test\n")
+            with open(path, "ab") as handle:
+                handle.write(b"\nbroken by a test\n")
             self.assertFalse(tree_is_clean([artefact]),
                              "a modified artefact must read as dirty")
         finally:
-            with open(path, "w", encoding="utf-8") as handle:
+            with open(path, "wb") as handle:
                 handle.write(original)
-        self.assertEqual(digest(open(path, encoding="utf-8").read()), before)
+        with open(path, "rb") as handle:
+            restored = handle.read()
+        self.assertEqual(before, hashlib.sha256(restored).hexdigest(),
+                         "the test did not put %s back byte for byte" % artefact)
         self.assertTrue(tree_is_clean([artefact]))
 
     def _sandbox(self):
@@ -56,8 +67,8 @@ class MetaGuard(unittest.TestCase):
         root, saved = self._sandbox()
         try:
             path = os.path.join(root, "page.md")
-            original = "21 of 21 guards\n"
-            with open(path, "w", encoding="utf-8") as handle:
+            original = b"21 of 21 guards\n"
+            with open(path, "wb") as handle:
                 handle.write(original)
             audit.backup("page.md", original)
             # The audit writes the number it broke on purpose, then the process is
@@ -65,7 +76,7 @@ class MetaGuard(unittest.TestCase):
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write("22 of 21 guards\n")
             self.assertEqual(audit.restore_leftovers(), ["page.md"])
-            self.assertEqual(open(path, encoding="utf-8").read(), original)
+            self.assertEqual(open(path, "rb").read(), original)
             self.assertFalse(os.path.exists(os.path.join(root, ".backup")))
         finally:
             audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
@@ -74,14 +85,14 @@ class MetaGuard(unittest.TestCase):
         root, saved = self._sandbox()
         try:
             path = os.path.join(root, "page.md")
-            original = "21 of 21 guards\n"
-            with open(path, "w", encoding="utf-8") as handle:
+            original = b"21 of 21 guards\n"
+            with open(path, "wb") as handle:
                 handle.write(original)
             audit.backup("page.md", original)
             audit.drop_backup("page.md")
             self.assertEqual(audit.restore_leftovers(), [],
                              "a restored artefact must not be restored again")
-            self.assertEqual(open(path, encoding="utf-8").read(), original)
+            self.assertEqual(open(path, "rb").read(), original)
         finally:
             audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
 
@@ -97,7 +108,7 @@ class MetaGuard(unittest.TestCase):
             subprocess.run(["git", "add", "page.md"], cwd=root, check=True)
             subprocess.run(["git", "-c", "user.email=a@b", "-c", "user.name=a",
                             "commit", "-qm", "the fixed number"], cwd=root, check=True)
-            audit.backup("page.md", "F1 0.981\n")
+            audit.backup("page.md", b"F1 0.981\n")
             with open(path, "w", encoding="utf-8") as handle:
                 handle.write("F1 0.982\n")
             audit.restore_leftovers()

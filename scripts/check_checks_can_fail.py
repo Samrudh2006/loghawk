@@ -72,13 +72,20 @@ def marker() -> str:
     return os.path.join(BACKUP_DIR, MARKER_NAME)
 
 
-def backup(artefact: str, original: str) -> None:
+def backup(artefact: str, original: bytes) -> None:
+    """Keep the artefact's BYTES, not its text.
+
+    A text-mode backup is not a backup of this file: on Windows a text read has already
+    turned CRLF into LF, so writing it back turns every LF into CRLF and the artefact the
+    audit meant to restore is now a file the commit never held. With `* -text` in
+    .gitattributes the bytes are the bytes, so the restore has to be byte-exact.
+    """
     os.makedirs(BACKUP_DIR, exist_ok=True)
     entries = {}
     if os.path.exists(MANIFEST):
         entries = json.load(open(MANIFEST, encoding="utf-8"))
     name = hashlib.sha256(artefact.encode()).hexdigest()[:16]
-    with open_atomic(os.path.join(BACKUP_DIR, name), "w", encoding="utf-8") as handle:
+    with open_atomic(os.path.join(BACKUP_DIR, name), "wb") as handle:
         handle.write(original)
     entries[artefact] = name
     with open_atomic(MANIFEST, "w", encoding="utf-8") as handle:
@@ -153,20 +160,20 @@ def restore_leftovers() -> list:
         copy = os.path.join(BACKUP_DIR, name)
         if not os.path.exists(copy):
             continue
-        original = open(copy, encoding="utf-8").read()
-        if os.path.exists(path) and open(path, encoding="utf-8").read() == original:
+        original = open(copy, "rb").read()
+        if os.path.exists(path) and open(path, "rb").read() == original:
             continue
         committed = committed_content(artefact)
-        if committed is not None and committed != original:
+        if committed is not None and committed.encode("utf-8") != original:
             # The backup predates a commit. Repair to what HEAD carries rather than
-            # revert to the older text the backup holds.
+            # revert to the older bytes the backup holds.
             stale.append(artefact)
-            if open(path, encoding="utf-8").read() != committed:
-                with open_atomic(path, "w", encoding="utf-8") as handle:
-                    handle.write(committed)
+            if open(path, "rb").read() != committed.encode("utf-8"):
+                with open_atomic(path, "wb") as handle:
+                    handle.write(committed.encode("utf-8"))
                 restored.append(artefact)
             continue
-        with open_atomic(path, "w", encoding="utf-8") as handle:
+        with open_atomic(path, "wb") as handle:
             handle.write(original)
         restored.append(artefact)
     if stale:
@@ -429,7 +436,7 @@ def main() -> int:
     for artefact in artefacts:
         path = os.path.join(ROOT, artefact)
         if os.path.exists(path):
-            pre_digests[artefact] = digest(open(path, encoding="utf-8").read())
+            pre_digests[artefact] = hashlib.sha256(open(path, "rb").read()).hexdigest()
     pre_dirty = set(dirty_paths(artefacts))
     weak, checked, skipped = [], 0, []
     # A sentinel must be absent from what the guard COMPARES AGAINST - the artefact each case
@@ -452,8 +459,9 @@ def main() -> int:
         if not os.path.exists(path):
             skipped.append("%s (%s missing)" % (script, artefact))
             continue
-        original = open(path, encoding="utf-8").read()
-        before = digest(original)
+        raw = open(path, "rb").read()
+        original = raw.decode("utf-8")
+        before = hashlib.sha256(raw).hexdigest()
         if SENTINEL in original:
             # The sentinel is already in this artefact, so a rejection after the break could be
             # about that rather than about the number this case changed.
@@ -463,7 +471,7 @@ def main() -> int:
         if not baseline_ok:
             skipped.append("%s (%s)" % (script, why))
             continue
-        backup(artefact, original)
+        backup(artefact, raw)
         try:
             if not break_one(path):
                 skipped.append("%s (%s has no number to break)" % (script, artefact))
@@ -474,9 +482,11 @@ def main() -> int:
             if run.returncode == 0:
                 weak.append("%s --check passed with %s altered" % (script, artefact))
         finally:
-            with open_atomic(path, "w", encoding="utf-8") as handle:
-                handle.write(original)
-            if digest(open(path, encoding="utf-8").read()) != before:
+            # Bytes back, and verified as bytes: a text write would restore the content
+            # and change the line endings, which is the fault this restore exists to avoid.
+            with open_atomic(path, "wb") as handle:
+                handle.write(raw)
+            if hashlib.sha256(open(path, "rb").read()).hexdigest() != before:
                 # Loud, not a note: a file left altered is worse than a check that
                 # missed a drift, because the next commit would carry it.
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
@@ -486,9 +496,10 @@ def main() -> int:
         if not os.path.exists(path):
             skipped.append("%s (%s missing)" % (script, artefact))
             continue
-        original = open(path, encoding="utf-8").read()
-        before = digest(original)
-        backup(artefact, original)
+        raw = open(path, "rb").read()
+        original = raw.decode("utf-8")
+        before = hashlib.sha256(raw).hexdigest()
+        backup(artefact, raw)
         try:
             if not breaker(path):
                 skipped.append("%s (%s has nothing of the shape it guards)" % (script, artefact))
@@ -499,9 +510,11 @@ def main() -> int:
             if run.returncode == 0:
                 weak.append("%s --check passed with %s altered" % (script, artefact))
         finally:
-            with open_atomic(path, "w", encoding="utf-8") as handle:
-                handle.write(original)
-            if digest(open(path, encoding="utf-8").read()) != before:
+            # Bytes back, and verified as bytes: a text write would restore the content
+            # and change the line endings, which is the fault this restore exists to avoid.
+            with open_atomic(path, "wb") as handle:
+                handle.write(raw)
+            if hashlib.sha256(open(path, "rb").read()).hexdigest() != before:
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
             drop_backup(artefact)
 
@@ -515,10 +528,11 @@ def main() -> int:
         if not os.path.exists(path):
             skipped.append("%s (%s is not in the tree)" % (script, artefact))
             continue
-        original = open(path, encoding="utf-8").read()
-        before = digest(original)
+        raw = open(path, "rb").read()
+        original = raw.decode("utf-8")
+        before = hashlib.sha256(raw).hexdigest()
         pre_digests.setdefault(artefact, before)
-        backup(artefact, original)
+        backup(artefact, raw)
         try:
             if not break_one(path):
                 skipped.append("%s (%s has no number to break)" % (script, artefact))
@@ -543,9 +557,11 @@ def main() -> int:
             if run.returncode == 0:
                 weak.append("%s --check passed with %s altered" % (script, artefact))
         finally:
-            with open_atomic(path, "w", encoding="utf-8") as handle:
-                handle.write(original)
-            if digest(open(path, encoding="utf-8").read()) != before:
+            # Bytes back, and verified as bytes: a text write would restore the content
+            # and change the line endings, which is the fault this restore exists to avoid.
+            with open_atomic(path, "wb") as handle:
+                handle.write(raw)
+            if hashlib.sha256(open(path, "rb").read()).hexdigest() != before:
                 raise SystemExit("FAIL restore of %s did not reproduce the file" % artefact)
             drop_backup(artefact)
 
@@ -555,7 +571,7 @@ def main() -> int:
         if not os.path.exists(path):
             changed.append("%s (gone)" % artefact)
             continue
-        if digest(open(path, encoding="utf-8").read()) != before_digest:
+        if hashlib.sha256(open(path, "rb").read()).hexdigest() != before_digest:
             changed.append(artefact)
     if changed:
         print("FAIL the audit changed %d artefact(s) and did not put them back: %s"

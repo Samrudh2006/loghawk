@@ -38,8 +38,10 @@ class KilledAuditTests(unittest.TestCase):
         self.module.MANIFEST = os.path.join(self.backups, "manifest.json")
 
         self.artefact = "llms.txt"
-        self.original = "recall 0.9628\n"
-        with open(os.path.join(self.tree, self.artefact), "w", encoding="utf-8") as handle:
+        # Bytes, because a backup is a copy of the file: a text backup loses CRLF on
+        # Windows and the restore then writes line endings the commit never held.
+        self.original = b"recall 0.9628\n"
+        with open(os.path.join(self.tree, self.artefact), "wb") as handle:
             handle.write(self.original)
 
     def mutate(self):
@@ -49,7 +51,9 @@ class KilledAuditTests(unittest.TestCase):
             handle.write("recall 0.2804\n")
 
     def read(self):
-        return open(os.path.join(self.tree, self.artefact), encoding="utf-8").read()
+        """The bytes, because the restore is asserted byte-for-byte."""
+        with open(os.path.join(self.tree, self.artefact), "rb") as handle:
+            return handle.read()
 
     def test_a_killed_audit_is_reported_and_undone(self):
         self.mutate()
@@ -87,7 +91,7 @@ class KilledAuditTests(unittest.TestCase):
         self.addCleanup(lambda: __import__("shutil").rmtree(real.BACKUP_DIR, ignore_errors=True))
         with open(target, "w", encoding="utf-8") as handle:
             handle.write("original\n")
-        real.backup(artefact, "original\n")
+        real.backup(artefact, b"original\n")
         with open(target, "w", encoding="utf-8") as handle:
             handle.write("mutated\n")
         self.assertEqual(0, check_all.undo_a_killed_audit())
