@@ -416,8 +416,14 @@ def inject_sprite(sprite):
     return True
 
 
-def main():
-    os.makedirs(CHARTS, exist_ok=True)
+def outputs():
+    """Every chart this script writes, keyed by the file name under docs/charts/.
+
+    main() writes this map and scripts/check_chart_coverage.py reads it: a chart
+    file that no builder's map names is a chart nothing regenerates, which is how
+    header-animated.svg kept a stale rule count that only one hand-written pattern
+    happened to cover.
+    """
     results = load("eval/results.json")
     comparison = load("docs/data/comparison.json")
     timeline = load("docs/data/alert-timeline.json")
@@ -433,8 +439,7 @@ def main():
         # with.
         if isinstance(payload, list):
             rules += len(payload)
-
-    outputs = {
+    return {
         "precision-recall.svg": chart_precision_recall(results),
         "payload-recall.svg": chart_payload_recall(results),
         "attack-coverage.svg": chart_attack_coverage(results),
@@ -443,7 +448,11 @@ def main():
         "windows-benign.svg": chart_windows_benign(results),
         "architecture.svg": chart_architecture(rules),
     }
-    for name, content in outputs.items():
+
+
+def main():
+    os.makedirs(CHARTS, exist_ok=True)
+    for name, content in outputs().items():
         with open_atomic(os.path.join(CHARTS, name), "w", encoding="utf-8") as handle:
             handle.write(content)
         print("wrote docs/charts/" + name)

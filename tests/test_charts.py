@@ -56,5 +56,68 @@ class ChartTests(unittest.TestCase):
         self.assertIn("%d alerts, %.2f per 1,000 events" % (benign["alerts"], benign["alerts_per_1000_events"]), svg)
 
 
+class ChartCoverageTests(unittest.TestCase):
+    """The directory check: a chart nothing redraws must be declared, not assumed.
+
+    Each case is a directory the guard is run against, so the assertion is on the
+    guard's own decision rather than on today's contents of docs/charts/.
+    """
+
+    def setUp(self):
+        import tempfile
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import check_chart_coverage
+        self.guard = check_chart_coverage
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(self.dir, ignore_errors=True))
+
+    def write(self, name, text):
+        with open(os.path.join(self.dir, name), "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def test_a_chart_no_builder_draws_is_reported(self):
+        self.write("drawn.svg", "<svg/>")
+        self.write("orphan.svg", "<svg/>")
+        problems, counts = self.guard.coverage(
+            self.dir, {"docs/build_charts.py": {"drawn.svg": "<svg/>"}}, {})
+        self.assertEqual(counts["checked"], 1)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("orphan.svg", problems[0])
+
+    def test_a_chart_that_differs_from_its_builder_is_reported(self):
+        self.write("stale.svg", "<svg>71 rules</svg>")
+        problems, _counts = self.guard.coverage(
+            self.dir, {"docs/build_charts.py": {"stale.svg": "<svg>72 rules</svg>"}}, {})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("differs", problems[0])
+
+    def test_a_hand_drawn_declaration_for_a_drawn_chart_is_stale(self):
+        self.write("drawn.svg", "<svg/>")
+        problems, _counts = self.guard.coverage(
+            self.dir, {"docs/build_charts.py": {"drawn.svg": "<svg/>"}},
+            {"drawn.svg": "declared by hand"})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("drop the declaration", problems[0])
+
+    def test_two_builders_writing_one_name_is_reported(self):
+        self.write("shared.svg", "<svg/>")
+        problems, _counts = self.guard.coverage(
+            self.dir, {"a.py": {"shared.svg": "<svg/>"}, "b.py": {"shared.svg": "<svg/>"}}, {})
+        self.assertEqual(len(problems), 1)
+        self.assertIn("one of them wins", problems[0])
+
+    def test_an_empty_directory_is_not_a_pass(self):
+        problems, counts = self.guard.coverage(self.dir, {}, {})
+        self.assertEqual(counts["files"], 0)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("examined nothing", problems[0])
+
+    def test_the_repository_directory_passes(self):
+        maps = {name: function() for name, function in self.guard.builders()}
+        problems, counts = self.guard.coverage(self.guard.CHARTS, maps, self.guard.HAND_DRAWN)
+        self.assertEqual(problems, [])
+        self.assertGreater(counts["checked"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

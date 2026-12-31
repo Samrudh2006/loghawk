@@ -150,9 +150,18 @@ def terminal():
             % (width, height, width, height, FONT, body))
 
 
+def chart_map():
+    """The two README pictures this script writes, keyed by the file name.
+
+    scripts/check_chart_coverage.py reads this map: a picture no builder names is a
+    picture nothing regenerates.
+    """
+    return {"header.svg": header(), "terminal.svg": terminal()}
+
+
 def main():
     os.makedirs(CHARTS, exist_ok=True)
-    for name, content in (("header.svg", header()), ("terminal.svg", terminal())):
+    for name, content in chart_map().items():
         with open(os.path.join(CHARTS, name), "w", encoding="utf-8") as handle:
             handle.write(content)
         print("wrote docs/charts/" + name)

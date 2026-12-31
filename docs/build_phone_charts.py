@@ -287,6 +287,21 @@ def terminal():
             'aria-label="A real LogHawk run" font-family="%s">\n<title>A real LogHawk run</title>\n%s</svg>\n'
             % (W, height, W, height, FONT, body))
 
+def chart_map():
+    """Every phone chart this script writes, keyed by the file name.
+
+    main() writes this map and scripts/check_chart_coverage.py reads it, so a chart
+    that drops out of the map is reported rather than silently left unchecked.
+    """
+    results = load("eval/results.json")
+    data = load("docs/data/comparison.json")
+    return {
+        "precision-recall-390.svg": precision_recall(results),
+        "payload-recall-390.svg": payload_recall(results),
+        "comparison-390.svg": comparison(data),
+        "architecture-390.svg": architecture(rules_count()),
+        "terminal-390.svg": terminal(),
+    }
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -294,15 +309,7 @@ def main(argv=None) -> int:
                         help="fail when a committed phone chart differs from what this draws")
     args = parser.parse_args(argv)
     os.makedirs(CHARTS, exist_ok=True)
-    results = load("eval/results.json")
-    data = load("docs/data/comparison.json")
-    outputs = {
-        "precision-recall-390.svg": precision_recall(results),
-        "payload-recall-390.svg": payload_recall(results),
-        "comparison-390.svg": comparison(data),
-        "architecture-390.svg": architecture(rules_count()),
-        "terminal-390.svg": terminal(),
-    }
+    outputs = chart_map()
     stale = []
     for name, content in outputs.items():
         path = os.path.join(CHARTS, name)
