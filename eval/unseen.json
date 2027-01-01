@@ -29,7 +29,7 @@
     "alerts": 24026,
     "incidents": 23918,
     "alerts_per_1000_events": 96.259,
-    "seconds": 186.1,
+    "seconds": 252.9,
     "per_rule": [
       {
         "rule": "LH-WEB-015",
