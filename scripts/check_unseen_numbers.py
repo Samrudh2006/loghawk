@@ -73,14 +73,17 @@ def main() -> int:
     # page: slice_lines was written as None by a `get` with the wrong scope and the suite stayed
     # green around it. The rate is a quotient, so the quantity it was computed over must be a number.
     for name, block in (("eval/unseen.json", data), ("with_csic_profile", profile)):
-        for key in ("slice_lines", "alerts_per_1000_events"):
+        # The denominator, under the name the record already gives it. slice_lines was a second
+        # name for the same quantity and was written as null; a rate without its denominator is not
+        # checkable, so the denominator is what the guard requires.
+        for key in ("lines", "alerts_per_1000_events"):
             # Absent is a failure too: the field was added to the writer and the committed record
             # did not have it, and `continue` on a missing key is how a guard reports green while
             # the thing it guards is not there.
             value = block.get(key)
             checks += 1
             number = isinstance(value, (int, float)) and not isinstance(value, bool)
-            whole = key != "slice_lines" or isinstance(value, int)
+            whole = key != "lines" or isinstance(value, int)
             if not number or not whole or value <= 0:
                 failures.append("%s states %s as %r; a measured quantity has to be a positive number"
                                 % (name, key, value))
