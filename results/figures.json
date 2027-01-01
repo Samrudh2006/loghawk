@@ -330,12 +330,12 @@
   },
   {
    "name": "Parse throughput, lines per second",
-   "value": "174,634",
+   "value": "229,662",
    "file": "bench/scale.json",
    "keys": [
     "triage_lines_per_second"
    ],
-   "computed": 174634,
+   "computed": 229662,
    "note": "1,000,000 CSIC lines, single run, peak RSS in the same file",
    "derivable": true,
    "hub_name": ""
@@ -354,12 +354,12 @@
   },
   {
    "name": "Throughput, events per second",
-   "value": "12,770",
+   "value": "16,794",
    "file": "bench/scale.json",
    "keys": [
     "triage_events_per_second"
    ],
-   "computed": 12770,
+   "computed": 16794,
    "note": "the same run as the lines/s figure: 73,128 events through parse, rules, scoring and correlation",
    "derivable": true,
    "hub_name": ""

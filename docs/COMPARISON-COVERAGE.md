@@ -9,7 +9,7 @@ Do not edit by hand: `--check` fails when this page and those trees disagree.
 | SigmaHQ/sigma | `7e5653f` | 3163 rule file(s) with `attack.tNNNN` tags |
 | splunk/security_content | `f6a6e42` | 2267 analytic(s) with `mitre_attack_id` |
 | zeek/zeek | `13366d6` | 499 `.zeek` script(s), 0 carrying an ATT&CK id |
-| Samrudh2006/loghawk | this tree | 72 rule(s) across 44 technique(s) |
+| Samrudh2006/loghawk | this tree | 73 rule(s) across 44 technique(s) |
 
 ## What the numbers are, and what they are not
 
@@ -347,7 +347,7 @@ count would be comparing two different things.
 | T1548 | 1 rule(s) | 23 rule(s) | 7 analytic(s) |
 | T1548.001 | - | 1 rule(s) | 7 analytic(s) |
 | T1548.002 | 1 rule(s) | 55 rule(s) | 18 analytic(s) |
-| T1548.003 | 1 rule(s) | 1 rule(s) | 36 analytic(s) |
+| T1548.003 | 2 rule(s) | 1 rule(s) | 36 analytic(s) |
 | T1550 | - | 4 rule(s) | 5 analytic(s) |
 | T1550.001 | - | 4 rule(s) | - |
 | T1550.002 | - | 5 rule(s) | - |

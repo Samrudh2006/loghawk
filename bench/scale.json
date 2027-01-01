@@ -7,28 +7,28 @@
   "events_parsed": 73128,
   "alerts": 9,
   "incidents": 1,
-  "rules_loaded": 72,
+  "rules_loaded": 73,
   "runs": 3,
   "parse_runs_seconds": [
-    1.64,
-    1.09,
-    0.99
+    0.76,
+    0.76,
+    0.77
   ],
   "triage_runs_seconds": [
-    6.34,
-    5.7,
-    5.73
+    4.35,
+    4.33,
+    4.39
   ],
-  "parse_seconds": 1.09,
-  "parse_lines_per_second": 915451,
+  "parse_seconds": 0.76,
+  "parse_lines_per_second": 1315038,
   "events_per_line": 0.0731,
-  "parse_events_per_second": 66945,
-  "triage_seconds": 5.73,
-  "triage_lines_per_second": 174634,
-  "triage_events_per_second": 12770,
+  "parse_events_per_second": 96166,
+  "triage_seconds": 4.35,
+  "triage_lines_per_second": 229662,
+  "triage_events_per_second": 16794,
   "peak_rss_mb": 57.2,
   "python": "3.10.12",
-  "cpu": "AMD EPYC 9654 96-Core Processor",
+  "cpu": "AMD EPYC 9755 128-Core Processor",
   "vcpus": 1,
   "platform": "Linux-7.3.4-x86_64-with-glibc2.35"
 }
