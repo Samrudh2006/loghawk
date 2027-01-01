@@ -114,5 +114,6 @@
       "field": "ParentCommandLine"
     }
   ],
-  "rules": 98
+  "rules": 98,
+  "scope": "Linux process_creation rules only, built here from auditd fields; the full rule set scored on these same captures is in results/linux-comparison.json"
 }

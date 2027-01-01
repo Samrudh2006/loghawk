@@ -235,6 +235,13 @@ def score_attack(rules, directory: str) -> dict:
         })
     return {
         "corpus": "datasets/raw/linux-attack (splunk/attack_data, auditd)",
+        # The scope belongs to the number. This file scores the Linux process_creation rules alone;
+        # results/linux-comparison.json scores the full rule set on the same four captures and
+        # alerts on two of them. Without this sentence a reader who opens the file reads
+        # "0 of 4 alerted" as loghawk missing every capture, and has nothing in the file to say
+        # otherwise - while two scripts cite it as evidence.
+        "scope": "Linux process_creation rules only, built here from auditd fields; the full rule "
+                 "set scored on these same captures is in results/linux-comparison.json",
         "rules": len(rules),
         "captures": captures,
         "capture_count": len(captures),
