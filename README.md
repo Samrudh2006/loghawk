@@ -211,7 +211,7 @@ Three suites, all from public labelled data. "Measured" says what the number is 
 | MITRE ATT&CK captures | 18 scenarios, 39,339 events, 17 evaluable techniques | technique coverage and alert volume, not precision | coverage **17/17**, **1.8 alerts per 1,000 events** | `eval/results.json` → `suites[2]` |
 | Windows rules on benign activity | 682 evtx files from real Windows VMs, 1,026,289 events | false positives per rule and for the family | **0.03 alerts per 1,000 events**, 34 alerts, 11 of 36 Windows rules fired | `eval/results.json` → `suites[4]`, `.per_rule` |
 | Held-out ATT&CK techniques | 11 techniques, none of them used to write a rule | technique coverage | coverage **0/11** | `eval/results.json` → `suites[3]` |
-| Rule regression suite | 72 rules | rules pinned by a real sample from the public captures | **70 of 73** pinned, 3 with a written reason | `results/rule-samples.json` |
+| Rule regression suite | 73 rules | rules pinned by a real sample from the public captures | **70 of 73** pinned, 3 with a written reason | `results/rule-samples.json` |
 
 The held-out set was frozen on 23 December 2026, and the earlier set of fifteen techniques measured nothing before any rule targeted them; both are recorded in [`docs/UNSEEN.md`](docs/UNSEEN.md). `results/rule-samples.json` is written by `scripts/check_rule_samples.py`, which fails when a rule gains or loses its sample without the sentence above changing.
 
