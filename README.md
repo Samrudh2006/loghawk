@@ -257,7 +257,7 @@ The same six EVTX captures, 69 events, both tools run on them. Chainsaw v2.18.1 
 | First run | 2 | 2 | 20 | 9 | `docs/COMPARISON.md`, first table |
 | Second run | **10** | **9** | 20 | 9 | `docs/data/comparison.json` |
 | Re-run, 29 Dec 2026 | **10** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
-| Re-run, 72 rules (30 Dec 2026) | **11** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
+| Re-run, 73 rules (30 Dec 2026) | **11** | **9** | 20 | 9 | `docs/data/comparison.json`, generated from the captures |
 | Per capture | 11 alerts across 6 files | 9 | 20 detections on 13 documents | 9 | `docs/data/comparison.json`, `captures[]` |
 
 ![LogHawk and Chainsaw on the same captures](https://raw.githubusercontent.com/Samrudh2006/loghawk/main/docs/charts/comparison.svg)
