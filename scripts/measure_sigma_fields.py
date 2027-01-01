@@ -68,13 +68,21 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     if not (args.write or args.check):
         parser.error("pass --write or --check")
-    if not os.path.isdir(os.path.join(ROOT, "datasets", "raw", "evtx-baseline")):
-        # 3 is this repository's "cannot examine here" exit: without the corpus
-        # the field census is empty, and an empty census would read as "the
-        # parser stopped emitting everything" rather than "nothing was read".
-        print("skip needs datasets/raw/evtx-baseline, the benign Windows corpus "
-              "(python datasets/fetch.py --only evtx-baseline)")
-        return 3
+    # The directories measure() actually reads. This used to test datasets/raw/evtx-baseline,
+    # which measure() never opens: with that directory present and datasets/attack absent the
+    # check ran, found none of the recorded fields, and reported "the parser no longer emits"
+    # - a parser regression blamed for a corpus that was not there. A guard has to name the
+    # input it reads, not the one beside it.
+    for needed, path, fetch in (
+            ("samples/evtx, the committed Windows samples", SAMPLES, ""),
+            ("datasets/attack, the ATT&CK captures", ATTACK,
+             " (python datasets/fetch.py writes attack/<technique>.log)")):
+        if not os.path.isdir(path):
+            # 3 is this repository's "cannot examine here" exit: without the captures the
+            # field census is a subset, and a subset reads as "the parser stopped emitting
+            # everything" rather than "nothing was read".
+            print("skip needs %s%s" % (needed, fetch))
+            return 3
     measured = measure()
     if args.check:
         if not os.path.exists(OUT):
