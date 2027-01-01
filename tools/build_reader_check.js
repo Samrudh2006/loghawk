@@ -117,6 +117,15 @@ const sandbox = {
   URL, URLSearchParams, TextEncoder, TextDecoder, Intl, Date, Math, JSON, Promise, Error, Object, Array, String, Number,
   crypto: require("crypto").webcrypto,
   performance: { now: () => Date.now() },
+  // A stub exists to answer what a real browser answers. Without these, a page that uses the
+  // window the ordinary way threw here and worked in Chrome - which is a check failing for the
+  // instrument, and the wrong reason to change a page. The listener is recorded, not fired: this
+  // check is about the build line, not about whether a scroll listener does anything.
+  addEventListener: (k, fn) => (listeners[k] = listeners[k] || []).push(fn),
+  removeEventListener: () => {},
+  scrollY: 0, scrollX: 0, innerHeight: 900, innerWidth: 1440, devicePixelRatio: 1,
+  scrollTo: () => {},
+  getComputedStyle: () => ({ getPropertyValue: () => "" }),
 };
 sandbox.window = sandbox; sandbox.globalThis = sandbox; sandbox.self = sandbox;
 

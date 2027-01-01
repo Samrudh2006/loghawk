@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>design measurement</title>
+<body>
+<pre id="out">pending</pre>
+<iframe id="page" style="border:0;display:block"></iframe>
+<script>
+/* Measure the page the way the eight-item standard does: in a browser, after load, from
+   computed styles and an event log - never from the stylesheet. "A transition is declared" is
+   not evidence; "scaleX read 0.4 at the middle of the sweep" is. */
+(function () {
+  var out = document.getElementById('out');
+  var frame = document.getElementById('page');
+  var result = { widths: {}, error: null };
+  var rafTicks = 0;
+
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function tracks(doc) {
+    // Per element, not per class name: two elements sharing a class are two sections, and a
+    // maximum over them hides the one that is wrong.
+    return [].map.call(doc.querySelectorAll('.wrap'), function (el, i) {
+      var style = getComputedStyle(el);
+      var cols = (style.gridTemplateColumns || '').trim();
+      return { i: i, cls: (el.className || '').trim() || 'wrap', display: style.display,
+               tracks: cols && cols !== 'none' ? cols.split(/\s+/).length : 0,
+               text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+    });
+  }
+
+  function stagger(doc) {
+    var shots = [].slice.call(doc.querySelectorAll('.shot img'));
+    return {
+      count: shots.length,
+      delays: shots.map(function (img) { return getComputedStyle(img).animationDelay; }),
+      names: shots.map(function (img) { return getComputedStyle(img).animationName; }),
+    };
+  }
+
+  function scaleX(doc, win, fraction) {
+    var span = doc.documentElement.scrollHeight - win.innerHeight;
+    // instant, not the page's own smooth behaviour: a smooth scroll animates, and an
+    // instrument that reads the bar before the animation finishes measures its own haste.
+    win.scrollTo({ top: Math.round(span * fraction), behavior: 'instant' });
+    var bar = doc.getElementById('reading-progress');
+    if (!bar) return null;
+    var m = /matrix\(([-0-9.]+)/.exec(getComputedStyle(bar).transform);
+    return m ? parseFloat(m[1]) : null;
+  }
+
+  function snapshot(doc, win, log) {
+    var block = { tracks: tracks(doc), stagger: stagger(doc), scroll: [] };
+    [0.2, 0.4, 0.6, 0.8, 1.0].forEach(function (f) {
+      var before = win.scrollY;
+      var value = scaleX(doc, win, f);
+      block.scroll.push({ at: f, scaleX: value, scrollY: win.scrollY, before: before });
+    });
+    var bar = doc.getElementById('reading-progress');
+    block.bar = bar ? { inline: bar.getAttribute('style').slice(-40),
+                        computed: getComputedStyle(bar).transform,
+                        scrollY: win.scrollY } : 'missing';
+    block.raf_ticks = rafTicks;
+    block.events = log.slice(0, 60);
+    block.event_count = log.length;
+    return block;
+  }
+
+  function measure(width, height) {
+    frame.style.width = width + 'px';
+    frame.style.height = height + 'px';
+    var doc = frame.contentDocument, win = frame.contentWindow;
+    var log = [];
+    (function tick() { rafTicks++; if (rafTicks < 400) win.requestAnimationFrame(tick); })();
+    ['transitionrun', 'transitionstart', 'animationstart'].forEach(function (kind) {
+      doc.addEventListener(kind, function (e) {
+        log.push({ kind: kind, target: (e.target.className || e.target.tagName) + '',
+                   delay: getComputedStyle(e.target).animationDelay,
+                   at: Math.round(performance.now()) });
+      }, true);
+    });
+    win.scrollTo(0, 0);
+    return wait(1400).then(function () {
+      result.widths[width] = snapshot(doc, win, log);
+      return wait(200);
+    });
+  }
+
+  frame.onload = function () {
+    measure(1440, 900).then(function () { return measure(390, 844); }).then(function () {
+      out.textContent = JSON.stringify(result);
+    }).catch(function (e) { out.textContent = JSON.stringify({ error: String(e) }); });
+  };
+  frame.style.width = '1440px';
+  frame.style.height = '900px';
+  frame.src = '../index.html';
+})();
+</script>
