@@ -1,0 +1,52 @@
+{
+  "corpus": "datasets/raw/linux-attack and datasets/raw/linux-auditd-benign (splunk/attack_data, visiutrgv/visi-detections, auditd)",
+  "loghawk": {
+    "rules": 72,
+    "attack": [
+      {
+        "file": "T1053.003-crontab-edit.log",
+        "events": 1,
+        "alerts": 0,
+        "rules": []
+      },
+      {
+        "file": "T1082-enumeration.log",
+        "events": 95,
+        "alerts": 3,
+        "rules": [
+          "LH-LNX-001",
+          "LH-LNX-003",
+          "LH-LNX-007"
+        ]
+      },
+      {
+        "file": "T1082-lsmod.log",
+        "events": 1,
+        "alerts": 0,
+        "rules": []
+      },
+      {
+        "file": "T1548.003-sudo-su.log",
+        "events": 108,
+        "alerts": 0,
+        "rules": []
+      }
+    ],
+    "captures": 4,
+    "captures_alerted": 1,
+    "attack_alerts": 3,
+    "benign_events": 11218,
+    "benign_alerts": 0,
+    "benign_alerts_per_1000_events": 0.0
+  },
+  "imported_sigma": {
+    "rules": 98,
+    "captures": 4,
+    "captures_alerted": 0,
+    "attack_alerts": 0,
+    "benign_events": 11218,
+    "benign_alerts": 21,
+    "benign_alerts_per_1000_events": 1.87,
+    "source": "results/linux-attack.json and results/linux-benign.json, written by scripts/score_linux.py"
+  }
+}
