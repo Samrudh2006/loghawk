@@ -30,8 +30,11 @@ jobs:
           python-version: "3.11"
       - name: install
         run: python -m pip install --upgrade pip && python -m pip install -e .
-      - name: fetch the labelled web capture
-        run: python datasets/fetch.py --data datasets --only csic
+      # The measurement reads the NASA HTTP corpus (the unseen application) and loads the CSIC
+      # profile that ships beside the rules; the first run of this job fetched only CSIC and died on
+      # "datasets/raw/nasa is missing", which is the failure the run summary would have shown.
+      - name: fetch the unseen corpus
+        run: python datasets/fetch.py --data datasets --only nasa
       - name: measure both runs
         run: python scripts/measure_unseen.py --write --write-profile
       - name: say the numbers in the run summary
