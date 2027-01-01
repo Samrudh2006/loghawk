@@ -1,0 +1,5 @@
+{
+  "_note": "Scripts that write a committed artefact and have no --check the gate reaches, each with the reason and the route that does cover the artefact. An entry naming a script that is not in the tree fails the census, so this file cannot outlive what it excuses.",
+  "scripts/import_upstream_page.py": "a one-off import that reads the already-verified comparison page and writes docs/data/upstream-techniques.json; it cannot re-derive its input without the three upstream clones, and the artefact it writes is proven instead by scripts/compare_coverage.py --check, which rebuilds the page from it against the pins in docs/upstream-pins.json",
+  "scripts/land_selftest.py": "plants faults in tracked files and restores them from HEAD; a --check on it would be the landing gate checking itself, and the property it needs is that it refuses to run on a tree holding a leftover fault, which it does"
+}
