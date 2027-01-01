@@ -216,6 +216,16 @@ FIGURES = [
     # The detection half of the Linux measurement: the same rules over public
     # attack captures. It is zero, and it is published beside the false-positive
     # rate so a reader sees what the rules do not catch.
+    # The denominator a false-positive claim needs. "No false positive" is an assurance;
+    # "0 of 11,218" is a claim a reader can weigh against the imported set's 21, and the page
+    # can only cite it because it is here.
+    ("Linux benign events scanned", "results/linux-comparison.json",
+     ["loghawk.benign_events"],
+     "the five benign auditd captures from visiutrgv/visi-detections, scored by loghawk's own "
+     "rules and by the imported Sigma set on the same files", "{:,}", ""),
+    ("Linux benign alerts from loghawk's own rules", "results/linux-comparison.json",
+     ["loghawk.benign_alerts"],
+     "the numerator beside the denominator: 0 of the events above", "{:,}", ""),
     ("Linux attack captures alerted by the process rules", "results/linux-attack.json",
      ["captures_alerted", "capture_count"],
      "the 98 converted linux/process_creation rules over four public auditd attack captures "

@@ -118,8 +118,12 @@ def accounted_tokens(loaded: int, collected: int | None) -> set[str]:
     # bench/ is a committed measurement too: the scale benchmark's own JSON is what
     # produces the throughput figures the README and SCALE.md print, and without it a
     # number the tree measures and prints was reported as one nobody produces.
+    # results/ is a committed measurement too, and the one most page claims come from: the Linux
+    # comparison publishes a false-positive count and, beside it, the number of events it was
+    # counted over. Without results/ here the page could say "no false positives" and not
+    # "0 of 11,218", because the denominator was in a file this check did not read.
     for directory in (os.path.join(ROOT, "eval"), os.path.join(ROOT, "docs", "data"),
-                      os.path.join(ROOT, "bench")):
+                      os.path.join(ROOT, "bench"), os.path.join(ROOT, "results")):
         for name in sorted(os.listdir(directory)):
             if name.endswith(".json"):
                 try:

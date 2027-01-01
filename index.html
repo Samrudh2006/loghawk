@@ -427,7 +427,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   </div>
 </div></div>
 </div>
-<div class="wrap"><div class="strip"><div><b>73</b><span>rules, 36 of them Windows</span></div><div><b>776</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>73/73</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
+<div class="wrap"><div class="strip"><div><b>73</b><span>rules, 36 of them Windows</span></div><div><b>778</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>73/73</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
   <h2 class="sr">Six mechanisms, each doing one thing</h2>
   <p class="k" aria-hidden="true">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
@@ -493,7 +493,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   <p>On the Linux side there is no comparable free scanner to run: Chainsaw, Hayabusa and
   Zircolite read Windows event logs, so the honest baseline on an auditd capture is the imported
   SigmaHQ rule set itself, scored on the same four public captures and the same benign corpus.
-  LogHawk's own rules alert on two of those four with no false positive on the same benign corpus;
+  LogHawk's own rules alert on two of those four and fire 0 times on the 11,218 benign events;
   the imported set alerts on none of them and fires 21 times on the benign corpus. The two
   captures neither catches are single events with an empty command line, where a rule that reads
   command text has nothing to read - that is the limit of the approach, not a backlog item.</p>

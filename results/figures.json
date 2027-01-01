@@ -738,6 +738,30 @@
    "hub_name": ""
   },
   {
+   "name": "Linux benign events scanned",
+   "value": "11,218",
+   "file": "results/linux-comparison.json",
+   "keys": [
+    "loghawk.benign_events"
+   ],
+   "computed": 11218,
+   "note": "the five benign auditd captures from visiutrgv/visi-detections, scored by loghawk's own rules and by the imported Sigma set on the same files",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
+   "name": "Linux benign alerts from loghawk's own rules",
+   "value": "0",
+   "file": "results/linux-comparison.json",
+   "keys": [
+    "loghawk.benign_alerts"
+   ],
+   "computed": 0,
+   "note": "the numerator beside the denominator: 0 of the events above",
+   "derivable": true,
+   "hub_name": ""
+  },
+  {
    "name": "Linux attack captures alerted by the process rules",
    "value": "0/4",
    "file": "results/linux-attack.json",
