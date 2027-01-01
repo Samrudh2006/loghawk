@@ -129,6 +129,13 @@ def main() -> int:
         # A record whose commit is empty cannot be checked against anything, and the suite found
         # one written from a dirty tree: the field was there, its value was ''. Refuse, and name the
         # reason, because the next stamp after the change is committed fills it in properly.
+        if args.allow_no_commit and not re.fullmatch(r"[0-9a-f]{40}", current.get("commit") or ""):
+            # The escape hatch has to leave a mark, or the next reader cannot tell a real stamp from
+            # one written anyway: an empty string reads as "a commit that happens to be blank".
+            current["commit"] = None
+            current["stamped"] = False
+            current["note"] += ("; written with --allow-no-commit, so it names no commit and is not "
+                                "a stamp of any tree")
         if not re.fullmatch(r"[0-9a-f]{40}", current.get("commit") or "") and not args.allow_no_commit:
             print("refusing to write %s: the tree has changes this record would hash but no commit "
                   "holds yet, so its commit field would be empty. Commit first and stamp again, or "
