@@ -27,6 +27,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from loghawk.atomic_io import open_atomic  # noqa: E402
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import quiet_git  # noqa: E402
 
 BREAK = os.path.join(ROOT, "tests", "test_land_selftest_break.py")
 STUB = os.path.join(ROOT, "scripts", "check_quantity_phrases.py")
@@ -43,7 +45,7 @@ def head_bytes(path: str):
     """The committed bytes of a tracked file, or None when the file is not in HEAD."""
     relative = os.path.relpath(path, ROOT)
     done = subprocess.run(["git", "-C", ROOT, "show", "HEAD:%s" % relative],
-                          capture_output=True)
+                          capture_output=True, env=quiet_git.env())
     return done.stdout if done.returncode == 0 else None
 
 

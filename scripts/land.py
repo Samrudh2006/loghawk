@@ -61,6 +61,9 @@ import subprocess
 import sys
 import tempfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_git  # noqa: E402  (scripts/quiet_git.py: the fleet's quiet-git environment)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SETTINGS = os.path.join(ROOT, "scripts", "land.json")
 IDENT = ("Venkata Satya Samrudh Dwivedula", "samrudhdwivedula12@gmail.com")
@@ -149,8 +152,11 @@ def shallow_clone(work: str) -> str:
     CI will not have, and two of the night's reds were exactly that shape.
     """
     target = os.path.join(work, "tree")
-    env = dict(os.environ, GIT_AUTHOR_NAME=IDENT[0], GIT_AUTHOR_EMAIL=IDENT[1],
-               GIT_COMMITTER_NAME=IDENT[0], GIT_COMMITTER_EMAIL=IDENT[1])
+    # quiet_git's environment, not os.environ: a clone that git decides to repack while the
+    # gate is reading it is the failure this exists to prevent, and it fires from commands
+    # nobody thought about.
+    env = quiet_git.env(dict(GIT_AUTHOR_NAME=IDENT[0], GIT_AUTHOR_EMAIL=IDENT[1],
+                             GIT_COMMITTER_NAME=IDENT[0], GIT_COMMITTER_EMAIL=IDENT[1]))
     steps = [["git", "clone", "-q", "--depth", "1", "file://" + ROOT, target]]
     for command in steps:
         done = subprocess.run(command, capture_output=True, text=True, env=env)
@@ -160,7 +166,7 @@ def shallow_clone(work: str) -> str:
     # The landing itself: every tracked change and every untracked file, carried over as they
     # stand, so the gate reads the bytes that would be pushed rather than HEAD's.
     changed = subprocess.run(["git", "-C", ROOT, "status", "--porcelain", "--untracked-files=all"],
-                             capture_output=True, text=True).stdout
+                             capture_output=True, text=True, env=quiet_git.env()).stdout
     for line in changed.splitlines():
         path = line[3:].strip()
         if not path or path.startswith(".."):
@@ -227,9 +233,9 @@ def quiet_maintenance(root: str) -> list:
     set_ = []
     for key, value in (("gc.auto", "0"), ("maintenance.auto", "false")):
         done = subprocess.run(["git", "-C", root, "config", key, value],
-                              capture_output=True, text=True)
+                              capture_output=True, text=True, env=quiet_git.env())
         back = subprocess.run(["git", "-C", root, "config", "--get", key],
-                              capture_output=True, text=True).stdout.strip()
+                              capture_output=True, text=True, env=quiet_git.env()).stdout.strip()
         if done.returncode != 0 or back != value:
             print("REFUSED: %s could not be set to %r in %s (%s), so a background repack could "
                   "still run behind this landing" % (key, value, root,
@@ -280,7 +286,8 @@ def main(argv=None) -> int:
         if args.shallow:
             tree = shallow_clone(work)
             count = subprocess.run(["git", "rev-list", "--count", "HEAD"], cwd=tree,
-                                   capture_output=True, text=True).stdout.strip()
+                                   capture_output=True, text=True,
+                                   env=quiet_git.env()).stdout.strip()
             print("gate run in a depth-1 clone with this landing applied: %s commit(s) of history, "
                   "so a guard that reads the past has to refuse here rather than pass on a clone "
                   "CI will not have" % count)
@@ -288,7 +295,7 @@ def main(argv=None) -> int:
             tree = ROOT
             print("gate run in the working tree; --shallow runs it in a depth-1 clone, the way CI "
                   "checks the tree out")
-        env = dict(os.environ)
+        env = quiet_git.env()
         env.pop("SOCSUITE_REPOS", None) if conf.get("isolate_repos") else None
         for key, value in (conf.get("env") or {}).items():
             env[key] = value

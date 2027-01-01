@@ -38,6 +38,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from loghawk.atomic_io import open_atomic  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import quiet_git  # noqa: E402
 
 RECORDS = os.path.join(tempfile.gettempdir(), "loghawk-land-shards")
 
@@ -64,9 +66,9 @@ def tree_key() -> str:
     record that keyed on HEAD alone would let a shard from before the plant be reused.
     """
     head = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True,
-                          text=True).stdout.strip()
+                          text=True, env=quiet_git.env()).stdout.strip()
     status = subprocess.run(["git", "-C", ROOT, "status", "--porcelain=v1", "--untracked-files=all"],
-                            capture_output=True, text=True).stdout
+                            capture_output=True, text=True, env=quiet_git.env()).stdout
     digest = hashlib.sha256()
     digest.update(head.encode())
     digest.update(status.encode())
@@ -143,7 +145,8 @@ def run_shard(name: str, command: list) -> dict:
         undecided_file = tempfile.mktemp(prefix="shard-undecided-")
         command = [part.replace("{failed}", failed_file).replace("{undecided}", undecided_file)
                    for part in command]
-    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True,
+                          env=quiet_git.env())
     if placeholders:
         def read(path):
             if not os.path.exists(path):
