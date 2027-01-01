@@ -504,3 +504,14 @@ sweep, which runs each file with the interpreter, so such a guard runs only beca
 names it - and dropping the step leaves it unrun with the file still there. The register therefore
 requires every `tools/*.js` to be named by a step in a workflow, and its count line prints how many
 are, so the number going to zero is visible rather than silent.
+
+## An automated commit runs as him, or it does not run
+
+Every commit on this repository carries his name and his address on both author and committer, and
+that includes anything a machine writes: a measurement job, a re-stamp, a regeneration. A workflow
+that commits under its own name puts a bot on his public history, which is the one rule he has never
+relaxed - so the job sets `user.name` and `user.email` to his before it commits, and
+`scripts/check_commit_identity.py` fails the push if it ever does not.
+
+It happened once: the re-measurement job committed two records as `loghawk measurements
+<measurements@users.noreply.github.com>`, and the guard caught them on the next push.

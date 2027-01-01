@@ -59,8 +59,11 @@ jobs:
             echo "the committed record already matches what this run measured; nothing to commit"
             exit 0
           fi
-          git config user.name "loghawk measurements"
-          git config user.email "measurements@users.noreply.github.com"
+          # His identity, on author and committer: an automated commit on his public repository
+          # runs as him or it does not run at all. A bot name here is the failure mode, not a
+          # nicety - it put two commits on main under a name he never used.
+          git config user.name "Venkata Satya Samrudh Dwivedula"
+          git config user.email "samrudhdwivedula12@gmail.com"
           git add eval/unseen.json
           git commit -m "Re-measure the unseen profile numbers in CI (run $GITHUB_RUN_ID)"
           git push
