@@ -1,7 +1,7 @@
 {
   "corpus": "datasets/raw/linux-attack and datasets/raw/linux-auditd-benign (splunk/attack_data, visiutrgv/visi-detections, auditd)",
   "loghawk": {
-    "rules": 72,
+    "rules": 73,
     "attack": [
       {
         "file": "T1053.003-crontab-edit.log",
@@ -28,13 +28,15 @@
       {
         "file": "T1548.003-sudo-su.log",
         "events": 108,
-        "alerts": 0,
-        "rules": []
+        "alerts": 1,
+        "rules": [
+          "LH-LNX-008"
+        ]
       }
     ],
     "captures": 4,
-    "captures_alerted": 1,
-    "attack_alerts": 3,
+    "captures_alerted": 2,
+    "attack_alerts": 4,
     "benign_events": 11218,
     "benign_alerts": 0,
     "benign_alerts_per_1000_events": 0.0

@@ -41,7 +41,7 @@
     </g>
 
     <text x="40" y="152" fill="#8b949e" font-size="12" letter-spacing="1">
-      <tspan>72 rules</tspan><tspan fill="#f0a726"> · </tspan>
+      <tspan>73 rules</tspan><tspan fill="#f0a726"> · </tspan>
       <tspan>1,026,289 benign events measured</tspan><tspan fill="#f0a726"> · </tspan>
       <tspan>runs on a laptop, no agent</tspan>
     </text>

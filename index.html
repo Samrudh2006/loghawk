@@ -404,7 +404,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   <p class="prompt"><b>$</b> loghawk detect ./logs --rules rules/ --errors --ticket</p>
   <h1>Every alert carries the number of times <span style="color:var(--accent)">it was wrong.</span></h1>
   <p class="lede">LogHawk reads a directory of real logs &mdash; sshd, syslog, web access logs, Windows Security and Sysmon, auditd, HDFS, nginx key=value, <a class="ext" href="https://suricata.io/">Suricata</a> eve.json &mdash; and returns ATT&CK-mapped alerts, correlated incidents and a ticket an analyst can work.
-    Each of the 72 rules ships with its false-positive count measured on 1,026,289 benign events.</p>
+    Each of the 73 rules ships with its false-positive count measured on 1,026,289 benign events.</p>
   <p class="note" style="margin:14px 0 0;max-width:78ch">Upload a file, and <a href="https://samrudh2006.github.io/soc-suite/" style="color:inherit;text-decoration:underline;text-underline-offset:2px">the SOC workspace page</a> runs the same engine in your browser and keeps nothing. The hosted case workspace that used to sit behind this link is offline while its backend is suspended.</p>
   <div class="cta">
     <a class="btn" href="./console.html?run=1">Use now</a>
@@ -427,7 +427,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   </div>
 </div></div>
 </div>
-<div class="wrap"><div class="strip"><div><b>72</b><span>rules, 36 of them Windows</span></div><div><b>776</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>72/72</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
+<div class="wrap"><div class="strip"><div><b>73</b><span>rules, 36 of them Windows</span></div><div><b>776</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>72/72</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
   <h2 class="sr">Six mechanisms, each doing one thing</h2>
   <p class="k" aria-hidden="true">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
@@ -477,10 +477,10 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
 </div></section>
 <section id="interop"><div class="wrap">
   <div class="shead"><p class="k">interoperability, measured</p><h2>Where the detections can go</h2></div><div></div>
-    <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 72/72</h3><p>All 72 rules export as Sigma, parse with pySigma and convert to a <a class="ext" href="https://docs.splunk.com/Documentation/Splunk">Splunk</a> query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 72 rules, 72 documents, 72 parsed, 72 converted. Measured 2026-12-28 and recorded in <span class="mono">interop/sigma/sigma-summary.json</span>.</p></div><div class="cell"><h3>Wazuh &middot; 34 of 36</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The one that names no event id is listed in <span class="mono">interop/wazuh/wazuh-summary.json</span>, so a rule that cannot leave is named rather than dropped.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate. Point it at one host's logs and the run ends in a ticket with the evidence line attached.</p></div></div>
+    <div><div class="grid3"><div class="cell"><h3>Sigma &middot; 72/72</h3><p>All 73 rules export as Sigma, parse with pySigma and convert to a <a class="ext" href="https://docs.splunk.com/Documentation/Splunk">Splunk</a> query. <span class="mono">scripts/check_sigma_interop.py --require</span> prints 72 rules, 72 documents, 72 parsed, 72 converted. Measured 2026-12-28 and recorded in <span class="mono">interop/sigma/sigma-summary.json</span>.</p></div><div class="cell"><h3>Wazuh &middot; 34 of 36</h3><p>The Windows rules that carry a single event id export as Wazuh rules in the local range, under a parent rule 60001 that exists in Wazuh's own ruleset. The one that names no event id is listed in <span class="mono">interop/wazuh/wazuh-summary.json</span>, so a rule that cannot leave is named rather than dropped.</p></div><div class="cell"><h3>Not a replacement</h3><p>Wazuh, Suricata and Splunk ES already do log detection. This is the offline evidence layer: no agent, no server, a ticket an analyst can work, and a per-rule error rate. Point it at one host's logs and the run ends in a ticket with the evidence line attached.</p></div></div>
     <p class="note"><b>The whole set leaves as an ATT&amp;CK Navigator layer.</b> Sigma and STIX carry one
       rule at a time; <span class="mono">loghawk export --rules rules --format navigator</span> carries the set as a
-      coverage map, 72 rules across 44 techniques, scored by how many rules stand behind a technique and not by how
+      coverage map, 73 rules across 44 techniques, scored by how many rules stand behind a technique and not by how
       good they are - that number is measured on benign traffic and belongs in the section above. <a class="ext" href="https://github.com/activecm/rita">RITA</a>, <a class="ext" href="https://zeek.org/">Zeek</a> and a
       SIEM rule pack ship detections; none of them hands you a map of its own coverage. The layer is committed at
       <span class="mono">docs/attack-layer.json</span> and the build fails when it stops matching
@@ -489,7 +489,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
     <p class="note">A self-check of our own YAML would prove nothing; the Sigma check uses pySigma, the parser the
       SIEM backends actually use, and CI fails when any rule stops converting.</p></div>
 
-  <figure class="shot"><picture><source media="(max-width:900px)" srcset="./docs/charts/comparison-390.svg"><img src="./docs/charts/comparison.svg" alt="Chart comparing LogHawk's 72 rules and their measured false positives with other open tools' rule counts." width="820" height="300" decoding="async"></picture><figcaption><b>docs/charts/comparison.svg</b> <span class="narrowonly">(phones get docs/charts/comparison-390.svg)</span> - from docs/COMPARISON.md, every row dated and sourced.</figcaption></figure>
+  <figure class="shot"><picture><source media="(max-width:900px)" srcset="./docs/charts/comparison-390.svg"><img src="./docs/charts/comparison.svg" alt="Chart comparing LogHawk's 73 rules and their measured false positives with other open tools' rule counts." width="820" height="300" decoding="async"></picture><figcaption><b>docs/charts/comparison.svg</b> <span class="narrowonly">(phones get docs/charts/comparison-390.svg)</span> - from docs/COMPARISON.md, every row dated and sourced.</figcaption></figure>
 </div></section>
 <section id="install"><div class="wrap">
   <div class="shead"><p class="k">install and rebuild</p><h2>From zero to the same numbers</h2></div><div></div>
@@ -528,7 +528,7 @@ python -m eval.run_eval --suite windows-benign \
 
 </main>
 <footer><div class="wrap frow">
-  <span>LogHawk 1.0.1 &middot; MIT &middot; Python 3.9+ &middot; 72 rules &middot; eval/results.json</span>
+  <span>LogHawk 1.0.1 &middot; MIT &middot; Python 3.9+ &middot; 73 rules &middot; eval/results.json</span>
   <span><a href="https://github.com/Samrudh2006/loghawk">github.com/Samrudh2006/loghawk</a> &middot; <a href="./console.html">console</a> &middot; <a href="https://pypi.org/project/loghawk/">pypi</a></span>
   <span><a href="privacy.html">privacy</a> &middot; <a href="terms.html">terms</a> &middot; <a href="sitemap.xml">sitemap</a></span>
 </div></footer>

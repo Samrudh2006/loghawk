@@ -233,5 +233,35 @@
       "Read the commands themselves in order; a survey that stops at reading files is discovery, one that changes state afterwards is the run-up to something else.",
       "If the parent is not a known administrative session, treat the host as examined and check what else ran under the same parent."
     ]
+  },
+  {
+    "id": "LH-LNX-008",
+    "title": "Capability escalation granted through sudo setcap",
+    "description": "sudo granted a file capability that can raise a process to root (cap_setuid+ep and its neighbours). On the public captures this is how an unprivileged binary is turned into a setuid-equivalent one without a package ever being installed; the benign auditd captures contain 87 sudo invocations and none of this shape.",
+    "source": [
+      "auditd"
+    ],
+    "match": {
+      "command:regex": "\\bsudo\\s+setcap\\s+cap_[a-z_]+[+=]ep\\b"
+    },
+    "mitre": [
+      {
+        "id": "T1548.003",
+        "tactic": "Privilege Escalation",
+        "name": "Abuse Elevation Control Mechanism: Sudo and Sudo Caching"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.75,
+    "entity": "user",
+    "false_positives": [
+      "an administrator granting a capability to a packaged binary on purpose",
+      "provisioning that ships capabilities with the image"
+    ],
+    "response": [
+      "Read the binary the capability was granted to and what it does with it.",
+      "Check whether the same account ran it afterwards; a capability grant followed by the binary running is the escalation.",
+      "Remove the capability (setcap -r) until the reason for it is known."
+    ]
   }
 ]
