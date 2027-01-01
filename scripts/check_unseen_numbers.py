@@ -74,8 +74,9 @@ def main() -> int:
     # green around it. The rate is a quotient, so the quantity it was computed over must be a number.
     for name, block in (("eval/unseen.json", data), ("with_csic_profile", profile)):
         for key in ("slice_lines", "alerts_per_1000_events"):
-            if key not in block:
-                continue
+            # Absent is a failure too: the field was added to the writer and the committed record
+            # did not have it, and `continue` on a missing key is how a guard reports green while
+            # the thing it guards is not there.
             value = block.get(key)
             checks += 1
             number = isinstance(value, (int, float)) and not isinstance(value, bool)
