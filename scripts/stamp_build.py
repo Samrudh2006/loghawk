@@ -115,6 +115,8 @@ def main() -> int:
     parser.add_argument("--write", action="store_true")
     parser.add_argument("--check", action="store_true")
     # --out lets the audit that proves --check can fail point it at a copy.
+    parser.add_argument("--allow-no-commit", action="store_true",
+                        help="write a record even when no commit holds its files (the field is then empty)")
     parser.add_argument("--out", default=None,
                         help="the stamp to compare against (default: the committed one)")
     args = parser.parse_args()
@@ -124,6 +126,15 @@ def main() -> int:
 
     current = digest()
     if args.write:
+        # A record whose commit is empty cannot be checked against anything, and the suite found
+        # one written from a dirty tree: the field was there, its value was ''. Refuse, and name the
+        # reason, because the next stamp after the change is committed fills it in properly.
+        if not re.fullmatch(r"[0-9a-f]{40}", current.get("commit") or "") and not args.allow_no_commit:
+            print("refusing to write %s: the tree has changes this record would hash but no commit "
+                  "holds yet, so its commit field would be empty. Commit first and stamp again, or "
+                  "pass --allow-no-commit if you deliberately want a record that names no commit."
+                  % os.path.relpath(target, ROOT), file=sys.stderr)
+            return 3
         with open_atomic(target, "w", encoding="utf-8") as fh:
             json.dump(current, fh, indent=2)
             fh.write("\n")
