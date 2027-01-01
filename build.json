@@ -1,9 +1,9 @@
 {
-  "digest": "2e1b85c712678eec",
-  "commit": "b2d306c4833de6efd16b0a7ec521dd7b96f338f9",
-  "generated": "2027-01-01T09:35:51Z",
+  "digest": "8abc85ee5b45b2d2",
+  "commit": "",
+  "generated": "2027-01-01T09:43:53Z",
   "files": {
-    "index.html": "e7ad267e10ae9b90",
+    "index.html": "2ab5b0ceb496a894",
     "./docs/CLASS-COVERAGE.md": "3f3a23e71a20e8f6",
     "./docs/charts/architecture-390.svg": "cd06237e6e209df2",
     "./docs/charts/architecture.svg": "cf5d98fa2f61fdd2",
