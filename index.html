@@ -98,6 +98,10 @@ pre .c{color:var(--accent)}pre .r{color:#8E3B1F}pre .g{color:#3F7A5C}pre .d{colo
 .stat span{display:block;margin-top:6px;font-size:var(--fs-2);color:var(--muted);letter-spacing:.02em}
 section{padding:56px 0;border-bottom:1px solid var(--rule)}
 .shot{margin:26px 0 0;border:1px solid var(--rule);border-radius:3px;background:var(--bg2);overflow:hidden}
+/* Added by script, never by the markup: a reveal that starts at zero opacity in the
+   stylesheet leaves a no-JS reader with a blank page. */
+.shot.reveal{opacity:.001;transform:translateY(10px);transition:opacity .6s ease-out,transform .6s ease-out}
+.shot.reveal.seen{opacity:1;transform:none}
 .shot picture{display:block}
 .narrowonly{display:none}
 @media(max-width:900px){.narrowonly{display:inline}}
@@ -160,6 +164,9 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:var(--fs-2);color:v
 @media(max-width:900px){.tscroll{overflow-x:visible}.tscroll table{min-width:0;width:100%}.tscroll thead{display:none}.tscroll tbody,.tscroll tr,.tscroll td{display:block;width:100%}.tscroll tr{border-bottom:1px solid var(--rule);padding:10px 0}.tscroll tr:last-child{border-bottom:none}.tscroll td{border:none;padding:4px 14px;font-size:var(--fs-3);white-space:normal}.tscroll td:before{content:attr(data-l);display:block;color:var(--muted);font-family:var(--mono);font-size:var(--fs-1);letter-spacing:.12em;text-transform:uppercase;margin-bottom:2px}}
 @media(max-width:900px){
  .wrap{padding:0 20px;grid-template-columns:1fr}
+ /* A span of eight in a one-track grid creates eight implicit tracks, which is how this
+    section resolved to eight columns at 390 while every other one collapsed. */
+ .wrap>p,.wrap>h2,.wrap>h3,.wrap>ul,.wrap>ol,.wrap>.lede{grid-column:1/-1}
  .hgrid{grid-template-columns:1fr;gap:32px;padding-top:40px;padding-bottom:36px}
  h1{font-size:var(--fs-10);letter-spacing:-.03em}
  .lede{font-size:var(--fs-5)}
@@ -610,6 +617,22 @@ python -m eval.run_eval --suite windows-benign \
 // gumpu's da65ac3 reference carries (0/0.07/0.14/0.21). A declared animation with a zero delay
 // on every element is a stagger only to something reading the stylesheet.
 (function(){
+  // A scroll-triggered reveal, which is the second half of the scroll item: an element whose
+  // computed opacity and transform change between two scroll positions and stay changed. The
+  // class is added here rather than written into the markup, so a reader without script sees
+  // the figures rather than a page of invisible blocks.
+  (function(){
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var targets = document.querySelectorAll('.shot');
+    var io = new IntersectionObserver(function (entries) {
+      for (var i = 0; i < entries.length; i++) {
+        if (entries[i].isIntersecting) { entries[i].target.classList.add('seen'); io.unobserve(entries[i].target); }
+      }
+    }, {threshold: 0.15});
+    for (var i = 0; i < targets.length; i++) { targets[i].classList.add('reveal'); io.observe(targets[i]); }
+  })();
+
   var shots = document.querySelectorAll('.shot img');
   for (var i = 0; i < shots.length; i++) shots[i].style.animationDelay = (i * 0.07).toFixed(2) + 's';
   var bar = document.getElementById('reading-progress');

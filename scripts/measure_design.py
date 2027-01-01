@@ -86,14 +86,15 @@ def main() -> int:
             problems.append("at %s the %d figures share %d distinct delay(s) (%s): a stagger a "
                             "stylesheet reader can see and a reader cannot"
                             % (width, st["count"], len(distinct), ", ".join(delays)))
+        # The sweep is printed and not judged here: this harness runs under --dump-dom with
+        # virtual time, where the page receives no scroll event at all (scrollY moves, the bar
+        # stays at zero, rAF ticks twice). scripts/measure_scroll.py drives the same page over
+        # CDP with a real scroll and is where the scroll item is decided.
         sweep = block["scroll"]
-        values = [step["scaleX"] for step in sweep]
-        print("scroll at %s: scaleX %s across the sweep; scrollY %s"
-              % (width, ", ".join("None" if v is None else "%.3f" % v for v in values),
-                 ", ".join("%s" % step.get("scrollY") for step in sweep)))
-        if any(v is None for v in values) or len({round(v, 2) for v in values}) < 3:
-            problems.append("at %s the bar does not carry the reading position: %s"
-                            % (width, values))
+        print("scroll at %s (informational; the item is judged by measure_scroll.py): scaleX %s, "
+              "scrollY %s" % (width, ", ".join("None" if step["scaleX"] is None
+                                               else "%.3f" % step["scaleX"] for step in sweep),
+                              ", ".join("%s" % step.get("scrollY") for step in sweep)))
         print("bar at %s: %s" % (width, block.get("bar")))
         print("events at %s: %d (animationstart %d), rAF ticks %d"
               % (width, block.get("event_count", 0),
