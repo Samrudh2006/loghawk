@@ -36,7 +36,10 @@ jobs:
       - name: fetch the unseen corpus
         run: python datasets/fetch.py --data datasets --only nasa
       - name: measure both runs
-        run: python scripts/measure_unseen.py --write --write-profile
+        # The slice size is pinned here rather than left to the script's default: a default that
+        # silently changes the measurement will change again, and a pinned flag turns that into a
+        # diff in this file instead of a five-fold jump in a committed record.
+        run: python scripts/measure_unseen.py --write --write-profile --profile-lines 250000
       - name: say the numbers in the run summary
         run: |
           python - <<'PY' >> "$GITHUB_STEP_SUMMARY"

@@ -161,6 +161,10 @@ def main() -> int:
         measurement["with_csic_profile"] = {
             "profile": PROFILE_NAME,
             "lines": read,
+            # The rate is a quotient, so the record states the quantity it was computed over beside
+            # it: 95.837 per 1,000 over 50,000 lines and 96.259 over 250,000 are the same rate and
+            # different measurements, and nothing in a rate alone can tell you which you have.
+            "slice_lines": read,
             "alerts": len(result.alerts),
             "incidents": len(result.incidents),
             "alerts_per_1000_events": round(1000.0 * len(result.alerts) / events, 3) if events else 0.0,
@@ -192,6 +196,7 @@ def main() -> int:
         "incidents": len(result.incidents),
         "alerts_per_1000_events": round(1000.0 * len(result.alerts) / events, 3) if events else 0.0,
         "seconds": round(seconds, 1),
+        "slice_lines": measurement.get("lines"),
         "rules_loaded": len(rules),
         "per_rule": [{"rule": rid, "alerts": n} for rid, n in per_rule.most_common()],
     }
