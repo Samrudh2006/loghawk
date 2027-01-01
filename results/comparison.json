@@ -7,7 +7,7 @@
     "sigma_rules_windows_files": 2379,
     "captures_repo": "sbousseaden/EVTX-ATTACK-SAMPLES",
     "captures_commit": "4ceed2f4706daf601c212a8f91c113dd85349a2c",
-    "loghawk_head": "e66cbf9b95fc55d6f97d2b6eac1a8d7b11d4c574",
+    "loghawk_head": "cde5ca7dbb21219b1ae6dd707249151b44c0219d",
     "measured_at": "2027-01-01 09:13 UTC (newest input commit)",
     "loghawk_rules": 73
   },

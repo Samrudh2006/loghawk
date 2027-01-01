@@ -1458,11 +1458,8 @@
       ]
     }
   ],
-  "source_commit": "e66cbf9b95fc55d6f97d2b6eac1a8d7b11d4c574",
-  "quotable": false,
-  "source_dirty": true,
-  "source_dirty_note": "uncommitted changes to: build.json, docs/ATTACK-MATRIX.md, docs/CLASS-COVERAGE.md, docs/RULE-FALSE-POSITIVES.md, docs/UNSEEN.md",
-  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "source_commit": "cde5ca7dbb21219b1ae6dd707249151b44c0219d",
+  "quotable": true,
   "rules_sha256": "246600163c60716e8e22cb65d13018a9c3da26d21a20eada4a7d9d98430029f6",
   "rules_files": 5
 }
