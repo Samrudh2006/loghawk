@@ -196,7 +196,7 @@ def main() -> int:
         "incidents": len(result.incidents),
         "alerts_per_1000_events": round(1000.0 * len(result.alerts) / events, 3) if events else 0.0,
         "seconds": round(seconds, 1),
-        "slice_lines": measurement.get("lines"),
+        "slice_lines": lines,
         "rules_loaded": len(rules),
         "per_rule": [{"rule": rid, "alerts": n} for rid, n in per_rule.most_common()],
     }
