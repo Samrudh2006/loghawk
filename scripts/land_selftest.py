@@ -95,7 +95,10 @@ def _terminate(signum, frame):
 
 
 def run(*extra):
-    done = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "land.py")]
+    # --front: the suite and the named front guards, which is where a planted fault has to
+    # stop the landing. The full sweep is what CI runs; the property proved here is that a red
+    # and a cannot-decide both refuse, and the gate says which of the two it covered.
+    done = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "land.py"), "--front"]
                           + list(extra) + ["--dry-run", "selftest", "README.md"],
                           cwd=ROOT, capture_output=True, text=True)
     return done.returncode, (done.stdout or "") + (done.stderr or "")

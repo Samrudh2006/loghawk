@@ -249,6 +249,10 @@ def main(argv=None) -> int:
                              "CI checks the tree out")
     parser.add_argument("--full", action="store_true",
                         help="also run the declared browser guards with the browser hidden")
+    parser.add_argument("--front", action="store_true",
+                        help="run the lane's front gate instead of the full one: the half a "
+                             "selftest can plant a fault in and finish, which the gate says out "
+                             "loud rather than implying it checked everything")
     parser.add_argument("--dry-run", action="store_true",
                         help="run the gate and say what would be pushed, writing nothing")
     args = parser.parse_args(argv)
@@ -295,7 +299,12 @@ def main(argv=None) -> int:
             # one never excused, which is the same fault as a stale number on a page.
             if os.path.exists(stale_file):
                 os.unlink(stale_file)
-        code, output = run_gate(tree, conf["gate"], env, failed_file, undecided_file)
+        gate = conf.get("gate_front") if args.front else conf["gate"]
+        if not gate:
+            print("REFUSED: --front was asked for and scripts/land.json declares no gate_front",
+                  file=sys.stderr)
+            return 2
+        code, output = run_gate(tree, gate, env, failed_file, undecided_file)
         if os.path.exists(failed_file) or os.path.exists(undecided_file):
             # The sweep wrote its own names, so nothing here parses a sentence. A name recovered
             # by splitting prose is a name that will one day be the wrong word - on 2027-01-01 a

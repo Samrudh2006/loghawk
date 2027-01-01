@@ -1,8 +1,8 @@
 {
-  "_note": "This lane's landing settings for scripts/land.py, adopted from soc-suite's docs/land-gate-handoff.md at 999514a. The gate is this repository's own sweep, and it carries {failed} and {undecided}: scripts/check_all.py writes the guard names to those paths, so the gate reads a list rather than a sentence. The push is a command the lane names, so this file never holds a credential - scripts/push.sh reads the token from the path in GITHUB_TOKEN_FILE.",
+  "_note": "This lane's landing settings for scripts/land.py, adopted from soc-suite's docs/land-gate-handoff.md at 999514a. The gate is scripts/land_gate.py, which cuts this repository's sweep into shards keyed to the tree: a shard that has not run against this tree is undecided, and undecided refuses. gate_front is the fast half the selftest plants its faults against - the suite and the named front guards - and the gate prints what it covers and what it leaves to the full sweep. The push is a command the lane names, so this file never holds a credential.",
   "gate": [
     "python3",
-    "scripts/check_all.py",
+    "scripts/land_gate.py",
     "--failed-file",
     "{failed}",
     "--undecided-file",
@@ -23,5 +23,14 @@
     "google-chrome-stable",
     "chrome"
   ],
-  "env": {}
+  "env": {},
+  "gate_front": [
+    "python3",
+    "scripts/land_gate.py",
+    "--front",
+    "--failed-file",
+    "{failed}",
+    "--undecided-file",
+    "{undecided}"
+  ]
 }

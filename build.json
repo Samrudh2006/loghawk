@@ -1,7 +1,9 @@
 {
-  "digest": "81f9969ec3e54adb",
+  "digest": "6b0ffeb188e642c3",
+  "commit": "2c3e93af3e75326729cb6e574eac7b4242eff5a2",
+  "generated": "2027-01-01T04:07:23Z",
   "files": {
-    "index.html": "cdd28fa66a4e53c6",
+    "index.html": "4248f267f7622dec",
     "./docs/CLASS-COVERAGE.md": "01ca5b34b77dc8d8",
     "./docs/charts/architecture-390.svg": "cd06237e6e209df2",
     "./docs/charts/architecture.svg": "691d0b6b5c51beea",
@@ -18,5 +20,5 @@
     "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
     "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
-  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and sets data-build"
+  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves"
 }

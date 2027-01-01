@@ -227,6 +227,12 @@ jobs:
         run: |
           git config user.name "Venkata Satya Samrudh Dwivedula"
           git config user.email "samrudhdwivedula12@gmail.com"
+      # The standard, from soc-suite docs/land-gate-handoff.md at 54ba4f7: a published page has
+      # to be able to name its own build, and a key-name comparison does not catch a page that
+      # renders "(b.files || []).length" when files is an object. This loads the page's own
+      # script against a stub DOM and reads what a person would meet.
+      - name: the page renders the build record it is served with
+        run: node tools/build_reader_check.js
       - name: identity, citation and asset guards
         run: |
           python scripts/check_commit_identity.py

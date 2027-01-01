@@ -13,10 +13,12 @@ data-build on the document, and any measurement records what it measured.
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
 import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -57,10 +59,22 @@ def digest() -> dict:
         hashed = content_digest(raw)
         parts[rel] = hashed.hexdigest()[:16]
         total.update(rel.encode() + b"\0" + hashed.digest())
-    return {"digest": total.hexdigest()[:16], "files": parts,
+    commit = ""
+    done = subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True,
+                          text=True)
+    if done.returncode == 0:
+        commit = done.stdout.strip()
+    # generated is when the record was written, in UTC, and it is not part of what the
+    # record asserts: --check compares the digest, the commit and the per-file hashes, and a
+    # timestamp that changed on every run would make every check red.
+    generated = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"digest": total.hexdigest()[:16], "commit": commit, "generated": generated,
+            "files": parts,
             "note": "sha256 over the content of index.html and the docs/ assets it "
                     "references, in name order, with CRLF normalised for text and binaries "
-                    "hashed raw; the page reads this file and sets data-build"}
+                    "hashed raw; the page reads this file and renders its build line. commit "
+                    "is HEAD when this record was written, and the publish job re-stamps so "
+                    "the served record names the commit whose tree it serves"}
 
 
 def main() -> int:

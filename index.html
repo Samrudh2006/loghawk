@@ -417,7 +417,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   </div>
 </div></div>
 </div>
-<div class="wrap"><div class="strip"><div><b>72</b><span>rules, 36 of them Windows</span></div><div><b>756</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>72/72</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
+<div class="wrap"><div class="strip"><div><b>72</b><span>rules, 36 of them Windows</span></div><div><b>767</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 benign events</span></div><div><b>72/72</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
   <h2 class="sr">Six mechanisms, each doing one thing</h2>
   <p class="k" aria-hidden="true">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
@@ -595,6 +595,7 @@ python -m eval.run_eval --suite windows-benign \
 })();
 </script>
 
+<p class="build-line" id="build-line" style="font:12px/1.5 ui-monospace,monospace;opacity:.7;padding:18px 24px;margin:0"></p>
 <script src="mech.js" defer></script>
 <script>setTimeout(function(){document.documentElement.classList.add("mo-done")},600)</script>
 <script>
@@ -604,6 +605,16 @@ python -m eval.run_eval --suite windows-benign \
 fetch('./build.json', {cache: 'no-store'}).then(function(r){return r.json()}).then(function(b){
   document.documentElement.setAttribute('data-build', b.digest);
   document.documentElement.setAttribute('data-build-files', Object.keys(b.files).length);
+  // The line a reader meets, in the shape the fleet standard names: "build <short>
+  // generated <when>, <n> files hashed". A record that cannot name its commit says so in
+  // words rather than rendering an empty string, and nothing here can render undefined.
+  var short = (b.commit || '').slice(0, 7);
+  var when = b.generated || 'at an unrecorded time';
+  var count = b.files ? Object.keys(b.files).length : 0;
+  var line = short ? 'build ' + short : 'build (this record names no commit)';
+  line += ' generated ' + when + ', ' + count + ' file' + (count === 1 ? '' : 's') + ' hashed';
+  var node = document.getElementById('build-line');
+  if (node) node.textContent = line;
 }).catch(function(){});
 </script>
 </body>
