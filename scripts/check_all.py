@@ -146,9 +146,33 @@ def _audit_register() -> int:
                 print("FAIL exclusion %s has no %s: an exclusion without a reason is a deletion "
                       "wearing a comment" % (name, field), file=sys.stderr)
                 failures += 1
+    # A guard that is not Python at all. tools/*.js runs only because a workflow step names it, so
+    # the register's claim stops at the language boundary: the file is in no enumeration, and if the
+    # step is dropped nothing notices. Each one has to be named by a step in a workflow.
+    steps = ""
+    workflows = os.path.join(ROOT, ".github", "workflows")
+    if os.path.isdir(workflows):
+        for name in sorted(os.listdir(workflows)):
+            if name.endswith((".yml", ".yaml")):
+                try:
+                    with open(os.path.join(workflows, name), encoding="utf-8", errors="replace") as fh:
+                        steps += fh.read()
+                except OSError:
+                    continue
+    js_guards = sorted(glob.glob(os.path.join(ROOT, "tools", "*.js")))
+    for path in js_guards:
+        base = os.path.basename(path)
+        if base not in steps:
+            print("FAIL tools/%s is a guard written in JavaScript and no workflow step names it: "
+                  "this register enumerates Python in %s, so nothing runs it and nothing notices "
+                  "when the step that did is removed. Add a step that runs it, or exclude it in "
+                  "scripts/check_all.json with the step that runs it" % (base, " and ".join(GUARD_DIRS) + "/"),
+                  file=sys.stderr)
+            failures += 1
     print("guard register: %d run, %d excluded with a reason (%d of them outside the "
-          "enumerated directories), %d on disk"
-          % (len(ran), len(skip), len(set(skip) & outside), len(on_disk)))
+          "enumerated directories), %d on disk, %d JavaScript in tools/ named by a step"
+          % (len(ran), len(skip), len(set(skip) & outside), len(on_disk),
+             len(js_guards) - sum(1 for path in js_guards if os.path.basename(path) not in steps)))
     if not ran or not on_disk:
         print("FAIL the register examined nothing: zero guards is not a pass", file=sys.stderr)
         failures += 1

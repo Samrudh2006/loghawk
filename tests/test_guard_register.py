@@ -74,6 +74,20 @@ class Register(unittest.TestCase):
             os.unlink(os.path.join(self.root, "scripts", name))
         self.assertGreater(self.audit(), 0, "zero guards passed as a register")
 
+    def test_a_javascript_guard_no_workflow_names_fails(self):
+        # The register enumerates Python; a tools/*.js guard runs only because a step names it, so
+        # dropping the step leaves it unrun and invisible.
+        self.exclusions({"scripts/check_all.py": {"reason": "it is the runner", "runs_at": "ci.yml"}})
+        self.write("tools/check_page.js", 'console.log("x")\n')
+        self.assertGreater(self.audit(), 0, "a JavaScript guard no step names passed the register")
+
+    def test_a_javascript_guard_a_workflow_names_passes(self):
+        self.exclusions({"scripts/check_all.py": {"reason": "it is the runner", "runs_at": "ci.yml"}})
+        self.write("tools/check_page.js", 'console.log("x")\n')
+        self.write(".github/workflows/ci.yml", "      - run: node tools/check_page.js\n")
+        self.assertEqual(0, self.audit())
+
+
 
 if __name__ == "__main__":
     unittest.main()

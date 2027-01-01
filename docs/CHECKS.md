@@ -498,3 +498,9 @@ nothing runs it, and it reads as coverage because the file is there.
 So a Python guard belongs in `scripts/`, never in `tools/`. `tools/` holds assets a guard or a page
 uses (`build_reader_check.js` is a Node script), and adding that directory to `GUARD_DIRS` would mean
 a future file there is executed as Python. If a guard is written in `tools/`, move it.
+
+A guard that is not Python is the same hazard in another language. `tools/*.js` cannot be in the
+sweep, which runs each file with the interpreter, so such a guard runs only because a workflow step
+names it - and dropping the step leaves it unrun with the file still there. The register therefore
+requires every `tools/*.js` to be named by a step in a workflow, and its count line prints how many
+are, so the number going to zero is visible rather than silent.
