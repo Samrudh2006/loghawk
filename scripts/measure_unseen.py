@@ -35,6 +35,8 @@ SOURCE = os.path.join(ROOT, "datasets", "raw", "nasa", "NASA_access_log_Jul95.gz
 SLICE = os.path.join("/tmp", "loghawk-unseen-nasa.log")
 LINES = 1_000_000
 OUT = os.path.join(ROOT, "eval", "unseen.json")
+# Touching this file is what asks the CI job to re-measure: the record it writes is the only
+# place the profile-loaded numbers may come from, and the job watches this path.
 
 
 def prepare() -> tuple[int, int, str]:
