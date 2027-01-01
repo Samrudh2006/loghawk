@@ -47,6 +47,7 @@ STEPS = [
                            "--format", "navigator"], "docs/attack-layer.json"),
     ("comparison", "page", [PY, "scripts/build_comparison_json.py", "--write"], None),
     ("charts", "page", [PY, "docs/build_charts.py"], None),
+    ("phone-charts", "page", [PY, "docs/build_phone_charts.py"], None),
     ("bundle", "page", [PY, "scripts/bundle_engine.py"], None),
     ("test-count", "page", [PY, "scripts/check_test_count.py", "--write"], None),
     ("figures", "page", [PY, "scripts/render_figures.py", "--write"], None),

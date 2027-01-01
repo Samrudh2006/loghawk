@@ -1,11 +1,11 @@
 {
-  "digest": "8abc85ee5b45b2d2",
-  "commit": "694fc679a7bab464ee084fa2f1d5f6a7246a19ed",
-  "generated": "2027-01-01T09:58:37Z",
+  "digest": "62f863a21ac9763f",
+  "commit": null,
+  "generated": "2027-01-01T10:41:55Z",
   "files": {
     "index.html": "2ab5b0ceb496a894",
     "./docs/CLASS-COVERAGE.md": "3f3a23e71a20e8f6",
-    "./docs/charts/architecture-390.svg": "cd06237e6e209df2",
+    "./docs/charts/architecture-390.svg": "ebd4ef334eb8711f",
     "./docs/charts/architecture.svg": "cf5d98fa2f61fdd2",
     "./docs/charts/comparison-390.svg": "421c1eda020abb52",
     "./docs/charts/comparison.svg": "ee323927fb251295",
@@ -20,5 +20,6 @@
     "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
     "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
-  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves"
+  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves; written with --allow-no-commit, so it names no commit and is not a stamp of any tree",
+  "stamped": false
 }
