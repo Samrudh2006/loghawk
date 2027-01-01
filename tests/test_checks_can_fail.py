@@ -153,5 +153,73 @@ class MetaGuard(unittest.TestCase):
             audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST = saved
 
 
+class MutationSites(unittest.TestCase):
+    """Where the fault is planted decides what a green proves.
+
+    eval/unseen.json opens with "NASA Kennedy Space Center HTTP access logs, July 1995".
+    The audit planted its fault over that 1995 - the first standalone number in the file and
+    a sentence the guard never reads - and reported a guard that passed with its evidence
+    altered. The case proved nothing; the guard was fine.
+    """
+
+    def setUp(self):
+        self.dir = tempfile.mkdtemp()
+        self.addCleanup(__import__("shutil").rmtree, self.dir, True)
+
+    def write(self, text, name="a.json"):
+        path = os.path.join(self.dir, name)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        return path
+
+    def test_a_number_inside_a_json_string_is_marked_as_prose(self):
+        text = '{"corpus": "logs from July 1995", "lines": 900000}'
+        sites = audit.number_sites(text)
+        marked = [(text[start:end], inside) for start, end, inside in sites]
+        self.assertEqual(marked, [("1995", True), ("900000", False)])
+
+    def test_the_break_lands_on_a_value_before_prose(self):
+        path = self.write('{"corpus": "logs from July 1995", "lines": 900000}')
+        self.assertTrue(audit.break_one(path))
+        with open(path, encoding="utf-8") as handle:
+            broken = handle.read()
+        self.assertIn("1995", broken, "the description was altered instead of the measurement")
+        self.assertIn(audit.SENTINEL, broken)
+
+    def test_a_value_is_altered_before_the_prose_that_precedes_it(self):
+        # A guard that reads only "lines", which is the shape measure_unseen.py --check has.
+        # The prose 1995 comes first in the file; the audit alters the value instead, so the
+        # guard is shown to reject on the first attempt rather than on a sentence.
+        path = self.write('{"corpus": "logs from July 1995", "lines": 900000}')
+        import json
+        def run():
+            with open(path, encoding="utf-8") as handle:
+                data = json.load(handle)
+            return subprocess.CompletedProcess([], 0 if data["lines"] == 900000 else 1)
+        verdict, _detail, tried = audit.rejects_every_site(path, run)
+        self.assertEqual("rejected", verdict)
+        self.assertEqual(1, tried, "the value is tried first, so one attempt is enough")
+
+    def test_a_guard_that_passes_everywhere_is_reported_after_trying_several_sites(self):
+        path = self.write('{"corpus": "logs from July 1995", "lines": 900000, "bytes": 4242}')
+        verdict, _detail, tried = audit.rejects_every_site(
+            path, lambda: subprocess.CompletedProcess([], 0), limit=3)
+        self.assertEqual("passed", verdict)
+        self.assertEqual(3, tried, "a pass has to be shown at more than the first number")
+
+    def test_a_cannot_decide_is_returned_with_its_reason(self):
+        path = self.write('{"lines": 900000}')
+        verdict, detail, _tried = audit.rejects_every_site(
+            path, lambda: subprocess.CompletedProcess([], 3, "skip the corpus is not here\n", ""))
+        self.assertEqual("cannot", verdict)
+        self.assertEqual("the corpus is not here", detail)
+
+    def test_the_artefact_is_byte_identical_after_every_attempt(self):
+        path = self.write('{"corpus": "July 1995", "lines": 900000}')
+        before = open(path, "rb").read()
+        audit.rejects_every_site(path, lambda: subprocess.CompletedProcess([], 0), limit=4)
+        self.assertEqual(before, open(path, "rb").read())
+
+
 if __name__ == "__main__":
     unittest.main()

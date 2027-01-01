@@ -32,6 +32,16 @@ jobs:
           git config user.email "samrudhdwivedula12@gmail.com"
       - name: fetch every dataset the guards read
         run: python datasets/fetch.py
+      # Six published analyses are measured against a SigmaHQ checkout, and this is the only
+      # job that can verify them: without one, score_linux.py and score_sigma.py exit 3 and
+      # the six go unread while the run says it verified what the data allows. The revision
+      # is printed because nothing under results/ records which SigmaHQ the numbers were
+      # measured with - a red here is either a rules drift or a revision drift, and the
+      # reader needs the commit to tell them apart.
+      - name: a SigmaHQ checkout, which six published analyses are measured against
+        run: |
+          git clone --quiet --depth 1 https://github.com/SigmaHQ/sigma.git /tmp/sigma
+          echo "SigmaHQ at $(git -C /tmp/sigma rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - name: the browser the two page guards need
         run: |
           (google-chrome --version || chromium --version || chromium-browser --version) 2>&1

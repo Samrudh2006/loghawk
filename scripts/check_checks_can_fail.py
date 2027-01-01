@@ -433,21 +433,105 @@ def baseline_passes(script: str) -> "tuple":
     return False, "its --check already fails on the intact artefact: %s" % tail[0][:120]
 
 
-def break_one(path: str) -> bool:
-    """Write a value the artefact cannot hold over its first standalone number.
+def number_sites(text: str) -> "List[tuple]":
+    """(start, end, inside_a_json_string) for every standalone number in a document.
 
-    False when the file has no number to break, which the caller reports as a skip rather
-    than a pass: a guard cannot be proved on an artefact that states nothing.
+    A number inside a JSON string is prose: eval/unseen.json opens with
+    "NASA Kennedy Space Center HTTP access logs, July 1995", and that 1995 is the first
+    standalone number in the file. Altering it proved nothing, because the guard reads the
+    measurement and never the description - the audit reported a guard that passed with its
+    evidence altered when the evidence it altered was a sentence.
+    """
+    try:
+        json.loads(text)
+        structured = True
+    except (ValueError, TypeError):
+        structured = False
+    sites = []
+    in_string = False
+    escaped = False
+    position = 0
+    for match in NUMBER.finditer(text):
+        if structured:
+            for character in text[position:match.start()]:
+                if escaped:
+                    escaped = False
+                elif character == "\\":
+                    escaped = True
+                elif character == '"':
+                    in_string = not in_string
+            position = match.start()
+        sites.append((match.start(), match.end(), in_string))
+    return sites
+
+
+def break_at(path: str, site: "tuple") -> bool:
+    """Write the sentinel over one number. False when that number is already the sentinel."""
+    text = open(path, encoding="utf-8").read()
+    start, end, _inside = site
+    if text[start:end] == SENTINEL:
+        return False
+    write_text(path, text[:start] + SENTINEL + text[end:])
+    return True
+
+
+def break_one(path: str) -> bool:
+    """Write a value the artefact cannot hold over a number the guard is likely to read.
+
+    A number that is a JSON value comes first, because that is the measurement; prose comes
+    last, and is only used when the artefact states nothing else. False when the file has no
+    number to break, which the caller reports as a skip rather than a pass: a guard cannot
+    be proved on an artefact that states nothing.
     """
     text = open(path, encoding="utf-8").read()
-    match = NUMBER.search(text)
-    if not match:
-        return False
-    if match.group(1) == SENTINEL:
-        return False
-    changed = text[: match.start()] + SENTINEL + text[match.end():]
-    write_text(path, changed)
-    return True
+    sites = number_sites(text)
+    ordered = [site for site in sites if not site[2]] + [site for site in sites if site[2]]
+    for site in ordered:
+        if break_at(path, site):
+            return True
+    return False
+
+
+def rejects_every_site(path: str, run, limit: int = 4) -> "tuple":
+    """('rejected'|'passed'|'cannot', detail, sites_tried) for one artefact.
+
+    A guard that passes on the first alteration has not been shown to read that number, so a
+    pass moves to the next site: values before prose, and up to `limit` of them. Only a guard
+    that passes on every site it can reach is reported as one that cannot fail, and the count
+    comes back with the verdict because a case proved on the fourth site is weaker than one
+    proved on the first.
+
+    The file is restored byte-exactly after every attempt, so an interrupted run leaves no
+    site holding the sentinel.
+    """
+    raw = open(path, "rb").read()
+    original = raw.decode("utf-8")
+    before = hashlib.sha256(raw).hexdigest()
+    sites = number_sites(original)
+    ordered = [site for site in sites if not site[2]] + [site for site in sites if site[2]]
+    tried = 0
+    try:
+        for site in ordered[:limit]:
+            if not break_at(path, site):
+                continue
+            tried += 1
+            run_result = run()
+            with open_atomic(path, "wb") as handle:
+                handle.write(raw)
+            if hashlib.sha256(open(path, "rb").read()).hexdigest() != before:
+                raise SystemExit("FAIL restore of %s did not reproduce the file" % path)
+            if run_result.returncode == 3:
+                reason = ""
+                for line in (run_result.stdout or "").splitlines():
+                    if line.startswith("skip "):
+                        reason = line[len("skip "):].strip()
+                return "cannot", reason or "exited 3 without saying what is missing", tried
+            if run_result.returncode != 0:
+                return "rejected", "", tried
+    finally:
+        with open_atomic(path, "wb") as handle:
+            handle.write(raw)
+    return "passed", "", tried
 
 
 def _terminate(signum, frame):
@@ -596,53 +680,49 @@ def main() -> int:
             copy = os.path.join(workdir, os.path.basename(artefact))
             try:
                 shutil.copyfile(path, copy)
-                if not break_one(copy):
-                    skipped.append("%s (%s has no number to break)" % (script, artefact))
-                    continue
-                run = subprocess.run([sys.executable, script, "--check", flag, copy],
-                                     cwd=ROOT, capture_output=True, text=True)
-                if run.returncode == 3:
-                    reason = ""
-                    for line in (run.stdout or "").splitlines():
-                        if line.startswith("skip "):
-                            reason = line[len("skip "):].strip()
-                    if not reason:
-                        weak.append("%s --check exited 3 without saying what is missing" % script)
-                    else:
-                        skipped.append("%s (%s)" % (script, reason))
+                verdict, detail, tried = rejects_every_site(
+                    copy, lambda: subprocess.run([sys.executable, script, "--check", flag, copy],
+                                                 cwd=ROOT, capture_output=True, text=True))
+                if verdict == "cannot":
+                    skipped.append("%s (%s)" % (script, detail) if detail
+                                   else "%s --check exited 3 without saying what is missing"
+                                   % script)
                     continue
                 checked += 1
                 on_copy += 1
-                if run.returncode == 0:
-                    weak.append("%s --check passed with a copy of %s altered"
-                                % (script, artefact))
+                if tried > 1 and verdict == "rejected":
+                    print("note %s rejects a copy of %s altered, but only at site %d of %d: "
+                          "the first number in that file is one the guard does not read"
+                          % (script, artefact, tried, tried))
+                if verdict == "passed":
+                    weak.append("%s --check passed with a copy of %s altered at %d different "
+                                "site(s), so it reads none of them" % (script, artefact, tried))
             finally:
                 shutil.rmtree(workdir, ignore_errors=True)
             continue
         backup(artefact, raw)
         try:
-            if not break_one(path):
-                skipped.append("%s (%s has no number to break)" % (script, artefact))
-                continue
-            run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
-                                 capture_output=True, text=True)
-            if run.returncode == 3:
+            verdict, detail, tried = rejects_every_site(
+                path, lambda: subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
+                                             capture_output=True, text=True))
+            if verdict == "cannot":
                 # a guard that could not examine anything is not a guard that refused a
                 # broken artefact; counting it as one is the silent pass this audit exists
                 # to catch
-                reason = ""
-                for line in (run.stdout or "").splitlines():
-                    if line.startswith("skip "):
-                        reason = line[len("skip "):].strip()
-                if not reason:
+                if not detail:
                     weak.append("%s --check exited 3 without saying what is missing, so a "
                                 "skip cannot be told from a guard that stopped working" % script)
                 else:
-                    skipped.append("%s (%s)" % (script, reason))
+                    skipped.append("%s (%s)" % (script, detail))
                 continue
             checked += 1
-            if run.returncode == 0:
-                weak.append("%s --check passed with %s altered" % (script, artefact))
+            if tried > 1 and verdict == "rejected":
+                print("note %s rejects %s altered, but only at site %d of %d: the first "
+                      "number in that file is one the guard does not read"
+                      % (script, artefact, tried, tried))
+            if verdict == "passed":
+                weak.append("%s --check passed with %s altered at %d different site(s), so it "
+                            "reads none of them" % (script, artefact, tried))
         finally:
             # Bytes back, and verified as bytes: a text write would restore the content
             # and change the line endings, which is the fault this restore exists to avoid.
