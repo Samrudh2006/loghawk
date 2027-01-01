@@ -18,12 +18,27 @@
 
   function tracks(doc) {
     // Per element, not per class name: two elements sharing a class are two sections, and a
-    // maximum over them hides the one that is wrong.
+    // maximum over them hides the one that is wrong. Two facts per section, because either
+    // alone lies: the resolved track count, and where the children actually sit. A one-track
+    // template whose children are placed somewhere else is a page that reads collapsed and
+    // does not look it - and a track count cannot see that.
     return [].map.call(doc.querySelectorAll('.wrap'), function (el, i) {
       var style = getComputedStyle(el);
       var cols = (style.gridTemplateColumns || '').trim();
+      var starts = {}, lefts = {};
+      for (var k = 0; k < el.children.length; k++) {
+        var child = el.children[k], cs = getComputedStyle(child);
+        if (cs.display === 'none') continue;
+        starts[cs.gridColumnStart] = 1;
+        // A clipped element - a screen-reader heading is one pixel wide and one pixel out of
+        // place - is not a column. Counting it is how a correct page reads as two columns.
+        var rect = child.getBoundingClientRect();
+        if (cs.position === 'absolute' || rect.width <= 2) continue;
+        lefts[Math.round(rect.left)] = 1;
+      }
       return { i: i, cls: (el.className || '').trim() || 'wrap', display: style.display,
                tracks: cols && cols !== 'none' ? cols.split(/\s+/).length : 0,
+               starts: Object.keys(starts).length, lefts: Object.keys(lefts).length,
                text: (el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
     });
   }

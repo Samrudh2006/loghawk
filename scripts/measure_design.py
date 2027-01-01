@@ -63,8 +63,10 @@ def main() -> int:
         want = 12 if width == "1440" else 1
         grids = [row for row in block["tracks"] if row["display"] == "grid"]
         others = [row for row in block["tracks"] if row["display"] != "grid"]
-        print("grid at %s: %s" % (width, ", ".join("#%d %s(%s)=%d" % (row["i"], row["cls"], row["display"],
-                                                                     row["tracks"]) for row in grids)))
+        print("grid at %s: %s" % (width, ", ".join(
+            "#%d %s(%s)=%d tracks, children in %d column start(s) and %d x-position(s)"
+            % (row["i"], row["cls"], row["display"], row["tracks"], row["starts"], row["lefts"])
+            for row in grids)))
         if others:
             print("            not grid containers, so not section grids: %s"
                   % ", ".join("%s(%s)" % (row["cls"], row["display"]) for row in others))
@@ -75,6 +77,14 @@ def main() -> int:
                                                       % (row["i"], row["cls"], row["tracks"],
                                                          row.get("text", ""))
                                                       for row in wrong)))
+        # The other half: the template can say collapsed while the children sit elsewhere.
+        spread = [row for row in grids if row["starts"] > 1 or row["lefts"] > 1]
+        if spread:
+            problems.append("at %s a section's children are placed in more than one column: %s"
+                            % (width, "; ".join("#%d %s (%d start(s), %d x-position(s)) %r"
+                                                % (row["i"], row["cls"], row["starts"],
+                                                   row["lefts"], row.get("text", ""))
+                                                for row in spread)))
         if not grids:
             problems.append("at %s no section is a grid container at all" % width)
         st = block["stagger"]
