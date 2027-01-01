@@ -442,7 +442,7 @@ kbd { font-family:var(--mono); font-size:var(--f-xs); background:var(--panel-3);
   <div id="results" style="display:none">
     <div id="noAlerts" class="state ok" style="display:none">
       <h4>No alerts in this capture</h4>
-      <p id="noAlertsText">The engine parsed the input and nothing matched a rule. That is the expected result for clean traffic, and it is the same answer the queue would give at any volume.</p>
+      <p id="noAlertsText">The engine parsed the input and no rule fired. Whether that means quiet traffic or traffic under a rule&rsquo;s bar is what this line reports: it names the nearest threshold rule, what it counted and what it needed.</p>
     </div>
     <div class="kpis" id="kpis"></div>
     <div class="grid">
@@ -710,8 +710,18 @@ def loghawk_run(text, fmt, filename):
         payload = incident.to_dict()
         payload["ticket_md"] = tickets.render_markdown(incident)
         incidents.append(payload)
+    # A run with no alerts answers "did anything match", not "is this traffic clean". The nearest
+    # threshold rule is what tells a reader which of the two they are looking at: nine failed logins
+    # over eight minutes never fills an eight-in-300s window, and calling that clean traffic is a
+    # claim the engine cannot support.
+    near = []
+    if not result.alerts:
+        from loghawk.nearmiss import near_misses
+        near = near_misses(parse_file(path, fmt=fmt), rules,
+                           fired=[], limit=3)
     return json.dumps({
         "stats": result.stats(),
+        "near": near,
         "alerts": [a.to_dict() for a in result.alerts],
         "incidents": incidents,
         "rules": len(rules),
@@ -830,6 +840,26 @@ function visibleIncidents() {
   return list;
 }
 
+// A silent run is not a clean run. The engine knows only that nothing matched, and the nearest
+// threshold rule says how close the capture came and what it would have taken to fire - which is
+// the difference between "your traffic is fine" and "your traffic did not reach this rule's bar".
+function noAlertsSentence(run) {
+  const head = "The engine parsed " + run.stats.events.toLocaleString() + " events from " +
+    run.filename + " and no rule fired.";
+  const near = (run.near || [])[0];
+  if (!near) {
+    return head + " Nothing came within reach of a threshold rule either, which is a measurement of " +
+      "this capture and not a statement that the traffic is clean.";
+  }
+  const what = near.group_by && near.group_by.length && near.group
+    ? " from " + near.group.split("|")[0]
+    : "";
+  const unit = near.group_by && near.group_by.length ? " matching events" : " matches";
+  return head + " The closest was " + near.rule + " (" + near.title + "): it counted " + near.closest +
+    what + " inside " + near.window + "s and needs " + near.threshold + unit + ", so it stayed silent - " +
+    near.gap + " short of firing. That is not a clean capture, it is a capture under the bar.";
+}
+
 function render() {
   const run = state.run;
   $("emptyState").style.display = run ? "none" : "";
@@ -839,9 +869,7 @@ function render() {
     "The engine is ready in this tab. Drop a log file above, paste lines, or load a sample capture to see the queue fill in.";
   $("noAlerts").style.display = run.alerts.length ? "none" : "";
   if (!run.alerts.length) {
-    $("noAlertsText").textContent = "The engine parsed " + run.stats.events.toLocaleString() +
-      " events from " + run.filename + " and nothing matched a rule. That is the expected result for clean traffic, " +
-      "and it is the same answer the queue gives at any volume.";
+    $("noAlertsText").textContent = noAlertsSentence(run);
   }
   const incidents = run.incidents;
   const fpCount = incidents.filter((i) => decision(i.incident_id).fp).length;
