@@ -92,7 +92,16 @@ def _refuse_baseline(rule) -> None:
 
 
 def to_sigma(rule) -> str:
-    """Render a rule as a Sigma document."""
+    """Render a rule as a Sigma document.
+
+    The field names and their order are mirrored by netram's stub exporter
+    (tools/sigma_stub.py in Samrudh2006/netram, a Sigma stub with no findings behind it), which
+    copied this shape rather than inventing a second one. Change one and change the other, or the
+    two exporters drift into two formats that both claim to be Sigma. The three places they
+    deliberately differ are documented there: selection of event fields versus keywords, level from
+    a measured severity versus a fixed low, and tags omitted when a rule maps to no technique
+    versus always exactly one.
+    """
     _refuse_baseline(rule)
     sources = getattr(rule, "sources", None) or getattr(rule, "source", None) or ["windows"]
     if isinstance(sources, str):
