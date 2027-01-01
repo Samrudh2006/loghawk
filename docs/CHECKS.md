@@ -488,3 +488,13 @@ guard's output, so a reason indented on a second line reaches the reader as
 `check_test_count_delta.py (exit 1): ` with nothing after the colon - the one place the
 explanation needed to be read is the place it was missing. Numbers, what is wanted, and the
 shape accepted go on the FAIL line itself.
+
+## Where a guard lives decides whether it runs
+
+The sweep enumerates `scripts/` and `bench/` and runs each file it finds with the interpreter, so a
+guard inside either directory is run the moment it exists. A guard anywhere else is in no register:
+nothing runs it, and it reads as coverage because the file is there.
+
+So a Python guard belongs in `scripts/`, never in `tools/`. `tools/` holds assets a guard or a page
+uses (`build_reader_check.js` is a Node script), and adding that directory to `GUARD_DIRS` would mean
+a future file there is executed as Python. If a guard is written in `tools/`, move it.
