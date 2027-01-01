@@ -264,7 +264,24 @@ def _heal_killed_audit() -> None:
         print("note restored %s, left altered by a killed audit" % artefact)
 
 
-def run_all(verbose: bool = True, start=None, end=None) -> int:
+def run_all(verbose: bool = True, start=None, end=None, failed_file: str = "",
+            undecided_file: str = "") -> int:
+    # The names, not the prose. A landing gate that reads a guard's name out of a sentence
+    # will one day take a word from the middle of it: on 2027-01-01 a gate took "the test
+    # suite" for "the" and deferred a red suite. These lists are written for that gate.
+    failed_names, undecided_names = [], []
+
+    def write_names():
+        for path, names in ((failed_file, failed_names), (undecided_file, undecided_names)):
+            if not path:
+                continue
+            # Atomic: a landing gate reading this file while it is being written would
+            # otherwise see half a name, and a half name excuses nothing and blocks
+            # everything.
+            with open_atomic(path, "w", encoding="utf-8") as handle:
+                for name in names:
+                    handle.write(name + "\n")
+
     failures = 0
     passed = 0
     skipped = 0
@@ -286,15 +303,18 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            undecided_names.append(name)
             continue
         reason = _skip_reason(result)
         if reason is not None:
             skipped += 1
+            undecided_names.append(name)
             print("skip %s  %s" % (name, reason))
             continue
         if result.returncode != 0:
             failures += 1
             guard_failures += 1
+            failed_names.append(name)
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
@@ -311,6 +331,7 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
         print("partial run: guards %s..%s of %d. The floor and the test suite are not "
               "checked on a slice; run without --from/--to for the gate."
               % (start or 0, end if end is not None else len(enumerated), len(enumerated)))
+        write_names()
         return 1 if (guard_failures or register_failures) else 0
     tests = subprocess.run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
                            cwd=ROOT, capture_output=True, text=True)
@@ -323,13 +344,16 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
     total = sum(counts.values())
     if "No module named pytest" in (tests.stderr or "") or tests.returncode == 4:
         failures += 1
+        failed_names.append("the test suite")
         print("FAIL the test suite  pytest is not installed, and pytest is what CI runs,"
               " so the suite cannot be counted here", file=sys.stderr)
     elif tests.returncode == 5 or "no tests ran" in summary:
         failures += 1
+        failed_names.append("the test suite")
         print("FAIL the test suite  0 tests (pytest)", file=sys.stderr)
     elif tests.returncode != 0:
         failures += 1
+        failed_names.append("the test suite")
         print("FAIL the test suite  %d tests (pytest), %d failed"
               % (total, counts.get("failed", 0)), file=sys.stderr)
         for line in (tests.stdout or "").strip().splitlines()[-8:]:
@@ -373,8 +397,10 @@ def run_all(verbose: bool = True, start=None, end=None) -> int:
               "A skip is for a corpus or a library this machine does not have, not for a "
               "guard that stopped working" % (passed, run_floor, skipped), file=sys.stderr)
     if failures:
+        write_names()
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1
+    write_names()
     print("\nall guards pass")
     return 0
 
@@ -515,6 +541,12 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--failed-file", default="",
+                        help="write the names of the guards that failed here, one per line, for "
+                             "the landing gate: a gate that parses a sentence for a name will one "
+                             "day take the wrong word")
+    parser.add_argument("--undecided-file", default="",
+                        help="write the names of the guards that could not decide here")
     parser.add_argument("--from", dest="start", type=int, default=None,
                         help="first guard index to run (0-based), for a slice that fits in one call")
     parser.add_argument("--to", dest="end", type=int, default=None,
@@ -523,7 +555,8 @@ def main(argv=None) -> int:
     if args.self_test:
         return self_test()
     undo_a_killed_audit()
-    return run_all(verbose=not args.quiet, start=args.start, end=args.end)
+    return run_all(verbose=not args.quiet, start=args.start, end=args.end,
+                   failed_file=args.failed_file, undecided_file=args.undecided_file)
 
 
 if __name__ == "__main__":

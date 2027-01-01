@@ -1,0 +1,27 @@
+{
+  "_note": "This lane's landing settings for scripts/land.py, adopted from soc-suite's docs/land-gate-handoff.md at 999514a. The gate is this repository's own sweep, and it carries {failed} and {undecided}: scripts/check_all.py writes the guard names to those paths, so the gate reads a list rather than a sentence. The push is a command the lane names, so this file never holds a credential - scripts/push.sh reads the token from the path in GITHUB_TOKEN_FILE.",
+  "gate": [
+    "python3",
+    "scripts/check_all.py",
+    "--failed-file",
+    "{failed}",
+    "--undecided-file",
+    "{undecided}"
+  ],
+  "skip": "scripts/land_skip.json",
+  "push": [
+    "sh",
+    "scripts/push.sh",
+    "{root}"
+  ],
+  "push_env": {},
+  "browser_guards": [],
+  "hidden_binaries": [
+    "chromium",
+    "chromium-browser",
+    "google-chrome",
+    "google-chrome-stable",
+    "chrome"
+  ],
+  "env": {}
+}
