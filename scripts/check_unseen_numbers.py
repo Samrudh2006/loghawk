@@ -69,6 +69,20 @@ def main() -> int:
                 counts.add("{:,}".format(value))
 
     failures, checks = [], 0
+    # A required number that is null is a defect even when every page still agrees with every other
+    # page: slice_lines was written as None by a `get` with the wrong scope and the suite stayed
+    # green around it. The rate is a quotient, so the quantity it was computed over must be a number.
+    for name, block in (("eval/unseen.json", data), ("with_csic_profile", profile)):
+        for key in ("slice_lines", "alerts_per_1000_events"):
+            if key not in block:
+                continue
+            value = block.get(key)
+            checks += 1
+            number = isinstance(value, (int, float)) and not isinstance(value, bool)
+            whole = key != "slice_lines" or isinstance(value, int)
+            if not number or not whole or value <= 0:
+                failures.append("%s states %s as %r; a measured quantity has to be a positive number"
+                                % (name, key, value))
     for rel in PUBLISHED:
         path = os.path.join(ROOT, rel)
         if not os.path.exists(path):
