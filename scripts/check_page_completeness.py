@@ -44,6 +44,7 @@ HARNESSES = {
     "dbg3.html": "screenshot harness: iframes index.html at two widths",
     "imb.html": "screenshot harness: a grid of index.html at two widths",
     "scripts/measure-page.html": "measurement harness: reports text metrics, not served",
+    "scripts/design-page.html": "measurement harness: reports layout metrics, not served",
     "scripts/mp-imb.html": "measurement harness: reports text metrics, not served",
 }
 

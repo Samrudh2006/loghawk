@@ -25,6 +25,10 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from loghawk.atomic_io import open_atomic  # noqa: E402  (the step below writes its stdout
+# to a file, and this script is the only place that does it; without the import the run died
+# with a NameError after the sixth step and every artefact after it stayed stale)
 PY = sys.executable
 
 # (name, group, argv, stdout target relative to ROOT or None)

@@ -6,7 +6,7 @@
     "layer": "4.5"
   },
   "domain": "enterprise-attack",
-  "description": "72 rules across 44 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
+  "description": "73 rules across 44 ATT&CK techniques. The score is how many rules stand behind a technique, not how good they are: the per-rule false-positive count is measured on 1,026,289 benign events and published in eval/RESULTS.md.",
   "techniques": [
     {
       "techniqueID": "T1003.001",
@@ -291,8 +291,8 @@
     {
       "techniqueID": "T1548.003",
       "tactic": "Privilege Escalation",
-      "score": 1,
-      "comment": "LH-LNX-002 Shell spawned through sudo",
+      "score": 2,
+      "comment": "LH-LNX-002 Shell spawned through sudo; LH-LNX-008 Capability escalation granted through sudo setcap",
       "enabled": true,
       "showSubtechniques": true
     },

@@ -22,18 +22,18 @@ on unseen real traffic**, not detection quality.
 | Rules loaded | 73 |
 | Alerts | 46 |
 | **Alerts per 1,000 events** | **0.046** |
-| Wall time | 42.1 s |
+| Wall time | 30.9 s |
 | Input sha256 | `ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa` |
 
 That is roughly one alert per 21739 requests on a 1995 web server's ordinary
-traffic, from the same rules that score 1.0000 precision on CSIC.  LH-WEB-006 accounts for 41 of them. That run loads no request profile, so the rules that read one are off. Pass `--profile rules/request-profile.json`, the profile this repository ships, and the same corpus raises **95.837 alerts per 1,000 events** over its first 50,000 requests (4,782 alerts), 4,762 of them LH-WEB-015 and 20 of them LH-WEB-016: a profile is a vocabulary for one application, and pointing it at another application's traffic is what the opt-in is for.
+traffic, from the same rules that score 1.0000 precision on CSIC.  LH-WEB-006 accounts for 41 of them.
 
 The alerts that do fire are listed by rule in `eval/unseen.json`.
 
 Two different facts live in that table and this sentence, and they are stated apart
 on purpose. The table's rule count is the set the repository carries today, which is
 what a reader checking this page against the rules expects; the measurement itself
-was taken with 72 rules. A rule added since then is not part of
+was taken with 73 rules. A rule added since then is not part of
 what this run measured, and saying so in words is more honest than letting one number
 mean both things at once - which is what a single cell did until it made two guards
 demand different values for the same line.

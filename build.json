@@ -1,12 +1,12 @@
 {
-  "digest": "e370cb03bdef2fe5",
+  "digest": "de83a8163d642d8d",
   "commit": "",
-  "generated": "2027-01-01T09:16:37Z",
+  "generated": "2027-01-01T09:25:09Z",
   "files": {
     "index.html": "6fd1d6d1cdee6381",
-    "./docs/CLASS-COVERAGE.md": "01ca5b34b77dc8d8",
+    "./docs/CLASS-COVERAGE.md": "3f3a23e71a20e8f6",
     "./docs/charts/architecture-390.svg": "cd06237e6e209df2",
-    "./docs/charts/architecture.svg": "691d0b6b5c51beea",
+    "./docs/charts/architecture.svg": "cf5d98fa2f61fdd2",
     "./docs/charts/comparison-390.svg": "421c1eda020abb52",
     "./docs/charts/comparison.svg": "ee323927fb251295",
     "./docs/charts/payload-recall-390.svg": "fea1f2bcaf33e2ab",

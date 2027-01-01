@@ -22,7 +22,7 @@ corpus.
 
 34 alerts over 1,026,289 events is 0.03 per 1,000, and 25 of the 36 rules stayed completely silent on ordinary activity.
 
-69 of the 72 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
+70 of the 73 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
 
 No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appears in the downloaded captures; `LH-LNX-004` - no cron line appears in the downloaded captures; `LH-WEB-010` - the CSIC attack set contains no format-string or oversized-parameter probe.
 
@@ -94,7 +94,7 @@ No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appear
 | LH-WEB-022 | Redirect parameter pointed off-site | 0 | 0 | - |
 | LH-WEB-023 | Authentication bypass: setup endpoint or path-parameter bypass | 0 | 0 | - |
 
-## Not measured here: 12 rules with no benign corpus
+## Not measured here: 13 rules with no benign corpus
 
 There is no public benign corpus for these log sources in this repository, so
 their false-positive rate is unknown rather than zero. Each rule still carries the
@@ -114,6 +114,7 @@ note its author wrote about what would make it fire wrongly.
 | LH-LNX-004 | Cron job that fetches or runs from a temporary path | syslog | housekeeping scripts that live in /tmp by design |
 | LH-LNX-005 | New local user added | syslog | onboarding automation |
 | LH-LNX-007 | Host enumeration burst from one parent | auditd | - |
+| LH-LNX-008 | Capability escalation granted through sudo setcap | auditd | an administrator granting a capability to a packaged binary on purpose |
 
 ## The SSH rules on a real host's auth.log: 220 alerts, 2 from an address that also authenticated
 

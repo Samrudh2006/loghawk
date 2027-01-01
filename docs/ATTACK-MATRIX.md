@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 44 techniques across 72 rules
+## Covered: 44 techniques across 73 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ makes no claim about data sources it cannot parse.
 | [T1547.001](https://attack.mitre.org/techniques/T1547/001/) | Persistence | LH-WIN-031 | not in the tuned set |
 | [T1548](https://attack.mitre.org/techniques/T1548/) | Privilege Escalation | LH-WEB-023 | not in the tuned set |
 | [T1548.002](https://attack.mitre.org/techniques/T1548/002/) | Privilege Escalation | LH-WIN-034 | yes |
-| [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Privilege Escalation | LH-LNX-002 | not in the tuned set |
+| [T1548.003](https://attack.mitre.org/techniques/T1548/003/) | Privilege Escalation | LH-LNX-002, LH-LNX-008 | not in the tuned set |
 | [T1553.004](https://attack.mitre.org/techniques/T1553/004/) | Defense Evasion | LH-WIN-032 | yes |
 | [T1558.003](https://attack.mitre.org/techniques/T1558/003/) | Credential Access | LH-WIN-014 | yes |
 | [T1564.003](https://attack.mitre.org/techniques/T1564/003/) | Defense Evasion | LH-WIN-016 | not in the tuned set |
@@ -113,7 +113,7 @@ column says whether any rule attributed an alert to that technique.
 - T1490 (Inhibit System Recovery): rule LH-WIN-029, LH-WIN-030, no public capture in the tuned suite.
 - T1547.001 (Boot or Logon Autostart Execution: Registry Run Keys / Startup Folder): rule LH-WIN-031, no public capture in the tuned suite.
 - T1548 (Abuse Elevation Control Mechanism): rule LH-WEB-023, no public capture in the tuned suite.
-- T1548.003 (Abuse Elevation Control Mechanism: Sudo and Sudo Caching): rule LH-LNX-002, no public capture in the tuned suite.
+- T1548.003 (Abuse Elevation Control Mechanism: Sudo and Sudo Caching): rule LH-LNX-002, LH-LNX-008, no public capture in the tuned suite.
 - T1564.003 (Hide Artifacts: Hidden Window): rule LH-WIN-016, no public capture in the tuned suite.
 - T1564.004 (Hide Artifacts: NTFS File Attributes): rule LH-WIN-025, no public capture in the tuned suite.
 - T1569.002 (System Services: Service Execution): rule LH-WIN-035, no public capture in the tuned suite.
