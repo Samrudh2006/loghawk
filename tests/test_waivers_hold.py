@@ -38,6 +38,9 @@ CALLERS = {
     # rather than re-running the 85-second measurement, so the proof is the file it
     # reads, not the script it does not run.
     "scripts/measure_unseen.py": [("scripts/check_unseen_numbers.py", "eval/unseen.json")],
+    # commit.sh runs the repair between staging and check_staged, by path, which the static
+    # scan cannot see; the proof is the line in that script that runs it.
+    "scripts/index_repair.py": [("scripts/commit.sh", "scripts/index_repair.py")],
     "scripts/check_test_count.py": [],
     "scripts/check_all.py": [],
     # The three benches are waived for the opposite reason: their --check
