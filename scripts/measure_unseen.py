@@ -195,6 +195,22 @@ def main() -> int:
         "rules_loaded": len(rules),
         "per_rule": [{"rule": rid, "alerts": n} for rid, n in per_rule.most_common()],
     }
+    # A plain --write recomputes only the profile-less run. If the committed file also carries the
+    # profile-loaded measurement, writing this would delete a number the pages quote - which is
+    # exactly what happened once: the regeneration path called --write, the block vanished, and
+    # index.html went on printing 4,762 alerts and 95.837 per 1,000 from a record that no longer
+    # held them. Refuse, and say which flag recomputes it.
+    if os.path.exists(OUT) and not args.write_profile:
+        try:
+            with open(OUT, encoding="utf-8") as fh:
+                previous = json.load(fh)
+        except (OSError, ValueError):
+            previous = {}
+        if previous.get("with_csic_profile") and "with_csic_profile" not in measurement:
+            print("refusing to write %s: the committed file carries the profile-loaded measurement "
+                  "(with_csic_profile) and this run would drop it. Pass --write-profile to "
+                  "recompute both." % os.path.relpath(OUT, ROOT), file=sys.stderr)
+            return 1
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open_atomic(OUT, "w", encoding="utf-8") as fh:
         json.dump(measurement, fh, indent=2)

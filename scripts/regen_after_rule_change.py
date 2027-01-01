@@ -35,7 +35,7 @@ PY = sys.executable
 STEPS = [
     ("measurement", "measurement", [PY, "-m", "eval.run_eval", "--suite", "assemble"], None),
     ("sigma-scoring", "measurement", [PY, "scripts/render_sigma_scoring.py", "--write"], None),
-    ("unseen", "measurement", [PY, "scripts/measure_unseen.py", "--write"], None),
+    ("unseen", "measurement", [PY, "scripts/measure_unseen.py", "--write", "--write-profile"], None),
     ("unseen-page", "page", [PY, "scripts/build_unseen_page.py", "--write"], None),
     ("attack-matrix", "page", [PY, "scripts/build_attack_matrix.py", "--write"], None),
     ("class-coverage", "page", [PY, "scripts/build_class_coverage.py", "--write"], None),
