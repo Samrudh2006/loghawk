@@ -233,6 +233,12 @@ jobs:
       # script against a stub DOM and reads what a person would meet.
       - name: the page renders the build record it is served with
         run: node tools/build_reader_check.js
+      # A check that reads the repository cannot see a hosting rule: gumpu's control fetched a
+      # committed file that GitHub Pages refused to serve, and every tree check passed. This
+      # fetches every path the page asks for at runtime from the deployed site. Exit 3 when the
+      # site cannot be reached, so a network blip is undecided rather than a red.
+      - name: the deployed site serves every file the page fetches
+        run: python scripts/check_served_files.py
       - name: identity, citation and asset guards
         run: |
           python scripts/check_commit_identity.py
