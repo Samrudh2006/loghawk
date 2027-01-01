@@ -40,6 +40,13 @@ if [ -z "$intends" ]; then
 fi
 
 python3 scripts/check_commit_identity.py --staged-identity || exit 1
+# Make the staging true before asking whether it is: git add skips a file whose stat the index
+# remembers (this box sets core.checkStat=false) and skips an assume-unchanged path whatever its
+# bytes are, so check_staged could refuse work the lane did stage - and a lane refused here
+# commits by hand. index_repair compares the index blob with the hash of the bytes on disk and
+# stages what differs, so a refusal below means the repair failed, not that the lane should retry.
+python3 scripts/index_repair.py || exit 1
+intends=$(git diff --cached --name-only)
 # shellcheck disable=SC2086
 python3 scripts/check_staged.py --intends $intends || exit 1
 
