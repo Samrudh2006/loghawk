@@ -65,6 +65,11 @@ def _best_distinct(items, window: int) -> int:
     return best
 
 
+def _best_prefix(items) -> int:
+    """The largest number of prior matching events seen before a single later one."""
+    return max(0, len(items) - 1)
+
+
 def near_misses(events: Iterable[Event], rules: Sequence[Any], fired: Sequence[str] = (),
                 limit: int = 3) -> List[Dict[str, Any]]:
     """The threshold rules this capture came closest to firing, nearest first.
@@ -107,13 +112,24 @@ def near_misses(events: Iterable[Event], rules: Sequence[Any], fired: Sequence[s
                 count = _best_distinct(items, int(rule.window))
             if count > best:
                 best_group, best = group, count
+        follows = bool(getattr(rule, "follows", None))
+        if follows:
+            # A follows rule reads a sequence: how many prior matching events stood before the one
+            # that would complete it. It has no window, so reporting a window count for it would
+            # describe a mechanism the rule does not implement.
+            best = 0
+            for group, items in groups.items():
+                count = _best_prefix(items)
+                if count > best:
+                    best_group, best = group, count
         found.append({
+            "follows": follows,
             "rule": rule.id,
             "title": rule.title,
             "matched": seen,
             "closest": best,
             "threshold": rule.threshold,
-            "window": rule.window,
+            "window": None if follows else rule.window,
             "group_by": list(rule.group_by or []),
             "group": best_group,
             "gap": rule.threshold - best,

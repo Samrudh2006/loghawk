@@ -54,6 +54,28 @@ class NearMisses(unittest.TestCase):
         self.assertNotIn("LH-AUTH-002", [row["rule"] for row in rows],
                          "a rule that fired was reported as a near miss")
 
+    def test_a_follows_rule_is_described_as_a_sequence_not_a_window(self):
+        accepted = "/tmp/near-miss-accepted.log"
+        with open(accepted, "w", encoding="utf-8") as handle:
+            for i in range(3):
+                handle.write("Jan  1 10:0%d:00 host sshd[%d]: Accepted publickey for deploy from "
+                             "10.0.0.20 port %d ssh2\n" % (i, 3000 + i, 6000 + i))
+        events = list(parse_file(accepted, fmt="sshd"))
+        rows = near_misses(events, self.rules)
+        follows = [row for row in rows if row["follows"]]
+        self.assertTrue(follows, "a follows rule was not reported for a capture of logins")
+        self.assertIsNone(follows[0]["window"], "a follows rule reported a window it does not have")
+
+    def test_the_sentence_has_no_window_words_for_a_follows_rule(self):
+        page = open(PAGE, encoding="utf-8").read()
+        start = page.index("function noAlertsSentence")
+        body = page[start:page.index("\n}", start)]
+        self.assertIn("near.follows", body)
+        # The window phrase has to sit in the branch that is not the follows one.
+        follows_branch = body[body.index("near.follows"):body.index(": \"it counted \"")]
+        self.assertNotIn("inside ", follows_branch,
+                         "a follows rule is described with window language")
+
     def test_the_empty_state_never_claims_clean_traffic(self):
         page = open(PAGE, encoding="utf-8").read()
         self.assertNotIn("expected result for clean traffic", page)

@@ -855,9 +855,15 @@ function noAlertsSentence(run) {
     ? " from " + near.group.split("|")[0]
     : "";
   const unit = near.group_by && near.group_by.length ? " matching events" : " matches";
-  return head + " The closest was " + near.rule + " (" + near.title + "): it counted " + near.closest +
-    what + " inside " + near.window + "s and needs " + near.threshold + unit + ", so it stayed silent - " +
-    near.gap + " short of firing. That is not a clean capture, it is a capture under the bar.";
+  // A follows rule reads a sequence, not a window: "2 inside 1800s" would describe a mechanism the
+  // rule does not implement, and a reader who knows the rule set would catch the copy in it.
+  const counted = near.follows
+    ? "it saw " + near.closest + " earlier event" + (near.closest === 1 ? "" : "s") + what +
+      " before one that would complete the sequence, and needs " + near.threshold + unit
+    : "it counted " + near.closest + what + " inside " + near.window + "s and needs " + near.threshold + unit;
+  return head + " The closest was " + near.rule + " (" + near.title + "): " + counted +
+    ", so it stayed silent - " + near.gap + " short of firing. That is not a clean capture, it is a " +
+    "capture under the bar.";
 }
 
 function render() {
