@@ -138,6 +138,13 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check cffconvert
           cffconvert --validate
+      # The MISP export is proved by a consumer, not by this repository's opinion: pymisp is
+      # the library MISP ships, and it carries MISP's own attribute taxonomy, so the step
+      # fails when an export stops being an event an instance can file.
+      - name: Every rule leaves as a MISP event that pymisp parses and MISP can file
+        run: |
+          python -m pip install --disable-pip-version-check pymisp
+          python -m unittest tests.test_misp_export -v
       - name: Every rule leaves as Sigma that pySigma parses and converts
         run: |
           python -m pip install --disable-pip-version-check pysigma pysigma-backend-splunk

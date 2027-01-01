@@ -615,7 +615,7 @@ def build_parser() -> argparse.ArgumentParser:
     exporting = sub.add_parser("export", help="export rules as Sigma, STIX or an ATT&CK Navigator layer")
     exporting.add_argument("--rules", nargs="+", default=[DEFAULT_RULES])
     exporting.add_argument("--rule", default="", help="one rule id; every rule when empty")
-    exporting.add_argument("--format", default="sigma", choices=["sigma", "stix", "navigator"])
+    exporting.add_argument("--format", default="sigma", choices=["sigma", "stix", "misp", "navigator"])
     exporting.set_defaults(func=cmd_export)
     listing.set_defaults(func=cmd_rules)
     return parser

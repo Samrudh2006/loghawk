@@ -41,7 +41,7 @@ flowchart LR
   C --> D[engine<br/>correlation, scoring]
   D --> E[incidents<br/>priority, entity]
   E --> F[ticket<br/>what to do next]
-  D --> G[exports<br/>Sigma · STIX · Navigator]
+  D --> G[exports<br/>Sigma · STIX · MISP · Navigator]
   C --> H[eval<br/>precision, recall, FP per rule]
 ```
 
@@ -51,7 +51,7 @@ flowchart LR
 | `loghawk/rules.py` | the rule model: a match, a window, a threshold, ATT&CK mapping, severity | `loghawk/rules.py` |
 | `loghawk/engine.py` | runs the rules over parsed events, correlates, scores | `loghawk/engine.py` |
 | `loghawk/tickets.py` | turns an incident into the printable ticket | `loghawk/tickets.py` |
-| `loghawk/export.py` | a rule leaves as Sigma, STIX, or the whole set as an ATT&CK Navigator layer | `loghawk/export.py` |
+| `loghawk/export.py` | a rule leaves as Sigma, STIX or a MISP event, or the whole set as an ATT&CK Navigator layer | `loghawk/export.py` |
 | `loghawk/cli.py` | `triage`, `stream`, `explain`, `report`, `serve`, `rules`, `export`, `demo` | `loghawk/cli.py` |
 | `eval/` | the measurement: every published number is produced here | `eval/`, `scripts/` |
 

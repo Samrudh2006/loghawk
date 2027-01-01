@@ -11,6 +11,7 @@ when an export stops describing the rule it came from.
 
     loghawk export --rules rules --rule LH-WIN-028 --format sigma
     loghawk export --rules rules --rule LH-WIN-028 --format stix
+    loghawk export --rules rules --rule LH-WIN-028 --format misp
     loghawk export --rules rules --format navigator > layer.json
 
 The third format answers a different question. Sigma and STIX carry one rule at a
@@ -27,6 +28,7 @@ score is a confidence.
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from typing import Iterable
 
@@ -232,6 +234,116 @@ def _scalar(value) -> str:
     return _quote(str(value))
 
 
+# MISP core format: one Event per rule, carrying the rule's own match as Attributes.
+#
+# The (type, category) pair is the part an export usually gets wrong, and it is the part a
+# consumer checks: MISP ships the taxonomy in pymisp's describeTypes.json, and two categories
+# that read naturally are not in it - "Artifact dropped" is "Artifacts dropped", and
+# "Targeting" is "Targeting data". A pair outside that file is an attribute MISP cannot file.
+#
+# to_ids says "share this and act on it". It is true for the observables a SOC would block or
+# hunt on and false for the rule's own metadata, because a text attribute flagged as an
+# indicator is a claim that a sentence is malicious.
+MISP_ATTRIBUTES = {
+    "src_ip": ("ip-src", "Network activity", True),
+    "dst_ip": ("ip-dst", "Network activity", True),
+    "domain": ("domain", "Network activity", True),
+    "hostname": ("hostname", "Network activity", True),
+    "sha256": ("sha256", "Payload delivery", True),
+    "md5": ("md5", "Payload delivery", True),
+    "process_name": ("filename", "Payload delivery", True),
+    "parent_process": ("filename", "Payload delivery", True),
+    "target_image": ("filename", "Payload delivery", True),
+    "TargetObject": ("regkey", "Persistence mechanism", True),
+    "user": ("target-user", "Targeting data", True),
+    "command_line": ("text", "Artifacts dropped", False),
+    "event_id": ("text", "Other", False),
+    "channel": ("text", "Other", False),
+}
+
+# MISP's own scale: 1 High, 2 Medium, 3 Low, 4 Undefined.
+THREAT_LEVELS = {"critical": "1", "high": "1", "medium": "2", "low": "3"}
+
+
+def misp_attributes(rule) -> list:
+    """The rule's match as MISP attributes, plus the rule's own name as a reference."""
+    out = [{
+        "uuid": str(uuid.uuid5(NS, "misp:%s:rule" % rule.id)),
+        "type": "text",
+        "category": "Internal reference",
+        "value": "loghawk rule %s" % rule.id,
+        "to_ids": False,
+        "comment": "%s (severity %s)" % (rule.title, getattr(rule, "severity", "") or "unset"),
+    }]
+    for key, value in rule.match.items():
+        field, op = _split(key)
+        mapped = MISP_ATTRIBUTES.get(field)
+        if not mapped:
+            continue
+        attribute_type, category, ids = mapped
+        if op == "regex":
+            # A pattern is the rule's matching logic, not an observable: exporting "\S" as an
+            # ip-src would put a string in an instance that no analyst can act on and no
+            # correlation will ever match.
+            out.append({
+                "uuid": str(uuid.uuid5(NS, "misp:%s:%s" % (rule.id, key))),
+                "type": "text",
+                "category": "Internal reference",
+                "value": str(value),
+                "to_ids": False,
+                "comment": "loghawk match %s is a pattern, not an observable" % key,
+            })
+            continue
+        out.append({
+            "uuid": str(uuid.uuid5(NS, "misp:%s:%s" % (rule.id, key))),
+            "type": attribute_type,
+            "category": category,
+            "value": str(value),
+            "to_ids": ids,
+            "comment": "loghawk match %s%s" % (key, "" if op is None else " (op %s)" % op),
+        })
+    return out
+
+
+def to_misp(rule, alert=None, now=None) -> dict:
+    """A MISP Event carrying the rule, in the core format a MISP instance imports.
+
+    Deterministic in everything except the timestamp, which is the time of the export:
+    the same rule exported twice carries the same event uuid, so an instance that has
+    seen it before updates one event instead of filing a second copy.
+    """
+    stamp = int(now.timestamp()) if now is not None else int(time.time())
+    event = {
+        "uuid": str(uuid.uuid5(NS, "misp:%s:event" % rule.id)),
+        "info": "LogHawk %s %s" % (rule.id, rule.title),
+        "date": time.strftime("%Y-%m-%d", time.gmtime(stamp)),
+        "timestamp": str(stamp),
+        "threat_level_id": THREAT_LEVELS.get(getattr(rule, "severity", "") or "", "4"),
+        "analysis": "2",
+        "distribution": "0",
+        "published": False,
+        "Attribute": misp_attributes(rule),
+        "Tag": [{"name": "loghawk:rule=%s" % rule.id}],
+    }
+    for entry in getattr(rule, "mitre", None) or []:
+        if entry.get("id"):
+            event["Tag"].append({"name": "attack:%s" % entry["id"].lower()})
+    if getattr(rule, "severity", None):
+        event["Tag"].append({"name": "loghawk:severity=%s" % rule.severity})
+    if alert is not None:
+        entity = getattr(alert, "entity", "")
+        if entity:
+            event["Attribute"].append({
+                "uuid": str(uuid.uuid5(NS, "misp:%s:alert" % rule.id)),
+                "type": "text",
+                "category": "External analysis",
+                "value": str(entity),
+                "to_ids": False,
+                "comment": "the entity this rule fired on",
+            })
+    return event
+
+
 NAVIGATOR_VERSIONS = {"attack": "15", "navigator": "4.9.1", "layer": "4.5"}
 
 # Coverage is the claim, so the colour says coverage: one rule is one step up the
@@ -296,6 +408,9 @@ def export_rules(rules: Iterable, fmt: str) -> str:
         return "\n---\n".join(to_sigma(rule) for rule in rules)
     if fmt == "navigator":
         return json.dumps(to_navigator(rules), indent=2) + "\n"
+    if fmt == "misp":
+        events = [to_misp(rule) for rule in rules]
+        return json.dumps(events[0] if len(events) == 1 else events, indent=2) + "\n"
     if fmt == "stix":
         objects = []
         for rule in rules:
