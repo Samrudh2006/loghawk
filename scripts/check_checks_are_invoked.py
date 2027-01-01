@@ -25,6 +25,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # script -> why its --check is not run by check_all, and what covers that drift.
 WAIVERS = {
+    "scripts/index_repair.py":
+        "scripts/commit.sh runs it, by path, between staging and check_staged, so this scan "
+        "cannot see the invocation: the repair has to happen before a commit, not inside the "
+        "guard sweep, because the sweep runs on a clean tree where there is nothing to repair. "
+        "Its --check mode is the same comparison and is run by hand when the index is in doubt",
     "scripts/measure_unseen.py":
         "its --check re-runs an 85-second measurement; check_unseen_numbers.py reads "
         "the committed run and the pages that quote it instead",
