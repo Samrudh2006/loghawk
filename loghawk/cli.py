@@ -547,7 +547,10 @@ def build_parser() -> argparse.ArgumentParser:
     demo.set_defaults(func=cmd_demo)
 
     explain_cmd = sub.add_parser("explain", help="say what a finding means, in plain language")
-    explain_cmd.add_argument("--input", nargs="+", required=True, help="log files to triage first")
+    # The same shape as triage, for the same reason: `loghawk explain auth.log` is what a person
+    # types, and a usage message is not an answer to it.
+    explain_cmd.add_argument("files", nargs="*", metavar="FILE", help="log files to triage first")
+    explain_cmd.add_argument("--input", nargs="+", default=[], help="log files to triage first (alias)")
     explain_cmd.add_argument("--format", default="auto", help=_format_help())
     explain_cmd.add_argument("--rules", nargs="+", default=[DEFAULT_RULES], help="rule directory or files")
     explain_cmd.add_argument("--config", default="", help="JSON file with asset weights")
@@ -630,11 +633,11 @@ def main(argv: List[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if getattr(args, "files", None):
         args.input = list(args.input or []) + list(args.files)
-    if args.command == "triage" and not args.input:
+    if args.command in ("triage", "explain") and not args.input:
         # No file named either way is a usage error, and it is said as one: the run would
         # otherwise read nothing and report a clean host.
-        parser.error("loghawk triage needs at least one log file: loghawk triage FILE, or "
-                     "--input FILE")
+        parser.error("loghawk %s needs at least one log file: loghawk %s FILE, or --input FILE"
+                     % (args.command, args.command))
     try:
         return args.func(args)
     except parsers.ParseError as exc:

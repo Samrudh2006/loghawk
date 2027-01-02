@@ -209,3 +209,37 @@ class TheCommandAStrangerTypes(unittest.TestCase):
         self.assertEqual(raised.exception.code, 2)
         self.assertIn("needs at least one log file", stderr.getvalue())
         self.assertIn("loghawk triage FILE", stderr.getvalue())
+
+
+class ExplainTakesTheSameShape(unittest.TestCase):
+    """A stranger who meets the same usage error one command later learns the fix was narrow."""
+
+    def test_explain_takes_a_positional_file(self):
+        from loghawk.cli import build_parser
+        args = build_parser().parse_args(["explain", "auth.log"])
+        self.assertEqual(args.files, ["auth.log"])
+        self.assertEqual(args.input, [])
+
+    def test_explain_still_takes_the_flag(self):
+        from loghawk.cli import build_parser
+        args = build_parser().parse_args(["explain", "--input", "auth.log"])
+        self.assertEqual(args.input, ["auth.log"])
+
+    def test_explain_with_no_file_says_what_to_type(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                main(["explain"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("loghawk explain FILE", stderr.getvalue())
+
+    def test_explain_by_positional_says_what_a_finding_means(self):
+        tmp = temp_dir()
+        log = os.path.join(tmp, "auth.log")
+        with open(log, "w", encoding="utf-8") as handle:
+            handle.write("".join(FAILURE % index for index in range(1, 11)))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["explain", log, "--format", "sshd"])
+        self.assertEqual(code, 0, out.getvalue())
+        self.assertIn("What it touches", out.getvalue())
