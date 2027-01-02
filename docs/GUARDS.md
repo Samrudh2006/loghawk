@@ -47,3 +47,15 @@ one misread everything in that scope the moment something else in the scope chan
 The rule: **decide a property of a site by reading that site.** If a guard must read a wider scope -
 a function, a file, a tree - it says what it is assuming about the scope in the same place, so the
 next change to the scope can be checked against the assumption rather than discovered by a red.
+
+## A page names only files the deploy already has
+
+A document that references a file the deploy does not have yet is a **404 in the window between the
+push and the deploy**, and the served-file guard reads every document reference, so the red lands on
+the push that added the reference rather than on the file.
+
+Measured here on 2027-01-02: `hero-field.js` answered **404 for 50 seconds** after its own push, then
+200. So the order is **asset first, reference second** - two pushes, and the reference follows the
+deploy. The same class as a served page read through a cache: both are about *when* a fact is true
+rather than *whether* it is, and both are answered by measuring the served bytes rather than assuming
+the push was the deploy.
