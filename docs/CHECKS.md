@@ -551,3 +551,27 @@ upload is the second channel and the more reliable one - a lane with a token but
 download an artifact (take the redirect URL with the token, then fetch the storage host **without** it),
 while a job log stays 404. Upload the output as an artifact too, with `if-no-files-found: warn`, and
 create the log file at the start of the failing step so the upload always finds something.
+
+## A guard that reads the page reads every place a page can name a file
+
+The served-file guard asks the deployed site for every file the page fetches, so it can see a
+hosting rule that a check of the tree cannot. Found in ioctrace on 2027-01-01: a page named two case
+files in `data-case` attributes and fetched them from a click handler, and a guard that read only
+`fetch(` calls could not see either. Both answered 200, so nothing was broken - but a 404 on either
+would have been a green run, and a green run that could not have been red is worth nothing.
+
+- **Every source is read on its own and counted on the first line**, including the ones that found
+  nothing: `fetch` calls, `path:` literals, `data-` attributes, attributes a handler reads,
+  document references (`src`/`href`), and `EXTRA_PATHS`. A source that stops contributing then
+  reads `0 from ...` instead of disappearing into a total that still looks healthy. A sixth source
+  added later shows up as a missing line, not as quiet agreement.
+- **A handler's attribute is found from the handler.** `dataset.caseFile`, `getAttribute("file")`
+  and `closest("[file]")` are read out of the page and the script it loads, so the attribute names
+  the guard looks for come from the code that reads them rather than from a list someone maintains.
+- **`EXTRA_PATHS` is empty on purpose**, and only a path computed at runtime belongs in it, with the
+  reason. Its entries go through the same cleaning as the rest, so a remote URL there is not fetched
+  and counts as zero.
+- **The new source was watched failing before it was published.** A copy of the pages in a scratch
+  directory, with one `data-case="samples/absent-probe.json"` appended to the console, ran the guard
+  against the deployed site: `1 from data- attributes`, the path named, `samples/absent-probe.json
+  answers 404`, exit 1. A source nobody has seen catch anything is a step that looks like a source.

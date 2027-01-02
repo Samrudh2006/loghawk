@@ -1,4 +1,10 @@
-"""A tree check cannot see a hosting rule, so the served-file check fetches instead."""
+"""A tree check cannot see a hosting rule, so the served-file check fetches instead.
+
+It also cannot see a file the page only names in an attribute and fetches from a handler, so the
+guard reads every source it knows and prints each one's count. These tests hold both: the real
+pages are read for what they actually ask for, and a fixture page proves each source would catch a
+file if the page ever named one there.
+"""
 import os
 import sys
 import unittest
@@ -7,6 +13,39 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import check_served_files as guard
+
+# A page that names a file in a data- attribute and fetches it from a click handler. ioctrace's
+# console did exactly this on 2027-01-01, and a guard reading only `fetch(` calls was green while
+# either file could have answered 404.
+PAGE_NAMING_A_FILE_IN_A_DATA_ATTRIBUTE = """
+<button class="case" data-case="case-1.json" data-label="first case">1</button>
+<script>
+document.querySelectorAll("button.case").forEach(function (button) {
+  button.addEventListener("click", function () { loadCase(button.dataset.case); });
+});
+</script>
+"""
+
+# The same file named in an attribute that is not a data- attribute, read off the clicked row.
+PAGE_NAMING_A_FILE_IN_A_READ_ATTRIBUTE = """
+<table><tr class="inc" file="inc-7.json"><td>7</td></tr></table>
+<script>
+document.querySelectorAll("tr.inc").forEach(function (row) {
+  row.addEventListener("click", function () { openIncident(row.getAttribute("file")); });
+});
+</script>
+"""
+
+# Attributes that hold prose, and one that holds a file name nobody reads.
+PAGE_NAMING_NO_FILE = """
+<img alt="the console" title="notes.txt" data-theme="dark">
+<a href="#top">top</a>
+"""
+
+PAGE_LOADING_A_SCRIPT_AND_A_STYLESHEET = """
+<script src="mech.js"></script>
+<link rel="stylesheet" href="fonts/fonts.css">
+"""
 
 
 class ServedFiles(unittest.TestCase):
@@ -30,3 +69,77 @@ class ServedFiles(unittest.TestCase):
         self.assertTrue(os.path.exists(os.path.join(ROOT, ".nojekyll")),
                         "fetched paths %s begin with an underscore and there is no .nojekyll"
                         % underscore)
+
+
+class EverySourceIsRead(unittest.TestCase):
+    """Each source is read on its own, and its count is printed even when it found nothing."""
+
+    def test_every_source_is_named_with_its_count_on_the_first_line(self):
+        paths, dynamic, counts = guard.scanned()
+        line = guard.summary_line(paths, dynamic, counts)
+        expected = ("fetch calls", "`path:` literals", "data- attributes",
+                    "handler-read attributes", "document references", "EXTRA_PATHS")
+        for label in expected:
+            self.assertIn(label, counts, "the guard reads no source called %r" % label)
+            self.assertIn("%d from %s" % (counts[label], label), line,
+                          "a source missing from the first line is a source whose silence is "
+                          "invisible: %s" % line)
+        self.assertIn("%d runtime path(s)" % len(paths), line)
+
+    def test_a_source_that_found_nothing_reads_zero_and_is_still_printed(self):
+        paths, counts, _dynamic = guard.page_paths(PAGE_NAMING_NO_FILE, set())
+        line = guard.summary_line(paths, _dynamic, dict(counts))
+        self.assertIn("0 from data- attributes", line)
+        self.assertIn("0 from handler-read attributes", line)
+        self.assertIn("0 from document references", line)
+
+    def test_a_file_named_in_a_data_attribute_is_read(self):
+        paths, counts, _dynamic = guard.page_paths(
+            PAGE_NAMING_A_FILE_IN_A_DATA_ATTRIBUTE, guard.handler_attributes(
+                PAGE_NAMING_A_FILE_IN_A_DATA_ATTRIBUTE))
+        self.assertIn("case-1.json", paths)
+        self.assertEqual(dict(counts)["data- attributes"], 1,
+                         "a data- attribute naming a file is a fetch this guard has to make")
+
+    def test_a_file_named_in_an_attribute_a_click_handler_reads_is_read(self):
+        paths, counts, _dynamic = guard.page_paths(
+            PAGE_NAMING_A_FILE_IN_A_READ_ATTRIBUTE, guard.handler_attributes(
+                PAGE_NAMING_A_FILE_IN_A_READ_ATTRIBUTE))
+        self.assertIn("inc-7.json", paths)
+        self.assertEqual(dict(counts)["handler-read attributes"], 1)
+
+    def test_an_attribute_no_handler_reads_is_not_a_fetch(self):
+        paths, _counts, _dynamic = guard.page_paths(PAGE_NAMING_NO_FILE,
+                                                    guard.handler_attributes(PAGE_NAMING_NO_FILE))
+        self.assertEqual(paths, set(), "an attribute holding prose is not a file the page fetches")
+
+    def test_a_script_and_a_stylesheet_the_document_loads_are_read(self):
+        paths, counts, _dynamic = guard.page_paths(PAGE_LOADING_A_SCRIPT_AND_A_STYLESHEET, set())
+        self.assertIn("mech.js", paths)
+        self.assertIn("fonts/fonts.css", paths)
+        self.assertEqual(dict(counts)["document references"], 2)
+
+    def test_the_real_pages_name_no_file_in_an_attribute_today(self):
+        """The port was asked for because a sibling page had this shape; these pages do not."""
+        _paths, _dynamic, counts = guard.scanned()
+        self.assertEqual(counts["data- attributes"], 0)
+        self.assertEqual(counts["handler-read attributes"], 0)
+
+    def test_the_escape_hatch_is_empty_and_says_why(self):
+        self.assertEqual(guard.EXTRA_PATHS, (), "a path belongs here only when its name is computed "
+                                                "at runtime, with the reason written down")
+        doc = guard.__doc__ or ""
+        self.assertIn("EXTRA_PATHS", doc)
+        self.assertIn("empty on purpose", doc)
+
+    def test_the_escape_hatch_only_adds_local_files(self):
+        original = guard.EXTRA_PATHS
+        guard.EXTRA_PATHS = ("computed/rules.json", "https://example.com/x.json", "#fragment")
+        try:
+            paths, _dynamic, counts = guard.scanned()
+        finally:
+            guard.EXTRA_PATHS = original
+        self.assertIn("computed/rules.json", paths)
+        self.assertNotIn("https://example.com/x.json", paths,
+                         "the escape hatch is for a computed local path, not a remote one")
+        self.assertEqual(counts["EXTRA_PATHS"], 1)
