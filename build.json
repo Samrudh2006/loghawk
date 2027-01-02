@@ -1,7 +1,7 @@
 {
   "digest": "ffbec14705f63444",
-  "commit": null,
-  "generated": "2027-01-02T16:09:06Z",
+  "commit": "cf3793a56ed77765c0fb8f9b18e5e02d314b758b",
+  "generated": "2027-01-02T16:09:29Z",
   "files": {
     "index.html": "0ba1b4deb658e450",
     "./docs/CLASS-COVERAGE.md": "0659f6d432cad228",
@@ -20,6 +20,5 @@
     "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
     "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
-  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves; written with --allow-no-commit, so it names no commit and is not a stamp of any tree",
-  "stamped": false
+  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves"
 }
