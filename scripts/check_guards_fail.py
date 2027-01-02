@@ -27,6 +27,7 @@ not the refusal half, so it puts the guard in CASES rather than in TEST_PROVED.
 from __future__ import annotations
 
 import argparse
+import glob
 import os
 import re
 import shutil
@@ -67,6 +68,17 @@ def new_file_with(text: str, note: str):
     def mutate(_text: str):
         return text, note
     mutate.creates = True
+    return mutate
+
+
+def with_files(mutate, files):
+    """A fault that is more than one file: the edit, plus fixtures the guard needs to see it.
+
+    check_parser_patterns only examines a parser when a capture is present, and the captures are
+    fetched rather than committed. The fault is a pattern that can never match, which is only
+    visible once a line that matches it exists - so the case plants a one-line capture too.
+    """
+    mutate.files = files
     return mutate
 
 
@@ -227,6 +239,19 @@ CASES = [
                    '        handle.write("{}\\n")\n    return 0\n',
                    "a script writing a committed artefact and offering no --check"),
      [PY, "scripts/check_write_has_check.py"]),
+    # The declared list, split: these need a fixture rather than an exemption.
+    ("check_auth_syslog: a capture that is not the one the number came from",
+     "datasets/raw/elastic/auth.log",
+     new_file_with("Jan  1 00:00:00 host sshd[1]: Failed password for root from 10.0.0.9 "
+                   "port 22 ssh2\n", "a capture the committed measurement was not taken from"),
+     [PY, "scripts/check_auth_syslog.py"]),
+    ("check_parser_patterns: a pattern that can never match after the prefix is stripped",
+     "loghawk/parsers/syslog.py",
+     with_files(append_text('\nPLANTED_RE = re.compile(r"CRON\\[\\d+\\]: planted")\n\n\n'
+                            'def _planted_check(message):\n    return PLANTED_RE.search(message)\n'),
+                [("datasets/raw/syslog/Linux_2k.log",
+                  "Jan  1 00:00:00 host CRON[2623]: planted job\n")]),
+     [PY, "scripts/check_parser_patterns.py"]),
     ("check_test_count: a test count the suite does not collect",
      "README.md",
      stale_number(r"\*\*(\d[\d,]*) tests\*\*", "1 test"),
@@ -238,21 +263,18 @@ CASES = [
 ]
 
 DECLARED = {
-    "check_auth_syslog": "needs the fetched elastic auth capture (datasets/raw/elastic/auth.log); "
-                         "exits 3 here and says so",
     "check_csic_engine": "needs the fetched CSIC capture (datasets/raw/csic); exits 3 here",
     "check_many_files": "needs the fetched NASA capture (datasets/raw/nasa); exits 3 here",
-    "check_parser_patterns": "needs a fetched capture; with none present it says the strip rule "
-                             "is unclaimed and exits 0",
-    "check_readme_render": "answers live links over the network",
-    "check_phone_charts": "reads the phone drawings and runs docs/build_phone_charts.py --check; "
-                          "its fault is a regenerated chart, which needs the chart data",
     "check_cta_states": "drives a headless Chrome over the DevTools protocol; the fault is a button "
                         "state that stops working, which needs the browser to see",
     "check_design_items": "measures the grid, stagger and scroll motion in a real browser session over "
                           "CDP; no browser here means no measurement to break",
     "check_served_files": "GETs every runtime-fetched path from the deployed site; the fault is a "
                           "hosting rule, which only the server can show",
+    "check_readme_render": "answers live links over the network; the --offline half is a "
+                           "separate case, this entry covers the network half",
+    "check_phone_charts": "reads the phone drawings and runs docs/build_phone_charts.py --check; "
+                          "its fault is a regenerated chart, which needs the chart data",
     "check_guards_fail": "this harness: its failure path is every case below, and a case that "
                          "stops refusing is what it reports",
     "check_unnamed_guards": "it runs every guard no workflow names, so a planted failing guard "
@@ -297,8 +319,17 @@ FAILURE_ASSERT = re.compile(r"assertEqual\(\s*1\s*,|assertNotEqual\(\s*0\s*,|"
 
 
 def census(root: str) -> list:
-    """Problems with the census itself: a named test line that no longer asserts a failure."""
+    """Problems with the census itself: a guard in none of the three states, or a stale line."""
     problems = []
+    all_guards = {os.path.basename(path)[:-3]
+                  for path in glob.glob(os.path.join(root, "scripts", "check_*.py"))}
+    named = {label.split(":")[0] for label, _r, _m, _c in CASES}
+    named |= set(TEST_PROVED) | set(DECLARED)
+    for guard in sorted(all_guards - named):
+        problems.append("%s is a scripts/check_*.py in no state: not planted here, not proved by "
+                        "a test, not declared" % guard)
+    for guard in sorted(named - all_guards):
+        problems.append("%s is named in the census and is not a scripts/check_*.py" % guard)
     for guard, (relative, line, name) in sorted(TEST_PROVED.items()):
         path = os.path.join(root, relative)
         if not os.path.exists(path):
@@ -383,6 +414,11 @@ def main(argv=None) -> int:
                 failures.append("%s: could not find what to break (%s)" % (label, exc))
                 print("FAIL %s  could not find what to break (%s)" % (label, exc), file=sys.stderr)
                 continue
+            extra = [(os.path.join(tree, rel_extra), text) for rel_extra, text in
+                     getattr(mutate, "files", [])]
+            for extra_path, extra_text in extra:
+                os.makedirs(os.path.dirname(extra_path), exist_ok=True)
+                write_text(extra_path, extra_text)
             write_text(path, broken)
             try:
                 result = _run(cmd, tree)
@@ -391,6 +427,8 @@ def main(argv=None) -> int:
                     os.unlink(path)
                 else:
                     write_text(path, original)
+                for extra_path, _text in extra:
+                    os.unlink(extra_path)
             out = (result.stdout or "") + (result.stderr or "")
             if "Traceback (most recent call last)" in out:
                 failures.append("%s: the guard crashed instead of refusing (%s)" % (label, note))
