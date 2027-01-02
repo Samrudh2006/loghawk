@@ -1,5 +1,7 @@
 # Guards
 
+> Fleet-wide rules - the ones that are about how a guard, a landing or an edit goes wrong in any repository - live in the canonical set at https://github.com/Samrudh2006/soc-suite/blob/main/docs/FLEET-NOTES.md. This file carries only the rules specific to this project.
+
 Where this repository's gates are described, and where the fleet's rule for them lives.
 
 `docs/CHECKS.md` is the record of what each guard caught and why it exists. This file is the shorter
