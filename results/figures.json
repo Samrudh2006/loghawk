@@ -871,12 +871,12 @@
   },
   {
    "name": "Tests collected",
-   "value": "839",
+   "value": "844",
    "file": "results/test-count.json",
    "keys": [
     "collected"
    ],
-   "computed": 839,
+   "computed": 844,
    "note": "what python -m pytest --collect-only counts; the README, the badge and the page print the same number",
    "derivable": true,
    "hub_name": ""

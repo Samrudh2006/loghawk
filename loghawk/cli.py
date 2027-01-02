@@ -507,7 +507,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     triage = sub.add_parser("triage", help="run detections over log files")
-    triage.add_argument("--input", nargs="+", required=True, help="log files to triage")
+    # The files are a positional argument because that is how a person runs a command-line tool:
+    # `loghawk triage auth.log`. --input stays as an alias, and both may be given - a run that
+    # names files two ways triages all of them rather than silently picking one form.
+    triage.add_argument("files", nargs="*", metavar="FILE", help="log files to triage")
+    triage.add_argument("--input", nargs="+", default=[], help="log files to triage (alias)")
     triage.add_argument("--format", default="auto", help=_format_help())
     triage.add_argument("--rules", nargs="+", default=[DEFAULT_RULES], help="rule directory or files")
     triage.add_argument("--out", default="runs/latest", help="output directory")
@@ -624,6 +628,13 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: List[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
+    if getattr(args, "files", None):
+        args.input = list(args.input or []) + list(args.files)
+    if args.command == "triage" and not args.input:
+        # No file named either way is a usage error, and it is said as one: the run would
+        # otherwise read nothing and report a clean host.
+        parser.error("loghawk triage needs at least one log file: loghawk triage FILE, or "
+                     "--input FILE")
     try:
         return args.func(args)
     except parsers.ParseError as exc:

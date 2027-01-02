@@ -155,3 +155,57 @@ class FormatRefusal(unittest.TestCase):
             code, err = self.run_cli(["triage", "--input", path, "--out", os.path.join(tmp, "out")])
         self.assertEqual(code, 2)
         self.assertIn("pass --format <name> if you know what this file is", err)
+
+
+class TheCommandAStrangerTypes(unittest.TestCase):
+    """`loghawk triage auth.log` is the command a person types; it has to work as typed.
+
+    The files were a --input flag only, so the positional form exited 2 with argparse usage - the
+    first thing a stranger tries against the tool, and the answer they got was a usage message.
+    """
+
+    def setUp(self):
+        self.tmp = temp_dir()
+        self.log = os.path.join(self.tmp, "auth.log")
+        with open(self.log, "w", encoding="utf-8") as handle:
+            handle.write(FAILURE % 1 + FAILURE % 2 + ROOT_OK)
+
+    def run_cli(self, *argv):
+        from loghawk.cli import build_parser
+        parser = build_parser()
+        args = parser.parse_args(list(argv))
+        if getattr(args, "files", None):
+            args.input = list(args.input or []) + list(args.files)
+        return args
+
+    def test_the_file_is_a_positional_argument(self):
+        args = self.run_cli("triage", self.log)
+        self.assertEqual(args.input, [self.log])
+
+    def test_the_flag_still_works_as_an_alias(self):
+        args = self.run_cli("triage", "--input", self.log)
+        self.assertEqual(args.input, [self.log])
+
+    def test_both_forms_together_triage_both_files(self):
+        second = os.path.join(self.tmp, "second.log")
+        args = self.run_cli("triage", self.log, "--input", second)
+        self.assertEqual(args.input, [second, self.log])
+
+    def test_the_positional_form_writes_a_run(self):
+        out = os.path.join(self.tmp, "run")
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer):
+            code = main(["triage", self.log, "--format", "sshd", "--out", out])
+        self.assertEqual(code, 0, buffer.getvalue())
+        with open(os.path.join(out, "run.json"), encoding="utf-8") as handle:
+            run = json.load(handle)
+        self.assertEqual(run["meta"]["inputs"], [self.log])
+
+    def test_no_file_at_all_is_a_usage_error_and_says_so(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                main(["triage"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("needs at least one log file", stderr.getvalue())
+        self.assertIn("loghawk triage FILE", stderr.getvalue())
