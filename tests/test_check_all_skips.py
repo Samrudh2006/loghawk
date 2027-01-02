@@ -83,3 +83,30 @@ class SliceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TheGateEnumeratesByCapability(unittest.TestCase):
+    """A generator with a --check that is named neither check_*, render_* nor build_* was invisible.
+
+    bundle_engine.py --check ran in CI and in nobody's local gate, so a stale engine bundle was
+    green locally, red in CI, and a pin elsewhere named a commit whose own tree disagreed with the
+    file it mounts.
+    """
+
+    def test_the_engine_bundle_check_is_in_the_gate(self):
+        module = check_all()
+        names = [os.path.basename(path) for path, _extra in module.guards()]
+        self.assertIn("bundle_engine.py", names,
+                      "a stale engine bundle has to be a red here before it is a surprise elsewhere")
+        self.assertIn("stamp_build.py", names)
+        self.assertIn("stamp_facts.py", names)
+
+    def test_every_guard_in_the_gate_is_run_with_a_flag_it_accepts(self):
+        module = check_all()
+        for path, extra in module.guards():
+            if not extra:
+                continue
+            source = open(path, encoding="utf-8").read()
+            for flag in extra:
+                self.assertIn(flag, source, "%s is run with %s it does not declare"
+                              % (os.path.basename(path), flag))

@@ -93,6 +93,16 @@ def guards() -> list:
                 continue
             if _supports(path, "--check"):
                 found.append((path, ["--check"]))
+    # A generator that carries a --check but is named neither check_*, render_* nor build_* was
+    # invisible to this gate: bundle_engine.py --check ran in CI and in nobody's local gate, so a
+    # stale engine bundle was green locally, red in CI, and a pin elsewhere named a commit whose
+    # own tree disagreed with the file it mounts. Enumerated by capability, not by name.
+    known = {path for path, _ in found}
+    for path in _python_files("*.py"):
+        if path in known or os.path.relpath(path, ROOT) in skip:
+            continue
+        if _supports(path, "--check"):
+            found.append((path, ["--check"]))
     return found
 
 
