@@ -85,6 +85,57 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class AnEnumeratedGuardThatCannotDecide(unittest.TestCase):
+    """A guard the wider enumeration picked up, which needs data it does not have, is a skip.
+
+    The gate now runs every script that declares --check, so a guard that exits 3 for a missing
+    corpus is more likely than before. It has to be reported as a skip with its reason: a wider
+    enumeration that turned "did not look" into "looked and found nothing" would be worse than the
+    narrow one it replaced.
+    """
+
+    def setUp(self):
+        import tempfile
+        self.root = tempfile.mkdtemp(prefix="gate-skip-")
+        os.makedirs(os.path.join(self.root, "scripts"))
+        with open(os.path.join(self.root, "scripts", "needs_data.py"), "w",
+                  encoding="utf-8") as handle:
+            handle.write("import sys\n"
+                         "if '--check' in sys.argv:\n"
+                         "    print('skip the corpus is not here')\n"
+                         "    sys.exit(3)\n"
+                         "print('ok')\n")
+
+    def tearDown(self):
+        import shutil
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def test_it_is_a_skip_with_its_reason_and_not_a_pass(self):
+        module = check_all()
+        module.ROOT = self.root
+        module.GUARD_DIRS = [os.path.join(self.root, "scripts")]
+        # The register audit imports guards by name from the repository it is pointed at; this
+        # case is about how an enumerated guard's outcome is reported, not about the register.
+        from unittest import mock
+        self.addCleanup(mock.patch.stopall)
+        mock.patch.object(module, "_audit_register", return_value=0).start()
+        # Both heal the tree by importing the audit from the repository they are pointed at.
+        mock.patch.object(module, "_heal_killed_audit", return_value=None).start()
+        mock.patch.object(module, "undo_a_killed_audit", return_value=0).start()
+        names = [os.path.basename(path) for path, _extra in module.guards()]
+        self.assertIn("needs_data.py", names, "the enumeration has to have picked it up")
+        import contextlib
+        import io
+        buffer = io.StringIO()
+        with contextlib.redirect_stdout(buffer), contextlib.redirect_stderr(buffer):
+            code = module.run_all(verbose=True, start=0, end=1)
+        text = buffer.getvalue()
+        self.assertEqual(0, code, text)
+        self.assertIn("skip", text)
+        self.assertIn("the corpus is not here", text)
+        self.assertNotIn("ok   ", text, "a guard that could not look was printed as a pass")
+
+
 class TheGateEnumeratesByCapability(unittest.TestCase):
     """A generator with a --check that is named neither check_*, render_* nor build_* was invisible.
 
