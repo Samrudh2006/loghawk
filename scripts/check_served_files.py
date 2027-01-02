@@ -12,20 +12,26 @@ with a cache-buster, and requires a 200 with a body. A path with a segment start
 called out on its own, because that is the shape a hosting rule eats and the shape a tree check
 cannot see.
 
-It reads six sources, and prints every one of them with its count on the first line. Found in
+It reads seven sources, and prints every one of them with its count on the first line. Found in
 ioctrace on 2027-01-01: a page named two case files in `data-case` attributes and fetched them from
 a click handler, and a guard that only read `fetch(` calls could not see either. Both answered 200,
 so nothing was broken, but a 404 on either would have been a green run. A source this guard does
 not read is not a pass, it is silence. Printing the counts makes a source that goes to zero visible,
-so a seventh source added later shows up as a missing line rather than as quiet agreement.
+so an eighth source added later shows up as a missing line rather than as quiet agreement.
+
+A fetch whose path is built at runtime is not skipped: it is named, once per expression, with what
+covers it. `fetch("./rules/" + f)` is covered by the `RULES_FILES` array in the same page, so the
+guard reads that array and fetches all five files by name; `fetch("./" + sample.path)` is covered by
+the `path:` literals it reads the value from. An expression nothing covers is printed as uncovered
+and the run fails, because a computed path nobody checks is the same silence one level down.
 
 `EXTRA_PATHS` is the escape hatch, and it is empty on purpose. A path whose name is computed at
-runtime - built from a variable, a query or a config - cannot be read out of the source, and that
-is where it goes, with the reason. Everything a reader can click to is reachable by the guard, so
-none of it belongs here.
+runtime and is in no array - built from a query, a config or a server response - cannot be read out
+of the source, and that is where it goes, with the reason. Everything a reader can click to is
+reachable by the guard, so none of it belongs here.
 
-Exit 0 every path served, 1 a path not served, 3 the site could not be reached (cannot decide -
-a network failure is not a pass and is not a defect in the tree).
+Exit 0 every path served, 1 a path not served or a computed fetch nothing covers, 3 the site could
+not be reached (cannot decide - a network failure is not a pass and is not a defect in the tree).
 
     python3 scripts/check_served_files.py
     python3 scripts/check_served_files.py --base http://127.0.0.1:8000/
@@ -59,7 +65,14 @@ DATASET_READ = re.compile(r"""dataset\.([A-Za-z][A-Za-z0-9_]*)""")
 GETATTR_READ = re.compile(r"""getAttribute\(\s*['"]([^'"]+)['"]\s*\)""")
 CLOSEST_READ = re.compile(r"""closest\(\s*['"][^'"]*\[([\w-]+)""")
 SCRIPT_SRC = re.compile(r'''<script[^>]+src="([^"]+\.js)"''')
-# A path whose name is computed at runtime. Empty, and it says why.
+# A fetch whose name is built at runtime: a literal prefix, then a variable.
+DYN_FETCH = re.compile(r"""fetch\(\s*['"]\./([^'"]*)['"]\s*\+\s*([\w$.]+)\s*[,)]""")
+# The array a loop walks, and the array's own literal: together they turn `"./rules/" + f` into the
+# five files it can name.
+LOOP = re.compile(r"""for\s*\(\s*(?:const|let|var)\s+([\w$]+)\s+of\s+([\w$.]+)\s*\)""")
+ARRAY_LITERAL = re.compile(r"""\b([A-Z][A-Z0-9_]*)\s*=\s*\[([^\]]*)\]""")
+QUOTED = re.compile(r"""['"]([^'"]+)['"]""")
+# A path whose name is computed at runtime and is in no array. Empty, and it says why.
 EXTRA_PATHS = ()
 
 
@@ -76,22 +89,57 @@ def handler_attributes(text: str) -> set:
     return names
 
 
+def runtime_fetches(text: str, literals: list) -> list:
+    """(expression, count, what covers it, the files reading that coverage adds) per expression.
+
+    A computed path is the one shape a source-by-source read would drop on the floor, so each one is
+    named. `what covers it` is None when nothing does, and the caller fails the run on that.
+    """
+    arrays = {match.group(1): QUOTED.findall(match.group(2))
+              for match in ARRAY_LITERAL.finditer(text)}
+    # A loop with its position: a page can walk two arrays with the same variable name - this
+    # console walks ENGINE_FILES and RULES_FILES both as `f` - so the array a fetch reads is the
+    # nearest loop before it, not whichever loop happened to be written last.
+    loops = [(match.start(), match.group(1), match.group(2)) for match in LOOP.finditer(text)]
+
+    found, order = {}, []
+    for match in DYN_FETCH.finditer(text):
+        prefix, expression = match.group(1), match.group(2)
+        shown = '"' + "./" + prefix + '" + ' + expression
+        if shown not in found:
+            found[shown] = [0, None, []]
+            order.append(shown)
+        found[shown][0] += 1
+        walked = [array for start, var, array in loops if var == expression and start < match.start()]
+        if walked and walked[-1] in arrays:
+            array = walked[-1]
+            added = [prefix + name for name in arrays[array]]
+            found[shown][1] = ("the %s array in the page (%d file(s) fetched by name)"
+                               % (array, len(added)))
+            found[shown][2] = added
+        elif expression.endswith(".path") and literals:
+            found[shown][1] = "the `path:` literals above (every literal is fetched by name)"
+        else:
+            found[shown][1] = None
+    return [(shown, found[shown][0], found[shown][1], found[shown][2]) for shown in order]
+
+
 def page_paths(text: str, handler_names: set) -> tuple:
-    """(paths this document asks for, count per source, fetches built at runtime).
+    """(paths this document asks for, count per source, runtime fetches and their coverage).
 
     Counted per source rather than in total, so a source that stops contributing is a line that
     reads 0 and not a total that still looks healthy.
     """
-    paths, counts, dynamic = set(), [], 0
+    paths, counts = set(), []
 
     fetched = []
     for match in FETCH.finditer(text):
         url = match.group(1)
         rest = text[match.end():match.end() + 3].lstrip()
-        # A fetch built at runtime is not a file to check: "./rules/" + f names a directory, and
-        # a directory answers 404 for a reason that has nothing to do with the deploy.
+        # A fetch built at runtime is not a file to check here: "./rules/" + f names a directory,
+        # and a directory answers 404 for a reason that has nothing to do with the deploy. Every
+        # one of them is named and accounted for below, never dropped.
         if "+" in url or "${" in url or rest.startswith("+") or url.endswith("/"):
-            dynamic += 1
             continue
         fetched.append(url)
     counts.append(("fetch calls", len(fetched)))
@@ -104,7 +152,6 @@ def page_paths(text: str, handler_names: set) -> tuple:
     for match in LITERAL.finditer(text):
         rest = text[match.end():match.end() + 3].lstrip()
         if rest.startswith("+") or match.group(1).endswith("/"):
-            dynamic += 1
             continue
         literals.append("./" + match.group(1))
     counts.append(("`path:` literals", len(literals)))
@@ -128,7 +175,12 @@ def page_paths(text: str, handler_names: set) -> tuple:
                       if name in ("src", "href") and FILE_LIKE.match(value)]
     counts.append(("document references", len(document_files)))
     paths.update(document_files)
-    return paths, counts, dynamic
+
+    runtime = runtime_fetches(text, literals)
+    array_files = [path for _shown, _count, _covers, added in runtime for path in added]
+    counts.append(("runtime arrays", len(array_files)))
+    paths.update(array_files)
+    return paths, counts, runtime
 
 
 def _clean(paths) -> list:
@@ -142,7 +194,7 @@ def _clean(paths) -> list:
 
 
 def scanned() -> tuple:
-    """(static paths the pages fetch, count of fetches built at runtime, count per source)."""
+    """(paths, how many fetches are built at runtime, count per source, coverage per expression)."""
     documents, scripts = [], []
     for page in PAGES:
         full = os.path.join(ROOT, page)
@@ -158,23 +210,29 @@ def scanned() -> tuple:
     # A handler can live in the page or in the script the page loads, so both are read for what
     # they read off an element.
     handler_names = handler_attributes("\n".join(documents + scripts))
-    paths, totals, dynamic = set(), {}, 0
+    paths, totals, runtime, dynamic = set(), {}, {}, 0
     for text in documents:
-        found, counts, built = page_paths(text, handler_names)
+        found, counts, computed = page_paths(text, handler_names)
         paths.update(found)
-        dynamic += built
         for label, count in counts:
             totals[label] = totals.get(label, 0) + count
+        for shown, count, covers, added in computed:
+            dynamic += count
+            entry = runtime.setdefault(shown, [0, covers, added])
+            entry[0] += count
+            if covers is not None:
+                entry[1] = covers
     # Counted after cleaning, so an escape hatch that holds something this guard will not fetch -
     # a remote URL, a fragment - reads as the zero it is instead of as a path that was checked.
     totals["EXTRA_PATHS"] = len(_clean(EXTRA_PATHS))
     paths.update(EXTRA_PATHS)
-    return _clean(paths), dynamic, totals
+    named = [(shown, count, covers, added) for shown, (count, covers, added) in runtime.items()]
+    return _clean(paths), dynamic, totals, named
 
 
 def fetched_paths() -> tuple:
     """(static paths the pages fetch, count of fetches that are built at runtime)."""
-    paths, dynamic, _counts = scanned()
+    paths, dynamic, _counts, _runtime = scanned()
     return paths, dynamic
 
 
@@ -184,7 +242,7 @@ def summary_line(paths, dynamic: int, counts: dict) -> str:
     A source that stops contributing has to be visible, so each one is printed even when it found
     nothing. A guard that silently stopped reading a source is the failure this line exists for.
     """
-    return ("served files: %d runtime path(s) - %s, %d built at runtime and not checked here"
+    return ("served files: %d runtime path(s) - %s, %d fetch(es) built at runtime"
             % (len(paths), ", ".join("%d from %s" % (count, label)
                                      for label, count in counts.items()), dynamic))
 
@@ -195,11 +253,25 @@ def main() -> int:
     args = parser.parse_args()
     base = args.base if args.base.endswith("/") else args.base + "/"
 
-    paths, dynamic, counts = scanned()
+    paths, dynamic, counts, runtime = scanned()
     print(summary_line(paths, dynamic, counts))
+    uncovered = []
+    for shown, count, covers, _added in runtime:
+        label = shown if count == 1 else "%s x%d" % (shown, count)
+        if covers is None:
+            uncovered.append(label)
+            print("  %-38s NOT COVERED: no array or literal in the page names these files"
+                  % label)
+        else:
+            print("  %-38s covered by %s" % (label, covers))
     if not paths:
         print("FAIL no runtime fetch was found in %s, so this check examined nothing"
               % ", ".join(PAGES), file=sys.stderr)
+        return 1
+    if uncovered:
+        print("FAIL %d fetch(es) are built at runtime and nothing here covers them, so a 404 on "
+              "any of them would be a green run: %s" % (len(uncovered), "; ".join(uncovered)),
+              file=sys.stderr)
         return 1
 
     nojekyll = os.path.exists(os.path.join(ROOT, ".nojekyll"))

@@ -1,9 +1,9 @@
 {
-  "digest": "0ff61e0f88b3c94c",
+  "digest": "fb20c8afec6e4335",
   "commit": null,
-  "generated": "2027-01-02T04:08:26Z",
+  "generated": "2027-01-02T04:14:41Z",
   "files": {
-    "index.html": "537c5d7d6e86a52a",
+    "index.html": "de73541048cc7f93",
     "./docs/CLASS-COVERAGE.md": "3f3a23e71a20e8f6",
     "./docs/charts/architecture-390.svg": "ebd4ef334eb8711f",
     "./docs/charts/architecture.svg": "cf5d98fa2f61fdd2",

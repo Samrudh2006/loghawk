@@ -571,7 +571,20 @@ would have been a green run, and a green run that could not have been red is wor
 - **`EXTRA_PATHS` is empty on purpose**, and only a path computed at runtime belongs in it, with the
   reason. Its entries go through the same cleaning as the rest, so a remote URL there is not fetched
   and counts as zero.
-- **The new source was watched failing before it was published.** A copy of the pages in a scratch
-  directory, with one `data-case="samples/absent-probe.json"` appended to the console, ran the guard
-  against the deployed site: `1 from data- attributes`, the path named, `samples/absent-probe.json
-  answers 404`, exit 1. A source nobody has seen catch anything is a step that looks like a source.
+- **A fetch built at runtime is named, with what covers it, and then covered.** `fetch("./rules/"
+  + f)` used to be skipped as "a directory, not a file". It is neither: the page walks an array
+  literal two lines above, so the guard reads `RULES_FILES` and fetches all five files by name, and
+  `ENGINE_FILES` and its sixteen the same way. That is the console's *fallback* path, the one that
+  only runs when the engine bundle fails and that nothing had ever watched. `fetch("./" +
+  sample.path)` is covered by the `path:` literals it reads the value from. An expression no source
+  covers is printed as `NOT COVERED` and the run fails, so a new computed path cannot arrive as
+  silence. The guard went from 27 checked paths to 48 this way, and every one of the 21 new ones is
+  served - including the two `__init__.py` files, which are exactly the underscore paths a Jekyll
+  deploy eats, and which are served because `.nojekyll` is there.
+- **Each new source was watched failing before it was published.** A scratch copy of the pages with
+  one `data-case="samples/absent-probe.json"` appended ran the guard against the deployed site:
+  `1 from data- attributes`, the path named, `samples/absent-probe.json answers 404`, exit 1. Then
+  `absent-probe.json` inserted into the page's own `RULES_FILES` array: `rules/absent-probe.json
+  answers 404`, exit 1. Then a `fetch("./api/" + response.next)` added to `index.html`, which no
+  array or literal names: `NOT COVERED`, exit 1. A source nobody has seen catch anything is a step
+  that looks like a source.
