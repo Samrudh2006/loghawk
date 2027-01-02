@@ -532,3 +532,22 @@ a cache as a live feed:
   manifest is refused and deleted**, so the two cannot drift apart silently.
 - **A fallback states its date.** The line a fallback prints carries the date the copy was taken, never
   today's date, so the age of the evidence is a fact a reader can weigh beside the number it produced.
+
+## A failing step's output reaches the annotation only from a step that succeeds
+
+Two lanes of this fleet probed the same question the same night and got opposite answers, which is why
+the shape matters rather than the tool.
+
+- **`::error::` emitted from inside the step that fails does not reach the check-run annotation.** Three
+  probe runs on loghawk's publish workflow failed there; the annotation carried the exit code and a
+  Node deprecation notice and nothing else.
+- **`::error::` emitted from a follow-up `if: failure()` step that exits 0 does.** A probe carrying both
+  shapes in one run showed it: the failing step's own emission produced nothing, and the follow-up step
+  produced both of its lines in the annotation.
+
+So the rule is: **re-state the failure from a step that succeeds.** Keep the failing step's work in a
+file, and have an `if: failure()` step read it back and emit one `::error::` per line. The artifact
+upload is the second channel and the more reliable one - a lane with a token but no `actions:read` can
+download an artifact (take the redirect URL with the token, then fetch the storage host **without** it),
+while a job log stays 404. Upload the output as an artifact too, with `if-no-files-found: warn`, and
+create the log file at the start of the failing step so the upload always finds something.
