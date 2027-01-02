@@ -58,6 +58,43 @@ class Absence(unittest.TestCase):
         self.assertEqual(len("the real bytes"), size)
         self.assertTrue(os.path.exists(dest))
 
+    def test_a_failed_fetch_falls_back_to_the_stored_copy_and_says_its_age(self):
+        """The bytes are the same bytes; the freshness is the date the copy was taken."""
+        good = self.write("cached.gz", "the stored bytes")
+        expected = hashlib.sha256(open(good, "rb").read()).hexdigest()
+        self.module.MIRRORS = {}
+        self.module.LAST_GOOD = {"file:///nowhere.gz": {"url": "file://" + good,
+                                                       "sha256": expected, "fetched_at": "2027-01-02"}}
+        self.module.RETRY_ATTEMPTS = 1
+        dest = os.path.join(self.dir, "dest.gz")
+        size = self.module.download("file:///nowhere.gz", dest, expected_sha=expected)
+        self.assertEqual(len("the stored bytes"), size)
+        self.assertEqual(expected, hashlib.sha256(open(dest, "rb").read()).hexdigest())
+
+    def test_a_stored_copy_with_the_wrong_bytes_is_refused(self):
+        good = self.write("cached.gz", "the stored bytes")
+        wrong = self.write("wrong.gz", "someone else's bytes")
+        expected = hashlib.sha256(open(good, "rb").read()).hexdigest()
+        self.module.MIRRORS = {}
+        self.module.LAST_GOOD = {"file:///nowhere.gz": {"url": "file://" + wrong,
+                                                       "sha256": expected, "fetched_at": "2027-01-02"}}
+        self.module.RETRY_ATTEMPTS = 1
+        dest = os.path.join(self.dir, "dest.gz")
+        with self.assertRaises(SystemExit):
+            self.module.download("file:///nowhere.gz", dest, expected_sha=expected)
+        self.assertFalse(os.path.exists(dest))
+
+    def test_the_stored_copy_is_pinned_to_the_manifest_hash(self):
+        import json as _json
+        manifest = _json.load(open(os.path.join(ROOT, "datasets", "manifest.json"), encoding="utf-8"))
+        pinned = {item["url"]: item["sha256"] for item in manifest.get("files", [])}
+        for url, entry in self.module.LAST_GOOD.items():
+            self.assertEqual(pinned.get(url), entry["sha256"],
+                             "the stored copy's hash is not the hash the manifest pins")
+            self.assertRegex(entry["url"], r"^https://github\.com/Samrudh2006/loghawk/releases/download/",
+                             "the stored copy is not on this repository")
+            self.assertRegex(entry["fetched_at"], r"^\d{4}-\d{2}-\d{2}$")
+
     def test_a_recorded_absence_exits_three_and_prints_its_record(self):
         absences = os.path.join(self.dir, "absences.json")
         with open(absences, "w", encoding="utf-8") as handle:

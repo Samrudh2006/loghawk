@@ -37,8 +37,9 @@ jobs:
           # surfaced in the summary and the checks that read that dataset report cannot-verify;
           # anything other than 0 or 3 is still a hard failure.
           set +e
-          python datasets/fetch.py
-          rc=$?
+          python datasets/fetch.py | tee /tmp/fetch.log
+          rc=${PIPESTATUS[0]}
+          grep -E "last-good copy|ABSENT" /tmp/fetch.log >> "$GITHUB_STEP_SUMMARY" || true
           if [ "$rc" = "3" ]; then
             echo "fetch: a dataset is absent by a recorded absence (datasets/absences.json); the checks that read it report cannot-verify" >> "$GITHUB_STEP_SUMMARY"
           elif [ "$rc" != "0" ]; then

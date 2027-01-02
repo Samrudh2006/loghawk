@@ -449,6 +449,19 @@ MIRRORS = {
     ],
 }
 
+# The last-good copy of each corpus, kept as a release asset on this repository. A nightly whose fetch
+# fails used to be a nightly that measured nothing, so the numbers moved for reasons that had nothing to
+# do with the tool. The fallback keeps the bytes and states their age: a run that used one says so, and
+# the date it carries is the date the copy was taken, not today. GitHub is reachable from the runners
+# that cannot reach ita.ee.lbl.gov, which is the whole point of storing it here.
+LAST_GOOD = {
+    "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz": {
+        "url": "https://github.com/Samrudh2006/loghawk/releases/download/dataset-cache-2027-01-02/NASA_access_log_Jul95.gz",
+        "sha256": "199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488",
+        "fetched_at": "2027-01-02",
+    },
+}
+
 # A dataset whose own host has stopped serving is a fact about the world, not a bug in this
 # repository, and it must not hold a guard run red for weeks. `datasets/absences.json` records that
 # fact by name: the dataset, the URL that failed, the date it was checked, why, and what is not being
@@ -471,8 +484,16 @@ def recorded_absence(name: str) -> dict | None:
 
 
 def download(url: str, dest: str, expected_sha: str | None = None) -> int:
-    """Fetch a dataset, trying each mirror in turn and checking every copy against its digest."""
+    """Fetch a dataset, trying each mirror in turn and checking every copy against its digest.
+
+    The last source tried is the stored last-good copy, which is on this repository rather than on a
+    third party's host. A run that falls back to it still measures the same bytes; what changes is the
+    age of the evidence, so the line it prints says which copy it used and when that copy was taken.
+    """
     sources = [url] + list(MIRRORS.get(url) or [])
+    last_good = LAST_GOOD.get(url)
+    if last_good:
+        sources.append(last_good["url"])
     failures = []
     for index, source in enumerate(sources):
         if index:
@@ -494,7 +515,11 @@ def download(url: str, dest: str, expected_sha: str | None = None) -> int:
                 except OSError:
                     pass
                 continue
-        if index:
+        if last_good and source == last_good["url"]:
+            print("fetch: %s came from the stored last-good copy fetched %s (%d bytes), not from the "
+                  "source; the bytes are the ones the manifest pins, the freshness is %s"
+                  % (os.path.basename(dest), last_good["fetched_at"], size, last_good["fetched_at"]))
+        elif index:
             sys.stderr.write(f"fetch: {url} came from {source} ({size} bytes), verified against the manifest hash\n")
         return size
     raise SystemExit("fetch: every source failed for %s:\n  %s" % (url, "\n  ".join(failures)))
