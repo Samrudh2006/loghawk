@@ -25,10 +25,12 @@
   "with_csic_profile": {
     "profile": "request-profile.json",
     "lines": 250000,
+    "events": 249597,
+    "unit": "events",
     "alerts": 24026,
     "incidents": 23918,
     "alerts_per_1000_events": 96.259,
-    "seconds": 199.9,
+    "seconds": 122.3,
     "per_rule": [
       {
         "rule": "LH-WEB-015",
