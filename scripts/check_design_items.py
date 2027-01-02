@@ -36,6 +36,7 @@ def main() -> int:
         print("skip no chrome here, so the design items cannot be measured")
         return 3
     problems = []
+    undecided = []
     # The WebGL hero is the eighth item on the standard, and a canvas on the page is not evidence
     # that anything is drawn: measure_hero.py loads the page twice, once with reduced motion
     # forced, and reads what the page recorded about its own context and frames.
@@ -46,12 +47,23 @@ def main() -> int:
                                 "reveal before", "reveal after", "canvas present",
                                 "motion allowed", "reduced motion", "ok ", "FAIL", "     ")):
                 print("  " + line)
-        if code != 0:
+        if code == 3:
+            # A measuring instrument that is missing is cannot-decide, not a defect: the hero
+            # guard returns 3 on a box whose Chrome has no WebGL, and the page falling back is
+            # not the page failing. Turning that into a 1 would say the design items are wrong
+            # when they were not measured - and the nightly job, which runs every guard with
+            # --require-no-skips, would read it as a red rather than as a skip with a reason.
+            undecided.append(script)
+        elif code != 0:
             problems.append("%s exited %d" % (script, code))
     if problems:
         print("FAIL the design items are not what the browser computes: %s"
               % ", ".join(problems), file=sys.stderr)
         return 1
+    if undecided:
+        print("skip %s could not be measured here, so the design items are not decided either "
+              "way" % ", ".join(undecided))
+        return 3
     print("ok   grid, stagger, scroll-linked motion and the WebGL hero measured in a browser")
     return 0
 

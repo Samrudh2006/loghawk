@@ -35,3 +35,27 @@ class CanvasState(unittest.TestCase):
         state = measure_hero.canvas_state('<canvas id="heroField" data-webgl-frames="7">')
         self.assertEqual(state["frames"], 7)
         self.assertIsInstance(state["frames"], int)
+
+
+class TheDesignGuardKeepsCannotDecide(unittest.TestCase):
+    """A measuring instrument that is missing is 3, not a defect in the page."""
+
+    def test_an_undecided_measurement_is_not_a_failure(self):
+        import subprocess
+        from unittest import mock
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import check_design_items
+        codes = {"measure_design.py": 0, "measure_scroll.py": 0, "measure_hero.py": 3}
+        with mock.patch.object(check_design_items, "run",
+                               side_effect=lambda script: (codes[script], "")):
+            self.assertEqual(check_design_items.main(), 3,
+                             "no WebGL on this box is cannot-decide, not a broken page")
+
+    def test_a_real_defect_is_still_a_failure(self):
+        from unittest import mock
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import check_design_items
+        codes = {"measure_design.py": 0, "measure_scroll.py": 1, "measure_hero.py": 3}
+        with mock.patch.object(check_design_items, "run",
+                               side_effect=lambda script: (codes[script], "")):
+            self.assertEqual(check_design_items.main(), 1)
