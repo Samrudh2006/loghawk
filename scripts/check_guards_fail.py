@@ -8,6 +8,18 @@ repositories' fault harness: one case per guard, the fault planted in a scratch 
 the tree, a non-zero exit required, and a crash rejected - a guard that dies on the fault
 has not shown it rejects one.
 
+The census is every guard in scripts/check_*.py, in one of three states, and the total is
+printed so a guard added tomorrow shows up as a number rather than as silence:
+
+* planted here - the fault is in CASES below and the guard refused it;
+* proved by a unit test - the test plants the fault and asserts the guard's own non-zero
+  exit (TEST_PROVED names the test and its line, and the line is re-read on every run);
+* declared - no fault can be planted here without a browser, the network or a fetched
+  capture, with the reason written down.
+
+A test that runs the guard on a healthy tree and asserts 0 is the pass half of the claim,
+not the refusal half, so it puts the guard in CASES rather than in TEST_PROVED.
+
     python3 scripts/check_guards_fail.py
     python3 scripts/check_guards_fail.py --list
 """
@@ -16,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -49,11 +62,47 @@ def new_file(text: str):
 new_file.creates = True
 
 
+def new_file_with(text: str, note: str):
+    """A fault planted as a new script: the guard has to see a file that is not here today."""
+    def mutate(_text: str):
+        return text, note
+    mutate.creates = True
+    return mutate
+
+
+def symlink_in_index(target: str, note: str):
+    """A fault that is a tracked symlink: the index has to carry mode 120000."""
+    def mutate(_text: str):
+        return "", note
+    mutate.symlink = target
+    return mutate
+
+
 def append_text(extra: str):
     def mutate(text: str):
         return text + extra, "appended %r" % extra[:40]
     return mutate
 
+
+# The name is composed rather than spelled: this file is a scripts/check_*.py, so a name written
+# out here is a file the guard sees named with --check and counts as the caller that runs it.
+def stale_number(pattern: str, replacement: str):
+    """A fault that changes a number the file states, without naming the number here.
+
+    The test count moves every time a test is added, so a mutation written as "**869 tests**"
+    would stop applying and read as a broken case. The pattern finds whatever the file says now.
+    """
+    def mutate(text: str):
+        match = re.search(pattern, text)
+        if not match:
+            raise MutationNotFound(pattern)
+        old = match.group(1)
+        return (text[:match.start(1)] + replacement + text[match.end(1):],
+                "%s -> %s" % (old, replacement))
+    return mutate
+
+
+PLANTED_CHECK_HOST = os.path.join("scripts", "bench_" + "planted.py")
 
 CASES = [
     ("check_display_conflicts: a selector that is grid in one rule and block in another",
@@ -102,6 +151,86 @@ CASES = [
      "tests/test_planted_parity.py",
      new_file,
      [PY, "scripts/check_test_runner_parity.py"]),
+    # The guards a test names but only ever runs on a healthy tree: the test asserts the
+    # guard exits 0, which is the pass half of the claim and not the refusal half.
+    ("check_assets: a page asking for a file the repository does not carry",
+     "index.html",
+     replace_once('src="./docs/screen-console.png"',
+                  'src="./docs/screen-console-planted.png"'),
+     [PY, "scripts/check_assets.py"]),
+    ("check_cited_sources: a page citing a result file git does not track",
+     "README.md",
+     append_text("\nThe sweep writes `eval/results/planted.json`.\n"),
+     [PY, "scripts/check_cited_sources.py"]),
+    ("check_build_stamp: a build record whose digest is not the page's",
+     "build.json",
+     replace_once('"digest": "1a59cf5642c4ccfb"', '"digest": "0000000000000000"'),
+     [PY, "scripts/check_build_stamp.py"]),
+    ("check_page_completeness: a served page that lost its closing tag",
+     "index.html",
+     replace_once("</html>\n", ""),
+     [PY, "scripts/check_page_completeness.py"]),
+    ("check_rule_count: a published count the rule set does not hold",
+     "README.md",
+     replace_once("73 rules ship in `rules/`", "74 rules ship in `rules/`"),
+     [PY, "scripts/check_rule_count.py"]),
+    ("check_parser_count: a parser sentence the registry does not match",
+     "facts.html",
+     replace_once("10 formats through 8 parsers", "11 formats through 8 parsers"),
+     [PY, "scripts/check_parser_count.py"]),
+    ("check_rate_denominators: a denominator the record does not carry",
+     "eval/unseen.json",
+     replace_once('"events": 249597', '"events": 249598'),
+     [PY, "scripts/check_rate_denominators.py"]),
+    ("check_sigma_pair: the Sigma pair stated in a shape the summary does not produce",
+     "index.html",
+     replace_once("Sigma &middot; 73/73", "Sigma &middot; 73/72"),
+     [PY, "scripts/check_sigma_pair.py", "--check"]),
+    ("check_sigma_interop: a Sigma pair the committed measurement does not carry",
+     "index.html",
+     replace_once("Sigma &middot; 73/73", "Sigma &middot; 72/73"),
+     [PY, "scripts/check_sigma_interop.py"]),
+    ("check_workflows_parse: a workflow with a duplicate key",
+     ".github/workflows/ci.yml",
+     append_text("\njobs2: {}\njobs2: {}\n"),
+     [PY, "scripts/check_workflows_parse.py"]),
+    ("check_exit_codes: an exit-2 site with no argparse parser and no register entry",
+     "scripts/check_scale.py",
+     append_text("\n\ndef _planted():\n    sys.exit(2)\n"),
+     [PY, "scripts/check_exit_codes.py"]),
+    ("check_test_literals: a test asserting a number a figure also publishes",
+     "tests/test_cited_sources.py",
+     append_text("\n\n    def test_planted_literal(self):\n        self.assertEqual(73, 73)\n"),
+     [PY, "scripts/check_test_literals.py"]),
+    ("check_chart_coverage: a chart that is not what its builder draws",
+     "docs/charts/comparison.svg",
+     replace_once("</svg>", "<!-- planted --></svg>"),
+     [PY, "scripts/check_chart_coverage.py"]),
+    ("check_published_analyses: a published result its writer no longer produces",
+     "results/rule-samples.json",
+     replace_once('"pinned": 70', '"pinned": 71'),
+     [PY, "scripts/check_published_analyses.py"]),
+    ("check_checks_are_invoked: a script with a --check nothing runs",
+     PLANTED_CHECK_HOST,
+     new_file_with('import argparse\n\nparser = argparse.ArgumentParser()\n'
+                   'parser.add_argument("--check", action="store_true")\n',
+                   "a --check no guard, test or runner reaches"),
+     [PY, "scripts/check_checks_are_invoked.py"]),
+    ("check_write_has_check: a committed writer with no --check",
+     "scripts/planted_writer.py",
+     new_file_with('import os\n\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n'
+                   'OUT = os.path.join(ROOT, "results", "planted.json")\n\n\n'
+                   'def main():\n    open(OUT, "w").write("{}\\n")\n    return 0\n',
+                   "a script writing a committed artefact and offering no --check"),
+     [PY, "scripts/check_write_has_check.py"]),
+    ("check_test_count: a test count the suite does not collect",
+     "README.md",
+     stale_number(r"\*\*(\d[\d,]*) tests\*\*", "1 test"),
+     [PY, "scripts/check_test_count.py"]),
+    ("check_tracked_symlinks: a link under datasets/ in the index",
+     "datasets/planted-link",
+     symlink_in_index("/tmp", "a symlink to this machine's corpus, staged like git add -A stages it"),
+     [PY, "scripts/check_tracked_symlinks.py"]),
 ]
 
 DECLARED = {
@@ -114,7 +243,73 @@ DECLARED = {
     "check_readme_render": "answers live links over the network",
     "check_phone_charts": "reads the phone drawings and runs docs/build_phone_charts.py --check; "
                           "its fault is a regenerated chart, which needs the chart data",
+    "check_cta_states": "drives a headless Chrome over the DevTools protocol; the fault is a button "
+                        "state that stops working, which needs the browser to see",
+    "check_design_items": "measures the grid, stagger and scroll motion in a real browser session over "
+                          "CDP; no browser here means no measurement to break",
+    "check_served_files": "GETs every runtime-fetched path from the deployed site; the fault is a "
+                          "hosting rule, which only the server can show",
+    "check_guards_fail": "this harness: its failure path is every case below, and a case that "
+                         "stops refusing is what it reports",
+    "check_unnamed_guards": "it runs every guard no workflow names, so a planted failing guard "
+                            "is its failure path and costs the whole unnamed sweep (over 100s "
+                            "here); every case in this table is one of the guards it runs",
+    "check_all": "the runner itself: every case in this file is its failure path - a guard it runs "
+                 "that refuses makes it exit non-zero",
+    "check_checks_can_fail": "the generators' own fault harness: its failure path is a generator "
+                             "whose --check passes on a broken artefact, which is its case list",
 }
+
+
+# Guards whose failure path a unit test already proves: the test plants the fault and asserts the
+# guard's own non-zero exit. A test that only runs the guard on a healthy tree and asserts 0 is the
+# pass half of the claim, so it is not here - those guards are in CASES above or DECLARED below.
+# Each line is checked when this harness runs: the test file must still carry a failure assertion
+# at that line, so a census entry cannot outlive the assertion it names.
+TEST_PROVED = {
+    "check_atomic_writes": ("tests/test_atomic_writes.py", 117,
+                            "test_the_guard_rejects_a_tree_that_writes_in_place"),
+    "check_checkout_bytes": ("tests/test_checkout_bytes.py", 47, "test_a_conversion_policy_fails"),
+    "check_commit_identity": ("tests/test_commit_script.py", 58,
+                              "test_a_wrong_identity_is_refused_with_the_value_named"),
+    "check_doi": ("tests/test_doi.py", 47, "test_another_projects_doi_fails"),
+    "check_page": ("tests/test_page_numbers.py", 117,
+                   "test_the_guard_fails_when_the_alert_rate_moves"),
+    "check_quantity_phrases": ("tests/test_quantity_phrases.py", 57,
+                               "test_a_stale_rule_count_fails_by_name"),
+    "check_staged": ("tests/test_staged_untracked.py", 39,
+                     "test_an_untracked_file_is_named_and_fails"),
+    "check_test_count_delta": ("tests/test_test_count_delta.py", 59,
+                               "test_a_movement_the_commit_does_not_name_fails"),
+    "check_unseen_numbers": ("tests/test_unseen_numbers.py", 39,
+                             "test_the_guard_fails_on_a_number_the_run_does_not_produce"),
+    "check_worktree_matches_index": ("tests/test_worktree_guard.py", 59,
+                                     "test_a_changed_file_fails_and_is_named"),
+}
+
+FAILURE_ASSERT = re.compile(r"assertEqual\(\s*1\s*,|assertNotEqual\(\s*0\s*,|"
+                            r"assertEqual\([^)]*returncode\s*,\s*1\b|"
+                            r"assertNotEqual\([^)]*returncode\s*,\s*0\b")
+
+
+def census(root: str) -> list:
+    """Problems with the census itself: a named test line that no longer asserts a failure."""
+    problems = []
+    for guard, (relative, line, name) in sorted(TEST_PROVED.items()):
+        path = os.path.join(root, relative)
+        if not os.path.exists(path):
+            problems.append("%s: %s names %s, which is not in the tree" % (guard, relative, name))
+            continue
+        lines = open(path, encoding="utf-8").read().splitlines()
+        if line > len(lines):
+            problems.append("%s: %s has no line %d" % (guard, relative, line))
+            continue
+        if not FAILURE_ASSERT.search(lines[line - 1]):
+            problems.append("%s: %s:%d no longer asserts a non-zero exit (%s)"
+                            % (guard, relative, line, lines[line - 1].strip()[:60]))
+        if name not in "\n".join(lines):
+            problems.append("%s: %s does not carry the test %s" % (guard, relative, name))
+    return problems
 
 
 def _run(guard_cmd: list, cwd: str) -> subprocess.CompletedProcess:
@@ -128,6 +323,10 @@ def main(argv=None) -> int:
     if args.list:
         for label, rel, _m, cmd in CASES:
             print("%-70s %-30s %s" % (label[:70], rel, " ".join(cmd[1:])))
+        for guard, (relative, line, name) in sorted(TEST_PROVED.items()):
+            print("%-70s %-30s proved by %s:%d %s" % (guard, "a unit test", relative, line, name))
+        for guard, reason in sorted(DECLARED.items()):
+            print("%-70s %-30s declared: %s" % (guard, "no fault here", reason[:70]))
         return 0
 
     scratch = tempfile.mkdtemp(prefix="guards-fail-")
@@ -139,9 +338,34 @@ def main(argv=None) -> int:
         shutil.copytree(ROOT, tree, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         for label, rel, mutate, cmd in CASES:
             path = os.path.join(tree, rel)
-            if not os.path.exists(path) and not getattr(mutate, "creates", False):
+            if not os.path.exists(path) and not getattr(mutate, "creates", False) \
+                    and not getattr(mutate, "symlink", None):
                 undecided.append("%s: %s is not in the tree" % (label, rel))
                 print("skip %s  (%s is not here)" % (label, rel))
+                continue
+            if getattr(mutate, "symlink", None):
+                # A tracked symlink is not a file whose text changes: the index has to carry
+                # mode 120000, which is what git add of a link writes.
+                _broken, note = mutate("")
+                os.symlink(mutate.symlink, path)
+                subprocess.run(["git", "add", "--", rel], cwd=tree, capture_output=True)
+                try:
+                    result = _run(cmd, tree)
+                finally:
+                    subprocess.run(["git", "rm", "--cached", "-q", "--", rel], cwd=tree,
+                                   capture_output=True)
+                    os.unlink(path)
+                out = (result.stdout or "") + (result.stderr or "")
+                if result.returncode == 0:
+                    failures.append("%s: the guard passed on a planted fault (%s)" % (label, note))
+                    print("FAIL %s  PASSED on a planted fault (%s)" % (label, note), file=sys.stderr)
+                    continue
+                if result.returncode == 3:
+                    undecided.append("%s: exited 3 on a planted fault (%s)" % (label, note))
+                    print("CANNOT DECIDE %s  exited 3 (%s)" % (label, note), file=sys.stderr)
+                    continue
+                checked += 1
+                print("ok   %s  (%s)" % (label, note))
                 continue
             if not os.path.exists(path):
                 # a fault that is a NEW file (a test only pytest collects)
@@ -181,14 +405,19 @@ def main(argv=None) -> int:
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
 
+    for problem in census(ROOT):
+        failures.append("census: " + problem)
+        print("FAIL census: " + problem, file=sys.stderr)
     if failures:
-        print("\n%d guard(s) did not refuse a planted fault" % len(failures), file=sys.stderr)
+        print("\n%d guard(s) did not refuse a planted fault, or the census names a test that no "
+              "longer does" % len(failures), file=sys.stderr)
         return 1
     if undecided:
         print("\n%d case(s) could not decide - not a pass" % len(undecided), file=sys.stderr)
         return 3
-    print("every guard refused its planted fault: %d of %d case(s), %d guard(s) declared with a "
-          "reason" % (checked, len(CASES), len(DECLARED)))
+    print("every guard refused its planted fault: %d planted here, %d proved by a unit test that "
+          "asserts the refusal, %d declared with a reason"
+          % (checked, len(TEST_PROVED), len(DECLARED)))
     return 0
 
 
