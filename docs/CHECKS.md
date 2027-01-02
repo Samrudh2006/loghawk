@@ -606,3 +606,32 @@ about a file nothing examined. Two halves to the fix, and the second is the one 
   --require-validator` runs the validator against the generated document and **exits 1** when it
   cannot, so a missing validator in CI is a red leg. The 3 is for a box that cannot install it; it
   is never a licence for CI to stop looking.
+
+## A rate on the page carries the denominator and the unit that produced it
+
+96.259 per 1,000 was printed on the page beside "(24,026 alerts)" and "a 250,000-request slice".
+The rate was computed over **249,597 events** - the events a 250,000-line slice parses to - and the
+record wrote `lines: 250000` and never the events. So 24,026 over the number the page printed is
+**96.104**, and a reader checking the arithmetic would have found the rate wrong when it was right.
+That is the most confusing shape a wrong number takes: a rate, a count and a slice that are three
+different facts.
+
+`scripts/check_rate_denominators.py` asserts three identities, and holds no typed number - it reads
+the page's rates out of the document and the records' out of the JSON:
+
+- **The record's rate is its own counts.** Every per-1,000 rate in a record must have a count and a
+  denominator beside it, a positive denominator, and `1000 * count / denominator` equal to the rate
+  it states. A `_max` key is a floor rather than a measurement: it has no counts to agree with, and
+  it still has to name the unit its key is counted over.
+- **The page states a denominator for every rate it states.** No denominator beside it is a red, not
+  a warning.
+- **The page's denominator is the record's, and the unit matches.** A denominator can be events,
+  lines, requests or files, and a rate over 1,000 events and a rate over 1,000 lines are different
+  numbers a guard comparing denominators alone would accept as the same. The unit comes from the
+  rate's own key (`alerts_per_1000_events` is per 1,000 events) and the page prints it; the guard
+  asserts they agree.
+
+Watched failing three times before it landed: the page's 249,597 changed to 250,000 (`the page
+states 96.259 per 1,000 events over 250,000, and the record says 249,597`, exit 1); the record's
+`events` deleted (exit 1, the arithmetic naming 96.1040 over lines); the record's rate changed to
+96.104 (exit 1, `alerts 24026 over events 249597 is 96.2592`).

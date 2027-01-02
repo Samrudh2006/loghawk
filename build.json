@@ -1,9 +1,9 @@
 {
-  "digest": "0746661d11671733",
-  "commit": "513d124c8b14f45114093b5eb4567277a726198f",
-  "generated": "2027-01-02T04:36:47Z",
+  "digest": "60698a33c498f306",
+  "commit": null,
+  "generated": "2027-01-02T04:43:40Z",
   "files": {
-    "index.html": "02750fe6034f90fd",
+    "index.html": "b7fd71f35e9c80bc",
     "./docs/CLASS-COVERAGE.md": "3f3a23e71a20e8f6",
     "./docs/charts/architecture-390.svg": "ebd4ef334eb8711f",
     "./docs/charts/architecture.svg": "cf5d98fa2f61fdd2",
@@ -20,5 +20,6 @@
     "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
     "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
-  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves"
+  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves; written with --allow-no-commit, so it names no commit and is not a stamp of any tree",
+  "stamped": false
 }

@@ -148,6 +148,11 @@ jobs:
       # suite can be collected with the runner this repo uses, not in the guards job.
       - name: the numbers on the page match the committed results
         run: python scripts/check_page.py
+      # A rate is self-normalising: 0.03 per 1,000 reads the same over 11,218 events and over
+      # 1,026,289. This asserts the page states the denominator and the unit for every rate it
+      # states, that the denominator is the record's, and that the record's rate is its own counts.
+      - name: every rate on the page carries the denominator that produced it
+        run: python scripts/check_rate_denominators.py
       - name: the ATT&CK matrix matches the rules and results
         run: python scripts/build_attack_matrix.py --check
       - name: the comparison numbers match the captures and Chainsaw's output
