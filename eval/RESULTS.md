@@ -1,6 +1,6 @@
 # LogHawk detection results
 
-Generated 2027-01-01 09:13 UTC (newest input commit) by `python -m eval.run_eval`.
+Generated 2027-01-02 02:23 UTC (newest input commit) by `python -m eval.run_eval`.
 
 Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.
 
@@ -10,9 +10,9 @@ Precision and recall are computed only where the dataset ships per-record labels
 | --- | --- | --- | --- | --- |
 | CSIC 2010 (web requests) | 61065 labelled requests: 36000 benign, and 25065 attack requests of which 13144 are the held-out half every attack figure below is measured on | 1.000 | 0.963 | 0.981 |
 | HDFS 100k (log anomaly baseline) | 7940 labelled blocks: 4615 normal training blocks, 1580 validation, 1561 test (69 anomalous). Threshold = 99th percentile of training-normal surprise, unseen templates always alert. | 1.000 | 0.493 | 0.660 |
-| MITRE ATT&CK captures (technique coverage) | 18 scenarios, 17 evaluable, 39339 events, 71 alerts | not measurable | 1.000 | n/a |
+| MITRE ATT&CK captures (technique coverage) | 20 scenarios, 19 evaluable, 58681 events, 79 alerts | not measurable | 1.000 | n/a |
 | Held-out ATT&CK techniques (no rule written for them) | 11 techniques, 153824 events, 37 alerts, coverage 0/11 | not measurable | 0.000 | n/a |
-| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 36 Windows rules fired. | not measurable | n/a | n/a |
+| Windows false positives (benign corpus) | 682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 36 alerts, 0.04 per 1,000 events, 12 of 37 Windows rules fired. | not measurable | n/a | n/a |
 
 ## CSIC 2010 (web requests)
 
@@ -80,7 +80,7 @@ Second benign capture (normalTrafficTraining): 36000 requests, 0 flagged (0.00%)
 
 ## MITRE ATT&CK captures (technique coverage)
 
-18 scenarios, 17 evaluable, 39339 events, 71 alerts
+20 scenarios, 19 evaluable, 58681 events, 79 alerts
 
 Confusion: TP -, FP -, FN -, TN -
 
@@ -91,9 +91,11 @@ Confusion: TP -, FP -, FN -, TN -
 | T1003.001 |  | 7960 | 9 | detected | T1003.001, T1036.005, T1055, T1059.001, T1059.003, T1105, T1218.011, T1564.003 |
 | T1003.008 | Read of /etc/shadow (Linux auditd) | 14 | 1 | detected | T1003.008 |
 | T1021.002 |  | 10 | 2 | detected | T1021.002, T1059.001, T1105, T1569.002 |
+| T1048.003 |  | 19332 | 7 | detected | T1003.001, T1036.005, T1048.003, T1059.001, T1059.003, T1071.004, T1547.001, T1564.003 |
 | T1053.005 | Scheduled task created | 1762 | 1 | detected | T1053.005 |
 | T1059.001 | Encoded / bypassed PowerShell | 1 | 2 | detected | T1059.001, T1105, T1564.003 |
 | T1070.001 | Windows security log cleared | 1 | 1 | detected | T1070.001 |
+| T1071.004 |  | 10 | 1 | detected | T1048.003, T1071.004 |
 | T1078.002 | Account lockout / valid accounts | 9245 | 18 | detected | T1078, T1098, T1110.001, T1136.001 |
 | T1098 | Account added to a privileged group | 228 | 2 | detected | T1078, T1098 |
 | T1105 | PowerShell download of a remote tool | 93 | 2 | detected | T1059.001, T1105 |
@@ -107,7 +109,7 @@ Confusion: TP -, FP -, FN -, TN -
 | T1553.004 |  | 6561 | 5 | detected | T1003.001, T1036.005, T1059.001, T1059.003, T1553.004, T1564.003 |
 | T1558.003 | Kerberoasting (RC4 service ticket) | 458 | 1 | detected | T1558.003 |
 
-Alert volume across the captures: 1.8 alerts per 1,000 events.
+Alert volume across the captures: 1.3 alerts per 1,000 events.
 
 ## Held-out ATT&CK techniques (no rule written for them)
 
@@ -135,9 +137,9 @@ Alert volume across the captures: 0.2 alerts per 1,000 events.
 
 ## Windows false positives (benign corpus)
 
-682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 36 Windows rules fired.
+682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 36 alerts, 0.04 per 1,000 events, 12 of 37 Windows rules fired.
 
-Events read: 1026289 in 682 files. Alerts: 34, which is 0.03 alerts per 1,000 events. 11 of 36 Windows rules fired at least once.
+Events read: 1026289 in 682 files. Alerts: 36, which is 0.04 alerts per 1,000 events. 12 of 37 Windows rules fired at least once.
 
 Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/evtx-baseline
 
@@ -153,6 +155,7 @@ Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/ev
 | LH-WIN-009 | Process opened a handle to LSASS | critical | 2 | 2 | 513144 |
 | LH-WIN-019 | Scheduled task created with schtasks | high | 2 | 1 | 513144 |
 | LH-WIN-026 | Remote thread created inside another process | high | 2 | 2 | 513144 |
+| LH-WIN-037 | DNS query label longer than a hostname label should be | high | 2 | 1 | 513144 |
 | LH-WIN-012 | Remote payload through mshta or regsvr32 | high | 1 | 1 | 1026289 |
 | LH-WIN-016 | PowerShell started with execution policy bypass | medium | 1 | 1 | 1026289 |
 | LH-WIN-021 | 32-bit system binary invoked with a 64-bit path | medium | 1 | 1 | 1026289 |
@@ -193,6 +196,8 @@ Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/ev
 | LH-WIN-026 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3 |
 | LH-WIN-031 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Users\user\AppData\Local\Temp\.opera\Opera Installer Temp\opera_package_202202081242101\assistant\assistant_installer.exe, user=DESKTOP-A8CALR3\user |
 | LH-WIN-031 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\TEMP\is-9D13O.tmp\target.tmp, user=NT AUTHORITY\SYSTEM |
+| LH-WIN-037 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, user=DESKTOP-A8CALR3\user |
+| LH-WIN-037 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, user=NT AUTHORITY\SYSTEM |
 | LH-WIN-031 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe, user=DESKTOP-A8CALR3\user |
 | LH-WIN-021 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\cmd.exe, user=DESKTOP-A8CALR3\user |
 | LH-WIN-016 | Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx | - | 1 | host=DESKTOP-A8CALR3, process_name=C:\Windows\SysWOW64\WindowsPowerShell\v1.0\powershell.exe, user=DESKTOP-A8CALR3\user |
@@ -209,5 +214,3 @@ Corpus: Nextron evtx-baseline (Apache-2.0), https://github.com/NextronSystems/ev
 | LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
 | LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
 | LH-WIN-008 | Logs_Client/Security.evtx | - | 1 | host=DESKTOP-A8CALR3, src_ip=127.0.0.1, target_user=user, user=user |
-| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=WIN-VR474TJ38H3, service_name=Intel(R) PRO/1000 NDIS 6 Adapter Driver |
-| LH-WIN-007 | Logs_Client/System.evtx | - | 1 | host=DESKTOP-A8CALR3, service_name=Printer Extensions and Notifications |

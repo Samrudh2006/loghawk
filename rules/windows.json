@@ -1190,5 +1190,45 @@
       "Check when the parent file was written and by which account.",
       "Follow the child: rundll32, cmd or a script host launched from Public is the payload step, not the alert on its own."
     ]
+  },
+  {
+    "id": "LH-WIN-037",
+    "title": "DNS query label longer than a hostname label should be",
+    "description": "A DNS query name carries a label of more than 40 characters. DNS caps a label at 63 octets, so a name that long is either a protocol violation or data written into the name itself: a tunnel sends its payload as one long base32 or base64 label and the resolver carries it out. Measured: the goodware corpus this repository already runs for Windows false positives (682 evtx files, 1,026,289 events, 1,780 of them DNS queries) carries a legitimate Heroku DNS target whose first label is 43 characters - rocky-everglades-gabrah569us145jdo1e0u4ej.herokudns.com - and nothing longer, while the shortest tunnel label in the labelled captures is 48 characters (T1071.004). So 40 sits inside a five-character window between a real name and a tunnel, and the price of choosing the low end is measured rather than assumed: this rule raises 2 alerts on that benign corpus. The same lab capture also carries three genuinely long test domains, which fire as well.",
+    "source": [
+      "windows"
+    ],
+    "match": {
+      "event_type": "dns_query",
+      "QueryName:regex": "(?:^|\\.)[^.]{41,}(?:\\.|$)"
+    },
+    "mitre": [
+      {
+        "id": "T1048.003",
+        "tactic": "Exfiltration",
+        "name": "Exfiltration Over Alternative Protocol: Exfiltration Over Unencrypted Non-C2 Protocol"
+      },
+      {
+        "id": "T1071.004",
+        "tactic": "Command and Control",
+        "name": "Application Layer Protocol: DNS"
+      }
+    ],
+    "severity": "high",
+    "confidence": 0.6,
+    "entity": "host",
+    "false_positives": [
+      "a real but genuinely long hostname: a Heroku DNS target with a 43-character label fires (2 alerts on the 682-file goodware corpus), and the three long test domains in the T1048.003 capture fire too - 7 of that capture's 8 matching queries are them",
+      "a CDN or antivirus cloud-lookup name with a long hashed label: none of the 1,780 real queries measured here, but a vendor that hashes more than 40 characters into one label would land in it"
+    ],
+    "response": [
+      "Read the process that made the query and count its queries to the same parent domain: a tunnel sends many, a person following a link sends one.",
+      "Read the label itself: base32 or base64 padding, or a run of one character, is data rather than a name.",
+      "A chunked tunnel that keeps every label under 40 characters is not caught by this rule; a query rate per parent domain is the shape that would."
+    ],
+    "references": [
+      "https://attack.mitre.org/techniques/T1048/003/",
+      "https://attack.mitre.org/techniques/T1071/004/"
+    ]
   }
 ]

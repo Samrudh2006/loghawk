@@ -44,13 +44,6 @@ NUMWORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six",
 # A class that is not covered and has no entry here fails the build: an open class
 # the page does not account for is exactly the drift this file exists to stop.
 OPEN_NOTES = {
-    "Exfiltration": (
-        "* **Exfiltration**. No rule targets it, and no capture in this repository labels\n"
-        "  one: the ATT&CK capture list and the manifest carry no T1041, T1048 or T1567\n"
-        "  scenario, and the web captures here are request logs with no labelled upload\n"
-        "  stream. It needs a capture of a host moving data out with its benign\n"
-        "  counterpart, so a bytes-out window per host can be measured for false positives\n"
-        "  before it ships."),
     "Web: LDAP / XPath injection": (
         "* **LDAP / XPath injection** (`LH-WEB-009` exists but has never fired on a real\n"
         "  sample). Grepped for `*)(`, `)(|`, `(uid=`, `(cn=`, `%29%28` on 2026-12-28 in\n"
@@ -59,15 +52,35 @@ OPEN_NOTES = {
         "  sample. Zero occurrences. It needs a public capture of an application that takes\n"
         "  LDAP or XPath input, or the rule stays untested."),
     "Web: insecure deserialization": (
-        "* **Insecure deserialization**. Grepped on 2026-12-28 for `rO0AB` (Java stream\n"
-        "  header), `O:8:` (PHP object), `__type=` (.NET), `java.io.` and `jndi:` across the\n"
-        "  CSIC 2010 attack and normal sets, `datasets/raw/external/acunetix-scans.log` and\n"
-        "  `samples/benign/http-normal-sample.txt`:\n"
-        "  zero occurrences in the attack set and zero in the benign sets. A short base64\n"
-        "  prefix is the trap here: searched without case it finds matches inside unrelated\n"
-        "  words, which is why the line below is case-sensitive and says where the loose hits\n"
-        "  land. It needs a public capture of a serialized-object\n"
-        "  payload on the wire, in a format one of the parsers reads."),
+        "* **Insecure deserialization**. Searched case-sensitively for `rO0AB` (Java stream\n"
+        "  header), `O:8:` (PHP object), `__type=` (.NET), `gASV` and `__reduce__` (Python\n"
+        "  pickle), `AAEAAAD` (.NET ObjectStateFormatter), `ysoserial` and\n"
+        "  `java.io.ObjectInputStream`, on 2 Jan 2027, in every corpus this repository\n"
+        "  carries that a parser can read: the CSIC 2010 attack set and both normal sets, the\n"
+        "  Acunetix scan log, the benign HTTP sample, and NASA July 1995 (1,891,714 requests,\n"
+        "  decompressed and searched). Zero occurrences in the attack sets and zero in the\n"
+        "  benign sets. A short base64 prefix is the trap here: searched without case it finds\n"
+        "  matches inside unrelated words, which is why the line below is case-sensitive and\n"
+        "  says where the loose hits land.\n"
+        "* The four public captures in `splunk/attack_data` that are named deserialization or\n"
+        "  serialized session - `T1190/java`, `T1190/tomcat`, `T1190/text4shell`,\n"
+        "  `T1190/log4shell-nginx`, `T1190/splunk/splunk_enterprise_windows_deserialization...`\n"
+        "  and `T1190/splunk/splunk_rce_via_serialized_session_payload...` - were downloaded and\n"
+        "  searched the same way: zero. They are OGNL template injection (`${(#a=@org.apache...}`)\n"
+        "  and a file-path probe, not serialized objects. A capture's name is not its content.\n"
+        "* A GitHub code search for `rO0AB` in public `.log` files returns 56 files. Six that are\n"
+        "  HTTP logs were opened: four are synthetic test fixtures (documentation-range IPs, one\n"
+        "  annotating itself `DESERIALIZATION_JAVA_OBJECT`), one is a rule engine's sample set,\n"
+        "  and one is a real production capture - an IIS log carrying a URLDNS HashMap in a JSF\n"
+        "  `javax.faces.ViewState` parameter with an interactsh collaborator host in the payload.\n"
+        "  That capture is **not** in this corpus, deliberately: its repository carries no licence,\n"
+        "  and the file is real visitor traffic for a public benefits site, which is not this\n"
+        "  project's data to copy into a public history. The search is recorded here so the next\n"
+        "  person does not repeat it and reach for the same file.\n"
+        "* It needs a licensed public capture of a serialized-object payload on the wire, in a\n"
+        "  format one of the parsers reads, with a benign counterpart to measure false positives\n"
+        "  on. Until then the class is not measured on real data, and a rule written from the\n"
+        "  shape alone would be a guess with a rule file around it."),
     "Web: authentication bypass": (
         "* **Authentication bypass**. No rule targets it. Labelled public captures of a\n"
         "  bypass do exist and were searched for on 2026-12-28: `splunk/attack_data` T1190\n"
@@ -193,11 +206,13 @@ def classify(rule_ids, tested) -> str:
 # The two open classes get a measured line beside their prose, computed when the
 # page is generated rather than typed into it: a count in a paragraph is a claim,
 # a count computed here is a claim a reader can re-run.
-DESERIALIZATION_PATTERNS = ["rO0AB", "O:8:", "java.io.ObjectInputStream", "ysoserial",
-                            "__reduce__", "gASV"]
+DESERIALIZATION_PATTERNS = ["rO0AB", "O:8:", "__type=", "AAEAAAD", "java.io.ObjectInputStream",
+                            "ysoserial", "__reduce__", "gASV"]
 DESERIALIZATION_CORPORA = [
     ("the three CSIC captures", "datasets/raw/csic"),
-    ("the Acunetix scan log", "datasets/raw/external"),
+    # datasets/external, not datasets/raw/external: the fetch writes it here, and
+    # a path that does not exist counts zero and reads as a clean corpus.
+    ("the Acunetix scan log", "datasets/external"),
     ("the benign HTTP sample", "samples/benign"),
 ]
 EXFIL_TECHNIQUES = ("T1041", "T1048", "T1567")

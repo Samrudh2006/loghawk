@@ -3,9 +3,11 @@
     "T1003.001",
     "T1003.008.log",
     "T1021.002.log",
+    "T1048.003.log",
     "T1053.005.log",
     "T1059.001.log",
     "T1070.001.log",
+    "T1071.004.log",
     "T1078.002.log",
     "T1098.log",
     "T1105.log",
@@ -19,10 +21,14 @@
     "T1553.004.log",
     "T1558.003.log"
   ],
-  "attack_scenarios_naming_exfil": [],
+  "attack_scenarios_naming_exfil": [
+    "T1048.003.log"
+  ],
   "deserialization": {
+    "AAEAAAD": 0,
     "O:8:": 0,
     "__reduce__": 0,
+    "__type=": 0,
     "gASV": 0,
     "java.io.ObjectInputStream": 0,
     "rO0AB": 0,

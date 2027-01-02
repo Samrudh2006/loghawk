@@ -7,11 +7,12 @@
   "sha256": "ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa",
   "format": "weblog (common log format)",
   "events": 998027,
+  "unit": "events",
   "alerts": 46,
   "incidents": 46,
   "alerts_per_1000_events": 0.046,
-  "seconds": 30.6,
-  "rules_loaded": 73,
+  "seconds": 41.4,
+  "rules_loaded": 74,
   "per_rule": [
     {
       "rule": "LH-WEB-006",
@@ -30,7 +31,7 @@
     "alerts": 24026,
     "incidents": 23918,
     "alerts_per_1000_events": 96.259,
-    "seconds": 122.3,
+    "seconds": 20.5,
     "per_rule": [
       {
         "rule": "LH-WEB-015",

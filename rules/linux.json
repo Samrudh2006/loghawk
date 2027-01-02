@@ -75,7 +75,7 @@
       "auditd"
     ],
     "match": {
-      "command:regex": "(curl|wget)[^\\n]*\\|[^\\n]*(ba)?sh|(curl|wget)[^\\n]*-O-|base64\\s+-d[^\\n]*\\|[^\\n]*(ba)?sh"
+      "command:regex": "(curl|wget)[^\\n]*?(?<!\\\\)\\|[^\\n]*(ba)?sh|(curl|wget)[^\\n]*-O-|base64\\s+-d[^\\n]*?(?<!\\\\)\\|[^\\n]*(ba)?sh"
     },
     "mitre": [
       {

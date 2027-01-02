@@ -3,15 +3,15 @@
 <p align="center">
   <a href="https://samrudh2006.github.io/loghawk/"><img alt="Live page" src="https://img.shields.io/badge/live-page-f0a726?style=flat-square"></a>
   <a href="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Samrudh2006/loghawk/actions/workflows/ci.yml/badge.svg"></a>
-  <img alt="tests: 878" src="https://img.shields.io/badge/tests-878%20checked%20in%20CI-f0a726?style=flat-square">
+  <img alt="tests: 884" src="https://img.shields.io/badge/tests-884%20checked%20in%20CI-f0a726?style=flat-square">
   <img alt="python 3.9+" src="https://img.shields.io/badge/python-3.9%2B-f0a726?style=flat-square">
   <a href="LICENSE"><img alt="licence: MIT" src="https://img.shields.io/badge/licence-MIT-f0a726?style=flat-square"></a>
   <a href="https://doi.org/10.5281/zenodo.25574350"><img alt="DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25574350.svg"></a>
 </p>
 
-**878 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
+**884 tests**, CI green - `python -m pytest` runs them on every push, and `scripts/check_test_count.py` fails when this line stops matching what the suite collects.
 
-**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 229,662 lines/s (16,794 events/s, 0.0731 events per line) and 57.2 MB peak on one vCPU of an AMD EPYC 9755 128-Core, measured by `scripts/bench_scale.py`, which is committed with its input hash.
+**Scale:** [`docs/SCALE.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/SCALE.md) - 1,000,000 real log lines through parsing, the full rule set, scoring and correlation: 177,186 lines/s (12,957 events/s, 0.0731 events per line) and 58.0 MB peak on one vCPU of an AMD EPYC 9654, measured by `scripts/bench_scale.py`, which is committed with its input hash.
 
 **Checks:** [`docs/CHECKS.md`](https://github.com/Samrudh2006/loghawk/blob/main/docs/CHECKS.md) - why a generated page needs a `--check` that reads the committed file, and the meta-guard (`scripts/check_checks_can_fail.py`) that breaks every generated artefact in turn and requires its check to notice.
 

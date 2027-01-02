@@ -513,6 +513,24 @@
       "label": "T1553.004",
       "bytes": 11776841,
       "sha256": "97f54c07c9acb630f9afee595d5cee889445ff66173c4a85e3fca128af688531"
+    },
+    {
+      "name": "attack-T1048.003",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1048.003/long_dns_queries/windows-sysmon.log",
+      "path": "attack/T1048.003.log",
+      "format": "windows",
+      "label": "T1048.003",
+      "bytes": 35488685,
+      "sha256": "3706a06e1a45cf029c42444f2e7252a9f086e5cfabde143fab4eadd7a9683593"
+    },
+    {
+      "name": "attack-T1071.004",
+      "url": "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1071.004/long_dns_query/dns-sysmon.log",
+      "path": "attack/T1071.004.log",
+      "format": "windows",
+      "label": "T1071.004",
+      "bytes": 14344,
+      "sha256": "665351a29bf5545503fb572c808bf9ebf157e74ec6dcc8a098890551db6932ed"
     }
   ]
 }

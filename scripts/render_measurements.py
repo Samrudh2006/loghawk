@@ -111,6 +111,17 @@ def build() -> str:
         lines.append("| %s | %s | %s | %s |" % (suite, metric, value, note.replace("|", "/")))
     lines += [
         "",
+        "## Why the ATT&CK alert rate moved",
+        "",
+        "The rate fell from 1.8 to 1.3 alerts per 1,000 events between the 18-scenario run",
+        "and the 20-scenario run of 2 Jan 2027, and that is the corpus's character changing",
+        "rather than the tool getting quieter. The two captures added that day are 19,332",
+        "events for 7 alerts (`T1048.003`, a DNS tunnel) and 10 events for 1 (`T1071.004`,",
+        "the same technique with a label under the protocol limit). They add 19,342 events",
+        "and 8 alerts to the denominator and the numerator at very different rates, so the",
+        "ratio falls even though both captures are detected. Compare the two rates only",
+        "with that in mind.",
+        "",
         "## Numbers in this repository that are not measurements",
         "",
         "`tests/test_page_numbers.py` substitutes stale figures into published files and",

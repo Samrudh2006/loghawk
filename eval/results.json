@@ -1,7 +1,7 @@
 {
-  "generated_at": "2027-01-01 09:13 UTC (newest input commit)",
+  "generated_at": "2027-01-02 02:23 UTC (newest input commit)",
   "note": "Precision and recall are computed only where the dataset ships per-record labels (CSIC 2010 requests, HDFS blocks). The ATT&CK captures are attack-only, so they measure technique coverage and alert volume, not precision, and the coverage figure is an upper bound because the rules were written against these captures rather than held out from them.",
-  "rules_loaded": 73,
+  "rules_loaded": 74,
   "suites": [
     {
       "name": "CSIC 2010 (web requests)",
@@ -260,7 +260,7 @@
     },
     {
       "name": "MITRE ATT&CK captures (technique coverage)",
-      "detail": "18 scenarios, 17 evaluable, 39339 events, 71 alerts",
+      "detail": "20 scenarios, 19 evaluable, 58681 events, 79 alerts",
       "precision": null,
       "recall": 1.0,
       "f1": null,
@@ -326,6 +326,33 @@
             "T1059.001",
             "T1105",
             "T1569.002"
+          ],
+          "expected_event_ids": [],
+          "expected_present": [],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1048.003",
+          "scenario": "T1048.003",
+          "name": "",
+          "events": 19332,
+          "alerts": 7,
+          "priorities": {
+            "P4": 4,
+            "P2": 1,
+            "P3": 2
+          },
+          "first_event": "2021-01-18T13:33:09.791825",
+          "detected_techniques": [
+            "T1003.001",
+            "T1036.005",
+            "T1048.003",
+            "T1059.001",
+            "T1059.003",
+            "T1071.004",
+            "T1547.001",
+            "T1564.003"
           ],
           "expected_event_ids": [],
           "expected_present": [],
@@ -399,6 +426,25 @@
           "expected_present": [
             1102
           ],
+          "evaluable": true,
+          "detected": true
+        },
+        {
+          "technique": "T1071.004",
+          "scenario": "T1071.004",
+          "name": "",
+          "events": 10,
+          "alerts": 1,
+          "priorities": {
+            "P3": 1
+          },
+          "first_event": "2025-11-06T08:15:14.504586",
+          "detected_techniques": [
+            "T1048.003",
+            "T1071.004"
+          ],
+          "expected_event_ids": [],
+          "expected_present": [],
           "evaluable": true,
           "detected": true
         },
@@ -686,13 +732,13 @@
           "detected": true
         }
       ],
-      "alerts_per_1000_events": 1.8,
+      "alerts_per_1000_events": 1.3,
       "counts": {
-        "scenarios": 18,
-        "evaluable": 17,
-        "detected": 17,
-        "events": 39339,
-        "alerts": 71
+        "scenarios": 20,
+        "evaluable": 19,
+        "detected": 19,
+        "events": 58681,
+        "alerts": 79
       }
     },
     {
@@ -873,7 +919,7 @@
     },
     {
       "name": "Windows false positives (benign corpus)",
-      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 34 alerts, 0.03 per 1,000 events, 11 of 36 Windows rules fired.",
+      "detail": "682 evtx files, 1026289 events of ordinary Windows activity from Nextron evtx-baseline (Apache-2.0). Every alert raised on this corpus is a false positive by construction: 36 alerts, 0.04 per 1,000 events, 12 of 37 Windows rules fired.",
       "precision": null,
       "recall": null,
       "f1": null,
@@ -885,10 +931,10 @@
       },
       "events": 1026289,
       "files": 682,
-      "alerts": 34,
-      "alerts_per_1000_events": 0.03,
-      "rules_in_family": 36,
-      "rules_fired": 11,
+      "alerts": 36,
+      "alerts_per_1000_events": 0.04,
+      "rules_in_family": 37,
+      "rules_fired": 12,
       "per_rule": [
         {
           "rule": "LH-WIN-008",
@@ -952,6 +998,14 @@
           "severity": "high",
           "alerts": 2,
           "files": 2,
+          "events_per_alert": 513144.5
+        },
+        {
+          "rule": "LH-WIN-037",
+          "title": "DNS query label longer than a hostname label should be",
+          "severity": "high",
+          "alerts": 2,
+          "files": 1,
           "events_per_alert": 513144.5
         },
         {
@@ -1254,6 +1308,26 @@
           "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
         },
         {
+          "rule": "LH-WIN-037",
+          "count": 1,
+          "entities": {
+            "host": "DESKTOP-A8CALR3",
+            "user": "DESKTOP-A8CALR3\\user"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
+          "rule": "LH-WIN-037",
+          "count": 1,
+          "entities": {
+            "host": "DESKTOP-A8CALR3",
+            "user": "NT AUTHORITY\\SYSTEM"
+          },
+          "event_id": null,
+          "file": "Logs_Client/Microsoft-Windows-Sysmon%4Operational.evtx"
+        },
+        {
           "rule": "LH-WIN-031",
           "count": 1,
           "entities": {
@@ -1434,32 +1508,15 @@
           },
           "event_id": null,
           "file": "Logs_Client/Security.evtx"
-        },
-        {
-          "rule": "LH-WIN-007",
-          "count": 1,
-          "entities": {
-            "service_name": "Intel(R) PRO/1000 NDIS 6 Adapter Driver",
-            "host": "WIN-VR474TJ38H3"
-          },
-          "event_id": null,
-          "file": "Logs_Client/System.evtx"
-        },
-        {
-          "rule": "LH-WIN-007",
-          "count": 1,
-          "entities": {
-            "service_name": "Printer Extensions and Notifications",
-            "host": "DESKTOP-A8CALR3"
-          },
-          "event_id": null,
-          "file": "Logs_Client/System.evtx"
         }
       ]
     }
   ],
-  "source_commit": "cde5ca7dbb21219b1ae6dd707249151b44c0219d",
-  "quotable": true,
-  "rules_sha256": "246600163c60716e8e22cb65d13018a9c3da26d21a20eada4a7d9d98430029f6",
+  "source_commit": "11753ffa9ff181cfdf48c66eac8fe170441f06ab",
+  "quotable": false,
+  "source_dirty": true,
+  "source_dirty_note": "uncommitted changes to: datasets/fetch.py, datasets/manifest.json, docs/CLASS-COVERAGE.md, docs/data/alert-timeline.json, index.html",
+  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "rules_sha256": "6ab11da5405fb95dc35c594e5344bb412242417e191819261e89f196cc31f80d",
   "rules_files": 5
 }

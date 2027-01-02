@@ -1,18 +1,18 @@
 {
-  "digest": "ba56f84a8e747620",
-  "commit": "a55d30a3375b0df1f0b7af06a95c294b0893e4ea",
-  "generated": "2027-01-02T12:45:51Z",
+  "digest": "0f26cdbc9b3dc0cc",
+  "commit": null,
+  "generated": "2027-01-02T15:17:33Z",
   "files": {
-    "index.html": "c0f2602bb67be2e2",
-    "./docs/CLASS-COVERAGE.md": "3f3a23e71a20e8f6",
-    "./docs/charts/architecture-390.svg": "ebd4ef334eb8711f",
-    "./docs/charts/architecture.svg": "cf5d98fa2f61fdd2",
+    "index.html": "41c1ce96c5e1f0ee",
+    "./docs/CLASS-COVERAGE.md": "0659f6d432cad228",
+    "./docs/charts/architecture-390.svg": "373587fdfb0fd4fd",
+    "./docs/charts/architecture.svg": "8ef85360907c2c0e",
     "./docs/charts/comparison-390.svg": "421c1eda020abb52",
     "./docs/charts/comparison.svg": "ee323927fb251295",
     "./docs/charts/payload-recall-390.svg": "fea1f2bcaf33e2ab",
     "./docs/charts/payload-recall.svg": "0c306dada7f7a659",
-    "./docs/charts/precision-recall-390.svg": "937fcedf783c0d88",
-    "./docs/charts/precision-recall.svg": "f2edd1f013a72ee9",
+    "./docs/charts/precision-recall-390.svg": "802cf49e91833155",
+    "./docs/charts/precision-recall.svg": "3eab0f7853f61505",
     "./docs/charts/terminal-390.svg": "38255ec2fdd2d1b4",
     "./docs/charts/terminal.svg": "1dddc205bed328ca",
     "./docs/screen-console.png": "ba85ead76307a0f5",
@@ -20,5 +20,6 @@
     "./docs/screen-ticket-390.png": "04a80c2d46f316b3",
     "./docs/screen-ticket.png": "a514861fc0c26e79"
   },
-  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves"
+  "note": "sha256 over the content of index.html and the docs/ assets it references, in name order, with CRLF normalised for text and binaries hashed raw; the page reads this file and renders its build line. commit is HEAD when this record was written, and the publish job re-stamps so the served record names the commit whose tree it serves; written with --allow-no-commit, so it names no commit and is not a stamp of any tree",
+  "stamped": false
 }

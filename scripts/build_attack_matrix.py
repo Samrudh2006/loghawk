@@ -55,8 +55,11 @@ OUT_OF_SCOPE = """## Out of scope, and why
 
 - **Cloud control planes** (AWS CloudTrail, Azure Activity, GCP Audit): no parser, so no claim.
 - **macOS unified log** and **container/Kubernetes audit logs**: no parser, so no claim.
-- **Network-level command and control** (periodic beacons, DNS tunnelling, JA3/JA4): that is
-  [BeaconHunter](https://github.com/Samrudh2006/beaconhunter), measured on packet captures.
+- **Network-level command and control** (periodic beacons, DNS tunnelling seen on the wire,
+  JA3/JA4): that is [BeaconHunter](https://github.com/Samrudh2006/beaconhunter), measured on
+  packet captures. The boundary is the data source, not the technique: `LH-WIN-037` does read
+  DNS tunnelling, but from the host's own DNS query records (Sysmon event 22), which is a log
+  this tool parses. A tunnel that never produces a host-side query record is not seen here.
 - **Mail-borne phishing** (SPF/DKIM/DMARC, link and attachment scoring): that is
   [PhishScope](https://github.com/Samrudh2006/PhishScope), measured on real message corpora.
 - **Techniques that leave no trace in a log source this tool reads.** A technique can be

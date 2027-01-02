@@ -22,9 +22,9 @@ and more, and counting it once would report eight exploits as one.
 | | |
 | --- | --- |
 | Classes in this matrix | 22 |
-| Covered, with a real sample | **20** |
+| Covered, with a real sample | **21** |
 | Covered, no real sample (counted as uncovered) | **0** |
-| Not covered | **2** |
+| Not covered | **1** |
 
 ## The matrix
 
@@ -36,7 +36,7 @@ and more, and counting it once would report eight exploits as one.
 | Persistence | [T1053.003](https://attack.mitre.org/techniques/T1053/003/), [T1053.005](https://attack.mitre.org/techniques/T1053/005/), [T1136.001](https://attack.mitre.org/techniques/T1136/001/), [T1543.002](https://attack.mitre.org/techniques/T1543/002/), [T1543.003](https://attack.mitre.org/techniques/T1543/003/), [T1546.003](https://attack.mitre.org/techniques/T1546/003/), [T1547.001](https://attack.mitre.org/techniques/T1547/001/), [T1098](https://attack.mitre.org/techniques/T1098/), [T1197](https://attack.mitre.org/techniques/T1197/) | LH-LNX-004, LH-LNX-005, LH-WIN-004, LH-WIN-005, LH-WIN-006, LH-WIN-007, LH-WIN-019, LH-WIN-023, LH-WIN-031, LH-WIN-033 | LH-LNX-005, LH-WIN-004, LH-WIN-005, LH-WIN-006, LH-WIN-007, LH-WIN-019, LH-WIN-023, LH-WIN-031, LH-WIN-033 | covered |
 | Privilege escalation | [T1548.002](https://attack.mitre.org/techniques/T1548/002/), [T1548.003](https://attack.mitre.org/techniques/T1548/003/), [T1068](https://attack.mitre.org/techniques/T1068/) | LH-LNX-002, LH-LNX-008, LH-WIN-034 | LH-LNX-002, LH-LNX-008, LH-WIN-034 | covered |
 | Lateral movement | [T1021.001](https://attack.mitre.org/techniques/T1021/001/), [T1021.002](https://attack.mitre.org/techniques/T1021/002/), [T1550.002](https://attack.mitre.org/techniques/T1550/002/) | LH-WIN-035 | LH-WIN-035 | covered |
-| Exfiltration | [T1041](https://attack.mitre.org/techniques/T1041/), [T1048](https://attack.mitre.org/techniques/T1048/), [T1048.003](https://attack.mitre.org/techniques/T1048/003/), [T1567](https://attack.mitre.org/techniques/T1567/) | **none** | - | not covered |
+| Exfiltration | [T1041](https://attack.mitre.org/techniques/T1041/), [T1048](https://attack.mitre.org/techniques/T1048/), [T1048.003](https://attack.mitre.org/techniques/T1048/003/), [T1567](https://attack.mitre.org/techniques/T1567/) | LH-WIN-037 | LH-WIN-037 | covered |
 | Discovery and reconnaissance | [T1083](https://attack.mitre.org/techniques/T1083/), [T1595](https://attack.mitre.org/techniques/T1595/), [T1595.002](https://attack.mitre.org/techniques/T1595/002/), [T1589.001](https://attack.mitre.org/techniques/T1589/001/) | LH-AUTH-002, LH-AUTH-005, LH-WEB-005, LH-WEB-006, LH-WEB-015, LH-WEB-018 | LH-AUTH-002, LH-AUTH-005, LH-WEB-005, LH-WEB-006, LH-WEB-015, LH-WEB-018 | covered |
 | Defense evasion | [T1070.001](https://attack.mitre.org/techniques/T1070/001/), [T1036.005](https://attack.mitre.org/techniques/T1036/005/), [T1218.004](https://attack.mitre.org/techniques/T1218/004/), [T1218.005](https://attack.mitre.org/techniques/T1218/005/), [T1218.010](https://attack.mitre.org/techniques/T1218/010/), [T1218.011](https://attack.mitre.org/techniques/T1218/011/), [T1553.004](https://attack.mitre.org/techniques/T1553/004/), [T1564.003](https://attack.mitre.org/techniques/T1564/003/), [T1564.004](https://attack.mitre.org/techniques/T1564/004/), [T1490](https://attack.mitre.org/techniques/T1490/), [T1055](https://attack.mitre.org/techniques/T1055/) | LH-WIN-003, LH-WIN-012, LH-WIN-016, LH-WIN-020, LH-WIN-021, LH-WIN-025, LH-WIN-026, LH-WIN-027, LH-WIN-028, LH-WIN-029, LH-WIN-030, LH-WIN-032, LH-WIN-036 | LH-WIN-003, LH-WIN-012, LH-WIN-016, LH-WIN-020, LH-WIN-021, LH-WIN-025, LH-WIN-026, LH-WIN-027, LH-WIN-028, LH-WIN-029, LH-WIN-030, LH-WIN-032, LH-WIN-036 | covered |
 | Web: SQL injection | - | LH-WEB-001 | LH-WEB-001 | covered |
@@ -61,30 +61,42 @@ requests this rule set still misses on CSIC and says why. A class marked *not
 covered* is a boundary, not a bug report: the parser reads the format and the
 rule has not been written yet.
 
-## Why two classes are still open, and what would close them
+## Why one classes are still open, and what would close them
 
 Each was looked for in the corpora this repository already carries and not
 found, which is why no rule was written for it: a rule with no real sample is a
 guess with a rule file around it.
 
-* **Exfiltration**. No rule targets it, and no capture in this repository labels
-  one: the ATT&CK capture list and the manifest carry no T1041, T1048 or T1567
-  scenario, and the web captures here are request logs with no labelled upload
-  stream. It needs a capture of a host moving data out with its benign
-  counterpart, so a bytes-out window per host can be measured for false positives
-  before it ships.
-  Measured: 18 ATT&CK scenarios are in the corpus and 0 of them name T1041,
-  T1048 or T1567 (none).
-* **Insecure deserialization**. Grepped on 2026-12-28 for `rO0AB` (Java stream
-  header), `O:8:` (PHP object), `__type=` (.NET), `java.io.` and `jndi:` across the
-  CSIC 2010 attack and normal sets, `datasets/raw/external/acunetix-scans.log` and
-  `samples/benign/http-normal-sample.txt`:
-  zero occurrences in the attack set and zero in the benign sets. A short base64
-  prefix is the trap here: searched without case it finds matches inside unrelated
-  words, which is why the line below is case-sensitive and says where the loose hits
-  land. It needs a public capture of a serialized-object
-  payload on the wire, in a format one of the parsers reads.
-  Measured, case-sensitively: O:8: 0, __reduce__ 0, gASV 0, java.io.ObjectInputStream 0, rO0AB 0, ysoserial 0 across the CSIC captures, the Acunetix scan
+* **Insecure deserialization**. Searched case-sensitively for `rO0AB` (Java stream
+  header), `O:8:` (PHP object), `__type=` (.NET), `gASV` and `__reduce__` (Python
+  pickle), `AAEAAAD` (.NET ObjectStateFormatter), `ysoserial` and
+  `java.io.ObjectInputStream`, on 2 Jan 2027, in every corpus this repository
+  carries that a parser can read: the CSIC 2010 attack set and both normal sets, the
+  Acunetix scan log, the benign HTTP sample, and NASA July 1995 (1,891,714 requests,
+  decompressed and searched). Zero occurrences in the attack sets and zero in the
+  benign sets. A short base64 prefix is the trap here: searched without case it finds
+  matches inside unrelated words, which is why the line below is case-sensitive and
+  says where the loose hits land.
+* The four public captures in `splunk/attack_data` that are named deserialization or
+  serialized session - `T1190/java`, `T1190/tomcat`, `T1190/text4shell`,
+  `T1190/log4shell-nginx`, `T1190/splunk/splunk_enterprise_windows_deserialization...`
+  and `T1190/splunk/splunk_rce_via_serialized_session_payload...` - were downloaded and
+  searched the same way: zero. They are OGNL template injection (`${(#a=@org.apache...}`)
+  and a file-path probe, not serialized objects. A capture's name is not its content.
+* A GitHub code search for `rO0AB` in public `.log` files returns 56 files. Six that are
+  HTTP logs were opened: four are synthetic test fixtures (documentation-range IPs, one
+  annotating itself `DESERIALIZATION_JAVA_OBJECT`), one is a rule engine's sample set,
+  and one is a real production capture - an IIS log carrying a URLDNS HashMap in a JSF
+  `javax.faces.ViewState` parameter with an interactsh collaborator host in the payload.
+  That capture is **not** in this corpus, deliberately: its repository carries no licence,
+  and the file is real visitor traffic for a public benefits site, which is not this
+  project's data to copy into a public history. The search is recorded here so the next
+  person does not repeat it and reach for the same file.
+* It needs a licensed public capture of a serialized-object payload on the wire, in a
+  format one of the parsers reads, with a benign counterpart to measure false positives
+  on. Until then the class is not measured on real data, and a rule written from the
+  shape alone would be a guess with a rule file around it.
+  Measured, case-sensitively: AAEAAAD 0, O:8: 0, __reduce__ 0, __type= 0, gASV 0, java.io.ObjectInputStream 0, rO0AB 0, ysoserial 0 across the CSIC captures, the Acunetix scan
   log and the benign HTTP sample. The same search for gASV ignoring case finds
   4, all of them inside the benign email domain drogasvirtuales - which is why a
   four-character base64 prefix has to be searched case-sensitively and anchored,

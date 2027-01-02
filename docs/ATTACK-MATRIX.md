@@ -22,7 +22,7 @@ shows, not what the tuned set shows.
 makes no claim about data sources it cannot parse.
 
 
-## Covered: 44 techniques across 73 rules
+## Covered: 46 techniques across 74 rules
 
 | Technique | Tactic | Rules | Fired on its tuned capture |
 | --- | --- | --- | --- |
@@ -32,6 +32,7 @@ makes no claim about data sources it cannot parse.
 | [T1005](https://attack.mitre.org/techniques/T1005/) | Collection | LH-WEB-003, LH-WEB-020 | not in the tuned set |
 | [T1021.002](https://attack.mitre.org/techniques/T1021/002/) | Lateral Movement | LH-WIN-035 | yes |
 | [T1036.005](https://attack.mitre.org/techniques/T1036/005/) | Defense Evasion | LH-WIN-021, LH-WIN-036 | not in the tuned set |
+| [T1048.003](https://attack.mitre.org/techniques/T1048/003/) | Exfiltration | LH-WIN-037 | yes |
 | [T1053.003](https://attack.mitre.org/techniques/T1053/003/) | Persistence | LH-LNX-004 | not in the tuned set |
 | [T1053.005](https://attack.mitre.org/techniques/T1053/005/) | Persistence | LH-WIN-006, LH-WIN-019 | yes |
 | [T1055](https://attack.mitre.org/techniques/T1055/) | Defense Evasion | LH-WIN-026 | not in the tuned set |
@@ -40,6 +41,7 @@ makes no claim about data sources it cannot parse.
 | [T1059.004](https://attack.mitre.org/techniques/T1059/004/) | Execution | LH-LNX-006, LH-WEB-004 | not in the tuned set |
 | [T1059.007](https://attack.mitre.org/techniques/T1059/007/) | Execution | LH-WEB-002 | not in the tuned set |
 | [T1070.001](https://attack.mitre.org/techniques/T1070/001/) | Defense Evasion | LH-WIN-003 | yes |
+| [T1071.004](https://attack.mitre.org/techniques/T1071/004/) | Command and Control | LH-WIN-037 | yes |
 | [T1078](https://attack.mitre.org/techniques/T1078/) | Defense Evasion | LH-AUTH-003, LH-WIN-002, LH-WIN-008 | not in the tuned set |
 | [T1078.003](https://attack.mitre.org/techniques/T1078/003/) | Defense Evasion | LH-AUTH-004 | not in the tuned set |
 | [T1082](https://attack.mitre.org/techniques/T1082/) | Discovery | LH-LNX-007 | not in the tuned set |
@@ -125,8 +127,11 @@ column says whether any rule attributed an alert to that technique.
 
 - **Cloud control planes** (AWS CloudTrail, Azure Activity, GCP Audit): no parser, so no claim.
 - **macOS unified log** and **container/Kubernetes audit logs**: no parser, so no claim.
-- **Network-level command and control** (periodic beacons, DNS tunnelling, JA3/JA4): that is
-  [BeaconHunter](https://github.com/Samrudh2006/beaconhunter), measured on packet captures.
+- **Network-level command and control** (periodic beacons, DNS tunnelling seen on the wire,
+  JA3/JA4): that is [BeaconHunter](https://github.com/Samrudh2006/beaconhunter), measured on
+  packet captures. The boundary is the data source, not the technique: `LH-WIN-037` does read
+  DNS tunnelling, but from the host's own DNS query records (Sysmon event 22), which is a log
+  this tool parses. A tunnel that never produces a host-side query record is not seen here.
 - **Mail-borne phishing** (SPF/DKIM/DMARC, link and attachment scoring): that is
   [PhishScope](https://github.com/Samrudh2006/PhishScope), measured on real message corpora.
 - **Techniques that leave no trace in a log source this tool reads.** A technique can be

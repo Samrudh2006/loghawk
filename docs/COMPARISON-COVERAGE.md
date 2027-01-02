@@ -9,7 +9,7 @@ Do not edit by hand: `--check` fails when this page and those trees disagree.
 | SigmaHQ/sigma | `7e5653f` | 3163 rule file(s) with `attack.tNNNN` tags |
 | splunk/security_content | `f6a6e42` | 2267 analytic(s) with `mitre_attack_id` |
 | zeek/zeek | `13366d6` | 499 `.zeek` script(s), 0 carrying an ATT&CK id |
-| Samrudh2006/loghawk | this tree | 73 rule(s) across 44 technique(s) |
+| Samrudh2006/loghawk | this tree | 74 rule(s) across 46 technique(s) |
 
 ## What the numbers are, and what they are not
 
@@ -96,7 +96,7 @@ count would be comparing two different things.
 | T1047 | - | 47 rule(s) | 20 analytic(s) |
 | T1048 | - | 9 rule(s) | 10 analytic(s) |
 | T1048.001 | - | 1 rule(s) | - |
-| T1048.003 | - | 8 rule(s) | 10 analytic(s) |
+| T1048.003 | 1 rule(s) | 8 rule(s) | 10 analytic(s) |
 | T1049 | - | 7 rule(s) | 8 analytic(s) |
 | T1053 | - | 9 rule(s) | 7 analytic(s) |
 | T1053.002 | - | 8 rule(s) | 4 analytic(s) |
@@ -145,7 +145,7 @@ count would be comparing two different things.
 | T1071.001 | - | 31 rule(s) | 21 analytic(s) |
 | T1071.002 | - | - | 1 analytic(s) |
 | T1071.003 | - | - | 3 analytic(s) |
-| T1071.004 | - | 13 rule(s) | 9 analytic(s) |
+| T1071.004 | 1 rule(s) | 13 rule(s) | 9 analytic(s) |
 | T1072 | - | 4 rule(s) | 4 analytic(s) |
 | T1074 | - | 2 rule(s) | 1 analytic(s) |
 | T1074.001 | - | 4 rule(s) | 1 analytic(s) |
@@ -511,11 +511,11 @@ count would be comparing two different things.
 
 `T1070.001`
 
-**351 technique(s) SigmaHQ carries that LogHawk does not.** The table above is the full list: every technique in any of the three sets, with which project carries it, so this section does not repeat it as a wall of ids.
+**349 technique(s) SigmaHQ carries that LogHawk does not.** The table above is the full list: every technique in any of the three sets, with which project carries it, so this section does not repeat it as a wall of ids.
 
-**39 technique(s) both carry:**
+**41 technique(s) both carry:**
 
-`T1003.001`, `T1003.006`, `T1005`, `T1021.002`, `T1036.005`, `T1053.003`, `T1053.005`, `T1055`, `T1059.001`, `T1059.003`, `T1059.004`, `T1059.007`, `T1078`, `T1078.003`, `T1082`, `T1083`, `T1098`, `T1105`, `T1110`, `T1110.001`, `T1136.001`, `T1190`, `T1197`, `T1218.005`, `T1218.010`, `T1218.011`, `T1490`, `T1543.003`, `T1547.001`, `T1548`, `T1548.002`, `T1548.003`, `T1553.004`, `T1558.003`, `T1564.003`, `T1564.004`, `T1569.002`, `T1595`, `T1595.002`
+`T1003.001`, `T1003.006`, `T1005`, `T1021.002`, `T1036.005`, `T1048.003`, `T1053.003`, `T1053.005`, `T1055`, `T1059.001`, `T1059.003`, `T1059.004`, `T1059.007`, `T1071.004`, `T1078`, `T1078.003`, `T1082`, `T1083`, `T1098`, `T1105`, `T1110`, `T1110.001`, `T1136.001`, `T1190`, `T1197`, `T1218.005`, `T1218.010`, `T1218.011`, `T1490`, `T1543.003`, `T1547.001`, `T1548`, `T1548.002`, `T1548.003`, `T1553.004`, `T1558.003`, `T1564.003`, `T1564.004`, `T1569.002`, `T1595`, `T1595.002`
 
 The gap lists are the useful part. A technique only LogHawk carries is one where
 the public rule sets are silent and this repository wrote something; a technique
@@ -524,7 +524,7 @@ reasons to read the rule, not to trust the count.
 
 Two facts about the numbers above, so they are not read as a scoreboard:
 
-- SigmaHQ is a translation target for many backends: 351 technique(s) carry a Sigma
+- SigmaHQ is a translation target for many backends: 349 technique(s) carry a Sigma
   rule and no LogHawk rule. How many of those are impossible for a log-file tool and
   how many are simply unwritten is not measured here - `docs/ATTACK-MATRIX.md` lists
   the 12 this repository holds out deliberately, and the rest are unclassified.

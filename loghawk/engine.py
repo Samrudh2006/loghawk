@@ -573,13 +573,27 @@ class Engine:
             return found
 
         alert_keys = [keys(alert) for alert in alerts]
-        for i, left in enumerate(alerts):
-            for j in range(i + 1, len(alerts)):
-                right = alerts[j]
-                if abs(time_of(left) - time_of(right)) > self.correlate_window:
-                    continue
-                if alert_keys[i] & alert_keys[j]:
-                    union(i, j)
+        times = [time_of(alert) for alert in alerts]
+        # Two alerts merge when they share an identity key and sit inside the
+        # window. Sweeping every pair answered that with n^2/2 comparisons, which
+        # is 11 million at 4,782 alerts and 300 million at the 24,000 a 250,000
+        # -line profile-loaded run produces - the reason that measurement could
+        # not finish. Within one key, "inside the window" is exactly "the gap to
+        # the next alert on that key is inside the window": if any two alerts on a
+        # key are within the window then every consecutive gap between them is
+        # too, so chaining neighbours unions the same alerts. Bucketing by key and
+        # walking each bucket in time order computes the identical relation.
+        by_key: Dict[tuple, List[int]] = collections.defaultdict(list)
+        for index, found in enumerate(alert_keys):
+            for key in found:
+                by_key[key].append(index)
+        for members in by_key.values():
+            if len(members) < 2:
+                continue
+            members.sort(key=lambda index: times[index])
+            for left, right in zip(members, members[1:]):
+                if times[right] - times[left] <= self.correlate_window:
+                    union(left, right)
 
         groups: Dict[int, List[Alert]] = collections.defaultdict(list)
         for index, alert in enumerate(alerts):

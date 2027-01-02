@@ -49,10 +49,12 @@ CORPORA = [
     ("windows", "datasets/attack/%s.log" % t, "windows")
     for t in ("T1053.005", "T1070.001", "T1098", "T1136.001", "T1110.003",
               "T1078.002", "T1218.005", "T1059.001", "T1105", "T1558.003",
-              # Re-added 24 Dec 2026: rules were written against these after the
-              # first held-out set stopped being blind, so their captures belong
-              # in the fixture corpus rather than in a held-out set.
-              "T1218.010", "T1490", "T1547.001",
+              # T1218.010, T1490 and T1547.001 were listed here and their captures
+              # are not in datasets/attack at all: the fetch puts them in
+              # datasets/external, where the glob below reads them. The entries were
+              # dead and nothing noticed, because the same files arrive from the
+              # other list - which is why this file now refuses a path that is not
+              # there.
               # Promoted from the held-out set on 24 Dec 2026, when LH-WIN-032..034
               # were written against them.
               "T1197", "T1548.002", "T1553.004",
@@ -72,8 +74,8 @@ CORPORA = [
     # External captures kept for a single rule, each with the format it is read as.
     # A glob over them has to guess the format, and guessing dropped the open
     # redirect rule's sample the first time this file was regenerated.
-    ("weblog", "datasets/raw/external/acunetix-scans.log", "weblog"),
-    ("windows", "datasets/raw/external/T1105-linux.log", "windows"),
+    ("weblog", "datasets/external/acunetix-scans.log", "weblog"),
+    ("windows", "datasets/external/T1105-linux.log", "windows"),
     # The two labelled authentication-bypass captures, each in the format that was
     # added to read it. Without these entries the rule they were found for has no
     # real sample and cannot be published.
@@ -81,6 +83,23 @@ CORPORA = [
     ("suricata", "datasets/raw/external/suricata-teamcity.json", "suricata")
 ] + [
     ("windows", path, "windows") for path in sorted(glob.glob("samples/evtx/*.xml"))
+] + [
+    # Added 2 Jan 2027 with LH-WIN-037. At the end of the list on purpose: a corpus
+    # inserted earlier changes which capture an unrelated rule's sample comes from,
+    # because the first capture that matches wins. These two carry a DNS tunnel -
+    # one payload label of 121 characters, one of 48 that stays under the 63-octet
+    # protocol limit, which is the shape a 63-octet threshold would have missed.
+    ("windows", "datasets/attack/T1048.003.log", "windows"),
+    ("windows", "datasets/attack/T1071.004.log", "windows"),
+] + [
+    # The four Linux attack captures (splunk/attack_data, auditd). They are in the
+    # corpus and in datasets/manifest.json, but they were not in this list, so a
+    # regenerated fixture file dropped LH-LNX-008's sample and nothing failed: the
+    # rule simply stopped being pinned. At the end of the list so no rule that
+    # already had a sample from another capture changes which line it points at.
+    ("auditd", "datasets/raw/linux-attack/%s.log" % t, "auditd")
+    for t in ("T1082-enumeration", "T1082-lsmod", "T1548.003-sudo-su",
+              "T1053.003-crontab-edit")
 ]
 
 
@@ -118,7 +137,7 @@ SEQUENCES = [
     # inside the rule's 60-second window (the capture's longest such run is 436).
     {"rule": "LH-WEB-007", "source": "weblog", "format": "weblog", "run": 200,
      "same_field": "src_ip",
-     "dataset": "datasets/raw/external/acunetix-scans.log",
+     "dataset": "datasets/external/acunetix-scans.log",
      "picks": [{"event_type": "http_request"}] * 200},
     {"rule": "LH-WIN-013", "source": "windows", "format": "windows", "repeat": True,
      "dataset": "datasets/attack/T1078.002.log",
@@ -126,6 +145,13 @@ SEQUENCES = [
     {"rule": "LH-WIN-017", "source": "windows", "format": "windows", "same_field": "src_ip",
      "dataset": "datasets/attack/T1110.003.log",
      "picks": [{"event_id": 4625, "distinct": "target_user"}] * 5},
+    # Twelve enumeration commands in the rule's 300-second window. This sequence was
+    # in the committed file with no spec here, so regenerating the fixtures dropped
+    # it and the rule went back to being unpinned without anything failing.
+    {"rule": "LH-LNX-007", "source": "auditd", "format": "auditd", "run": 12,
+     "within": 300, "same_field": "host",
+     "dataset": "datasets/raw/linux-attack/T1082-enumeration.log",
+     "picks": [{"event_type": "process_create"}] * 12},
 ]
 
 
@@ -341,10 +367,38 @@ def main() -> int:
     # test reports them as unpinned.
     profile = load_beside(rules)
     fixtures = {}
+    missing = [path for _, path, _ in CORPORA if not os.path.exists(os.path.join(ROOT, path))]
+    if missing:
+        # A path that does not exist is not a corpus with nothing in it: it is a
+        # corpus that silently contributes no fixtures, and every rule whose only
+        # sample came from it loses that sample with nothing failing. That is how
+        # LH-WEB-009 and LH-WEB-022 were one `--write` away from being unpinned:
+        # the list said datasets/raw/external/acunetix-scans.log and the fetch
+        # writes datasets/external/acunetix-scans.log.
+        print("corpus paths in this list do not exist: %s" % ", ".join(missing), file=sys.stderr)
+        print("a corpus that is not there contributes no fixtures and drops the rules that "
+              "depended on it; fix the path rather than letting the file get smaller",
+              file=sys.stderr)
+        return 2
+    # A capture the manifest pins and this list omits is the same defect from the
+    # other side: it is in the corpus, it was downloaded and hashed, and no rule
+    # can take a sample from it. LH-LNX-008 was lost that way.
+    listed = {path for _, path, _ in CORPORA}
+    omitted = []
+    for folder in ("attack", "external"):
+        for path in sorted(glob.glob(os.path.join(ROOT, "datasets", folder, "*.log"))):
+            rel = os.path.relpath(path, ROOT)
+            if rel not in listed:
+                omitted.append(rel)
+    if omitted:
+        print("captures in datasets/ that no fixture corpus reads: %s" % ", ".join(omitted),
+              file=sys.stderr)
+        print("add them to CORPORA with their format, or they are measured by nothing",
+              file=sys.stderr)
+        return 2
+
     for source, path, fmt in CORPORA:
         full = os.path.join(ROOT, path)
-        if not os.path.exists(full):
-            continue
         pending = {
             r.id: r for r in rules
             if source in r.sources and not r.threshold and not r.follows and r.id not in fixtures
@@ -392,6 +446,25 @@ def main() -> int:
 
     out = os.path.join(ROOT, "tests", "fixtures", "rule_samples.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
+    try:
+        with open(out, "r", encoding="utf-8") as handle:
+            committed = json.load(handle)
+    except (OSError, ValueError):
+        committed = {}
+    dropped = sorted(set(committed) - set(fixtures))
+    if dropped:
+        # The count matching the committed file is the check. A rule losing its
+        # sample is a coverage claim quietly withdrawn: the class matrix stops
+        # counting it as covered and the rule goes back to being a guess, and
+        # without this the only trace is a smaller number in a rewritten file.
+        print("these rules have a committed sample and no sample in this run: %s"
+              % ", ".join(dropped), file=sys.stderr)
+        print("a fixture is not dropped because a corpus moved: fix the corpus path, or "
+              "remove the rule from the tree deliberately", file=sys.stderr)
+        return 2
+    print("read %d corpora, produced %d samples and %d sequences, and kept every rule that "
+          "had one (%d committed, %d now)"
+          % (len(CORPORA), len(fixtures), len(sequences), len(committed), len(fixtures)))
     with open_atomic(out, "w", encoding="utf-8") as handle:
         json.dump(fixtures, handle, indent=2, sort_keys=True)
     print("wrote %d fixtures to %s" % (len(fixtures), out))

@@ -182,6 +182,15 @@ ATTACK_SCENARIOS = [
     ("T1197", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1548.002", "atomic_red_team/windows-sysmon.log", "windows"),
     ("T1553.004", "atomic_red_team/windows-sysmon.log", "windows"),
+    # Added 2 Jan 2027 with LH-WIN-037, the DNS rule. Exfiltration was the one
+    # class in the matrix with no rule, because no capture in the corpus named
+    # T1041, T1048 or T1567 at all. A DNS tunnel is the exfiltration shape a
+    # Sysmon DNS log can actually show: 925 queries, one of them a 121-character
+    # label. The second is the same technique's Atomic Red Team capture, whose
+    # label is 48 characters - a tunnel that stays under the protocol limit, kept
+    # because it is the shape a threshold set at 63 octets would miss.
+    ("T1048.003", "long_dns_queries/windows-sysmon.log", "windows"),
+    ("T1071.004", "long_dns_query/dns-sysmon.log", "windows"),
 ]
 
 
