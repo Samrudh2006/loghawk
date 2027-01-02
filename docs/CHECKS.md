@@ -653,3 +653,27 @@ Watched failing three times before it landed: the page's 249,597 changed to 250,
 states 96.259 per 1,000 events over 250,000, and the record says 249,597`, exit 1); the record's
 `events` deleted (exit 1, the arithmetic naming 96.1040 over lines); the record's rate changed to
 96.104 (exit 1, `alerts 24026 over events 249597 is 96.2592`).
+
+## A canvas on the page is not evidence that anything is drawn
+
+The eighth item on the design standard is a WebGL hero, and it is the one item that can look done
+while doing nothing: a `<canvas>` element is in the DOM, the page is green, and no context was ever
+created. So the guard loads the real page in headless Chrome **twice** - once as a visitor sees it,
+once with `prefers-reduced-motion: reduce` forced - and reads what the page recorded about its own
+canvas: `data-webgl` for the context it got, `data-webgl-frames` for how many frames it drew.
+
+- **Motion allowed: more than one frame.** A single frame is a canvas that drew once and stopped.
+- **Reduced motion: exactly one frame.** A background that keeps moving with the preference set is
+  the preference not existing.
+- **No WebGL on the measuring box is a 3, not a 1.** The page falls back correctly, and that is not
+  the same as drawing. The guard says so and names the reason, because a box without a GL
+  implementation has measured its own lack of one.
+
+Watched failing twice before it landed: the reduced-motion start guard removed (`reduced motion drew
+3 frames; it must draw exactly one still frame`, exit 1), and the canvas lookup broken (`the page
+recorded data-webgl=None with a context available`, exit 1).
+
+The asset landed one push before the page named it: the served-file guard reads every document
+reference, and a page that names a file the deploy does not have yet is a 404 in the window between a
+push and a deploy. Measured: `hero-field.js` answered 404 for 50 seconds after its own push, then
+200, and only then did the page reference it.

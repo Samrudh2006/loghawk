@@ -197,7 +197,13 @@ footer{padding:36px 0 44px;font-family:var(--mono);font-size:var(--fs-2);color:v
 :root{--bg:#faf7f0;--bg2:#f5efe1;--panel:#fffdf8;--fg:#14140e;--soft:rgba(20,20,14,.80);--muted:rgba(20,20,14,.70);--rule:rgba(20,20,14,.14);--rule2:rgba(20,20,14,.28);--accent:#8a6a00;--accent-ink:#7a5c00;--amber:#c79a2e;--ok:#1f4f38}
 
 /* shared structural pieces for the layout variants */
-.hero-band{position:relative;border-bottom:1px solid var(--rule)}
+.hero-band{position:relative;overflow:hidden;border-bottom:1px solid var(--rule)}
+/* The hero field is decoration: a WebGL canvas of log rows drifting behind the
+   statement. It carries no number and makes no claim about a run, it hides itself
+   when there is no WebGL context, and it draws one still frame under reduced
+   motion. */
+.hero-field{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}
+.hero-band .stmt{position:relative;z-index:1}
 .hero-band .stmt{max-width:940px;margin:0 auto;padding:72px 32px 34px;text-align:center}
 .hero-band .stmt h1{font-size:var(--fs-11);line-height:1.06;letter-spacing:-.03em;margin:18px auto 20px;max-width:26ch}
 .hero-band .stmt .lede{margin:0 auto;max-width:56ch}
@@ -399,7 +405,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   <nav><a href="#tool">use now</a><a href="#measured">measured</a><a href="#limits">limits</a><a href="#install">install</a><a class="ghost" href="https://github.com/Samrudh2006/loghawk">github</a></nav>
 </div></header>
 <main id="top" tabindex="-1">
-<div class="hero-band"><div class="stmt">
+<div class="hero-band"><canvas id="heroField" class="hero-field" aria-hidden="true"></canvas><div class="stmt">
   <p class="k">offline evidence layer &middot; runs in the tab</p>
   <p class="prompt"><b>$</b> loghawk detect ./logs --rules rules/ --errors --ticket</p>
   <h1>Every alert carries the number of times <span style="color:var(--accent)">it was wrong.</span></h1>
@@ -427,7 +433,7 @@ html.mo-done .mo,html.mo-done .mo-w{opacity:1 !important;transform:none !importa
   </div>
 </div></div>
 </div>
-<div class="wrap"><div class="strip"><div><b>73</b><span>rules, 36 of them Windows</span></div><div><b>854</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 of 1,026,289 benign events</span></div><div><b>73/73</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
+<div class="wrap"><div class="strip"><div><b>73</b><span>rules, 36 of them Windows</span></div><div><b>858</b><span>tests, count checked in CI</span></div><div><b>0.03</b><span>alerts per 1,000 of 1,026,289 benign events</span></div><div><b>73/73</b><span>rules parse as Sigma and convert</span></div></div></div><section id="mechanisms"><div class="wrap">
   <h2 class="sr">Six mechanisms, each doing one thing</h2>
   <p class="k" aria-hidden="true">six mechanisms, each doing one thing</p>
   <div class="mech-hud" id="mech-hud">
@@ -614,6 +620,7 @@ python -m eval.run_eval --suite windows-benign \
 
 <p class="build-line" id="build-line" style="font:12px/1.5 ui-monospace,monospace;opacity:.7;padding:18px 24px;margin:0"></p>
 <div id="reading-progress" aria-hidden="true" style="position:fixed;top:0;left:0;right:0;height:2px;background:var(--accent,#8a6a00);transform:scaleX(0);transform-origin:0 50%;z-index:60"></div>
+<script src="hero-field.js" defer></script>
 <script src="mech.js" defer></script>
 <script>setTimeout(function(){document.documentElement.classList.add("mo-done")},600)</script>
 <script>

@@ -36,11 +36,15 @@ def main() -> int:
         print("skip no chrome here, so the design items cannot be measured")
         return 3
     problems = []
-    for script in ("measure_design.py", "measure_scroll.py"):
+    # The WebGL hero is the eighth item on the standard, and a canvas on the page is not evidence
+    # that anything is drawn: measure_hero.py loads the page twice, once with reduced motion
+    # forced, and reads what the page recorded about its own context and frames.
+    for script in ("measure_design.py", "measure_scroll.py", "measure_hero.py"):
         code, output = run(script)
         for line in output.strip().splitlines():
             if line.startswith(("grid at", "stagger at", "events at", "scaleX across",
-                                "reveal before", "reveal after", "ok ", "FAIL", "     ")):
+                                "reveal before", "reveal after", "canvas present",
+                                "motion allowed", "reduced motion", "ok ", "FAIL", "     ")):
                 print("  " + line)
         if code != 0:
             problems.append("%s exited %d" % (script, code))
@@ -48,7 +52,7 @@ def main() -> int:
         print("FAIL the design items are not what the browser computes: %s"
               % ", ".join(problems), file=sys.stderr)
         return 1
-    print("ok   grid, stagger and scroll-linked motion measured in a browser and correct")
+    print("ok   grid, stagger, scroll-linked motion and the WebGL hero measured in a browser")
     return 0
 
 
