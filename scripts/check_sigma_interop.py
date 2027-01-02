@@ -98,12 +98,19 @@ def main() -> int:
     except ImportError as exc:
         measured = read_artifact()
         if measured is None:
+            # Nothing was measured here, so the answer is cannot-decide, not a pass. A 0 that
+            # means "nothing to report" and a 0 that means "everything fine" are the same byte,
+            # and only the second one is a check.
             if args.require:
-                print("pySigma is not installed, so nothing was measured: %s" % exc)
-                return 2
-            print("pySigma is not installed and no measurement is committed; "
-                  "the Sigma interop check did not run")
-            return 0
+                # --require is the flag for the job that installs pySigma itself: there, an
+                # import that fails is that job's install failing, which is a defect it can
+                # name rather than an environment this guard cannot read.
+                print("pySigma was required here and is not installed, so nothing was measured: %s"
+                      % exc, file=sys.stderr)
+                return 1
+            print("cannot decide: pySigma is not installed and no measurement is committed, so "
+                  "the Sigma interop check did not run (%s)" % exc, file=sys.stderr)
+            return 3
         # pySigma is optional, so the numbers on the page have to come from the
         # committed measurement rather than from a run that cannot happen here.
         problems = []

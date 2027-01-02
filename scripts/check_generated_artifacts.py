@@ -86,9 +86,11 @@ def main() -> int:
             print("FAIL " + problem)
         return 1
     if not ran:
-        print("skipped: no artefact in this list could be checked here; the drift it "
-              "covers is unclaimed in this checkout")
-        return 0
+        # Not one artefact could be checked, so this is cannot-decide: a 0 would report an
+        # unclaimed drift as a claimed one.
+        print("cannot decide: no artefact in this list could be checked here; the drift it "
+              "covers is unclaimed in this checkout", file=sys.stderr)
+        return 3
     print("ok   every generated artefact in this list matches its generator: %s"
           % "; ".join(ran))
     return 0

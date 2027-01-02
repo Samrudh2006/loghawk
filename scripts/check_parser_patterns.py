@@ -112,9 +112,12 @@ def main() -> int:
         # A guard that checked nothing must not read as a pass. The captures are
         # fetched separately, so this is the state of a fresh clone and of CI: the
         # rule is unclaimed here, and saying so is the whole point.
-        print("skipped: no capture is present, so no pattern was checked and the strip "
-              "rule is unclaimed in this checkout (run datasets/fetch.py to claim it)")
-        return 0
+        # A guard that checked nothing must not read as a pass: cannot-decide, with the
+        # command that would claim the rule.
+        print("cannot decide: no capture is present, so no pattern was checked and the strip "
+              "rule is unclaimed in this checkout (run datasets/fetch.py to claim it)",
+              file=sys.stderr)
+        return 3
     print("ok   every pattern pointed at the stripped text can still match: %d pattern(s) "
           "over %d parser(s); no strip step in %s"
           % (checked, len(PARSERS), ", ".join(NO_STRIP)))
