@@ -890,14 +890,16 @@ def triage_files(
     return result
 
 
-def write_run(result: RunResult, out_dir: str, meta: Optional[Dict[str, object]] = None) -> str:
-    """Persist a run as JSON plus one markdown ticket per incident."""
+def write_run(result: RunResult, out_dir: str, meta: Optional[Dict[str, object]] = None,
+              write_tickets: bool = True) -> str:
+    """Persist a run as JSON, plus one ticket per incident unless `write_tickets` is false."""
     from . import tickets
 
     os.makedirs(out_dir, exist_ok=True)
     tickets_dir = os.path.join(out_dir, "tickets")
-    os.makedirs(tickets_dir, exist_ok=True)
-    for incident in result.incidents:
+    if write_tickets:
+        os.makedirs(tickets_dir, exist_ok=True)
+    for incident in result.incidents if write_tickets else ():
         with open_atomic(os.path.join(tickets_dir, "%s.md" % incident.incident_id), "w", encoding="utf-8") as handle:
             handle.write(tickets.render_markdown(incident))
         # The printable page and its JSON sit beside the markdown: the page is

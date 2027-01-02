@@ -306,7 +306,8 @@ def cmd_triage(args: argparse.Namespace) -> int:
         "profile": profile_path or None,
         "rules_without_profile": off,
     }
-    path = engine.write_run(result, args.out, meta=meta)
+    path = engine.write_run(result, args.out, meta=meta,
+                            write_tickets=getattr(args, "ticket", True))
     ion_path = getattr(args, "ion", None)
     if ion_path:
         if not ionout.available():
@@ -523,8 +524,9 @@ def cmd_demo(args: argparse.Namespace) -> int:
     print()
     print("Now read the paragraph behind the top incident:")
     print("  loghawk explain --input %s" % sample)
-    print("The ticket files are in %s/tickets/ - the .html one is what you attach."
-          % args.out)
+    if getattr(args, "ticket", True):
+        print("The ticket files are in %s/tickets/ - the .html one is what you attach."
+              % args.out)
     return 0
 
 
@@ -533,7 +535,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--version", action="version", version="loghawk %s" % __version__)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    triage = sub.add_parser("triage", help="run detections over log files")
+    # `detect` is the verb the page and the README sell, and the landing page shows
+    # `loghawk detect ./logs ...` as the first command a visitor copies. It was not a subcommand at
+    # all, so the first keystroke got a usage error; an alias costs nothing and breaks nothing.
+    triage = sub.add_parser("triage", aliases=["detect"], help="run detections over log files")
     # The files are a positional argument because that is how a person runs a command-line tool:
     # `loghawk triage auth.log`. --input stays as an alias, and both may be given - a run that
     # names files two ways triages all of them rather than silently picking one form.
@@ -542,6 +547,11 @@ def build_parser() -> argparse.ArgumentParser:
     triage.add_argument("--format", default="auto", help=_format_help())
     triage.add_argument("--rules", nargs="+", default=[DEFAULT_RULES], help="rule directory or files")
     triage.add_argument("--out", default="runs/latest", help="output directory")
+    # The ticket files were always written and nothing named the control. This names it, and its
+    # negation makes it a control: --no-ticket writes the run and the alerts without the per-incident
+    # markdown, html and json, which is what a pipeline that only reads run.json wants.
+    triage.add_argument("--ticket", action=argparse.BooleanOptionalAction, default=True,
+                        help="write one ticket per incident into <out>/tickets/ (default: yes)")
     triage.add_argument("--config", default="", help="JSON file with asset weights")
     triage.add_argument("--correlate-window", type=int, default=3600, help="seconds to correlate alerts")
     triage.add_argument("--no-redact", action="store_true",
@@ -660,7 +670,7 @@ def main(argv: List[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if getattr(args, "files", None):
         args.input = list(args.input or []) + list(args.files)
-    if args.command in ("triage", "explain") and not args.input:
+    if args.command in ("triage", "detect", "explain") and not args.input:
         # No file named either way is a usage error, and it is said as one: the run would
         # otherwise read nothing and report a clean host.
         parser.error("loghawk %s needs at least one log file: loghawk %s FILE, or --input FILE"

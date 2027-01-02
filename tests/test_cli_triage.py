@@ -288,3 +288,46 @@ class NoAlertIsNotCleanTraffic(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("under the bar", out.getvalue())
         self.assertIn("needs", out.getvalue())
+
+
+class TheCommandOnThePage(unittest.TestCase):
+    """The landing page shows `loghawk detect ./logs --rules rules/ --ticket` as the first thing a
+    visitor copies. None of it existed: no `detect` subcommand, no --ticket flag."""
+
+    def test_detect_is_the_same_command_as_triage(self):
+        from loghawk.cli import build_parser
+        args = build_parser().parse_args(["detect", "auth.log"])
+        self.assertEqual(args.files, ["auth.log"])
+        self.assertTrue(args.ticket)
+
+    def test_detect_with_no_file_says_what_to_type(self):
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as raised:
+                main(["detect"])
+        self.assertEqual(raised.exception.code, 2)
+        self.assertIn("loghawk detect FILE", stderr.getvalue())
+
+    def test_no_ticket_writes_the_run_and_not_the_tickets(self):
+        tmp = temp_dir()
+        log = os.path.join(tmp, "auth.log")
+        with open(log, "w", encoding="utf-8") as handle:
+            handle.write("".join(FAILURE % index for index in range(1, 11)))
+        out = os.path.join(tmp, "run")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = main(["detect", log, "--format", "sshd", "--no-ticket", "--out", out])
+        self.assertEqual(code, 0)
+        self.assertTrue(os.path.exists(os.path.join(out, "run.json")))
+        self.assertFalse(os.path.exists(os.path.join(out, "tickets")),
+                         "--no-ticket still wrote a tickets directory")
+
+    def test_ticket_writes_them(self):
+        tmp = temp_dir()
+        log = os.path.join(tmp, "auth.log")
+        with open(log, "w", encoding="utf-8") as handle:
+            handle.write("".join(FAILURE % index for index in range(1, 11)))
+        out = os.path.join(tmp, "run")
+        with contextlib.redirect_stdout(io.StringIO()):
+            code = main(["detect", log, "--format", "sshd", "--ticket", "--out", out])
+        self.assertEqual(code, 0)
+        self.assertTrue(os.path.isdir(os.path.join(out, "tickets")))
