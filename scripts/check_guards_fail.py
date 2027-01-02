@@ -57,6 +57,16 @@ def replace_once(old: str, new: str):
     return mutate
 
 
+def replace_digest_with_zeros(text: str):
+    """The record's own digest, replaced with zeros. The value is read, never typed."""
+    import re
+    match = re.search(r'"digest": "([0-9a-f]{16})"', text)
+    if not match:
+        raise MutationNotFound('a build record with a 16-hex digest')
+    return (text.replace(match.group(1), "0" * 16, 1),
+            "digest %s -> %s" % (match.group(1), "0" * 16))
+
+
 def new_file(text: str):
     """A fault that is a file that was not there: a test only pytest can collect."""
     return ("def test_planted_pytest_only():\n    assert True\n",
@@ -203,10 +213,18 @@ CASES = [
      "README.md",
      append_text("\nThe sweep writes `eval/results/planted.json`.\n"),
      [PY, "scripts/check_cited_sources.py"]),
+    # The digest is a value the page rotates every time it changes, so the plant reads it from the
+    # record rather than naming it: a hard-coded one stops finding what to break the first time the
+    # page is edited, and the harness reports that as the guard failing.
     ("check_build_stamp: a build record whose digest is not the page's",
      "build.json",
-     replace_once('"digest": "1a59cf5642c4ccfb"', '"digest": "0000000000000000"'),
+     replace_digest_with_zeros,
      [PY, "scripts/check_build_stamp.py"]),
+    ("check_advertised_commands: a command the page shows that the CLI refuses",
+     "index.html",
+     replace_once("loghawk detect ./logs --rules rules/ --ticket",
+                  "loghawk detect ./logs --rules rules/ --errors --ticket"),
+     [PY, "scripts/check_advertised_commands.py"]),
     ("check_page_completeness: a served page that lost its closing tag",
      "index.html",
      replace_once("</html>\n", ""),
