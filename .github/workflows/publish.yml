@@ -104,11 +104,9 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          if-no-files-found: warn
-        uses: actions/upload-artifact@v4
-        with:
           name: wheel-check-log
           path: ${{ runner.temp }}/install-check.log
+          if-no-files-found: warn
 
       - uses: actions/upload-artifact@v4
         with:
