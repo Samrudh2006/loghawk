@@ -65,8 +65,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # One capture, not the whole directory: the samples now include an EVTX capture that scores a P1
+      # ("Windows security log cleared"), so "above every incident" over samples/ no longer has a
+      # priority to sit at. The OpenSSH sample tops out at P2, which is what this case needs to prove
+      # the floor does not fire when nothing reaches it.
       - uses: ./
         with:
-          paths: samples
+          paths: samples/openssh-sample.txt
           out: out
           fail-on-priority: P1
