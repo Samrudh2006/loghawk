@@ -1,4 +1,12 @@
 {
   "note": "A dataset whose own host has stopped serving is a fact about the world, not a bug here. Each entry names the dataset, the URL that failed, the date it was checked, why it is absent, and what is not checked as a result. datasets/fetch.py exits 3 (cannot decide) when a dataset falls back to an entry here, so a documented absence never reads as a green fetch.",
-  "absences": []
+  "absences": [
+    {
+      "dataset": "nasa-http-jul95",
+      "url": "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+      "date": "2027-01-02",
+      "reason": "Unreachable from GitHub Actions runners. Two nightly runs and one push run failed on it: attempts 1-4 got connection refused and the fifth timed out (run 53225187175, head 6976817), and the archived copies on web.archive.org answered 429 or timed out from the same network. The origin itself answers 200 from a normal network, so this is the runner's egress and not a dead host - recorded here because the effect on CI is the same and it must not keep an entire guard run red every night.",
+      "unchecked": "The unseen/weblog measurement and every check that reads datasets/raw/nasa: the unseen alert-volume figures and the page numbers derived from them. They keep their last committed values and are reported as cannot-verify by the analyses that read them."
+    }
+  ]
 }
