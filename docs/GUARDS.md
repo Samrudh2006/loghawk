@@ -29,3 +29,21 @@ FLEET-GATE-REFERENCE: docs/check-all-timings.md - the fleet reference for what a
 
 The gate here is `python3 scripts/check_all.py`, and its cost is measured in the canonical document
 rather than claimed here.
+
+## Classify at the site, and say what a wider read assumes
+
+Three guards in this repository decided what a *thing* was by reading the scope around it, and each
+one misread everything in that scope the moment something else in the scope changed:
+
+- **The tree, for a served file.** A committed file was present and hashed in the build record, and
+  GitHub Pages answered 404 for it. The tree said yes and the server said no; the served-file guard
+  now asks the server, per path.
+- **The enclosing function, for an exit site.** One `parser.error` call three statements above four
+  hand-written `return 2`s made `check_exit_codes.py` count the whole function as argparse, so the
+  register covering those returns went stale without anything about them changing.
+- **The whole suite, for a count.** A test count read from the suite rather than from the committed
+  file it is published in, which is why a clone without pytest failed the check outright.
+
+The rule: **decide a property of a site by reading that site.** If a guard must read a wider scope -
+a function, a file, a tree - it says what it is assuming about the scope in the same place, so the
+next change to the scope can be checked against the assumption rather than discovered by a red.
