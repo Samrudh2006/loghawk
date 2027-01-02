@@ -95,8 +95,8 @@ class AnEnumeratedGuardThatCannotDecide(unittest.TestCase):
     """
 
     def setUp(self):
-        import tempfile
-        self.root = tempfile.mkdtemp(prefix="gate-skip-")
+        from temp_root import directory as temp_dir
+        self.root = temp_dir("gate-skip")
         os.makedirs(os.path.join(self.root, "scripts"))
         with open(os.path.join(self.root, "scripts", "needs_data.py"), "w",
                   encoding="utf-8") as handle:
@@ -107,8 +107,9 @@ class AnEnumeratedGuardThatCannotDecide(unittest.TestCase):
                          "print('ok')\n")
 
     def tearDown(self):
-        import shutil
-        shutil.rmtree(self.root, ignore_errors=True)
+        # The run's root is removed once, by temp_root, rather than per case: a case that removes
+        # its own directory is a case that can remove another's.
+        pass
 
     def test_it_is_a_skip_with_its_reason_and_not_a_pass(self):
         module = check_all()

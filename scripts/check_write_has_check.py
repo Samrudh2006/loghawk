@@ -115,7 +115,8 @@ def module_paths(tree) -> dict:
 def writes(path: str) -> list:
     """(lineno, target, committed) for every write call in one script."""
     try:
-        tree = ast.parse(open(path, encoding="utf-8").read())
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read())
     except (OSError, SyntaxError):
         return []
     constants = module_paths(tree)
