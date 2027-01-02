@@ -49,7 +49,7 @@ next to the number rather than quietly swapping the value.
 
 ## LH-3 — The ATT&CK coverage figure is labelled circular, not removed
 
-**Decision.** 17 of 17 evaluable techniques is published, with the sentence that
+**Decision.** 19 of 19 evaluable techniques is published, with the sentence that
 the rules were written while reading those captures, so the figure shows the
 rules fire on the data they were built from.
 

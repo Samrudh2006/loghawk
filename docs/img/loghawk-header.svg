@@ -5,7 +5,7 @@
   <text x="40" y="82" fill="#57575C" font-size="13.5" font-family="'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif">A SOC log triage engine: every alert carries the number of times it was wrong.</text>
   <g font-family="'JetBrains Mono',ui-monospace,Menlo,monospace">
         <rect x="40" y="100" width="276" height="104" fill="#ffffff" stroke="#dcd6c8"/>
-    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">73</text>
+    <text x="60" y="152" fill="#141826" font-size="38" font-weight="700">74</text>
     <text x="60" y="176" fill="#57575C" font-size="11.5" letter-spacing="0.8">RULES</text>
     <text x="60" y="192" fill="#57575C" font-size="11.5" letter-spacing="0.8">EACH WITH A FALSE-POSITIVE COUNT</text>
     <animate attributeName="opacity" from="0" to="1" dur="0.45s" begin="0.15s" fill="freeze"/>

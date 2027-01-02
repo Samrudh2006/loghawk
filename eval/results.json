@@ -1512,11 +1512,8 @@
       ]
     }
   ],
-  "source_commit": "a76a131829ee63ab4bdaaaf6480d0f8a916a6345",
-  "quotable": false,
-  "source_dirty": true,
-  "source_dirty_note": "uncommitted changes to: docs/RULE-FALSE-POSITIVES.md, docs/UNSEEN.md",
-  "quotable_note": "measured with uncommitted changes: do not quote or publish these figures until a clean re-run",
+  "source_commit": "822c1211eb45c3a537b246a725ec4af13e713dd5",
+  "quotable": true,
   "rules_sha256": "6ab11da5405fb95dc35c594e5344bb412242417e191819261e89f196cc31f80d",
   "rules_files": 5
 }
