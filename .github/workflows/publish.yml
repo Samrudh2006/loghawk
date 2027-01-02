@@ -49,8 +49,14 @@ jobs:
 
       - name: The wheel must install into a clean environment and run
         shell: bash
+        # A step's stdout never reaches the check-run annotation; only the ::error:: workflow command
+        # does. This step failed once with exit 1 and nothing readable anywhere this lane can see, so
+        # it now captures its output and re-emits the last lines as an error annotation.
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          exec 2>&1
+          {
+          set -e
           python -m venv "$RUNNER_TEMP/venv"
           VENV="$RUNNER_TEMP/venv/bin"
           "$VENV/pip" install --no-index dist/*.whl
@@ -68,6 +74,16 @@ jobs:
 
           "$VENV/loghawk" triage --input "$GITHUB_WORKSPACE/samples/openssh-sample.txt" --out "$RUNNER_TEMP/run" | tee triage.txt
           grep -Eq "alerts: [1-9]" triage.txt
+          } > /tmp/install-check.log 2>&1
+          rc=$?
+          if [ "$rc" != "0" ]; then
+            tail -20 /tmp/install-check.log | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            echo "::error::the wheel check failed with exit $rc; the last lines are above"
+            exit "$rc"
+          fi
+          tail -5 /tmp/install-check.log
 
       - uses: actions/upload-artifact@v4
         with:

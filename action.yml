@@ -13,7 +13,8 @@ inputs:
   paths:
     description: >-
       Log file, directory or glob to triage, relative to the workspace. A
-      directory is searched for *.log, *.txt and *.json.
+      directory is handed to the CLI, which reads every format it supports -
+      including EVTX XML, which an extension list here used to drop.
     required: true
   format:
     description: >-
@@ -62,24 +63,19 @@ runs:
         LH_FAIL_ON: ${{ inputs.fail-on-priority }}
       run: |
         set -euo pipefail
-        shopt -s nullglob
-        files=()
-        for entry in $LH_PATHS; do
-          if [ -d "$entry" ]; then
-            while IFS= read -r found; do
-              files+=("$found")
-            done < <(find "$entry" -type f \( -name '*.log' -o -name '*.txt' -o -name '*.json' \) | sort)
-          else
-            files+=("$entry")
-          fi
-        done
-        if [ "${#files[@]}" -eq 0 ]; then
-          echo "::error::no log files matched '$LH_PATHS'"
+        # The paths go to the CLI as given. This step used to expand a directory itself, matching
+        # only *.log, *.txt and *.json - which silently dropped samples/evtx/*.evtx.xml, a format the
+        # tool reads, so the action reported fewer incidents than the same command run by hand (21
+        # against 27 on the samples directory). A wrapper that re-implements the tool's file matching
+        # is a second, weaker definition of which files the tool can read.
+        read -r -a entries <<< "$LH_PATHS"
+        if [ "${#entries[@]}" -eq 0 ]; then
+          echo "::error::no paths given in 'paths'"
           exit 1
         fi
 
         mkdir -p "$LH_OUT"
-        loghawk triage --input "${files[@]}" --format "$LH_FORMAT" --out "$LH_OUT"
+        loghawk triage --input "${entries[@]}" --format "$LH_FORMAT" --out "$LH_OUT"
 
         # The counts come out of the run the CLI just wrote, not from a second
         # pass over the logs: a summary that disagreed with the ticket would be

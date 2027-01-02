@@ -30,8 +30,12 @@ jobs:
       - name: The outputs match the run
         run: |
           set -euo pipefail
-          test "${{ steps.lh.outputs.incidents }}" = "3" || {
-            echo "::error::expected 3 incidents, got ${{ steps.lh.outputs.incidents }}"; exit 1; }
+          # 27 is what the same command produces over samples/ at this commit, counted by running
+          # it by hand; the old 3 was written when the action expanded the directory itself and
+          # matched only *.log, *.txt and *.json, so it never saw the EVTX XML samples the tool
+          # reads. The expectation follows the tool, and it moves only when the tool's output does.
+          test "${{ steps.lh.outputs.incidents }}" = "27" || {
+            echo "::error::expected 27 incidents, got ${{ steps.lh.outputs.incidents }}"; exit 1; }
           test -f "${{ steps.lh.outputs.queue }}"
           test -f out/tickets/INC-0001.html
           echo "queue head:"; head -12 "${{ steps.lh.outputs.queue }}"
