@@ -160,9 +160,15 @@ def main() -> int:
         seconds = time.perf_counter() - start
         events = result.stats()["events"]
         per_rule = Counter(alert.rule_id for alert in result.alerts)
+        # `events` is the denominator the rate is computed from and `lines` is not: a slice of
+        # 250,000 lines parses to fewer events, so 24,026 alerts over the 250,000 the page printed
+        # was 96.104 while the rate it printed was 96.259. The record has to carry the number its
+        # own arithmetic used, and name its unit, or nobody can reproduce the rate from it.
         measurement["with_csic_profile"] = {
             "profile": PROFILE_NAME,
             "lines": read,
+            "events": events,
+            "unit": "events",
             "alerts": len(result.alerts),
             "incidents": len(result.incidents),
             "alerts_per_1000_events": round(1000.0 * len(result.alerts) / events, 3) if events else 0.0,
@@ -190,6 +196,7 @@ def main() -> int:
         "sha256": sha,
         "format": "weblog (common log format)",
         "events": events,
+        "unit": "events",
         "alerts": len(result.alerts),
         "incidents": len(result.incidents),
         "alerts_per_1000_events": round(1000.0 * len(result.alerts) / events, 3) if events else 0.0,
