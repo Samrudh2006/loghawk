@@ -515,3 +515,20 @@ relaxed - so the job sets `user.name` and `user.email` to his before it commits,
 
 It happened once: the re-measurement job committed two records as `loghawk measurements
 <measurements@users.noreply.github.com>`, and the guard caught them on the next push.
+
+## A stored copy of a corpus is frozen, and its pin moves only with the corpus
+
+`datasets/fetch.py` keeps a last-good copy of a corpus as a release asset, tried after the origin and
+the mirrors, so a nightly never depends on a third party answering. Its policy, so nobody later treats
+a cache as a live feed:
+
+- **The NASA July-1995 capture is frozen.** It is a fixed historical corpus: the same bytes in 2027 as
+  in 1995. Its stored copy is not refreshed on a schedule, and the manifest pin never moves for it.
+  Refreshing it would change what every published number was measured on, for no gain.
+- **A stored copy is refreshed only when the corpus itself changes**, which for a historical capture
+  means never and for a live source means when the repository deliberately re-pins it. The refresh is
+  the same act as moving the pin: upload the new bytes to a release, update `datasets/manifest.json`,
+  and update the hash in `LAST_GOOD` in the same commit. **A stored copy whose hash disagrees with the
+  manifest is refused and deleted**, so the two cannot drift apart silently.
+- **A fallback states its date.** The line a fallback prints carries the date the copy was taken, never
+  today's date, so the age of the evidence is a fact a reader can weigh beside the number it produced.
