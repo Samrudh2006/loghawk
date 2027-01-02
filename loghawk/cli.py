@@ -349,7 +349,7 @@ def cmd_triage(args: argparse.Namespace) -> int:
     return 0
 
 
-def nothing_to_explain(events: int, alerts: int, window: int) -> str:
+def nothing_to_explain(events: int, alerts: int, window: int, near: "list | None" = None) -> str:
     """What to say when a run produced no incident to explain.
 
     The old sentence was "no incident crossed the correlation window ... 0 alert(s) fired on
@@ -362,8 +362,27 @@ def nothing_to_explain(events: int, alerts: int, window: int) -> str:
         return ("the parsers read no events from this input, so there is nothing to explain. "
                 "Check the format (--format) or the file.")
     if not alerts:
-        return ("%d %s parsed and no rule fired, so there is no alert and no incident to explain."
-                % (events, "event" if events == 1 else "events"))
+        sentence = ("%d %s parsed and no rule fired, so there is no alert and no incident to "
+                    "explain." % (events, "event" if events == 1 else "events"))
+        # "No rule fired" is not "the traffic is clean": a capture can sit under a threshold or
+        # outside a window, and a reader who is told only that nothing fired stops looking. The
+        # nearest threshold rule says which of the two it was, and what would have been needed.
+        closest = (near or [None])[0]
+        if closest:
+            if closest.get("follows"):
+                counted = ("it saw %d earlier event%s%s before one that would complete the "
+                           "sequence, and needs %d"
+                           % (closest["closest"], "" if closest["closest"] == 1 else "s",
+                              " from " + closest["group"].split("|")[0] if closest.get("group")
+                              else "", closest["threshold"]))
+            else:
+                counted = ("it counted %d match%s inside %ds and needs %d"
+                           % (closest["closest"], "" if closest["closest"] == 1 else "es",
+                              closest["window"], closest["threshold"]))
+            sentence += (" The closest was %s (%s): %s, so it stayed silent - %s short of firing. "
+                         "That is not a clean capture, it is a capture under the bar."
+                         % (closest["rule"], closest.get("title", ""), counted, closest["gap"]))
+        return sentence
     return ("%d %s fired but none shared an entity inside the %d-second correlation window, so "
             "there is no incident to explain. Run loghawk triage for the alert list, or raise "
             "--correlate-window." % (alerts, "alert" if alerts == 1 else "alerts", window))
@@ -381,8 +400,16 @@ def cmd_explain(args: argparse.Namespace) -> int:
         correlate_window=args.correlate_window, assume_year=args.assume_year,
     )
     if not result.incidents:
+        near = []
+        if not result.alerts:
+            from loghawk.nearmiss import near_misses
+            events = []
+            for path in args.input:
+                events.extend(parsers.parse_file(path, fmt=args.format,
+                                                 assume_year=args.assume_year))
+            near = near_misses(events, rules, fired=[], limit=1)
         print(nothing_to_explain(result.stats().get("events", 0), len(result.alerts),
-                                 args.correlate_window))
+                                 args.correlate_window, near))
         return 0
     if args.incident:
         chosen = [i for i in result.incidents if i.incident_id.lower() == args.incident.lower()]

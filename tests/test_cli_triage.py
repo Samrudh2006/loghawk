@@ -243,3 +243,48 @@ class ExplainTakesTheSameShape(unittest.TestCase):
             code = main(["explain", log, "--format", "sshd"])
         self.assertEqual(code, 0, out.getvalue())
         self.assertIn("What it touches", out.getvalue())
+
+
+class NoAlertIsNotCleanTraffic(unittest.TestCase):
+    """The CLI said "no rule fired" and left the reader to conclude the capture was clean."""
+
+    def test_the_plain_sentence_claims_nothing_about_the_traffic(self):
+        from loghawk.cli import nothing_to_explain
+        sentence = nothing_to_explain(73, 0, 3600, [])
+        self.assertIn("no rule fired", sentence)
+        self.assertNotIn("under the bar", sentence)
+        self.assertNotIn("clean", sentence)
+
+    def test_the_nearest_threshold_rule_says_what_would_have_been_needed(self):
+        from loghawk.cli import nothing_to_explain
+        near = [{"rule": "LH-AUTH-002", "title": "SSH username enumeration from a single source",
+                 "closest": 1, "window": 600, "threshold": 5, "gap": 4, "group_by": ["user"],
+                 "group": "root|1.2.3.4", "follows": False}]
+        sentence = nothing_to_explain(2, 0, 3600, near)
+        self.assertIn("LH-AUTH-002", sentence)
+        self.assertIn("inside 600s", sentence)
+        self.assertIn("needs 5", sentence)
+        self.assertIn("4 short of firing", sentence)
+        self.assertIn("not a clean capture, it is a capture under the bar", sentence)
+
+    def test_a_follows_rule_is_described_as_a_sequence_and_not_a_window(self):
+        from loghawk.cli import nothing_to_explain
+        near = [{"rule": "LH-AUTH-001", "title": "success after failures", "closest": 2,
+                 "window": 1800, "threshold": 3, "gap": 1, "group_by": ["user"],
+                 "group": "root|1.2.3.4", "follows": True}]
+        sentence = nothing_to_explain(9, 0, 3600, near)
+        self.assertIn("before one that would complete the sequence", sentence)
+        self.assertNotIn("inside 1800s", sentence,
+                         "a follows rule reads a sequence, not a window")
+
+    def test_explain_over_a_below_threshold_capture_says_so(self):
+        tmp = temp_dir()
+        log = os.path.join(tmp, "auth.log")
+        with open(log, "w", encoding="utf-8") as handle:
+            handle.write(FAILURE % 1 + FAILURE % 2)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            code = main(["explain", log, "--format", "sshd"])
+        self.assertEqual(code, 0)
+        self.assertIn("under the bar", out.getvalue())
+        self.assertIn("needs", out.getvalue())
