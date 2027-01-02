@@ -85,6 +85,17 @@ jobs:
           fi
           tail -5 /tmp/install-check.log
 
+      # The ::error:: lines the step above emits did not reach the check-run annotation on this
+      # repository: three probe runs failed there and the annotation carried only the exit code and a
+      # Node deprecation notice. An artifact is downloadable with a token that has no actions:read,
+      # which is the channel that actually works, and a probe confirmed the failing output is in it.
+      - name: Keep the wheel check's output when it fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wheel-check-log
+          path: ${{ runner.temp }}/install-check.log
+
       - uses: actions/upload-artifact@v4
         with:
           name: dist
