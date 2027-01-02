@@ -55,6 +55,10 @@ jobs:
         run: |
           set -uo pipefail
           exec 2>&1
+          # One path for the log, and it is the one the diagnostic and the artifact read. The step
+          # wrote /tmp/install-check.log while both of those read $RUNNER_TEMP/install-check.log, so
+          # the diagnostic said "failed before it wrote any output" about a log that existed.
+          log="$RUNNER_TEMP/install-check.log"
           {
           set -e
           python -m venv "$RUNNER_TEMP/venv"
@@ -68,22 +72,27 @@ jobs:
           # ships. Count both sides and compare.
           "$VENV/loghawk" rules --json > installed-rules.json
           installed=$("$VENV/python" -c "import json;print(len(json.load(open('installed-rules.json'))))")
-          repo=$(python -c "import glob,json;print(sum(len(json.load(open(f))) for f in glob.glob('$GITHUB_WORKSPACE/rules/*.json')))")
+          # Compared with what the source tree's own command reports, not with the length of every
+          # JSON file in rules/: request-profile.json is a vocabulary with 12 entries beside the 73
+          # rules, so the file-length sum was 85 against the wheel's 73 and this step could never
+          # pass. Two counts of the same thing, or the comparison is not a comparison.
+          ( cd "$GITHUB_WORKSPACE" && python -m loghawk.cli rules --json ) > repo-rules.json
+          repo=$(python -c "import json;print(len(json.load(open('repo-rules.json'))))")
           echo "rules: wheel=$installed repo=$repo"
           test "$installed" = "$repo"
 
           "$VENV/loghawk" triage --input "$GITHUB_WORKSPACE/samples/openssh-sample.txt" --out "$RUNNER_TEMP/run" | tee triage.txt
           grep -Eq "alerts: [1-9]" triage.txt
-          } > /tmp/install-check.log 2>&1
+          } > "$log" 2>&1
           rc=$?
           if [ "$rc" != "0" ]; then
-            tail -20 /tmp/install-check.log | while IFS= read -r line; do
+            tail -20 "$log" | while IFS= read -r line; do
               echo "::error::$line"
             done
             echo "::error::the wheel check failed with exit $rc; the last lines are above"
             exit "$rc"
           fi
-          tail -5 /tmp/install-check.log
+          tail -5 "$log"
 
       # ::error:: works, but only from a step that exits 0. A probe on a branch carried both shapes in
       # one run: emitted from inside the failing step, the annotation held only the exit code; emitted
