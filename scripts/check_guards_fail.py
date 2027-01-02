@@ -14,8 +14,11 @@ printed so a guard added tomorrow shows up as a number rather than as silence:
 * planted here - the fault is in CASES below and the guard refused it;
 * proved by a unit test - the test plants the fault and asserts the guard's own non-zero
   exit (TEST_PROVED names the test and its line, and the line is re-read on every run);
-* declared - no fault can be planted here without a browser, the network or a fetched
-  capture, with the reason written down.
+* declared - a runner or a harness whose failure path is the other two lists, with the
+  reason written down. Nothing is declared for want of a browser, a network or a capture:
+  a case may start a local server over the scratch tree (check_served_files) or drive a
+  real Chrome (check_cta_states, check_design_items), and those cases skip with a reason
+  on a box without the instrument rather than turning the census into an exemption.
 
 A test that runs the guard on a healthy tree and asserts 0 is the pass half of the claim,
 not the refusal half, so it puts the guard in CASES rather than in TEST_PROVED.
@@ -61,6 +64,32 @@ def new_file(text: str):
 
 
 new_file.creates = True
+
+
+def delete_file(note: str):
+    """A fault that is a file the server cannot hand over: the path the page fetches is gone."""
+    def mutate(text: str):
+        return "", note
+    mutate.deletes = True
+    return mutate
+
+
+def served_locally(mutate):
+    """A case whose command names {base}: the guard fetches a local server over the scratch tree.
+
+    check_served_files exists because a tree check cannot see a hosting rule, so it fetches. The
+    fault that proves it is a path the page asks for that the server answers 404 for - which needs
+    a server, not the deployed site. The base is filled in per run, and the case is skipped with a
+    reason if no browser is needed but a socket cannot be bound.
+    """
+    mutate.serves = True
+    return mutate
+
+
+def needs_browser(mutate):
+    """A case whose guard drives a real Chrome: it can only be decided where one is installed."""
+    mutate.browser = True
+    return mutate
 
 
 def new_file_with(text: str, note: str):
@@ -240,6 +269,21 @@ CASES = [
                    "a script writing a committed artefact and offering no --check"),
      [PY, "scripts/check_write_has_check.py"]),
     # The declared list, split: these need a fixture rather than an exemption.
+    ("check_unnamed_guards: a guard no workflow names that fails", "scripts/check_planted_bad.py",
+     new_file_with('import sys\n\nprint("FAIL planted")\nsys.exit(1)\n',
+                   "a guard that exits 1 and no workflow names"),
+     [PY, "scripts/check_unnamed_guards.py", "--only", "check_planted_bad"]),
+    ("check_served_files: a path the page fetches that the server answers 404 for",
+     "samples/windows-security-sample.txt",
+     served_locally(delete_file("a runtime-fetched file the server no longer serves")),
+     [PY, "scripts/check_served_files.py", "--base", "{base}"]),
+    ("check_cta_states: a call-to-action rule that is not on the page", "index.html",
+     needs_browser(replace_once(".btn:hover{", ".btn-planted:hover{")),
+     [PY, "scripts/check_cta_states.py"]),
+    ("check_design_items: a grid that is not the twelve tracks the page states", "index.html",
+     needs_browser(replace_once("grid-template-columns:repeat(12,minmax(0,1fr));",
+                                "grid-template-columns:1fr;")),
+     [PY, "scripts/check_design_items.py"]),
     ("check_csic_engine: a capture that is not the one the recorded recall came from",
      "datasets/raw/csic/anomalousTrafficTest.txt",
      with_files(new_file_with("GET /index.html HTTP/1.0\nUser-Agent: planted\n"
@@ -280,17 +324,8 @@ CASES = [
 ]
 
 DECLARED = {
-    "check_cta_states": "drives a headless Chrome over the DevTools protocol; the fault is a button "
-                        "state that stops working, which needs the browser to see",
-    "check_design_items": "measures the grid, stagger and scroll motion in a real browser session over "
-                          "CDP; no browser here means no measurement to break",
-    "check_served_files": "GETs every runtime-fetched path from the deployed site; the fault is a "
-                          "hosting rule, which only the server can show",
     "check_guards_fail": "this harness: its failure path is every case below, and a case that "
                          "stops refusing is what it reports",
-    "check_unnamed_guards": "it runs every guard no workflow names, so a planted failing guard "
-                            "is its failure path and costs the whole unnamed sweep (over 100s "
-                            "here); every case in this table is one of the guards it runs",
     "check_all": "the runner itself: every case in this file is its failure path - a guard it runs "
                  "that refuses makes it exit non-zero",
     "check_checks_can_fail": "the generators' own fault harness: its failure path is a generator "
@@ -362,6 +397,38 @@ def _run(guard_cmd: list, cwd: str) -> subprocess.CompletedProcess:
     return subprocess.run(guard_cmd, cwd=cwd, capture_output=True, text=True, timeout=300)
 
 
+def _chrome() -> str:
+    for name in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser"):
+        found = shutil.which(name)
+        if found:
+            return found
+    return ""
+
+
+class _LocalServer:
+    """A server over the scratch tree, so check_served_files can be given a base to fetch."""
+
+    def __init__(self, directory: str):
+        import functools
+        import http.server
+        import threading
+        class Quiet(http.server.SimpleHTTPRequestHandler):
+            def log_message(self, *_args):
+                """A fetched path is the guard's output, not this harness's: keep it quiet."""
+
+        self.handler = functools.partial(Quiet, directory=directory)
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), self.handler)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+
+    def __enter__(self):
+        self.thread.start()
+        return "http://127.0.0.1:%d/" % self.server.server_address[1]
+
+    def __exit__(self, *_exc):
+        self.server.shutdown()
+        return False
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--list", action="store_true")
@@ -425,16 +492,39 @@ def main(argv=None) -> int:
                 failures.append("%s: could not find what to break (%s)" % (label, exc))
                 print("FAIL %s  could not find what to break (%s)" % (label, exc), file=sys.stderr)
                 continue
+            if getattr(mutate, "browser", False) and not _chrome():
+                undecided.append("%s: no browser here (%s)" % (label, rel))
+                print("skip %s  (no browser here)" % label)
+                continue
             extra = [(os.path.join(tree, rel_extra), text) for rel_extra, text in
                      getattr(mutate, "files", [])]
             for extra_path, extra_text in extra:
                 os.makedirs(os.path.dirname(extra_path), exist_ok=True)
                 write_text(extra_path, extra_text)
-            write_text(path, broken)
+            deleted = None
+            if getattr(mutate, "deletes", False):
+                # A fault that is an absence: the file the page fetches is not on the server.
+                # Kept as a copy beside the tree and put back with shutil.copyfile, because a
+                # write-mode open here is itself a fault check_atomic_writes refuses - the same
+                # lesson as the planted writer above.
+                deleted = path + ".planted-away"
+                shutil.copyfile(path, deleted)
+                os.unlink(path)
+            else:
+                write_text(path, broken)
+            served = _LocalServer(tree) if getattr(mutate, "serves", False) else None
             try:
-                result = _run(cmd, tree)
+                if served is not None:
+                    with served as base:
+                        command = [part.replace("{base}", base) for part in cmd]
+                        result = _run(command, tree)
+                else:
+                    result = _run(cmd, tree)
             finally:
-                if original is None:
+                if deleted is not None:
+                    shutil.copyfile(deleted, path)
+                    os.unlink(deleted)
+                elif original is None:
                     os.unlink(path)
                 else:
                     write_text(path, original)
