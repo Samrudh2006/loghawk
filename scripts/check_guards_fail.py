@@ -218,9 +218,13 @@ CASES = [
      [PY, "scripts/check_checks_are_invoked.py"]),
     ("check_write_has_check: a committed writer with no --check",
      "scripts/planted_writer.py",
-     new_file_with('import os\n\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n'
+     # open_atomic, not a write-mode open: a write-mode open in this file is itself a fault that
+     # check_atomic_writes refuses, and the census in this file would then be the only red guard.
+     new_file_with('import os\n\nfrom loghawk.atomic_io import open_atomic\n\n'
+                   'ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n'
                    'OUT = os.path.join(ROOT, "results", "planted.json")\n\n\n'
-                   'def main():\n    open(OUT, "w").write("{}\\n")\n    return 0\n',
+                   'def main():\n    with open_atomic(OUT, "w") as handle:\n'
+                   '        handle.write("{}\\n")\n    return 0\n',
                    "a script writing a committed artefact and offering no --check"),
      [PY, "scripts/check_write_has_check.py"]),
     ("check_test_count: a test count the suite does not collect",
