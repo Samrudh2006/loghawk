@@ -1,9 +1,10 @@
 {
-  "rules_in_loghawk_windows": 36,
+  "rules_in_loghawk_windows": 37,
   "rules_exported": 34,
   "rules_skipped_no_event_id": [
     "LH-WIN-035",
-    "LH-WIN-036"
+    "LH-WIN-036",
+    "LH-WIN-037"
   ],
   "parent_sid": 60001,
   "parent_sid_in_wazuh": true,

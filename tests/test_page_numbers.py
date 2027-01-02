@@ -60,7 +60,7 @@ class PageNumberTests(unittest.TestCase):
     # 34 of 36 later the same day when LH-WIN-036 added the 36th Windows rule).
     # It exists so that a change to that row forces a person to look at it.
     def test_the_page_states_the_wazuh_pair_a_person_last_reviewed(self):
-        self.assertIn("34 of 36", self.page,
+        self.assertIn("34 of 37", self.page,
                       "the Wazuh row changed; decide whether the new pair is right, then update "
                       "this constant - and leave the property test below alone")
 
