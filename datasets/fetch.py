@@ -437,24 +437,67 @@ def _worth_retrying(exc: BaseException) -> bool:
 # connection on 80 or 443, so the pinned NASA capture now has an archived copy of the
 # same file: 20,676,672 bytes, sha256 199109ed0f273e095da6ccd5fc9dc4cd8bb58daa06d62135e62090fea9d27488,
 # identical to the hash in the manifest. Same bytes, so the measurement does not move.
+# Every alternate is a copy of the same bytes, and every copy is checked against the manifest hash
+# before it is kept: a mirror that serves something else is a failure, not a fallback. The list is
+# ordered by how likely each is to answer, and a mirror that answers with the wrong bytes is skipped
+# with the digest it served printed, so a reader can see it was tried rather than assume it was not.
 MIRRORS = {
-    "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz":
+    "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz": [
         "https://web.archive.org/web/20230517152439id_/https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+        "https://web.archive.org/web/2id_/https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+        "http://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz",
+    ],
 }
 
+# A dataset whose own host has stopped serving is a fact about the world, not a bug in this
+# repository, and it must not hold a guard run red for weeks. `datasets/absences.json` records that
+# fact by name: the dataset, the URL that failed, the date it was checked, why, and what is not being
+# checked as a result. The fetch exits 3 - cannot decide - rather than 1, so a documented absence is
+# visibly different from a broken download.
+ABSENCES = os.path.join(os.path.dirname(HERE), "datasets", "absences.json")
 
-def download(url: str, dest: str) -> int:
-    """Fetch a dataset, falling back to an archived copy of the same bytes."""
+
+def recorded_absence(name: str) -> dict | None:
+    """The recorded absence for this dataset, if one exists."""
     try:
-        return _download_with_retries(url, dest)
-    except SystemExit:
-        mirror = MIRRORS.get(url)
-        if not mirror:
-            raise
-        sys.stderr.write(f"fetch: {url} failed on {RETRY_ATTEMPTS} attempts; trying the archived copy\n")
-        size = _download_with_retries(mirror, dest)
-        sys.stderr.write(f"fetch: {url} came from {mirror} ({size} bytes); verify it against the manifest hash\n")
+        with open(ABSENCES, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return None
+    for entry in data.get("absences") or []:
+        if entry.get("dataset") == name:
+            return entry
+    return None
+
+
+def download(url: str, dest: str, expected_sha: str | None = None) -> int:
+    """Fetch a dataset, trying each mirror in turn and checking every copy against its digest."""
+    sources = [url] + list(MIRRORS.get(url) or [])
+    failures = []
+    for index, source in enumerate(sources):
+        if index:
+            sys.stderr.write(f"fetch: trying {source}\n")
+        try:
+            size = _download_with_retries(source, dest)
+        except SystemExit as exc:
+            failures.append(f"{source}: {exc}")
+            continue
+        if expected_sha:
+            actual = sha256(dest)
+            if actual != expected_sha:
+                # A mirror that serves different bytes is worse than a mirror that is down: it
+                # would put unverified events behind a measured number.
+                failures.append(f"{source}: served sha256 {actual}, the manifest pins {expected_sha}")
+                sys.stderr.write(f"fetch: {source} served the wrong bytes ({actual}); not keeping it\n")
+                try:
+                    os.remove(dest)
+                except OSError:
+                    pass
+                continue
+        if index:
+            sys.stderr.write(f"fetch: {url} came from {source} ({size} bytes), verified against the manifest hash\n")
         return size
+    raise SystemExit("fetch: every source failed for %s:\n  %s" % (url, "\n  ".join(failures)))
 
 
 def _download_with_retries(url: str, dest: str) -> int:
@@ -538,6 +581,7 @@ def main(argv=None) -> int:
     known = {item["path"]: item["sha256"] for item in manifest.get("files", [])}
 
     total = 0
+    absent = []
     for name, url, rel, fmt, label in entries:
         if args.only and args.only not in name:
             continue
@@ -551,7 +595,19 @@ def main(argv=None) -> int:
                 print("%-22s present    %s (%d bytes)" % (name, rel, os.path.getsize(dest)))
             continue
         print("%-22s downloading %s" % (name, url))
-        size = download(url, dest)
+        try:
+            size = download(url, dest, expected_sha=known.get(rel))
+        except SystemExit as exc:
+            absence = recorded_absence(name)
+            if not absence:
+                raise
+            absent.append(absence)
+            print("%-22s ABSENT     %s" % (name, rel))
+            print("  recorded absence: %s" % absence.get("reason", ""))
+            print("  the source that failed: %s" % absence.get("url", url))
+            print("  recorded on %s; not checked as a result: %s"
+                  % (absence.get("date", "?"), absence.get("unchecked", "?")))
+            continue
         total += size
         print("%-22s saved      %s (%d bytes)" % (name, rel, size))
 
@@ -559,6 +615,10 @@ def main(argv=None) -> int:
         path = write_manifest(args.data, entries)
         print("manifest written to %s" % path)
     print("done, %d bytes downloaded" % total)
+    if absent:
+        # 3 is "cannot decide": the run did what the data allows, and the absence is named above.
+        print("fetch: %d dataset(s) absent by a recorded absence; see datasets/absences.json" % len(absent))
+        return 3
     return 0
 
 

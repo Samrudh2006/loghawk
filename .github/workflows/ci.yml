@@ -32,7 +32,18 @@ jobs:
           git config user.email "samrudhdwivedula12@gmail.com"
       - name: fetch every dataset the guards read
         run: |
+          # exit 3 is a recorded absence in datasets/absences.json: the dataset's own host has
+          # stopped serving it, which is a fact about the world rather than a bug here. It is
+          # surfaced in the summary and the checks that read that dataset report cannot-verify;
+          # anything other than 0 or 3 is still a hard failure.
+          set +e
           python datasets/fetch.py
+          rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "fetch: a dataset is absent by a recorded absence (datasets/absences.json); the checks that read it report cannot-verify" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$rc" != "0" ]; then
+            exit "$rc"
+          fi
           # The benign Windows archives are their own path in fetch.py, and this job never
           # called it: four guards that read the corpus exited 3, and the run that exists to
           # verify what the data allows reported them as "cannot verify" without saying the
@@ -209,7 +220,14 @@ jobs:
           python -m pip install evtx
       - name: fetch every dataset the evaluation reads
         run: |
+          set +e
           python datasets/fetch.py --data datasets
+          rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "fetch: a dataset is absent by a recorded absence (datasets/absences.json)" >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$rc" != "0" ]; then
+            exit "$rc"
+          fi
           python datasets/fetch.py --data datasets --only evtx-baseline
       - name: results are reproducible
         run: python -m eval.check_results --data datasets

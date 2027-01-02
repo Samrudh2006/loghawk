@@ -1,0 +1,4 @@
+{
+  "note": "A dataset whose own host has stopped serving is a fact about the world, not a bug here. Each entry names the dataset, the URL that failed, the date it was checked, why it is absent, and what is not checked as a result. datasets/fetch.py exits 3 (cannot decide) when a dataset falls back to an entry here, so a documented absence never reads as a green fetch.",
+  "absences": []
+}

@@ -34,7 +34,17 @@ jobs:
       # profile that ships beside the rules; the first run of this job fetched only CSIC and died on
       # "datasets/raw/nasa is missing", which is the failure the run summary would have shown.
       - name: fetch the unseen corpus
-        run: python datasets/fetch.py --data datasets --only nasa
+        run: |
+          # exit 3 is a recorded absence in datasets/absences.json; there is nothing to measure
+          # without the corpus, so this job stops with a named reason rather than a retry loop.
+          set +e
+          python datasets/fetch.py --data datasets --only nasa
+          rc=$?
+          if [ "$rc" = "3" ]; then
+            echo "the unseen corpus is absent by a recorded absence; nothing to re-measure" >> "$GITHUB_STEP_SUMMARY"
+            exit 3
+          fi
+          exit "$rc"
       - name: measure both runs
         # The slice size is pinned here rather than left to the script's default: a default that
         # silently changes the measurement will change again, and a pinned flag turns that into a
