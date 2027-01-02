@@ -240,6 +240,17 @@ CASES = [
                    "a script writing a committed artefact and offering no --check"),
      [PY, "scripts/check_write_has_check.py"]),
     # The declared list, split: these need a fixture rather than an exemption.
+    ("check_csic_engine: a capture that is not the one the recorded recall came from",
+     "datasets/raw/csic/anomalousTrafficTest.txt",
+     with_files(new_file_with("GET /index.html HTTP/1.0\nUser-Agent: planted\n"
+                              "Host: example.invalid\n\n",
+                              "a capture the committed CSIC recall was not measured on"),
+                [("datasets/raw/csic/normalTrafficTest.txt",
+                  "GET /index.html HTTP/1.0\nUser-Agent: planted\nHost: example.invalid\n\n")]),
+     [PY, "scripts/check_csic_engine.py"]),
+    ("check_many_files: a benchmark page that is not its measurement", "docs/MANY-FILES.md",
+     replace_once("1995", "1996"),
+     [PY, "scripts/check_many_files.py"]),
     ("check_readme_render: a pipe row that is not in a table", "README.md",
      append_text("\n| a | b |\n"),
      [PY, "scripts/check_readme_render.py", "--offline"]),
@@ -269,8 +280,6 @@ CASES = [
 ]
 
 DECLARED = {
-    "check_csic_engine": "needs the fetched CSIC capture (datasets/raw/csic); exits 3 here",
-    "check_many_files": "needs the fetched NASA capture (datasets/raw/nasa); exits 3 here",
     "check_cta_states": "drives a headless Chrome over the DevTools protocol; the fault is a button "
                         "state that stops working, which needs the browser to see",
     "check_design_items": "measures the grid, stagger and scroll motion in a real browser session over "
