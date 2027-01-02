@@ -1,7 +1,7 @@
 {
   "digest": "f393b05e80678d09",
-  "commit": "4d1713b4ddfb6bf31bf56ccfa3acf24edb45d1f2",
-  "generated": "2027-01-02T16:24:58Z",
+  "commit": "bc45abd665a79e9bf03df379433a40aaa070fb3f",
+  "generated": "2027-01-02T16:25:01Z",
   "files": {
     "index.html": "37bec2e2e2235af0",
     "./docs/CLASS-COVERAGE.md": "0659f6d432cad228",
