@@ -243,11 +243,11 @@ CASES = [
      [PY, "scripts/check_rate_denominators.py"]),
     ("check_sigma_pair: the Sigma pair stated in a shape the summary does not produce",
      "index.html",
-     replace_once("Sigma &middot; 73/73", "Sigma &middot; 73/72"),
+     replace_once("Sigma &middot; 74/74", "Sigma &middot; 74/73"),
      [PY, "scripts/check_sigma_pair.py", "--check"]),
     ("check_sigma_interop: a Sigma pair the committed measurement does not carry",
      "index.html",
-     replace_once("Sigma &middot; 73/73", "Sigma &middot; 72/73"),
+     replace_once("Sigma &middot; 74/74", "Sigma &middot; 73/74"),
      [PY, "scripts/check_sigma_interop.py"]),
     ("check_workflows_parse: a workflow with a duplicate key",
      ".github/workflows/ci.yml",
@@ -476,16 +476,33 @@ def main(argv=None) -> int:
                 continue
             if getattr(mutate, "symlink", None):
                 # A tracked symlink is not a file whose text changes: the index has to carry
-                # mode 120000, which is what git add of a link writes.
+                # mode 120000. This used to create the link with os.symlink and stage it with
+                # git add, which plants nothing on a runner that cannot create symlinks - git
+                # records a regular file, the guard correctly says the tree is clean, and the
+                # case reports "PASSED on a planted fault" for a fault that was never planted.
+                # So the entry goes into the index directly, and if it does not land the case
+                # is cannot-decide rather than a pass.
                 _broken, note = mutate("")
-                os.symlink(mutate.symlink, path)
-                subprocess.run(["git", "add", "--", rel], cwd=tree, capture_output=True)
+                blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=tree,
+                                      input="planted link\n", capture_output=True, text=True)
+                sha = (blob.stdout or "").strip()
+                staged = subprocess.run(
+                    ["git", "update-index", "--add", "--cacheinfo",
+                     "120000,%s,%s" % (sha, rel)], cwd=tree, capture_output=True, text=True)
+                planted = subprocess.run(["git", "ls-files", "-s", "--", rel], cwd=tree,
+                                         capture_output=True, text=True)
                 try:
+                    if staged.returncode != 0 or not planted.stdout.startswith("120000 "):
+                        undecided.append(
+                            "%s: could not plant a mode-120000 index entry (%s)"
+                            % (label, (staged.stderr or planted.stdout or "no output").strip()[:120]))
+                        print("CANNOT DECIDE %s  the index entry did not land" % label,
+                              file=sys.stderr)
+                        continue
                     result = _run(cmd, tree)
                 finally:
-                    subprocess.run(["git", "rm", "--cached", "-q", "--", rel], cwd=tree,
-                                   capture_output=True)
-                    os.unlink(path)
+                    subprocess.run(["git", "update-index", "--force-remove", "--", rel],
+                                   cwd=tree, capture_output=True)
                 out = (result.stdout or "") + (result.stderr or "")
                 if result.returncode == 0:
                     failures.append("%s: the guard passed on a planted fault (%s)" % (label, note))
