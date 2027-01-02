@@ -60,6 +60,45 @@ class Guard(unittest.TestCase):
         self.assertEqual(0, code, err)
         self.assertIn("from argparse", out)
 
+    def test_a_parser_error_elsewhere_does_not_make_every_return_argparse(self):
+        """One parser.error call marked every return in the function argparse, and the register
+        entry for the hand-written ones went stale without anything about them changing."""
+        # The parser is built in another function, which is how loghawk/cli.py's main() is
+        # written: one parser.error call for a missing file, and hand-written returns below it.
+        self.write("scripts/thing.py", """
+            def main(argv=None):
+                parser = build_parser()
+                args = parser.parse_args(argv)
+                if not args.something:
+                    parser.error("pass --something")
+                try:
+                    return 0
+                except KeyError:
+                    print("cannot read that")
+                    return 2
+        """)
+        module = self.load()
+        module.EXCEPTIONS = {}
+        code, out, err = run_main(module, [])
+        self.assertEqual(1, code, "a hand-written return 2 is not argparse because a parser.error "
+                                 "call exists three statements earlier")
+        self.assertIn("2 belongs to argparse", err)
+
+    def test_a_parser_error_at_the_site_does_make_it_argparse(self):
+        self.write("scripts/thing.py", """
+            import argparse
+            def main(argv=None):
+                parser = argparse.ArgumentParser()
+                if not argv:
+                    parser.error("need an argument")
+                    return 2
+                return 0
+        """)
+        module = self.load()
+        module.EXCEPTIONS = {}
+        code, out, err = run_main(module, [])
+        self.assertEqual(0, code, err)
+
     def test_a_register_entry_for_a_site_that_is_gone_fails(self):
         self.write("scripts/thing.py", """
             def main():

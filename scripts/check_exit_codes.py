@@ -39,7 +39,14 @@ EXCEPTIONS = {
                                          "which is a usage error",
 }
 
-ARGPARSE_HINTS = ("argparse", "parser.error", "usage:")
+# What marks a return of 2 as argparse's own. A `parser.error(` call anywhere in the function used
+# to count, which marked every return in that function argparse - including the hand-written ones
+# the EXCEPTIONS register exists for. loghawk/cli.py's main() gained one parser.error call for a
+# missing file and the register entry for it went stale without anything about it changing. So the
+# whole-function hints are the ones that mean a parser is built here; `parser.error` counts only
+# when it is at the site.
+ARGPARSE_HINTS = ("argparse", "usage:")
+NEAR_HINTS = ("parser.error", "argparse", "usage:")
 
 
 def sources() -> list:
@@ -75,8 +82,9 @@ def sites(path: str) -> list:
                     owner = function
         body = ast.get_source_segment(src, owner) if owner is not None else src
         near = " ".join(line.strip() for line in lines[max(0, node.lineno - 4):node.lineno - 1])
-        found.append((node.lineno, owner.name if owner else "<module>",
-                      bool(body and any(hint in body for hint in ARGPARSE_HINTS)), near[:100]))
+        from_argparse = bool(body and any(hint in body for hint in ARGPARSE_HINTS)) or any(
+            hint in near for hint in NEAR_HINTS)
+        found.append((node.lineno, owner.name if owner else "<module>", from_argparse, near[:100]))
     return found
 
 
