@@ -240,6 +240,12 @@ CASES = [
                    "a script writing a committed artefact and offering no --check"),
      [PY, "scripts/check_write_has_check.py"]),
     # The declared list, split: these need a fixture rather than an exemption.
+    ("check_readme_render: a pipe row that is not in a table", "README.md",
+     append_text("\n| a | b |\n"),
+     [PY, "scripts/check_readme_render.py", "--offline"]),
+    ("check_phone_charts: a phone drawing that is not a fresh draw", "docs/charts/comparison-390.svg",
+     replace_once("</svg>", "<!-- planted --></svg>"),
+     [PY, "scripts/check_phone_charts.py"]),
     ("check_auth_syslog: a capture that is not the one the number came from",
      "datasets/raw/elastic/auth.log",
      new_file_with("Jan  1 00:00:00 host sshd[1]: Failed password for root from 10.0.0.9 "
@@ -271,10 +277,6 @@ DECLARED = {
                           "CDP; no browser here means no measurement to break",
     "check_served_files": "GETs every runtime-fetched path from the deployed site; the fault is a "
                           "hosting rule, which only the server can show",
-    "check_readme_render": "answers live links over the network; the --offline half is a "
-                           "separate case, this entry covers the network half",
-    "check_phone_charts": "reads the phone drawings and runs docs/build_phone_charts.py --check; "
-                          "its fault is a regenerated chart, which needs the chart data",
     "check_guards_fail": "this harness: its failure path is every case below, and a case that "
                          "stops refusing is what it reports",
     "check_unnamed_guards": "it runs every guard no workflow names, so a planted failing guard "
