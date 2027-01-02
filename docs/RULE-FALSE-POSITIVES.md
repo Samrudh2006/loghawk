@@ -18,11 +18,11 @@ from that rule: higher is quieter. A dash means the rule never fired on that
 corpus.
 
 
-## Windows rules on the benign corpus: 34 alerts from 11 of 36 rules
+## Windows rules on the benign corpus: 36 alerts from 12 of 37 rules
 
-34 alerts over 1,026,289 events is 0.03 per 1,000, and 25 of the 36 rules stayed completely silent on ordinary activity.
+36 alerts over 1,026,289 events is 0.04 per 1,000, and 25 of the 37 rules stayed completely silent on ordinary activity.
 
-70 of the 73 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
+71 of the 74 rules have a pinned real sample that a test replays; 3 have none, and for those the count below is the whole of their measured record.
 
 No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appears in the downloaded captures; `LH-LNX-004` - no cron line appears in the downloaded captures; `LH-WEB-010` - the CSIC attack set contains no format-string or oversized-parameter probe.
 
@@ -65,6 +65,7 @@ No pinned sample, and why: `LH-LNX-003` - no curl-pipe-shell command line appear
 | LH-WIN-034 | UAC bypass through a shell open command hijack | high | 0 | 0 | - | yes | an installer that registers a file association under HKCU |
 | LH-WIN-035 | PsExec-style tool used to run a command on another host | high | 0 | 0 | - | yes | an administrator or a management tool that legitimately runs PsExec across a fleet, which is common in Windows estates |
 | LH-WIN-036 | A program in the Public folder launched another process | medium | 0 | 0 | - | yes | installers and updaters that stage a helper binary in C:\Users\Public and run it from there |
+| LH-WIN-037 | DNS query label longer than a hostname label should be | high | 2 | 1 | 1 in 513,144 | yes | a real but genuinely long hostname: a Heroku DNS target with a 43-character label fires (2 alerts on the 682-file goodware corpus), and the three long test domains in the T1048.003 capture fire too - 7 of that capture's 8 matching queries are them |
 
 ## Web rules on the normal half of CSIC: 36000 requests
 

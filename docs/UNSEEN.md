@@ -19,10 +19,10 @@ on unseen real traffic**, not detection quality.
 | --- | --- |
 | Lines | 1,000,000 |
 | Events parsed | 998,027 |
-| Rules loaded | 73 |
+| Rules loaded | 74 |
 | Alerts | 46 |
 | **Alerts per 1,000 events** | **0.046** |
-| Wall time | 30.6 s |
+| Wall time | 41.4 s |
 | Input sha256 | `ab2921fb1ccc9cb893bd3a5497d73f443d3cb28cc3366cd8be833b241de758fa` |
 
 That is roughly one alert per 21739 requests on a 1995 web server's ordinary
@@ -33,7 +33,7 @@ The alerts that do fire are listed by rule in `eval/unseen.json`.
 Two different facts live in that table and this sentence, and they are stated apart
 on purpose. The table's rule count is the set the repository carries today, which is
 what a reader checking this page against the rules expects; the measurement itself
-was taken with 73 rules. A rule added since then is not part of
+was taken with 74 rules. A rule added since then is not part of
 what this run measured, and saying so in words is more honest than letting one number
 mean both things at once - which is what a single cell did until it made two guards
 demand different values for the same line.
@@ -80,7 +80,7 @@ technique with a rule is not held out any more. It moved into the tuned set
 above, where its capture is a covered scenario, and the held-out set is one
 smaller as a result.
 
-Coverage on this set is **0 of 11**. The tuned set's 17 of 17 is a different
+Coverage on this set is **0 of 11**. The tuned set's 19 of 19 is a different
 measurement on data the rules were written against, and the two belong side
 by side; the full matrix, including what is out of scope, is in
 [`ATTACK-MATRIX.md`](ATTACK-MATRIX.md).
@@ -91,10 +91,10 @@ by side; the full matrix, including what is out of scope, is in
 | --- | --- |
 | Corpus | 682 evtx files, 1026289 events of ordinary Windows activity |
 | Events | 1,026,289 |
-| Alerts | 34 |
-| Alerts per 1,000 events | 0.03 |
-| Rules in the family | 36 |
-| Rules that fired | 11 |
+| Alerts | 36 |
+| Alerts per 1,000 events | 0.04 |
+| Rules in the family | 37 |
+| Rules that fired | 12 |
 
 Per-rule counts, with the note each rule carries about what would make it fire
 wrongly, are in [`RULE-FALSE-POSITIVES.md`](RULE-FALSE-POSITIVES.md).
