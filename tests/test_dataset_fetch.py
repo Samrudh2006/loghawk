@@ -103,6 +103,9 @@ class RetryingTests(unittest.TestCase):
         the URL."""
         nasa = "https://ita.ee.lbl.gov/traces/NASA_access_log_Jul95.gz"
         self.assertIn(nasa, fetch.MIRRORS, "the pinned NASA capture has no fallback")
+        self.assertTrue(fetch.MIRRORS[nasa], "the pinned NASA capture lists no mirror")
+        self.assertIsInstance(fetch.MIRRORS[nasa], list,
+                              "every mirror is a list tried in order, so a second one can be tried")
 
         def fake_urlopen(request, timeout=None):
             self.calls.append(request.full_url)
@@ -113,7 +116,7 @@ class RetryingTests(unittest.TestCase):
         size = fetch.download(nasa, os.path.join(self.tmpdir(), "nasa.gz"))
         self.assertEqual(size, len(b"archived bytes"))
         self.assertEqual(self.calls.count(nasa), fetch.RETRY_ATTEMPTS)
-        self.assertEqual(self.calls[-1], fetch.MIRRORS[nasa])
+        self.assertEqual(self.calls[-1], fetch.MIRRORS[nasa][0])
 
     def test_no_fallback_means_the_failure_is_the_answer(self):
         self._fail_then(9)
