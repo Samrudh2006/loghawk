@@ -10,8 +10,8 @@ import importlib.util
 import json
 import os
 import shutil
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,7 +27,7 @@ def fetch_module():
 class Absence(unittest.TestCase):
     def setUp(self):
         self.module = fetch_module()
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
 
     def write(self, name, text):

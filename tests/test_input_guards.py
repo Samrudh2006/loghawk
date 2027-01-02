@@ -10,6 +10,7 @@ import tempfile
 import unittest
 
 from loghawk.parsers import ParseError, UnknownFormat, parse_file, sniff
+from temp_root import directory as temp_dir  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -180,7 +181,7 @@ class DamagedEvtxTests(unittest.TestCase):
         handle.write(b"ElfFile\x00" + b"\x00" * 200)
         handle.close()
         self.addCleanup(os.unlink, handle.name)
-        out_dir = tempfile.mkdtemp()
+        out_dir = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(out_dir, ignore_errors=True))
         proc = subprocess.run(
             [sys.executable, "-m", "loghawk.cli", "triage", "--input", handle.name, "--out", out_dir],

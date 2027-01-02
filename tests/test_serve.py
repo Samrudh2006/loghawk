@@ -9,13 +9,13 @@ locally") needed a second command nobody was told about.
 import os
 import shutil
 import socketserver
-import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
 
 from loghawk import cli, serve
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CAPTURE = os.path.join(ROOT, "samples", "openssh-sample.txt")
@@ -23,7 +23,7 @@ CAPTURE = os.path.join(ROOT, "samples", "openssh-sample.txt")
 
 class Prepare(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.run_dir = os.path.join(self.dir, "run")
         code = cli.main(["triage", "--input", CAPTURE, "--out", self.run_dir])
@@ -56,7 +56,7 @@ class Root(unittest.TestCase):
     """The address the server listens on has to open the dashboard, not a file index."""
 
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.run_dir = os.path.join(self.dir, "run")
         self.assertEqual(0, cli.main(["triage", "--input", CAPTURE, "--out", self.run_dir]))

@@ -9,13 +9,13 @@ load_rules accepts when it is dropped into rules/.
 import json
 import os
 import shutil
-import tempfile
 import unittest
 from datetime import datetime, timedelta
 
 from loghawk.lab import evaluate, export_rule, run_on_text, template
 from loghawk.model import Event
 from loghawk.rules import load_rule, load_rules
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RULES = os.path.join(ROOT, "rules")
@@ -120,7 +120,7 @@ class Export(unittest.TestCase):
 
     def test_the_exported_file_is_loaded_into_a_rules_directory(self):
         out = export_rule(BASE)
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         try:
             shutil.copy(os.path.join(RULES, "auth.json"), directory)
             with open(os.path.join(directory, out["filename"]), "w", encoding="utf-8") as handle:

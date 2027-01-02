@@ -14,6 +14,7 @@ import tempfile
 import unittest
 
 from loghawk.cli import main
+from temp_root import directory as temp_dir  # noqa: E402
 
 FAILURE = "Dec 10 06:55:%02d h sshd[1]: Failed password for root from 1.2.3.4 port 22 ssh2\n"
 ROOT_OK = "Dec 10 07:00:00 h sshd[1]: Accepted password for root from 5.6.7.8 port 22 ssh2\n"
@@ -21,7 +22,7 @@ ROOT_OK = "Dec 10 07:00:00 h sshd[1]: Accepted password for root from 5.6.7.8 po
 
 class TriageCommandTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        self.tmp = temp_dir()
         self.log = os.path.join(self.tmp, "auth.log")
         self.out = os.path.join(self.tmp, "run")
 

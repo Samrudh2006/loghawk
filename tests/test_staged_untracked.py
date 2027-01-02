@@ -8,8 +8,8 @@ strongest sentence it has: "the tree matches HEAD, so there is nothing to check"
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "check_staged.py")
@@ -17,7 +17,7 @@ SCRIPT = os.path.join(ROOT, "scripts", "check_staged.py")
 
 class Untracked(unittest.TestCase):
     def repo(self):
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(directory, True))
         git = ["git", "-C", directory, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
         subprocess.run(["git", "init", "-q", "-b", "main", directory], check=True, capture_output=True)

@@ -11,8 +11,8 @@ import importlib.util
 import json
 import os
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -29,9 +29,9 @@ def audit_module():
 class KilledAuditTests(unittest.TestCase):
     def setUp(self):
         self.module = audit_module()
-        self.tree = tempfile.mkdtemp(prefix="loghawk-tree-")
+        self.tree = temp_dir("loghawk-tree-")
         self.addCleanup(lambda: __import__("shutil").rmtree(self.tree, ignore_errors=True))
-        self.backups = tempfile.mkdtemp(prefix="loghawk-backup-")
+        self.backups = temp_dir("loghawk-backup-")
         self.addCleanup(lambda: __import__("shutil").rmtree(self.backups, ignore_errors=True))
         self.module.ROOT = self.tree
         self.module.BACKUP_DIR = self.backups

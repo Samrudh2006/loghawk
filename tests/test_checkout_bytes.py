@@ -10,8 +10,8 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "check_checkout_bytes.py")
@@ -19,7 +19,7 @@ SCRIPT = os.path.join(ROOT, "scripts", "check_checkout_bytes.py")
 
 class CheckoutBytes(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp()
+        self.root = temp_dir()
         self.addCleanup(shutil.rmtree, self.root, True)
 
     def write(self, relative, text, binary=False):

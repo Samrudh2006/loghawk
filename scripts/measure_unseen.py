@@ -218,6 +218,13 @@ def main() -> int:
         json.dump(measurement, fh, indent=2)
         fh.write("\n")
     print(json.dumps({k: measurement[k] for k in ("lines", "events", "alerts", "alerts_per_1000_events", "seconds")}, indent=2))
+    # The slice is a working copy of a corpus that lives in datasets/; leaving it in /tmp costs a
+    # gigabyte per run and is the same class of leak as the test directories.
+    for leftover in (SLICE, SLICE + ".profile"):
+        try:
+            os.remove(leftover)
+        except OSError:
+            pass
     return 0
 
 

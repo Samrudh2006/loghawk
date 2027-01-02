@@ -11,12 +11,12 @@ import contextlib
 import io
 import json
 import os
-import tempfile
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from loghawk.cli import main
+from temp_root import directory as temp_dir  # noqa: E402
 
 FAILURE = "Dec 10 06:55:%02d h sshd[1]: Failed password for root from 1.2.3.4 port 22 ssh2\n"
 TOKEN = "soc_ing_test-token-not-a-real-one"
@@ -64,7 +64,7 @@ class Recorder:
 
 class PostTests(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp()
+        self.tmp = temp_dir()
         self.log = os.path.join(self.tmp, "auth.log")
         # The repository's own sample, so the posted report is a real one with alerts in it.
         sample = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),

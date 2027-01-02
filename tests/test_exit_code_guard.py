@@ -2,10 +2,10 @@
 import os
 import subprocess
 import sys
-import tempfile
 import textwrap
 import unittest
 from loghawk.testing import run_main  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "check_exit_codes.py")
@@ -13,7 +13,7 @@ SCRIPT = os.path.join(ROOT, "scripts", "check_exit_codes.py")
 
 class Guard(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp()
+        self.root = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(self.root, True))
         os.makedirs(os.path.join(self.root, "scripts"))
         self.module = None

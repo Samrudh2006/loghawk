@@ -2,18 +2,18 @@
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 
 import check_tracked_symlinks as guard
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class TrackedSymlinks(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(__import__("shutil").rmtree, self.dir, True)
         self.previous = guard.ROOT
         guard.ROOT = self.dir

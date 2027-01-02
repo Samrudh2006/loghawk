@@ -10,8 +10,8 @@ import importlib.util
 import json
 import os
 import shutil
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,7 +26,7 @@ def check_all_module():
 
 class Register(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp()
+        self.root = temp_dir()
         self.addCleanup(shutil.rmtree, self.root, True)
         os.makedirs(os.path.join(self.root, "scripts"))
         self.write("scripts/check_assets.py", 'print("12 pages")\n')

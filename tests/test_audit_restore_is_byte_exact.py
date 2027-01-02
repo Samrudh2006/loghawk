@@ -11,8 +11,8 @@ import importlib.util
 import os
 import shutil
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -27,7 +27,7 @@ def audit():
 
 class Restore(unittest.TestCase):
     def setUp(self):
-        self.root = tempfile.mkdtemp()
+        self.root = temp_dir()
         self.addCleanup(shutil.rmtree, self.root, True)
         self.module = audit()
         self.module.ROOT = self.root

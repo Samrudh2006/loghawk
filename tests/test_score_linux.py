@@ -10,8 +10,8 @@ import importlib.util
 import os
 import shutil
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -44,7 +44,7 @@ CAPTURE = (
 
 class ScoreTests(unittest.TestCase):
     def setUp(self):
-        self.corpus = tempfile.mkdtemp(prefix="linux-benign-")
+        self.corpus = temp_dir("linux-benign-")
         self.addCleanup(shutil.rmtree, self.corpus)
         with open(os.path.join(self.corpus, "capture.log"), "w", encoding="utf-8") as handle:
             handle.write(CAPTURE)
@@ -84,7 +84,7 @@ class AttackScoreTests(unittest.TestCase):
     """A capture nothing alerts on is a miss, and it must be counted as one."""
 
     def setUp(self):
-        self.corpus = tempfile.mkdtemp(prefix="linux-attack-")
+        self.corpus = temp_dir("linux-attack-")
         self.addCleanup(shutil.rmtree, self.corpus)
         with open(os.path.join(self.corpus, "T-test.log"), "w", encoding="utf-8") as handle:
             handle.write(CAPTURE)

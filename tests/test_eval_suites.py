@@ -8,8 +8,8 @@ rule set: it would sit beside the others in one results.json and read as one run
 import importlib.util
 import json
 import os
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -25,7 +25,7 @@ def run_eval():
 class AssembleTests(unittest.TestCase):
     def setUp(self):
         self.module = run_eval()
-        self.out = tempfile.mkdtemp()
+        self.out = temp_dir()
         # The fingerprint and the rule count come from the tree; pin them so the test
         # is about the assembly rule and not about the current rule set.
         self.module._rules_fingerprint = lambda paths: {"rules_sha256": "abc"}

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "commit.sh")
@@ -74,7 +75,7 @@ class PushAccessTests(unittest.TestCase):
     SCRIPT = os.path.join(ROOT, "scripts", "check_push_access.sh")
 
     def repo(self, remote=None):
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(shutil.rmtree, directory, True)
         git = ["git", "-C", directory, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
         subprocess.run(git + ["init", "-q", "-b", "main"], check=True, capture_output=True)
@@ -90,7 +91,7 @@ class PushAccessTests(unittest.TestCase):
         return subprocess.run(["sh", self.SCRIPT], cwd=directory, capture_output=True, text=True)
 
     def test_a_remote_that_accepts_the_push_passes(self):
-        bare = tempfile.mkdtemp()
+        bare = temp_dir()
         self.addCleanup(shutil.rmtree, bare, True)
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True,
                        capture_output=True)
@@ -105,12 +106,12 @@ class PushAccessTests(unittest.TestCase):
 
     def test_a_remote_that_is_ahead_is_refused_before_the_commit(self):
         """A push rejected for being behind is the same corner as one that cannot authenticate."""
-        bare = tempfile.mkdtemp()
+        bare = temp_dir()
         self.addCleanup(shutil.rmtree, bare, True)
         subprocess.run(["git", "init", "-q", "--bare", "-b", "main", bare], check=True,
                        capture_output=True)
         mine = self.repo(bare)
-        other = tempfile.mkdtemp()
+        other = temp_dir()
         self.addCleanup(shutil.rmtree, other, True)
         subprocess.run(["git", "clone", "-q", bare, other], check=True, capture_output=True)
         git = ["git", "-C", other, "-c", "user.name=t", "-c", "user.email=t@example.invalid"]

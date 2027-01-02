@@ -9,10 +9,10 @@ the refusal; the fetch itself needs the network and is not run here.
 """
 import os
 import shutil
-import tempfile
 import unittest
 
 from scripts import fetch_evtx_corpus as corpus
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class Pinned(unittest.TestCase):
@@ -40,7 +40,7 @@ class Pinned(unittest.TestCase):
 
 class Refusal(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
 
     def test_a_file_of_the_wrong_size_is_refused(self):

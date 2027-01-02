@@ -12,9 +12,9 @@ match the index, and it fails, naming the file, as soon as one does not.
 import os
 import subprocess
 import sys
-import tempfile
 import shutil
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "check_worktree_matches_index.py")
@@ -28,7 +28,7 @@ def run(root):
 
 class WorktreeGuardTests(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir)
         self.git("init", "-q")
         self.git("config", "user.email", "samrudhdwivedula12@gmail.com")

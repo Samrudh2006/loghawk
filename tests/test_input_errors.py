@@ -8,15 +8,15 @@ import contextlib
 import io
 import os
 import shutil
-import tempfile
 import unittest
 
 from loghawk import cli
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class MissingInput(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
 
     def _run(self, *args):

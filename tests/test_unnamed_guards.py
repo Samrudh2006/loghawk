@@ -7,13 +7,13 @@ and it has to ask for --require-no-skips.
 """
 import os
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from scripts import check_unnamed_guards as runner  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 SCHEDULED = """name: nightly
 on:
@@ -37,7 +37,7 @@ jobs:
 
 class Routes(unittest.TestCase):
     def workflows(self, body, name="ci.yml"):
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(directory, True))
         with open(os.path.join(directory, name), "w", encoding="utf-8") as handle:
             handle.write(body)

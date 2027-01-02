@@ -7,7 +7,6 @@ its own format.
 """
 import json
 import os
-import tempfile
 import unittest
 
 from loghawk import report, scoring
@@ -15,6 +14,7 @@ from loghawk.engine import Engine, write_run
 from loghawk.model import Event, priority_for
 from loghawk.rules import load_rule
 from loghawk.tickets import render_markdown
+from temp_root import directory as temp_dir  # noqa: E402
 
 HOSTILE = 'x"><script>alert(1)</script><b>&\''
 
@@ -54,7 +54,7 @@ class RunFileTests(unittest.TestCase):
         return engine.run([event()])
 
     def test_run_json_is_valid_json_with_the_alerts(self):
-        out = tempfile.mkdtemp()
+        out = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(out, ignore_errors=True))
         path = write_run(self._run(), out, meta={"note": "test"})
         with open(path, encoding="utf-8") as handle:
@@ -64,7 +64,7 @@ class RunFileTests(unittest.TestCase):
         self.assertEqual(payload["meta"]["note"], "test")
 
     def test_a_hostile_field_value_survives_the_json_round_trip(self):
-        out = tempfile.mkdtemp()
+        out = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(out, ignore_errors=True))
         path = write_run(self._run(), out)
         with open(path, encoding="utf-8") as handle:
@@ -72,7 +72,7 @@ class RunFileTests(unittest.TestCase):
         self.assertEqual(payload["alerts"][0]["entities"]["host"], HOSTILE)
 
     def test_the_dashboard_escapes_a_hostile_field_value(self):
-        out = tempfile.mkdtemp()
+        out = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(out, ignore_errors=True))
         write_run(self._run(), out)
         html = report.build(out)
@@ -102,7 +102,7 @@ class RunFileTests(unittest.TestCase):
         self.assertIn("\u30db\u30b9\u30c8", ticket)
 
     def test_an_empty_run_still_writes_a_readable_file(self):
-        out = tempfile.mkdtemp()
+        out = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(out, ignore_errors=True))
         path = write_run(Engine([RULE]).run([]), out)
         with open(path, encoding="utf-8") as handle:

@@ -11,10 +11,10 @@ import gzip
 import lzma
 import os
 import shutil
-import tempfile
 import unittest
 
 from loghawk import engine, rules as rules_mod
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAMPLE = os.path.join(ROOT, "samples", "openssh-sample.txt")
@@ -22,7 +22,7 @@ SAMPLE = os.path.join(ROOT, "samples", "openssh-sample.txt")
 
 class Compressed(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
         self.rules = rules_mod.load_rules([os.path.join(ROOT, "rules")])
         with open(SAMPLE, "rb") as handle:

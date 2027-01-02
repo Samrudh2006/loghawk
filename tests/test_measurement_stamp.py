@@ -11,7 +11,6 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 import unittest
 
@@ -19,11 +18,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from loghawk.stamp import build_stamp, measurement_stamp  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class MeasurementStamp(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.mkdtemp()
+        self.directory = temp_dir()
         self.input = os.path.join(self.directory, "input.log")
         with open(self.input, "w", encoding="utf-8") as handle:
             handle.write("one line\n")
@@ -107,7 +107,7 @@ class MeasurementStamp(unittest.TestCase):
 
     def test_two_clones_of_one_commit_agree(self):
         """The property an mtime stamp could never have: a fresh checkout dates the same."""
-        clone = tempfile.mkdtemp()
+        clone = temp_dir()
         self.addCleanup(shutil.rmtree, clone, True)
         subprocess.run(["git", "clone", "-q", "--no-hardlinks", ROOT, clone], check=True,
                        capture_output=True)

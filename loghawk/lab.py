@@ -15,6 +15,7 @@ No token reaches the page, and no rule lands in this repository unread.
 from __future__ import annotations
 
 import json
+import os
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 from .engine import Engine
@@ -259,14 +260,22 @@ def run_on_text(payload: Dict[str, Any], text: str, fmt: str = "auto",
                 name: str = "input.log", limit: int = 20,
                 known_ids: Sequence[str] = ()) -> Dict[str, Any]:
     """Parse a capture and evaluate the candidate rule against it."""
+    # A file per rule-lab run, removed when the run ends: the lab is used repeatedly from the
+    # console and from the tests, and leaving one file per attempt is how /tmp fills up.
     path = "/tmp/lab-" + (name or "input.log").replace("/", "_")
-    with open_atomic(path, "w", encoding="utf-8", errors="replace") as handle:
-        handle.write(text or "")
     try:
-        events = list(parse_file(path, fmt=fmt))
-    except Exception as exc:  # a format that does not parse is a result, not a crash
-        return {"ok": False, "error": "could not parse %s as %s: %s" % (name, fmt, exc),
-                "warnings": []}
+        with open_atomic(path, "w", encoding="utf-8", errors="replace") as handle:
+            handle.write(text or "")
+        try:
+            events = list(parse_file(path, fmt=fmt))
+        except Exception as exc:  # a format that does not parse is a result, not a crash
+            return {"ok": False, "error": "could not parse %s as %s: %s" % (name, fmt, exc),
+                    "warnings": []}
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
     if not events:
         # A capture the parser reads nothing out of is not a quiet rule: it is the
         # wrong format for this input, and saying "no matches" would read as a

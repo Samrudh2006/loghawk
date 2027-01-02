@@ -10,6 +10,7 @@ from loghawk.engine import Engine
 from loghawk.model import Event, priority_for
 from loghawk.rules import load_rule
 from loghawk.tickets import render_markdown
+from temp_root import directory as temp_dir  # noqa: E402
 
 BASE = datetime(2024, 12, 10, 6, 0, 0)
 
@@ -249,7 +250,7 @@ class SniffOncePerFile(unittest.TestCase):
             calls.append(path)
             return real(path)
 
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(shutil.rmtree, directory, True)
         for index in range(3):
             shutil.copy(os.path.join(root, "samples", "openssh-sample.txt"),

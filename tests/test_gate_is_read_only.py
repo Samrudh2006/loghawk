@@ -11,6 +11,7 @@ import os
 import subprocess
 import sys
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -88,7 +89,7 @@ class ReadOnly(unittest.TestCase):
     def test_a_torn_file_is_named(self):
         """The property is worth nothing unless it rejects the thing it exists to catch."""
         import tempfile
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(directory, True))
         committed, mutation = b"21 of 21 guards\n", b"424242 of 21 guards\n"
         paths = {}

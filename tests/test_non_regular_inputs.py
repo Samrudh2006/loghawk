@@ -11,8 +11,8 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -20,13 +20,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def _triage(path, timeout=60):
     return subprocess.run(
         [sys.executable, "-m", "loghawk.cli", "triage", "--input", path,
-         "--out", os.path.join(tempfile.mkdtemp(), "run")],
+         "--out", os.path.join(temp_dir(), "run")],
         cwd=ROOT, capture_output=True, text=True, timeout=timeout)
 
 
 class NonRegular(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir, True)
 
     @unittest.skipUnless(hasattr(os, "mkfifo"), "no named pipes on this platform")

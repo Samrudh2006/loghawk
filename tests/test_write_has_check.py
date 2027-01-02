@@ -6,17 +6,17 @@ and where its path points.
 """
 import os
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import scripts.check_write_has_check as census
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class Census(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(__import__("shutil").rmtree, self.dir, True)
 
     def script(self, body, name="a.py"):

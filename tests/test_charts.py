@@ -14,6 +14,7 @@ sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "docs"))
 
 import build_charts  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 def committed(name):
@@ -68,7 +69,7 @@ class ChartCoverageTests(unittest.TestCase):
         sys.path.insert(0, os.path.join(ROOT, "scripts"))
         import check_chart_coverage
         self.guard = check_chart_coverage
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(self.dir, ignore_errors=True))
 
     def write(self, name, text):

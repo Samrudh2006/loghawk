@@ -12,6 +12,7 @@ import os
 import sys
 import unittest
 import urllib.error
+from temp_root import directory as temp_dir  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -126,7 +127,7 @@ class RetryingTests(unittest.TestCase):
 
     def tmpdir(self):
         import tempfile
-        return tempfile.mkdtemp(prefix="fetch-test-")
+        return temp_dir("fetch-test-")
 
 
 if __name__ == "__main__":

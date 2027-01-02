@@ -4,13 +4,13 @@ import hashlib
 import os
 import subprocess
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import scripts.check_checks_can_fail as audit
 from scripts.check_checks_can_fail import PAIRS, ROOT, digest, tree_is_clean
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class MetaGuard(unittest.TestCase):
@@ -73,7 +73,7 @@ class MetaGuard(unittest.TestCase):
             artefact = dict(PAIRS).get(script) or dict(audit.declared_pairs()).get(script)
             self.assertIsNotNone(artefact, "%s takes a path but owns no artefact in PAIRS"
                                  % script)
-            copy = os.path.join(tempfile.mkdtemp(), os.path.basename(artefact))
+            copy = os.path.join(temp_dir(), os.path.basename(artefact))
             self.addCleanup(lambda path=copy: os.path.exists(path) and os.unlink(path))
             import shutil as _shutil
             _shutil.copyfile(os.path.join(ROOT, artefact), copy)
@@ -91,7 +91,7 @@ class MetaGuard(unittest.TestCase):
 
     def _sandbox(self):
         """Point the audit's backup at a throwaway tree so no test touches the repo."""
-        root = tempfile.mkdtemp()
+        root = temp_dir()
         saved = (audit.ROOT, audit.BACKUP_DIR, audit.MANIFEST)
         audit.ROOT = root
         audit.BACKUP_DIR = os.path.join(root, ".backup")
@@ -163,7 +163,7 @@ class MutationSites(unittest.TestCase):
     """
 
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(__import__("shutil").rmtree, self.dir, True)
 
     def write(self, text, name="a.json"):

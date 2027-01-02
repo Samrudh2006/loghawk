@@ -10,13 +10,13 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from scripts import check_page_completeness as guard  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 GUARD = os.path.join(ROOT, "scripts", "check_page_completeness.py")
 
@@ -24,7 +24,7 @@ GUARD = os.path.join(ROOT, "scripts", "check_page_completeness.py")
 class PageCompleteness(unittest.TestCase):
     def tree(self):
         """A copy of the pages and data the guard reads, small enough to cut up."""
-        root = tempfile.mkdtemp()
+        root = temp_dir()
         self.addCleanup(shutil.rmtree, root, True)
         for name in guard.PAGES + list(guard.HARNESSES):
             source = os.path.join(ROOT, name)

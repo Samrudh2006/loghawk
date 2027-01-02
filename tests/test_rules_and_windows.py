@@ -13,6 +13,7 @@ from datetime import datetime, timedelta
 from loghawk.engine import Engine
 from loghawk.model import Event
 from loghawk.rules import load_rule, load_rules
+from temp_root import directory as temp_dir  # noqa: E402
 
 BASE = datetime(2024, 12, 10, 6, 0, 0)
 
@@ -141,7 +142,7 @@ class RuleValidationTests(unittest.TestCase):
         import os
         import tempfile
 
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(lambda: __import__("shutil").rmtree(directory, ignore_errors=True))
         for name in ("a.json", "b.json"):
             with open(os.path.join(directory, name), "w") as handle:

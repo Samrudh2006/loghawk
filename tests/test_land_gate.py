@@ -6,18 +6,18 @@ call it whole. The fleet's record has the second one as the clause that gets qui
 import json
 import os
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts"))
 
 import scripts.land_gate as gate
+from temp_root import directory as temp_dir  # noqa: E402
 
 
 class Shards(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(__import__("shutil").rmtree, self.dir, True)
         self.previous = gate.RECORDS
         gate.RECORDS = self.dir

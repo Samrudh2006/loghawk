@@ -11,7 +11,6 @@ import json
 import os
 import shutil
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +19,7 @@ sys.path.insert(0, ROOT)
 from loghawk.engine import triage_files  # noqa: E402
 from loghawk.parsers import parse_file, sniff  # noqa: E402
 from loghawk.rules import load_rules  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 # A real record shape from splunk/attack_data T1190/jetbrains: the TeamCity
 # authentication-bypass request as Suricata logged it.
@@ -71,7 +71,7 @@ STATS = {"timestamp": "2024-03-05T02:26:11.000000+0000", "event_type": "stats", 
 
 class SuricataParserTests(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir)
 
     def write(self, name, lines):

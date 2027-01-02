@@ -11,6 +11,7 @@ import importlib.util
 import os
 import unittest
 import urllib.error
+from temp_root import directory as temp_dir  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -74,7 +75,7 @@ class EvtxBaselineArchives(unittest.TestCase):
     def test_a_changed_archive_is_reported_and_a_missing_one_is_named(self):
         import os, tempfile, shutil
         from datasets import fetch
-        directory = tempfile.mkdtemp()
+        directory = temp_dir()
         self.addCleanup(shutil.rmtree, directory, True)
         problems = fetch.verify_evtx_baseline(directory)
         self.assertEqual(2, len(problems))

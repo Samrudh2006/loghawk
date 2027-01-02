@@ -15,15 +15,15 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class Planted(unittest.TestCase):
     def setUp(self):
-        self.tree = tempfile.mkdtemp()
+        self.tree = temp_dir()
         self.addCleanup(shutil.rmtree, self.tree, True)
         # Everything the two checkers read, and the git history one of them resolves.
         subprocess.run(["git", "clone", "-q", "--no-hardlinks", ROOT, self.tree + "/tree"],

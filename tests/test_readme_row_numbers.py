@@ -12,8 +12,8 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
+from temp_root import directory as temp_dir  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "scripts", "shared", "check_readme_row_numbers.py")
@@ -43,7 +43,7 @@ def guard():
 
 class Rows(unittest.TestCase):
     def setUp(self):
-        self.repo = tempfile.mkdtemp()
+        self.repo = temp_dir()
         self.addCleanup(shutil.rmtree, self.repo, True)
         self.write("README.md", PAGE)
         self.write("data.json", json.dumps({"artefacts": 9, "events": 1200}) + "\n")

@@ -13,7 +13,6 @@ import json
 import os
 import shutil
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +22,7 @@ from loghawk import cli  # noqa: E402
 from loghawk import engine as engine_mod  # noqa: E402
 from loghawk.engine import triage_files  # noqa: E402
 from loghawk.rules import load_rules  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 RULES = os.path.join(ROOT, "rules")
 SSHD_LINE = (
@@ -36,7 +36,7 @@ def rules():
 
 class ParseGapTests(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.addCleanup(shutil.rmtree, self.dir)
 
     def write(self, name, lines):

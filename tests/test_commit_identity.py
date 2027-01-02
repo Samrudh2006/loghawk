@@ -8,12 +8,12 @@ import os
 import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
+from temp_root import directory as temp_dir  # noqa: E402
 from scripts.check_commit_identity import (  # noqa: E402
     EMAIL,
     NAME,
@@ -105,7 +105,7 @@ class IdentityTests(unittest.TestCase):
         The refusal is right either way; the number in it was not. The state is what
         has to be named.
         """
-        shallow = tempfile.mkdtemp()
+        shallow = temp_dir()
         self.addCleanup(shutil.rmtree, shallow, True)
         clone = os.path.join(shallow, "clone")
         subprocess.run(["git", "clone", "-q", "--depth", "1", "file://" + ROOT, clone],

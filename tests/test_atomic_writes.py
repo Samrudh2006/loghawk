@@ -11,20 +11,20 @@ import os
 import stat
 import subprocess
 import sys
-import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from loghawk.atomic_io import open_atomic, write_bytes, write_text  # noqa: E402
+from temp_root import directory as temp_dir  # noqa: E402
 
 GUARD = os.path.join(ROOT, "scripts", "check_atomic_writes.py")
 
 
 class AtomicWrite(unittest.TestCase):
     def setUp(self):
-        self.directory = tempfile.mkdtemp()
+        self.directory = temp_dir()
         self.path = os.path.join(self.directory, "artefact.json")
         with open(self.path, "w", encoding="utf-8") as handle:
             handle.write("original")
@@ -108,7 +108,7 @@ class Guard(unittest.TestCase):
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
 
     def test_the_guard_rejects_a_tree_that_writes_in_place(self):
-        root = tempfile.mkdtemp()
+        root = temp_dir()
         try:
             os.makedirs(os.path.join(root, "scripts"))
             with open(os.path.join(root, "scripts", "writer.py"), "w", encoding="utf-8") as handle:

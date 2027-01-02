@@ -2,7 +2,6 @@
 import json
 import os
 import shutil
-import tempfile
 import time
 import unittest
 
@@ -10,6 +9,7 @@ from loghawk.model import Event
 from loghawk.parsers import parse_text
 from loghawk.rules import load_rule
 from loghawk.stream import Follower, Sensor, StreamRunner, follow_file, parse_sensors
+from temp_root import directory as temp_dir  # noqa: E402
 
 SSHD = "Jan  1 10:00:00 web-1 sshd[%d]: Failed password for root from 203.0.113.9 port 22 ssh2\n"
 
@@ -44,7 +44,7 @@ class Sensors(unittest.TestCase):
 
 class Following(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.path = os.path.join(self.dir, "auth.log")
 
     def tearDown(self):
@@ -82,7 +82,7 @@ class Following(unittest.TestCase):
 
 class Runner(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
 
     def tearDown(self):
         shutil.rmtree(self.dir)
@@ -178,7 +178,7 @@ class DedupeUnderSensors(unittest.TestCase):
             batch.process(event)
         batch_result = batch.run([])
 
-        out = tempfile.mkdtemp()
+        out = temp_dir()
         self.addCleanup(shutil.rmtree, out, True)
         sensor = Sensor("ssh", capture, "auto")
         runner = StreamRunner(rules, [sensor], out_dir=out)
@@ -201,7 +201,7 @@ class FollowingMany(unittest.TestCase):
     """Several sensors through one loop, one engine and one ordering."""
 
     def setUp(self):
-        self.dir = tempfile.mkdtemp()
+        self.dir = temp_dir()
         self.paths = {name: os.path.join(self.dir, name + ".log") for name in ("a", "b")}
         for path in self.paths.values():
             open(path, "w").close()
@@ -290,7 +290,7 @@ class BatchAgreesWithStream(unittest.TestCase):
         for event in parse_file(capture, fmt=fmt):
             batch.process(event)
 
-        out = tempfile.mkdtemp()
+        out = temp_dir()
         self.addCleanup(shutil.rmtree, out, True)
         sensor = Sensor("s", capture, fmt)
         runner = StreamRunner(rules, [sensor], out_dir=out)
