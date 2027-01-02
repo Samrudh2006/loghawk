@@ -13,6 +13,24 @@ from scripts.check_checks_can_fail import PAIRS, ROOT, digest, tree_is_clean
 from temp_root import directory as temp_dir  # noqa: E402
 
 
+
+class UndecidedInCi(unittest.TestCase):
+    """3 is honest on a box; in CI it means the instrument is missing from where it should be."""
+
+    def test_a_local_undecided_case_does_not_fail_the_audit(self):
+        self.assertEqual(audit.undecided_verdict(["build_sbom.py (no validator)"], False)[0], 0)
+
+    def test_an_undecided_case_fails_when_instruments_are_required(self):
+        code, message = audit.undecided_verdict(["build_sbom.py (no validator)"], True)
+        self.assertEqual(code, 1)
+        self.assertIn("build_sbom.py", message, "the failure has to name what was missing")
+        self.assertIn("never proved to fail", message)
+
+    def test_no_undecided_case_passes_either_way(self):
+        self.assertEqual(audit.undecided_verdict([], True), (0, ""))
+        self.assertEqual(audit.undecided_verdict([], False), (0, ""))
+
+
 class MetaGuard(unittest.TestCase):
     def test_a_clean_artefact_reads_clean(self):
         artefacts = [artefact for _, artefact in PAIRS]

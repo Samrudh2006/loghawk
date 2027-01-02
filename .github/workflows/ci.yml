@@ -66,6 +66,13 @@ jobs:
           ss -ltnp 2>/dev/null | grep -i chrome || echo "no chrome debugging port yet; the guards bind one"
       - name: every guard, and nothing may be skipped
         run: python scripts/check_unnamed_guards.py --require-no-skips --timeout 900
+      # This job is the environment built to have every instrument: the datasets are fetched, the
+      # SigmaHQ checkout is there, the browser is installed. So a case that comes back undecided
+      # here is not a fact about the box, it is an instrument missing from the place that was
+      # supposed to have it - and the SBOM showed exactly that, undecided in CI for weeks because
+      # the validator was installed after the audit ran.
+      - name: every guard that can fail is proved to fail here
+        run: python scripts/check_checks_can_fail.py --require-instruments
       # The registry check that would have caught the README linking another project's DOI
       # without a human comparing two plausible numbers. DataCite is Zenodo's registry and
       # answers where Zenodo's own site returns 403.
@@ -174,6 +181,13 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pysigma pysigma-backend-splunk
           python scripts/check_sigma_interop.py --require
+      # Installed before the audit below rather than beside the SBOM check: the audit runs
+      # every guard no workflow names, and build_sbom.py is one of them. Installed last, the
+      # audit met it with no validator, took its 3, and recorded the SBOM case as undecided -
+      # so the SBOM was validated in CI but its kill-ability was never exercised there.
+      - name: install the CycloneDX validator
+        run: python -m pip install --disable-pip-version-check "cyclonedx-python-lib[json-validation]>=11,<12"
+
       # The steps above name guards one at a time. This runs the ones no workflow
       # names, computed from the workflows rather than from a list, so a new guard
       # is run without anyone remembering to add it. A guard whose dataset is
@@ -191,8 +205,6 @@ jobs:
           name: unnamed-guards-report
           path: unnamed-guards-report.md
           if-no-files-found: warn
-      - name: install the CycloneDX validator
-        run: python -m pip install --disable-pip-version-check "cyclonedx-python-lib[json-validation]>=11,<12"
       # --check exits 3 when the validator cannot run, which is right for a developer's box and
       # would be a licence for CI to stop looking: every leg would stay green while the SBOM went
       # unchecked. This asserts the instrument itself, and a missing one is a red leg.

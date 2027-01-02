@@ -16,6 +16,7 @@ would one day be the reason a commit carries a broken number.
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -548,7 +549,29 @@ def _terminate(signum, frame):
     raise SystemExit(128 + signum)
 
 
-def main() -> int:
+def undecided_verdict(undecided: list, required: bool) -> "tuple":
+    """(exit code, message) for the cases that came back undecided.
+
+    A guard that cannot look returns 3, and on a developer's box that is the honest answer: an
+    instrument may legitimately be absent there. CI is built to have every instrument, so a case
+    that comes back undecided there means one is missing from the place that was supposed to have
+    it - a red, not a footnote. --require-instruments is that difference, and it is a flag rather
+    than a step order because the next reordering would otherwise break it again.
+    """
+    if not undecided:
+        return 0, ""
+    if not required:
+        return 0, ""
+    return 1, ("FAIL %d case(s) came back undecided in an environment built to have every "
+               "instrument, so the guard was never proved to fail: %s"
+               % (len(undecided), "; ".join(undecided)))
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description="Prove every generator check can fail.")
+    parser.add_argument("--require-instruments", action="store_true",
+                        help="treat every undecided case as a failure naming what was missing")
+    args = parser.parse_args(argv)
     for signal_number in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
         signal.signal(signal_number, _terminate)
     for artefact in restore_leftovers():
@@ -696,9 +719,9 @@ def main() -> int:
                     copy, lambda: subprocess.run([sys.executable, script, "--check", flag, copy],
                                                  cwd=ROOT, capture_output=True, text=True))
                 if verdict == "cannot":
-                    skipped.append("%s (%s)" % (script, detail) if detail
-                                   else "%s --check exited 3 without saying what is missing"
-                                   % script)
+                    undecided.append("%s (%s)" % (script, detail) if detail
+                                     else "%s --check exited 3 without saying what is missing"
+                                     % script)
                     continue
                 checked += 1
                 on_copy += 1
@@ -725,7 +748,7 @@ def main() -> int:
                     weak.append("%s --check exited 3 without saying what is missing, so a "
                                 "skip cannot be told from a guard that stopped working" % script)
                 else:
-                    skipped.append("%s (%s)" % (script, detail))
+                    undecided.append("%s (%s)" % (script, detail))
                 continue
             checked += 1
             if tried > 1 and verdict == "rejected":
@@ -766,6 +789,10 @@ def main() -> int:
               "byte-identical after it: %s" % (len(pre_dirty), ", ".join(sorted(pre_dirty))))
     for item in undecided:
         print("note: undecided " + item)
+    code, message = undecided_verdict(undecided, args.require_instruments)
+    if code:
+        print(message, file=sys.stderr)
+        return code
     for item in skipped:
         print("note: skipped " + item)
     if weak:
