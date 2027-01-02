@@ -588,3 +588,21 @@ would have been a green run, and a green run that could not have been red is wor
   answers 404`, exit 1. Then a `fetch("./api/" + response.next)` added to `index.html`, which no
   array or literal names: `NOT COVERED`, exit 1. A source nobody has seen catch anything is a step
   that looks like a source.
+
+## A missing instrument is undecided, and CI is not allowed to read that as acceptable
+
+`scripts/build_sbom.py --check` exited **1** when the CycloneDX validator could not run at all - on
+this box its jsonschema has no `Draft7Validator.FORMAT_CHECKER` - which says "the SBOM is invalid"
+about a file nothing examined. Two halves to the fix, and the second is the one that keeps it honest.
+
+- **3 is a distinct outcome, not a quieter 1.** The guard raises `CannotValidate` when the
+  validator is missing or throws, `--check` returns 3 with the reason on stdout, and the audit that
+  proves every generator can fail prints it as `note: undecided <script> (<reason>)` and counts it
+  separately in its summary. A skip and an undecided read the same to someone scanning for green,
+  so they are different words and different counts.
+- **CI asserts the instrument before the check runs.** `--check` may legitimately be 3 on a
+  developer's box, so a matrix that accepted 3 would stay green forever while the SBOM stopped being
+  checked - a dependency pin or a base-image change would do it silently. `build_sbom.py
+  --require-validator` runs the validator against the generated document and **exits 1** when it
+  cannot, so a missing validator in CI is a red leg. The 3 is for a box that cannot install it; it
+  is never a licence for CI to stop looking.

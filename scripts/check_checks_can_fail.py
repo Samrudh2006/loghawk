@@ -422,15 +422,21 @@ def baseline_passes(script: str) -> "tuple":
     run = subprocess.run([sys.executable, script, "--check"], cwd=ROOT,
                          capture_output=True, text=True)
     if run.returncode == 0:
-        return True, ""
+        return True, "", False
     if run.returncode == 3:
+        # A guard that exits 3 could not decide: its instrument is missing. That is not the
+        # same outcome as a guard with nothing to look at, and it is printed with its own word
+        # so a reader scanning for green does not read "skipped" as one.
         reason = ""
         for line in (run.stdout or "").splitlines():
-            if line.startswith("skip "):
-                reason = line[len("skip "):].strip()
-        return False, reason or "it skipped without saying what is missing"
+            for prefix in ("undecided ", "skip "):
+                if line.startswith(prefix):
+                    reason = line[len(prefix):].strip()
+            if reason:
+                break
+        return False, reason or "it exited 3 without saying what is missing", True
     tail = (run.stdout + run.stderr).strip().splitlines()[-1:] or [""]
-    return False, "its --check already fails on the intact artefact: %s" % tail[0][:120]
+    return False, "its --check already fails on the intact artefact: %s" % tail[0][:120], False
 
 
 def number_sites(text: str) -> "List[tuple]":
@@ -523,8 +529,11 @@ def rejects_every_site(path: str, run, limit: int = 4) -> "tuple":
             if run_result.returncode == 3:
                 reason = ""
                 for line in (run_result.stdout or "").splitlines():
-                    if line.startswith("skip "):
-                        reason = line[len("skip "):].strip()
+                    for prefix in ("undecided ", "skip "):
+                        if line.startswith(prefix):
+                            reason = line[len(prefix):].strip()
+                    if reason:
+                        break
                 return "cannot", reason or "exited 3 without saying what is missing", tried
             if run_result.returncode != 0:
                 return "rejected", "", tried
@@ -556,7 +565,7 @@ def main() -> int:
         if os.path.exists(path):
             pre_digests[artefact] = hashlib.sha256(open(path, "rb").read()).hexdigest()
     pre_dirty = set(dirty_paths(artefacts))
-    weak, checked, skipped = [], 0, []
+    weak, checked, skipped, undecided = [], 0, [], []
     on_copy = 0
     # A sentinel must be absent from what the guard COMPARES AGAINST - the artefact each case
     # mutates - not from the whole tree. A tree-wide refusal would reject a sentinel that is
@@ -586,9 +595,12 @@ def main() -> int:
             # about that rather than about the number this case changed.
             skipped.append("%s (%s already carries %s)" % (script, artefact, SENTINEL))
             continue
-        baseline_ok, why = baseline_passes(script)
+        baseline_ok, why, could_not_decide = baseline_passes(script)
         if not baseline_ok:
-            skipped.append("%s (%s)" % (script, why))
+            if could_not_decide:
+                undecided.append("%s (%s)" % (script, why))
+            else:
+                skipped.append("%s (%s)" % (script, why))
             continue
         flag = CHECK_ACCEPTS_PATH.get(script)
         if flag:
@@ -752,6 +764,8 @@ def main() -> int:
     if pre_dirty:
         print("note %d artefact(s) were already uncommitted before the audit and are "
               "byte-identical after it: %s" % (len(pre_dirty), ", ".join(sorted(pre_dirty))))
+    for item in undecided:
+        print("note: undecided " + item)
     for item in skipped:
         print("note: skipped " + item)
     if weak:
@@ -761,8 +775,10 @@ def main() -> int:
     # The denominator is the number attempted, not a list length: the list stopped being
     # the whole story the moment the pairs were derived from each generator's OUT.
     print("ok   every generator check rejects a broken artefact: %d of %d attempted, "
-          "%d on a copy and %d broken in place, %d skipped for a corpus or a missing artefact"
-          % (checked, checked + len(weak), on_copy, checked - on_copy, len(skipped)))
+          "%d on a copy and %d broken in place, %d skipped for a corpus or a missing artefact, "
+          "%d undecided for a missing instrument"
+          % (checked, checked + len(weak), on_copy, checked - on_copy, len(skipped),
+             len(undecided)))
     return 0
 
 

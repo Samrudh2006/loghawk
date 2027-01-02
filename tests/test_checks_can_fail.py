@@ -79,15 +79,17 @@ class MetaGuard(unittest.TestCase):
             _shutil.copyfile(os.path.join(ROOT, artefact), copy)
             result = subprocess.run([sys.executable, os.path.join(ROOT, script), "--check",
                                      flag, copy], cwd=ROOT, capture_output=True, text=True)
-            # 3 is a generator that cannot examine anything here (a fetched corpus is
-            # absent). That is not a pass, but it is not this case's failure either: the
-            # audit skips it, and a skip carries its reason.
+            # 3 is a generator that cannot decide here: a fetched corpus is absent, or the
+            # instrument that would examine the file (the CycloneDX validator) cannot run. That
+            # is not a pass, but it is not this case's failure either: the audit reports it as
+            # undecided, with its reason.
             self.assertIn(result.returncode, (0, 3),
                           "%s %s %s did not pass on an unmodified copy: %s"
                           % (script, "--check", flag, (result.stdout + result.stderr)[-300:]))
             if result.returncode == 3:
-                self.assertIn("skip", result.stdout,
-                              "%s skipped without saying what is missing" % script)
+                self.assertTrue("skip " in result.stdout or "undecided " in result.stdout,
+                                "%s exited 3 without saying what is missing: %s"
+                                % (script, (result.stdout or result.stderr)[-200:]))
 
     def _sandbox(self):
         """Point the audit's backup at a throwaway tree so no test touches the repo."""

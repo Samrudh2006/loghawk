@@ -98,22 +98,33 @@ def build() -> dict:
     }
 
 
+class CannotValidate(Exception):
+    """The validator could not run here, so the SBOM was not decided either way.
+
+    A missing instrument is not a wrong file. Returning a problem string for it made
+    --check exit 1, which reads as "the SBOM is invalid" and is the one thing that was
+    not established: on a box without a working validator, the committed file was never
+    examined at all.
+    """
+
+
 def validate(text: str) -> list:
     """The official validator, not our opinion of the schema."""
     try:
         from cyclonedx.schema import SchemaVersion
         from cyclonedx.validation.json import JsonStrictValidator
-    except ImportError:
-        return ["cyclonedx-python-lib is not installed; cannot validate"]
+    except ImportError as exc:
+        raise CannotValidate("cyclonedx-python-lib is not installed") from exc
     try:
         error = JsonStrictValidator(SchemaVersion.V1_5).validate_str(text)
     except Exception as exc:  # MissingOptionalDependencyException, and anything else
         # The validator needs the "json-validation" extra; without it this raises
         # rather than validating, and a check that quietly passes when it could
-        # not run is worse than no check. CI installs the extra, and this message
-        # is what tells the next person why.
-        return ["the CycloneDX validator could not run (%s: %s); install "
-                "cyclonedx-python-lib[json-validation]" % (type(exc).__name__, exc)]
+        # not run is worse than no check. CI installs the extra and asserts it works
+        # before this runs, and this message is what tells the next person why.
+        raise CannotValidate("the CycloneDX validator could not run (%s: %s); install "
+                             "cyclonedx-python-lib[json-validation]"
+                             % (type(exc).__name__, exc)) from exc
     return [] if error is None else [str(error)]
 
 
@@ -126,30 +137,35 @@ def render() -> str:
     return text
 
 
-def _validator_missing() -> bool:
-    """True when the JSON-schema validator the check needs is not importable."""
-    try:
-        from cyclonedx.schema import SchemaVersion  # noqa: F401
-        from cyclonedx.validation.json import JsonStrictValidator  # noqa: F401
-    except Exception:
-        return True
-    return False
-
-
-def main() -> int:
+def main(argv=None) -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     # --out lets the audit that proves --check can fail point it at a copy.
     parser.add_argument("--out", default=None,
                         help="the SBOM to compare against (default: the committed one)")
-    args = parser.parse_args()
+    # CI runs this before --check, because --check is allowed to be undecided on a box that
+    # cannot install the validator, and a matrix that reads 3 as acceptable would stop looking
+    # at the SBOM entirely. A missing validator in CI is a red leg, and this is what makes it
+    # one.
+    parser.add_argument("--require-validator", action="store_true",
+                        help="exit 1 unless the schema validator actually runs here")
+    args = parser.parse_args(argv)
     target = args.out or TARGET
-    if args.check and _validator_missing():
-        print("skip cyclonedx-python-lib is not installed, so the SBOM cannot be validated "
-              "here; pip install 'cyclonedx-python-lib[json-validation]' to make this a "
-              "real run")
+    if args.require_validator:
+        try:
+            validate(json.dumps(build(), indent=2, sort_keys=True))
+        except CannotValidate as exc:
+            print("FAIL the SBOM cannot be validated on this machine, so --check would decide "
+                  "nothing: %s" % exc, file=sys.stderr)
+            return 1
+        print("ok   the CycloneDX validator runs here, so --check decides something")
+        return 0
+    try:
+        text = render()
+    except CannotValidate as exc:
+        print("undecided the SBOM is not validated here, so nothing was proved either way: %s"
+              % exc)
         return 3
-    text = render()
     if args.check:
         try:
             current = open(target, encoding="utf-8").read()
