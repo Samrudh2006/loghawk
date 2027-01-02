@@ -94,12 +94,12 @@ class PageNumberTests(unittest.TestCase):
 
 
     def test_the_guard_fails_when_the_alert_total_moves(self):
-        self.assertIn("34 alerts in total", self.page)
-        self.assert_fails(self.page.replace("34 alerts in total", "35 alerts in total", 1),
+        self.assertIn("36 alerts in total", self.page)
+        self.assert_fails(self.page.replace("36 alerts in total", "37 alerts in total", 1),
                           "alert total")
 
     def test_the_guard_fails_when_the_alert_rate_moves(self):
-        self.assert_fails(self.page.replace("0.03 per 1,000", "0.04 per 1,000", 1), "alert rate")
+        self.assert_fails(self.page.replace("0.04 per 1,000", "0.05 per 1,000", 1), "alert rate")
     # --- the published files beside the page -----------------------------------------
 
     def broken_file(self, rel, old, new, expected):

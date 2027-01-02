@@ -55,20 +55,19 @@
     "dataset": "datasets/raw/linux-attack/T1082-enumeration.log",
     "format": "auditd",
     "lines": [
-      "type=EXECVE msg=audit(10/31/26 10:44:53.481:2000345) : argc=2 a0=/usr/bin/locale-check a1=C.UTF-8",
-      "type=EXECVE msg=audit(10/31/26 10:44:53.485:2000346) : argc=1 a0=locale",
-      "type=EXECVE msg=audit(10/31/26 10:44:53.692:2000363) : argc=2 a0=/bin/bash a1=./LinEnum.sh",
-      "type=EXECVE msg=audit(10/31/26 10:44:53.699:2000364) : argc=2 a0=tee a1=-a",
-      "type=EXECVE msg=audit(10/31/26 10:44:53.700:2000365) : argc=2 a0=sleep a1=2",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.704:2000367) : argc=1 a0=whoami",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.706:2000368) : argc=1 a0=date",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.709:2000369) : argc=2 a0=uname a1=-a",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.713:2000370) : argc=2 a0=cat a1=/proc/version",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.718:2000371) : argc=3 a0=cat a1=/etc/lsb-release a2=/etc/os-release",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.722:2000372) : argc=1 a0=hostname",
-      "type=EXECVE msg=audit(10/31/26 10:44:55.725:2000373) : argc=1 a0=id"
-    ],
-    "source": "auditd"
+      "type=EXECVE msg=audit(10/31/26 10:44:53.485:2000346) : argc=1 a0=locale ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.704:2000367) : argc=1 a0=whoami ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.706:2000368) : argc=1 a0=date ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.709:2000369) : argc=2 a0=uname a1=-a ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.713:2000370) : argc=2 a0=cat a1=/proc/version ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.722:2000372) : argc=1 a0=hostname ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.725:2000373) : argc=1 a0=id ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.730:2000375) : argc=3 a0=grep a1=-v a2=Never ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.737:2000376) : argc=1 a0=w ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.784:2000377) : argc=4 a0=cut a1=-d: a2=-f1 a3=/etc/passwd ",
+      "type=EXECVE msg=audit(10/31/26 10:44:55.990:2000418) : argc=3 a0=awk a1=-F: a2=$3 == 0 { print $1} ",
+      "type=EXECVE msg=audit(10/31/26 10:44:56.020:2000430) : argc=2 a0=sed a1=s/,*$//g "
+    ]
   },
   "LH-WEB-007": {
     "dataset": "datasets/external/acunetix-scans.log",

@@ -228,15 +228,58 @@ def build_anchored(events, spec):
     return []
 
 
-def build_sequences(root: str):
+def _first_firing_window(built, events, spec, rules_by_id):
+    """The first window of the required length that the engine actually fires on."""
+    from loghawk.engine import Engine
+    rule = (rules_by_id or {}).get(spec["rule"])
+    if rule is None:
+        return built
+    need = int(spec["run"])
+    raw = [event.raw.strip() for event in events]
+    for start in range(0, max(0, len(raw) - need) + 1):
+        window = raw[start:start + need]
+        if not window:
+            break
+        with tempfile.NamedTemporaryFile("w", suffix=".log", delete=False,
+                                         encoding="utf-8") as handle:
+            handle.write("\n".join(window) + "\n")
+            path = handle.name
+        try:
+            engine = Engine([rule])
+            for event in parse_file(path, fmt=spec["format"]):
+                engine.process(event)
+            if any(alert.rule_id == rule.id for alert in engine.run([]).alerts):
+                return window
+        finally:
+            os.unlink(path)
+    return []
+
+
+def build_sequences(root: str, rules_by_id=None):
     out = {}
+    rules_by_id = rules_by_id or {}
     for spec in SEQUENCES:
         path = os.path.join(root, spec["dataset"])
         if not os.path.exists(path):
             continue
         events = list(parse_file(path, fmt=spec["format"]))
+        if spec.get("only_rule"):
+            # The pick has to be the events the rule itself matches. Selecting on
+            # event_type alone built a 12-event run the rule never fired on: the
+            # capture is full of process creations and only some are enumeration.
+            rule = rules_by_id.get(spec["only_rule"])
+            if rule is not None:
+                events = [e for e in events if matches(e.flat(), rule.match)]
         if spec.get("run"):
             built = build_run(events, spec)
+            if built and spec.get("only_rule"):
+                # A run of events the rule's own pattern matches is not the same
+                # thing as a run the engine fires on: the engine decides with the
+                # parsed event, and one event in the first window carried a process
+                # name the regex does not accept. Slide the window until the
+                # sequence actually raises the alert, so what is written is proved
+                # rather than assumed.
+                built = _first_firing_window(built, events, spec, rules_by_id)
             if built:
                 out[spec["rule"]] = {"source": spec["source"], "format": spec["format"],
                                      "dataset": spec["dataset"], "lines": built}
@@ -379,7 +422,9 @@ def main() -> int:
         print("a corpus that is not there contributes no fixtures and drops the rules that "
               "depended on it; fix the path rather than letting the file get smaller",
               file=sys.stderr)
-        return 2
+        # 1, not 2: 2 belongs to argparse. This is a defect in the tree, not a
+        # command line the caller got wrong.
+        return 1
     # A capture the manifest pins and this list omits is the same defect from the
     # other side: it is in the corpus, it was downloaded and hashed, and no rule
     # can take a sample from it. LH-LNX-008 was lost that way.
@@ -395,7 +440,7 @@ def main() -> int:
               file=sys.stderr)
         print("add them to CORPORA with their format, or they are measured by nothing",
               file=sys.stderr)
-        return 2
+        return 1
 
     for source, path, fmt in CORPORA:
         full = os.path.join(ROOT, path)
@@ -438,7 +483,7 @@ def main() -> int:
             print("no verified sample for %s, leaving it to the exceptions list" % rule_id)
             del fixtures[rule_id]
 
-    sequences = build_sequences(ROOT)
+    sequences = build_sequences(ROOT, {rule.id: rule for rule in rules})
     seq_out = os.path.join(ROOT, "tests", "fixtures", "rule_sequences.json")
     with open_atomic(seq_out, "w", encoding="utf-8") as handle:
         json.dump(sequences, handle, indent=2, sort_keys=True)
@@ -461,7 +506,7 @@ def main() -> int:
               % ", ".join(dropped), file=sys.stderr)
         print("a fixture is not dropped because a corpus moved: fix the corpus path, or "
               "remove the rule from the tree deliberately", file=sys.stderr)
-        return 2
+        return 1
     print("read %d corpora, produced %d samples and %d sequences, and kept every rule that "
           "had one (%d committed, %d now)"
           % (len(CORPORA), len(fixtures), len(sequences), len(committed), len(fixtures)))

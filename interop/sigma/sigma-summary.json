@@ -1,9 +1,9 @@
 {
-  "measured_at": "2027-01-01 (newest input commit)",
+  "measured_at": "2027-01-02 (newest input commit)",
   "pysigma": "1.5.1",
   "backend": "pysigma-backend-splunk",
-  "rules": 73,
-  "documents": 73,
-  "parsed": 73,
-  "converted": 73
+  "rules": 74,
+  "documents": 74,
+  "parsed": 74,
+  "converted": 74
 }
